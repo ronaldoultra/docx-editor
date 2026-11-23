@@ -8,12 +8,13 @@
 
 import type { Editor, ExecResult } from '@docx-editor.dev/core/contracts/editor';
 import type { ChartType } from '../contracts/chart.ts';
-import type { ChromeSlotId } from './chrome-controls.ts';
-import type { ToolbarCommandState } from './toolbar-commands.ts';
 import { CHART_TYPES, isChartType } from '../store/package/chart-edit/type.ts';
-import { isElementNode } from './host-realm.ts';
+import { chartRendererInstalled } from '../store/package/drawing-renderers.ts';
+import type { ChromeSlotId } from './chrome-controls.ts';
 import { GENERATED_ICON_PATHS } from './generated-icon-paths.ts';
+import { isElementNode } from './host-realm.ts';
 import { paneAvailable, requestPane } from './pane-requests.ts';
+import type { ToolbarCommandState } from './toolbar-commands.ts';
 
 export {
   listenPaneRequests,
@@ -28,12 +29,23 @@ export {
 } from './pane-requests.ts';
 
 /**
+ * Whether the pages draw a chart. Without an installed chart renderer, a chart paints as its
+ * placeholder ("Chart not shown"), so the chrome leaves out Insert > Chart and Edit chart: a
+ * user does not insert or edit what the page cannot show. @public
+ */
+// TODO(charts): this fork has no chart renderer since the `pro` package left. Write one in
+// `core` (no code from `pro`), install it with `installDrawingRenderers`, and the chart chrome
+// comes back without an adapter change.
+export const chartsRenderable = (): boolean => chartRendererInstalled();
+
+/**
  * Whether the host shows the Chart pane: a mounted side panel or Chart pane, or a
  * `usePaneRequest` listener for it. Without one, Edit chart has nowhere to go, so the toolbar
- * and the context menu leave it out. @public
+ * and the context menu leave it out. Without a chart renderer (`chartsRenderable`), it is
+ * false too. @public
  */
 export const chartPaneAvailable = (editor: Editor | null): boolean =>
-  paneAvailable(editor, 'chart');
+  chartsRenderable() && paneAvailable(editor, 'chart');
 
 /** The chart types of the Insert > Chart list, in list order. @public */
 export const CHART_INSERT_CHOICES: readonly ChartType[] = [
@@ -80,12 +92,18 @@ export function chartInsertCommand(value: unknown) {
 /** The enabled state of a chart control, or null for another slot. */
 export function chartChromeState(editor: Editor, id: ChromeSlotId): ToolbarCommandState | null {
   if (id === 'insert.chart') {
+    if (!chartsRenderable()) {
+      return { id, enabled: false, disabledReason: 'chart.errors.notRendered', active: false };
+    }
     const allowed = editor.can({ type: 'insertChart', chartType: CHART_TYPES[0]! });
     return allowed.ok
       ? { id, enabled: true, disabledReason: null, active: false }
       : { id, enabled: false, disabledReason: allowed.reason, active: false };
   }
   if (id === 'image.editChart') {
+    if (!chartsRenderable()) {
+      return { id, enabled: false, disabledReason: 'chart.errors.notRendered', active: false };
+    }
     const chart = editor.snapshot().chart;
     return chart
       ? { id, enabled: true, disabledReason: null, active: false }
@@ -96,10 +114,12 @@ export function chartChromeState(editor: Editor, id: ChromeSlotId): ToolbarComma
 
 /**
  * A double press on the selected chart: ask for the Chart pane with the focus, as Edit chart
- * does. Returns false, and asks for nothing, when `drawingNodeId` is not the selected chart.
+ * does. Returns false, and asks for nothing, when `drawingNodeId` is not the selected chart or
+ * no chart renderer is installed (`chartsRenderable`).
  * @public
  */
 export function openChartPaneFor(editor: Editor, drawingNodeId: string): boolean {
+  if (!chartsRenderable()) return false;
   if (editor.snapshot().chart?.drawingNodeId !== drawingNodeId) return false;
   requestPane(editor, 'chart');
   return true;
@@ -139,6 +159,9 @@ export function runChartControl(
   id: ChromeSlotId,
   value: unknown
 ): ExecResult | null {
+  if ((id === 'image.editChart' || id === 'insert.chart') && !chartsRenderable()) {
+    return { ok: false, code: 'unsupported', reason: 'chart.errors.notRendered' };
+  }
   if (id === 'image.editChart') {
     if (!editor.snapshot().chart)
       return { ok: false, code: 'notFound', reason: 'chart.errors.noChart' };

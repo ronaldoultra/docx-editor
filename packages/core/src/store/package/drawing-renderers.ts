@@ -328,6 +328,14 @@ function guardedRenderers(renderers: DrawingRenderers): DrawingRenderers {
   };
 }
 
+/**
+ * Whether a chart renderer is installed. Unlike `drawingRenderers`, the chrome can ask before a
+ * document opens without starting the late-install warning.
+ */
+export function chartRendererInstalled(): boolean {
+  return installed.chart !== undefined;
+}
+
 /** The installed renderers. */
 export function drawingRenderers(): DrawingRenderers {
   consulted = true;

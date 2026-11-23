@@ -1353,6 +1353,7 @@
       "removeSeries": "Remove series"
     },
     "errors": {
+      "notRendered": "The pages of this editor do not draw charts.",
       "noChart": "Select one chart.",
       "noData": "The chart has no data series.",
       "combination": "The chart combines more than one chart type.",

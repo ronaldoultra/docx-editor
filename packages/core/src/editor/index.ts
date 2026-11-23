@@ -811,6 +811,7 @@ export {
   takePaneRequestFor,
   openChartPaneFor,
   chartPaneAvailable,
+  chartsRenderable,
   openChartPaneAt,
   paneAvailable,
   type EditorPaneId,

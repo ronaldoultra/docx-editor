@@ -530,6 +530,9 @@ export function chartSeriesNote(format: ChartFormat, seriesCount: number): 'char
 // @public
 export const chartSlotIsToggle: (id: string) => boolean;
 
+// @public
+export const chartsRenderable: () => boolean;
+
 // @public @deprecated (undocumented)
 export type ChartSwatch = ColorSwatch;
 

@@ -4,7 +4,7 @@
 
 import './dom-setup.ts';
 
-import { afterEach, expect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 import { createApp, defineComponent, h } from 'vue';
 import type { Editor } from '@docx-editor.dev/core/contracts/editor';
 import { takePaneRequest, type DocxEditorInstance } from '@docx-editor.dev/core/editor';
@@ -14,6 +14,7 @@ import { DocxEditorContent } from '../src/editor/DocxEditorContent';
 import { DocxEditorContextMenu } from '../src/editor/contextmenu/index.ts';
 import { usePaneRequest } from '../src/editor/panes/SidePanel';
 import { flush, SOURCE } from './helpers/fixtures.ts';
+import { installStubChartRenderer } from '../../core/src/editor/__tests__/chart-renderer-stub.ts';
 
 const t = (key: string): string => key;
 
@@ -31,6 +32,13 @@ const PaneHost = defineComponent({
 afterEach(() => {
   document.body.innerHTML = '';
 });
+
+// Edit chart shows only while a chart renderer is installed (`chartsRenderable`).
+let uninstallChartRenderer = () => {};
+beforeAll(() => {
+  uninstallChartRenderer = installStubChartRenderer();
+});
+afterAll(() => uninstallChartRenderer());
 
 function mountMenu(withPane = true) {
   const container = document.createElement('div');

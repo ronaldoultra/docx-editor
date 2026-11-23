@@ -1353,6 +1353,7 @@
       "removeSeries": "Remover série"
     },
     "errors": {
+      "notRendered": "As páginas deste editor não desenham gráficos.",
       "noChart": "Selecione um gráfico.",
       "noData": "O gráfico não tem séries de dados.",
       "combination": "O gráfico combina mais de um tipo de gráfico.",

@@ -38,6 +38,7 @@ import {
   commandForSlotValue,
 } from '../toolbar-commands.ts';
 import { formattingBarChromeGroups } from '../chrome-controls.ts';
+import { installStubChartRenderer } from './chart-renderer-stub.ts';
 import type { ShapeFormatState } from '../../store/package/shape-format.ts';
 
 const THEME = chartThemeHexes(undefined);
@@ -232,6 +233,8 @@ test('the selected shape reads, edits as one undo step, and refuses in viewing m
 
 test('Format shape shows for a shape, opens the pane, and its request reaches the shape pane', async () => {
   const { editor, container } = await mount();
+  // The Chart pane is available only while a chart renderer is installed.
+  const uninstall = installStubChartRenderer();
   try {
     expect(toolbarCommandState(editor, 'image.formatShape')).toMatchObject({ enabled: false });
     expect(runToolbarCommand(editor, 'image.formatShape')).toMatchObject({ ok: false });
@@ -282,6 +285,7 @@ test('Format shape shows for a shape, opens the pane, and its request reaches th
     expect(paneTitleKey('shape')).toBe('shape.pane.title');
     expect(paneTitleKey('chart')).toBe('chart.pane.title');
   } finally {
+    uninstall();
     editor.destroy();
     container.remove();
   }
