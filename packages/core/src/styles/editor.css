@@ -1298,7 +1298,7 @@ a.docx-hyperlink:focus-visible {
   width: 100%;
   text-align: start;
   padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+  border-radius: 4px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -1316,7 +1316,7 @@ a.docx-hyperlink:focus-visible {
   width: 100%;
   margin: 0 0 0.3rem;
   padding: 0.45rem 0.65rem;
-  border-radius: 6px;
+  border-radius: 4px;
   box-sizing: border-box;
 }
 
@@ -1341,7 +1341,7 @@ a.docx-hyperlink:focus-visible {
 .docx-content-control-calendar-today {
   padding: 0.3rem 0.85rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--doc-primary);
   cursor: pointer;
@@ -1388,7 +1388,7 @@ a.docx-hyperlink:focus-visible {
 .docx-content-control-calendar-nav {
   width: 2rem;
   height: 2rem;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 1.35rem;
 }
 
@@ -2451,7 +2451,7 @@ a.docx-hyperlink:focus-visible {
   max-width: min(260px, calc(100vw - 24px));
   padding: 6px 10px;
   border: 1px solid var(--doc-danger);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--doc-popover-bg);
   color: var(--doc-popover-fg);
   box-shadow: var(--doc-card-shadow);
@@ -3157,7 +3157,7 @@ a.docx-hyperlink:focus-visible {
 .docx-editor__app-action {
   padding: 6px 12px;
   border: 1px solid var(--doc-border);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--doc-surface);
   color: var(--doc-text);
   font-size: 13px;
@@ -3220,7 +3220,7 @@ a.docx-hyperlink:focus-visible {
  * crushed the labels into "ReactVue". */
 .docx-editor__framework-option {
   padding: 3px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 12px;
   color: var(--doc-text-subtle);
   white-space: nowrap;
@@ -4333,7 +4333,7 @@ a.docx-hyperlink:focus-visible {
   min-width: 64px;
   max-width: 180px;
   padding: 0 8px;
-  border: none;
+  border: 1px solid var(--doc-border);
   border-radius: 4px;
   background: var(--doc-surface);
   color: var(--doc-text);
@@ -4351,7 +4351,7 @@ a.docx-hyperlink:focus-visible {
   height: 32px;
   padding: 0 10px;
   border: 1px solid var(--doc-border);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--doc-surface);
   font-size: 13px;
   transition: background 0.15s;
@@ -5021,7 +5021,7 @@ a.docx-hyperlink:focus-visible {
   padding: 6px 0;
   background: var(--doc-surface);
   border: 1px solid var(--doc-border);
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: 0 4px 16px var(--doc-shadow);
   z-index: var(--doc-z-dropdown, 100);
 }
@@ -5098,7 +5098,7 @@ a.docx-hyperlink:focus-visible {
   overflow-y: auto;
   background: var(--doc-popover-bg);
   border: 1px solid var(--doc-border);
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: 0 4px 16px var(--doc-shadow);
 }
 
@@ -5878,7 +5878,7 @@ a.docx-hyperlink:focus-visible {
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--doc-text-muted, #8a8f98);
   cursor: pointer;
@@ -6697,7 +6697,7 @@ a.docx-hyperlink:focus-visible {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   box-shadow: none;
   color: var(--doc-text-muted);
@@ -6755,7 +6755,7 @@ a.docx-hyperlink:focus-visible {
   height: 28px;
   margin: 0;
   align-self: center;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .docx-review__resolved-toggle:focus-visible {
@@ -6864,7 +6864,7 @@ a.docx-hyperlink:focus-visible {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--doc-text-muted, #8a8f98);
   cursor: pointer;
@@ -7244,7 +7244,7 @@ p.docx-review__refused {
   gap: 12px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--doc-text, #1f2328);
   font: inherit;
@@ -7311,7 +7311,7 @@ p.docx-review__refused {
   gap: 8px;
   padding: 7px 9px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--doc-text);
   font: inherit;
@@ -7427,7 +7427,7 @@ p.docx-review__refused {
 .docx-editor .docx-nav__segmented {
   display: inline-flex;
   padding: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--doc-bg-hover);
 }
 
@@ -8136,7 +8136,7 @@ p.docx-review__refused {
   padding: 4px 0;
   background: var(--doc-surface);
   border: 1px solid var(--doc-border);
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: 0 4px 16px var(--doc-shadow);
 }
 
@@ -8181,7 +8181,7 @@ p.docx-review__refused {
   padding: 12px;
   background: var(--doc-surface);
   border: 1px solid var(--doc-border);
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: 0 4px 16px var(--doc-shadow);
 }
 
@@ -8384,7 +8384,7 @@ p.docx-review__refused {
   clip-path: none;
   padding: 12px 16px;
   border: 1px solid var(--doc-warning);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--doc-bg);
   color: var(--doc-text);
 }
@@ -10106,7 +10106,7 @@ p.docx-review__refused {
   text-align: start;
   background: transparent;
   border: 1px solid var(--doc-border);
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   transition: background-color 150ms ease;
 }
@@ -10321,7 +10321,7 @@ p.docx-review__refused {
   height: 28px;
   padding: 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--doc-text-muted);
   cursor: pointer;
