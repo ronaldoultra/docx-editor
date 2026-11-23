@@ -4361,11 +4361,6 @@ a.docx-hyperlink:focus-visible {
   background: var(--doc-bg-hover, var(--doc-bg-subtle));
 }
 
-.docx-toolbar__font-family-trigger[data-disabled] {
-  color: var(--doc-text-subtle);
-  cursor: default;
-}
-
 .docx-toolbar__font-family-trigger::after,
 .docx-toolbar__style-trigger::after {
   content: '▾';

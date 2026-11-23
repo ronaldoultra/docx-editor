@@ -32,14 +32,14 @@ import type {
 } from '@docx-editor.dev/core/contracts/editor';
 import {
   LOADING_SNAPSHOT,
-  type ContentLockPolicy,
   type ChromeExportHandlers,
+  type ContentLockPolicy,
+  type DocumentSearchHighlight,
   type DocxEditorInstance,
   type EditorModule,
   type FieldResultsMode,
   type FontShapingOptions,
   type ImageDecodePort,
-  type DocumentSearchHighlight,
   type LockedControlNavigation,
 } from '@docx-editor.dev/core/editor';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
@@ -52,8 +52,8 @@ import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
-import { DocxEditorNavigationComponent } from './navigation/navigation.component';
 import type { NavigationTab } from './navigation/navigation-pane';
+import { DocxEditorNavigationComponent } from './navigation/navigation.component';
 import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
 import {
   DocxEditorRootDirective,
@@ -94,25 +94,25 @@ export interface DocxEditorMenuOptions {
   readonly t?: DocxMenuTranslate;
   /** The name of the saved file. `.docx` is added. Defaults to the name of the opened file. */
   readonly fileName?: string;
-  /** Replaces File › Open and Ctrl+O. */
+  /** Replaces File > Open and Ctrl+O. */
   readonly openHandler?: () => void;
-  /** Replaces File › Save and Ctrl+S. */
+  /** Replaces File > Save and Ctrl+S. */
   readonly saveHandler?: () => void;
-  /** Opens page setup from File › Page setup. Without it, the row is disabled. */
+  /** Opens page setup from File > Page setup. Without it, the row is disabled. */
   readonly pageSetupHandler?: (trigger: HTMLElement | null) => void;
-  /** Opens the paragraph dialog from Format › Paragraph. */
+  /** Opens the paragraph dialog from Format > Paragraph. */
   readonly paragraphDialogHandler?: (trigger: HTMLElement | null) => void;
-  /** Opens the watermark dialog from Insert › Watermark. Without it, the row is disabled. */
+  /** Opens the watermark dialog from Insert > Watermark. Without it, the row is disabled. */
   readonly watermarkDialogHandler?: (trigger: HTMLElement | null) => void;
-  /** The converters of File › Export. File › Print also uses the PDF handler. */
+  /** The converters of File > Export. File > Print also uses the PDF handler. */
   readonly exporters?: ChromeExportHandlers;
-  /** Whether File › Print first asks which markup prints and whether comments print. */
+  /** Whether File > Print first asks which markup prints and whether comments print. */
   readonly printSettings?: boolean;
-  /** Replaces Help › Report issue. */
+  /** Replaces Help > Report issue. */
   readonly reportIssueHandler?: () => void;
-  /** Show Help › Report issue. Defaults to `true`. */
+  /** Show Help > Report issue. Defaults to `true`. */
   readonly reportIssue?: boolean;
-  /** Receives the file that the user picks in File › Open, before the editor loads it. */
+  /** Receives the file that the user picks in File > Open, before the editor loads it. */
   readonly onOpenFile?: (file: File) => void;
 }
 
@@ -288,7 +288,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                   }
                 </div>
               </div>
-              <div style="padding: 8px 12px">
+              <div>
                 <fieldset docxEditorToolbar></fieldset>
               </div>
             </div>
@@ -345,7 +345,7 @@ export class DocxEditorComponent {
   /**
    * The document title in the title bar above the menu bar. It shows only with `chrome`. The
    * reader can edit it, and each edit emits `titleChange`, so `[(title)]` keeps it in a host
-   * signal. File › Save uses it as the file name, unless `menu` gives a `fileName`.
+   * signal. File > Save uses it as the file name, unless `menu` gives a `fileName`.
    */
   readonly title: ModelSignal<string | undefined> = model<string | undefined>(undefined);
 
