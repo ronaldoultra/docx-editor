@@ -99,6 +99,20 @@
 - [ ] 11.5 Update `README.md`, `AGENTS.md`, and `packages/i18n/package.json` text that names the Vue adapter, and drop the Vue rows and the check from the ledger and `check-angular-parity.mjs`; verify the repository scan in `angular-adapter-packaging` finds no match
 - [ ] 11.6 Run the full Verify list (`typecheck`, `lint`, `test`, `test:angular`, `test:e2e:angular`, `api:check`, `i18n:validate`, and `openspec validate angular-adapter-parity --strict`), compare with the baseline, and verify no new failure
 
+## 12. Composition and override API (deferred)
+
+The current consumer is an internal app. It uses only the packaged `<docx-editor>` and its optional inputs. The composition API and the override mechanism (`docxSlot`, `docxDialogPart`, `asChild`, and `docxHyperlinkPart`) serve external hosts that build or replace parts of the UI, so new work on them waits. Keep the composition API, the overrides, and the composed example variant that already shipped.
+
+Rules for tasks 8.3 to 10.6, to spend fewer tokens:
+
+- Build each new part for `<docx-editor>` first. Export a part only when `<docx-editor>` needs it from another entry point.
+- Do not add override templates, compound namespaces, or `inject*` helpers for host-built UI.
+- Port only the Vue test claims that the packaged editor shows. Skip claims about composition, slots, and overrides.
+- Mark a Vue export that only a composing host uses as `dropped` with the note `Deferred: composition API, see task 12.1.` Task 10.6 then passes.
+- Test new parts in `examples/angular` through `<docx-editor>` and its optional inputs. Do not extend the composed variant.
+
+- [ ] 12.1 Add the composition API and the override mechanism to the parts that shipped without them after task 8.2, move the `Deferred: composition API` ledger rows back to `ported`, and port the composition and override claims of their Vue tests
+
 ## Workflow follow-up
 
 - Archive this change after phase 11 merges, so that the `header-footer-editing` removal and the four new capability specs move into `openspec/specs/`.
