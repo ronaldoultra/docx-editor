@@ -62,7 +62,7 @@
 
 - [x] 7.1 Add the navigation pane compound with find, go to, and headings tabs, and the find shortcut; port the claims of `navigation-pane-host.test.ts`, `navigation-goto.test.ts`, and `navigation-heading-page-break.test.ts`
 - [x] 7.2 Add search, outline, and go-to state helpers and the document outline; port the claims of `text-highlights.test.ts` and `highlights-background-layout.test.ts`
-- [ ] 7.3 Add the `navigation` input to `<docx-editor>`, extend the browser test to find a word with Ctrl+F, and verify `bun run test:e2e:angular` passes
+- [x] 7.3 Add the `navigation` input to `<docx-editor>`, extend the browser test to find a word with Ctrl+F, and verify `bun run test:e2e:angular` passes
 - [ ] 7.4 Update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass
 
 ## 8. Images, objects, shapes, and charts

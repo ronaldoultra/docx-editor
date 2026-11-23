@@ -318,6 +318,33 @@ for (const mode of [
       await expect.poll(() => changeCount(page)).toBeGreaterThan(loaded);
     });
 
+    test('Ctrl+F finds a word, and a result selects it in the pages', async ({ page }) => {
+      await open(page, SAMPLE);
+      const pane = page.locator('docx-editor .docx-nav');
+      await expect(pane).toHaveAttribute('data-open', 'false');
+
+      await caretAtStart(page, SECOND);
+      await page.keyboard.press(`${modifier}+f`);
+      await expect(pane).toHaveAttribute('data-open', 'true');
+      const query = pane.locator('#docx-nav-panel-find .docx-nav__search-input');
+      await expect(query).toBeFocused();
+
+      await page.keyboard.type('document');
+      const results = pane.locator('.docx-nav__result');
+      await expect(results.first()).toBeVisible();
+      await expect(results.first().locator('mark')).toHaveText(/^document$/i);
+      await expect(pane.locator('.docx-nav__count')).not.toBeEmpty();
+
+      // A picked result selects the match, so typing replaces it in the document.
+      const loaded = await changeCount(page);
+      const before = await paragraphText(page, SECOND);
+      expect(before).toMatch(/TEST DOCUMENT$/);
+      await results.filter({ hasText: 'TEST' }).first().click();
+      await page.keyboard.type('X');
+      await expect.poll(() => paragraphText(page, SECOND)).toBe(before.replace(/DOCUMENT$/, 'X'));
+      expect(await changeCount(page)).toBeGreaterThan(loaded);
+    });
+
     test('suggesting mode saves typing as a tracked insertion by the author', async ({ page }) => {
       await open(page, SAMPLE);
       await page.getByLabel('Autor').fill('Ada');

@@ -7,6 +7,7 @@ export {
   type DocxEditorDocument,
   type DocxEditorMenuOptions,
   type DocxEditorMode,
+  type DocxEditorNavigationOptions,
 } from './lib/docx-editor.component';
 export {
   DocxEditorRootDirective,

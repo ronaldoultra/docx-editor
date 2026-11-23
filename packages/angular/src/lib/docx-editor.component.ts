@@ -39,6 +39,7 @@ import {
   type FieldResultsMode,
   type FontShapingOptions,
   type ImageDecodePort,
+  type DocumentSearchHighlight,
   type LockedControlNavigation,
 } from '@docx-editor.dev/core/editor';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
@@ -51,6 +52,8 @@ import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
+import { DocxEditorNavigationComponent } from './navigation/navigation.component';
+import type { NavigationTab } from './navigation/navigation-pane';
 import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
 import {
   DocxEditorRootDirective,
@@ -134,6 +137,39 @@ export interface DocxEditorContextMenuOptions {
   readonly onOpenChange?: (open: boolean) => void;
 }
 
+/**
+ * The options of the navigation pane in `<docx-editor>`. Each field sets the input or output of
+ * `<docx-editor-navigation>` with the same name.
+ *
+ * @public
+ */
+export interface DocxEditorNavigationOptions {
+  /** Your own labels. A key that this function does not answer uses the active catalog. */
+  readonly t?: DocxEditorTranslate;
+  /** Show the disc that opens the closed pane. Defaults to `true`. */
+  readonly toggle?: boolean;
+  /** Which Find matches to highlight while the Find tab is open. Defaults to `'all'`. */
+  readonly searchHighlight?: DocumentSearchHighlight;
+  /** Whether Ctrl+F (Cmd+F on macOS) opens the pane on the Find tab. Defaults to `true`. */
+  readonly findShortcut?: boolean;
+  /** Whether Ctrl+G (Cmd+Option+G on macOS) opens the pane on the Go to tab. Defaults to `true`. */
+  readonly goToShortcut?: boolean;
+  /** The width of the panel, in px. Defaults to `NAVIGATION_PANE_WIDTH`. */
+  readonly paneWidth?: number;
+  /** The open state of an uncontrolled pane at the start. */
+  readonly defaultOpen?: boolean;
+  /** The tab of an uncontrolled pane at the start. */
+  readonly defaultTab?: NavigationTab;
+  /** The open state. Set it to control the pane: a request then only calls `onOpenChange`. */
+  readonly open?: boolean;
+  /** The tab. Set it to control the tab: a request then only calls `onTabChange`. */
+  readonly tab?: NavigationTab;
+  /** Receives `true` when the pane asks to open and `false` when it asks to close. */
+  readonly onOpenChange?: (open: boolean) => void;
+  /** Receives the tab that the pane asks for. */
+  readonly onTabChange?: (tab: NavigationTab) => void;
+}
+
 /** `true` or an attribute without a value shows the part with its defaults; `false` removes it. */
 function partOption<T extends object>(value: boolean | string | T | null | undefined): T | null {
   if (value !== null && typeof value === 'object') return value;
@@ -168,6 +204,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
     DocxEditorContextMenuComponent,
+    DocxEditorNavigationComponent,
   ],
   providers: [DocxEditorI18n],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
@@ -257,6 +294,22 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
             </div>
           }
           <docx-editor-viewport style="flex: 1; min-height: 0; min-width: 0; overflow-anchor: none">
+            @if (chrome() && navigation(); as pane) {
+              <docx-editor-navigation
+                [t]="pane.t"
+                [toggle]="pane.toggle ?? true"
+                [searchHighlight]="pane.searchHighlight ?? 'all'"
+                [findShortcut]="pane.findShortcut ?? true"
+                [goToShortcut]="pane.goToShortcut ?? true"
+                [paneWidth]="pane.paneWidth"
+                [defaultOpen]="pane.defaultOpen"
+                [defaultTab]="pane.defaultTab"
+                [open]="pane.open"
+                [tab]="pane.tab"
+                (openChange)="pane.onOpenChange?.($event)"
+                (tabChange)="pane.onTabChange?.($event)"
+              />
+            }
             <docx-editor-content />
             @if (packagedContextMenu(); as panel) {
               <div
@@ -317,6 +370,19 @@ export class DocxEditorComponent {
     boolean | string | DocxEditorContextMenuOptions | null | undefined
   > = input(partOption<DocxEditorContextMenuOptions>(true), {
     transform: partOption<DocxEditorContextMenuOptions>,
+  });
+
+  /**
+   * The navigation pane beside the pages: the headings, Find, and Go to. It shows only with
+   * `chrome`. While focus is in this editor, Ctrl+F (Cmd+F on macOS) opens its Find tab. `false`
+   * removes it, and the browser keeps Ctrl+F. An object sets the options of
+   * `<docx-editor-navigation>`, such as `{ findShortcut: false }`.
+   */
+  readonly navigation: InputSignalWithTransform<
+    DocxEditorNavigationOptions | null,
+    boolean | string | DocxEditorNavigationOptions | null | undefined
+  > = input(partOption<DocxEditorNavigationOptions>(true), {
+    transform: partOption<DocxEditorNavigationOptions>,
   });
 
   /**
