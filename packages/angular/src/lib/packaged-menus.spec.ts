@@ -225,7 +225,7 @@ describe('<docx-editor> menu and contextMenu inputs', () => {
     destroy();
   });
 
-  test('the menu handlers run for File › Save and File › Open', async () => {
+  test('the menu handlers run for File > Save and File > Open', async () => {
     const { fixture, root, destroy } = await mount(TitleHostComponent);
     await chooseFileRow(root, 'file.save');
     await chooseFileRow(root, 'file.open');

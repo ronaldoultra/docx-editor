@@ -3,12 +3,12 @@ import { DocxEditorExportDialogComponent } from '../export/export-dialog.compone
 import type { DocxEditorPopups } from '../popups/popup-config';
 import { DocxPopupOutletComponent } from '../popups/popup-outlet.component';
 import { DocxEditorPrintDialogComponent } from '../print/print-dialog.component';
-import { DocxMenuFileActions } from './menu-file-actions';
 import type { MenuExportState } from './menu-export';
+import { DocxMenuFileActions } from './menu-file-actions';
 import type { MenuPrintState } from './menu-print';
 
 /**
- * The popups of File › Export and File › Print: the `export` and `print` registry entries, or
+ * The popups of File > Export and File > Print: the `export` and `print` registry entries, or
  * the packaged dialogs. A `false` entry shows nothing.
  *
  * @internal

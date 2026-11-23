@@ -15,9 +15,9 @@ import {
   type TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
 import { DocxEditorBookmarkDialogComponent } from '../bookmark/bookmark-dialog.component';
-import { DocxEditorImagePropertiesDialogComponent } from '../images/image-properties-dialog.component';
 import { injectDocxEditor } from '../context';
 import { injectEditorState } from '../editor-state';
+import { DocxEditorImagePropertiesDialogComponent } from '../images/image-properties-dialog.component';
 import { DocxEditorPageSetupDialogComponent } from '../page-setup/page-setup-dialog.component';
 import { DocxEditorParagraphDialogComponent } from '../paragraph/paragraph-dialog.component';
 import {
@@ -37,7 +37,7 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
  * another document, and when its entry turns to `false`.
  *
  * It also registers the bookmark dialog and the field options dialog with the engine. The
- * engine then opens the bookmark dialog for Insert › Bookmark, Ctrl+Shift+F5, and the
+ * engine then opens the bookmark dialog for Insert > Bookmark, Ctrl+Shift+F5, and the
  * `openBookmarkDialog` command, and sends its field options sessions here.
  *
  * @internal

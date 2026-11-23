@@ -33,7 +33,7 @@ export interface ChromeMenuItemEntry {
 }
 
 /**
- * A row that opens a nested panel of rows (Insert › Break).
+ * A row that opens a nested panel of rows (Insert > Break).
  *
  * It carries its own label and icon rather than a slot, because a submenu PARENT has no
  * command: clicking it opens the panel. Giving it a slot would mint a public id for a

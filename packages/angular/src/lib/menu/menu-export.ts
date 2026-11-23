@@ -1,7 +1,6 @@
-// File › Export state for one menu bar: it converts through the host's handler, downloads the
+// File > Export state for one menu bar: it converts through the host's handler, downloads the
 // result, and keeps the progress and failure for the export popup.
 import { signal, untracked, type Signal } from '@angular/core';
-import type { TFunction } from '@docx-editor.dev/core/i18n';
 import {
   ChromeExportError,
   runChromeExport,
@@ -9,6 +8,7 @@ import {
   type ChromeExportHandlers,
   type DocxEditorInstance,
 } from '@docx-editor.dev/core/editor';
+import type { TFunction } from '@docx-editor.dev/core/i18n';
 import { download, downloadName } from './download';
 
 /** The sources that the export state reads when an export starts. @internal */

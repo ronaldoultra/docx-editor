@@ -200,7 +200,7 @@ describe('picture refusal', () => {
 });
 
 describe('the picture insert controls', () => {
-  test('Insert › Image opens the file picker, and the bar has no insert button without a picture', async () => {
+  test('Insert > Image opens the file picker, and the bar has no insert button without a picture', async () => {
     const fixture = await mount();
     const root: HTMLElement = fixture.nativeElement;
     const click = vi.spyOn(fileInput(root), 'click').mockImplementation(() => {});

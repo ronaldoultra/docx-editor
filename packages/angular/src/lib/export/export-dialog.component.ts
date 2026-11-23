@@ -4,7 +4,7 @@ import { DocxNativeDialogComponent } from '../dialog/native-dialog.component';
 import { DocxEditorDialogBase } from '../dialog/packaged-dialog';
 
 /**
- * The progress and error dialog of File › Export. The menu bar renders it while a conversion
+ * The progress and error dialog of File > Export. The menu bar renders it while a conversion
  * runs and after a conversion fails. Closing it does not cancel the conversion.
  *
  * Give your own component as the `export` popup entry to replace it. The editor sets the inputs
@@ -69,7 +69,7 @@ import { DocxEditorDialogBase } from '../dialog/packaged-dialog';
   `,
 })
 export class DocxEditorExportDialogComponent extends DocxEditorDialogBase {
-  /** The format that File › Export converts to. */
+  /** The format that File > Export converts to. */
   readonly format = input<ChromeExportFormat>('pdf');
   /** True while the conversion runs. */
   readonly pending = input(false);

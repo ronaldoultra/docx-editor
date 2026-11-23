@@ -5,23 +5,23 @@
 
 import type { TranslationKey } from '@docx-editor.dev/core/i18n';
 import {
-  calendarMonth,
   calendarDateForKey,
-  calendarDateText,
   calendarDateFromText,
+  calendarDateText,
+  calendarMonth,
   calendarMonthNames,
   isoDateOf,
   parseIsoDate,
   shiftMonth,
   type CalendarDay,
 } from './content-control-calendar.ts';
+import { createContentControlListNavigation } from './content-control-list-navigation.ts';
 import {
   contentControlPopupKeyDown,
   observeContentControlPopup,
 } from './content-control-popup-behavior.ts';
-import { createContentControlListNavigation } from './content-control-list-navigation.ts';
-import { textFormTranslate } from './text-form-field-translations.ts';
 import { hostWindowOf } from './host-realm.ts';
+import { textFormTranslate } from './text-form-field-translations.ts';
 
 let listSequence = 0;
 
@@ -307,7 +307,7 @@ export function buildContentControlCalendar(
     next.className = 'docx-content-control-calendar-nav';
     next.dataset.docxPart = 'nextMonth';
     next.dataset.docxCalendarNav = 'next';
-    next.textContent = '›';
+    next.textContent = '>';
     next.setAttribute('aria-label', t('contentControl.calendar.nextMonth'));
     stopPress(previous);
     stopPress(next);

@@ -18,6 +18,7 @@ import {
 import type { EditorSnapshot } from '@docx-editor.dev/core/contracts/editor';
 import { isHTMLElementNode } from '@docx-editor.dev/core/editor';
 import { injectDocxEditor } from '../context';
+import { injectDialogGeneration } from '../dialog/dialog-generation';
 import {
   DocxDialogApplyDirective,
   DocxDialogCancelDirective,
@@ -30,7 +31,6 @@ import {
   provideDialogParts,
   type DocxDialogState,
 } from '../dialog/dialog-parts';
-import { injectDialogGeneration } from '../dialog/dialog-generation';
 import { DocxNativeDialogComponent } from '../dialog/native-dialog.component';
 import { DocxEditorDialogBase } from '../dialog/packaged-dialog';
 import { injectEditorState } from '../editor-state';
@@ -96,7 +96,7 @@ let nextId = 0;
 /**
  * The watermark dialog: no watermark, a picture, or text, with a live page preview. Apply sets
  * the whole form as one undo step, and an unchanged form writes nothing. The editor opens it from
- * Insert › Watermark.
+ * Insert > Watermark.
  *
  * Replace or restyle a part with `docxDialogPart` templates. The part names are `header`,
  * `title`, `body`, `preview`, `footer`, `error`, `cancel`, `apply`, and `field:<name>` for each

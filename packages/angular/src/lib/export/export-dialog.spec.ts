@@ -1,4 +1,4 @@
-// Task 6.5: the claims of packages/vue/test/export-popup.test.ts. File › Export, its packaged
+// Task 6.5: the claims of packages/vue/test/export-popup.test.ts. File > Export, its packaged
 // dialog, and the `export` entry of the popup registry.
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -117,7 +117,7 @@ afterEach(() => {
 });
 
 for (const packaged of [false, true]) {
-  describe(`File › Export (packaged=${packaged})`, () => {
+  describe(`File > Export (packaged=${packaged})`, () => {
     test('an export override keeps its component state from progress to failure', async () => {
       let fail!: (reason: Error) => void;
       const conversion = new Promise<never>((_resolve, reject) => {
@@ -188,7 +188,7 @@ for (const packaged of [false, true]) {
 }
 
 describe('the packaged export dialog', () => {
-  test('File › Export without a converter shows the setup error in the packaged dialog', async () => {
+  test('File > Export without a converter shows the setup error in the packaged dialog', async () => {
     const root = await mount(false, {});
     await exportPdf(root);
     const dialog = root.querySelector('dialog')!;

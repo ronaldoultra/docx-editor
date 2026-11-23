@@ -12,8 +12,8 @@ import type {
   ChromeExportFormat,
   ChromePrintSettings,
   ContentControlWidgetSession,
-  ResolvedChromePrintSettings,
   InvalidTextFormFieldSession,
+  ResolvedChromePrintSettings,
   TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
 
@@ -79,23 +79,23 @@ export interface DocxEditorPopups {
   /** A context menu that the editor hosts beside the pages. */
   contextMenu?: DocxEditorPopup;
   /**
-   * The page setup dialog that File › Page setup opens. Inputs: `closeHandler`. Omitted, the
+   * The page setup dialog that File > Page setup opens. Inputs: `closeHandler`. Omitted, the
    * editor renders `<docx-editor-page-setup-dialog>`. `false` opens nothing.
    */
   pageSetup?: DocxEditorPopup<{ closeHandler: () => void }>;
   /**
-   * The paragraph dialog that Format › Paragraph and the line spacing menu open. Inputs:
+   * The paragraph dialog that Format > Paragraph and the line spacing menu open. Inputs:
    * `closeHandler`. Omitted, the editor renders `<docx-editor-paragraph-dialog>`. `false` opens
    * nothing.
    */
   paragraph?: DocxEditorPopup<{ closeHandler: () => void }>;
   /**
-   * The watermark dialog that Insert › Watermark opens. Inputs: `closeHandler`. Omitted, the
+   * The watermark dialog that Insert > Watermark opens. Inputs: `closeHandler`. Omitted, the
    * editor renders `<docx-editor-watermark-dialog>`. `false` opens nothing.
    */
   watermark?: DocxEditorPopup<{ closeHandler: () => void }>;
   /**
-   * The bookmark dialog that Insert › Bookmark, Ctrl+Shift+F5, and the `openBookmarkDialog`
+   * The bookmark dialog that Insert > Bookmark, Ctrl+Shift+F5, and the `openBookmarkDialog`
    * command open. Inputs: `closeHandler`. Omitted, the editor renders
    * `<docx-editor-bookmark-dialog>`. `false` registers no bookmark dialog, so the command and
    * the menu row are disabled.
@@ -113,7 +113,7 @@ export interface DocxEditorPopups {
    */
   textFormField?: DocxEditorPopup<{ session: TextFormFieldDialogSession }>;
   /**
-   * The progress and error popup of File › Export. Inputs: `open`, `format`, `pending`,
+   * The progress and error popup of File > Export. Inputs: `open`, `format`, `pending`,
    * `error`, and `closeHandler`. Omitted, the menu bar renders
    * `<docx-editor-export-dialog>`. `false` shows nothing, and the export still runs.
    */
@@ -125,7 +125,7 @@ export interface DocxEditorPopups {
     closeHandler: () => void;
   }>;
   /**
-   * The popup of File › Print: the print settings, the progress, and the failure. Inputs:
+   * The popup of File > Print: the print settings, the progress, and the failure. Inputs:
    * `open`, `pending`, `error`, `url`, `closeHandler`, `choosing`, `settings`,
    * `settingsChangeHandler`, and `printHandler`. Omitted, the menu bar renders
    * `<docx-editor-print-dialog>` with the settings step. A component asks for the settings

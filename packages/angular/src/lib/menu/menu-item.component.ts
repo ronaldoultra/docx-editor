@@ -184,7 +184,7 @@ export class DocxMenuItemComponent implements OnInit {
   protected readonly shortcut = computed(() => {
     const slot = this.slotId();
     if (!slot) return undefined;
-    // File › Print shows its shortcut only while the bar handles the shortcut.
+    // File > Print shows its shortcut only while the bar handles the shortcut.
     if (slot === 'file.print' && !this.handlers().printShortcut) return undefined;
     let key = this.shortcutKey() ?? ACTION_ROWS[slot]?.shortcutKey ?? DEFAULT_SHORTCUTS[slot];
     // Go To shows its chord only while the chord opens Go To.

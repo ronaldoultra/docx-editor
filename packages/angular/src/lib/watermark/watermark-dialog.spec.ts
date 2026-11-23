@@ -183,7 +183,7 @@ beforeEach(() => configureZoneless());
 afterEach(() => document.body.replaceChildren());
 
 describe('the watermark dialog', () => {
-  test('Insert › Watermark opens it, and Apply sets a text watermark in one undo step', async () => {
+  test('Insert > Watermark opens it, and Apply sets a text watermark in one undo step', async () => {
     const { fixture, editor, update } = await mount(MenuHostComponent, { show: false });
     const root: HTMLElement = fixture.nativeElement;
     const trigger = root.querySelector<HTMLButtonElement>(

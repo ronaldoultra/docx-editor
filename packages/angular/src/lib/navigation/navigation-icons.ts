@@ -22,7 +22,7 @@ export const ARROW_UP_PATH = 'M480-560 280-360l56-56 144-144 144 144 56 56-200 2
 /** `keyboard_arrow_down` */
 export const ARROW_DOWN_PATH = 'M480-360 280-560l56-56 144 144 144-144 56 56-200 200-200-200Z';
 
-/** `bookmark`, the Insert › Bookmark icon, for the Go to tab. */
+/** `bookmark`, the Insert > Bookmark icon, for the Go to tab. */
 export const BOOKMARK_PATH =
   'M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Zm80-122 200-86 200 86v-518H280v518Zm0-518h400-400Z';
 

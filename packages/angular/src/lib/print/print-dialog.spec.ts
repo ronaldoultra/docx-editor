@@ -1,4 +1,4 @@
-// Task 6.5: the claims of packages/vue/test/print-popup.test.ts. File › Print, its packaged
+// Task 6.5: the claims of packages/vue/test/print-popup.test.ts. File > Print, its packaged
 // dialog, Ctrl+P, and the `print` entry of the popup registry.
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -124,13 +124,13 @@ async function printRow(root: HTMLElement): Promise<HTMLButtonElement> {
   return root.querySelector<HTMLButtonElement>('[data-slot="file.print"]')!;
 }
 
-/** Selects File › Print and leaves any settings step open. */
+/** Selects File > Print and leaves any settings step open. */
 async function openPrint(root: HTMLElement): Promise<void> {
   (await printRow(root)).click();
   await settle(undefined, 3);
 }
 
-/** Selects File › Print and confirms the settings step when it shows. */
+/** Selects File > Print and confirms the settings step when it shows. */
 async function selectPrint(root: HTMLElement): Promise<void> {
   await openPrint(root);
   if (!root.querySelector('[data-docx-part="print-settings"]')) return;
@@ -199,8 +199,8 @@ afterEach(() => {
 });
 
 for (const packaged of [false, true]) {
-  describe(`File › Print (packaged=${packaged})`, () => {
-    test('File › Print converts, opens the print dialog, and closes', async () => {
+  describe(`File > Print (packaged=${packaged})`, () => {
+    test('File > Print converts, opens the print dialog, and closes', async () => {
       let finish!: (value: { bytes: Uint8Array }) => void;
       const { root } = await mount(
         packaged,
@@ -337,7 +337,7 @@ for (const packaged of [false, true]) {
       expect(conversions).toBe(2);
     });
 
-    test('File › Print asks which markup and comments print', async () => {
+    test('File > Print asks which markup and comments print', async () => {
       const views: unknown[] = [];
       const { root } = await mount(
         packaged,
@@ -401,8 +401,8 @@ for (const packaged of [false, true]) {
   });
 }
 
-describe('File › Print sessions', () => {
-  test('with no popup, a failed print does not lock File › Print', async () => {
+describe('File > Print sessions', () => {
+  test('with no popup, a failed print does not lock File > Print', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     let conversions = 0;
     const { root } = await mount(

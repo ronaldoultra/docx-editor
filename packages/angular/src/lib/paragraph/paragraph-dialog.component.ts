@@ -30,6 +30,7 @@ import {
   type TabAlignment,
   type TabLeaderName,
 } from '@docx-editor.dev/core/editor';
+import { injectDialogGeneration } from '../dialog/dialog-generation';
 import {
   DocxDialogApplyDirective,
   DocxDialogCancelDirective,
@@ -42,7 +43,6 @@ import {
   provideDialogParts,
   type DocxDialogState,
 } from '../dialog/dialog-parts';
-import { injectDialogGeneration } from '../dialog/dialog-generation';
 import { DocxNativeDialogComponent } from '../dialog/native-dialog.component';
 import { DocxEditorDialogBase } from '../dialog/packaged-dialog';
 import { DocxPartSlotDirective } from '../parts/part-slot';
@@ -119,7 +119,7 @@ let nextId = 0;
  * The paragraph dialog: alignment, direction, indentation, tab stops, spacing, line spacing,
  * and the pagination flags, applied as one undo step. Apply writes only the fields that the
  * user changed, and a field that the selection disagrees about stays mixed until the user sets
- * it. The editor opens it from Format › Paragraph and from the line spacing menu.
+ * it. The editor opens it from Format > Paragraph and from the line spacing menu.
  *
  * Replace or restyle a part with `docxDialogPart` templates. The part names are `header`,
  * `title`, `body`, `footer`, `error`, `cancel`, `apply`, and `field:<name>` for `alignment`,

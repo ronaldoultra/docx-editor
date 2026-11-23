@@ -1,6 +1,5 @@
-// File › Print state for one menu bar. A port of the Vue adapter's `useMenuPrint`.
+// File > Print state for one menu bar. A port of the Vue adapter's `useMenuPrint`.
 import { afterNextRender, signal, untracked, type Injector, type Signal } from '@angular/core';
-import type { TFunction } from '@docx-editor.dev/core/i18n';
 import {
   ChromeExportError,
   ChromePrintError,
@@ -13,6 +12,7 @@ import {
   type DocxEditorInstance,
   type ResolvedChromePrintSettings,
 } from '@docx-editor.dev/core/editor';
+import type { TFunction } from '@docx-editor.dev/core/i18n';
 
 /** The sources that the print state reads. @internal */
 export interface MenuPrintSources {
@@ -28,7 +28,7 @@ export interface MenuPrintSources {
 }
 
 /**
- * File › Print: converts through the PDF handler, then opens the browser print dialog. With the
+ * File > Print: converts through the PDF handler, then opens the browser print dialog. With the
  * settings step on, the popup first shows the print settings form, and the conversion starts
  * when the user confirms. Otherwise the popup shows only while the PDF is prepared and after a
  * failure.
@@ -51,7 +51,7 @@ export class MenuPrintState {
   readonly url = signal('');
   /** True while the popup shows. */
   readonly visible = signal(false);
-  /** True from File › Print until the session ends, also while the popup is hidden. */
+  /** True from File > Print until the session ends, also while the popup is hidden. */
   readonly active = signal(false);
   /** The current session, so the popup renders a new instance for each print. */
   readonly session = signal<object>({});

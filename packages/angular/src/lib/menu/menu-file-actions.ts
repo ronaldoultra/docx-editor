@@ -1,4 +1,4 @@
-// The File › Export and File › Print state of one menu bar. The bar provides it, sets its
+// The File > Export and File > Print state of one menu bar. The bar provides it, sets its
 // sources, and runs its actions. The popups inside the bar read it.
 import { DestroyRef, Injectable, Injector, inject, signal, untracked } from '@angular/core';
 import type { ChromeExportHandlers } from '@docx-editor.dev/core/editor';
@@ -33,9 +33,9 @@ export class DocxMenuFileActions {
   /** The registry of the root. */
   readonly popups = injectDocxEditorPopups();
 
-  /** File › Export. */
+  /** File > Export. */
   readonly exportState: MenuExportState;
-  /** File › Print. */
+  /** File > Print. */
   readonly printState: MenuPrintState;
 
   constructor() {

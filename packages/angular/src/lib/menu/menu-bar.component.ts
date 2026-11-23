@@ -25,8 +25,8 @@ import {
   editorInstanceScope,
   hostDocumentOf,
   hostWindowOf,
-  isDomNode,
   isChromePrintShortcut,
+  isDomNode,
   isElementNode,
   type ChromeExportFormat,
   type ChromeExportHandlers,
@@ -34,18 +34,17 @@ import {
 } from '@docx-editor.dev/core/editor';
 import { injectOwnScopeClassName } from '../color-mode';
 import { DOCX_EDITOR_SCOPED, injectDocxEditor } from '../context';
+import { injectDialogHost, type DocxEditorDialogKind } from '../dialog/dialog-host';
 import { injectEditorHostDocument, injectEditorState } from '../editor-state';
 import { injectChromeDir, type DocxEditorDirection } from '../i18n';
-import { injectDialogHost, type DocxEditorDialogKind } from '../dialog/dialog-host';
-import { DOCX_PARAGRAPH_DIALOG } from '../toolbar/toolbar-paragraph.component';
 import { injectToolbarOverflow } from '../toolbar/toolbar-overflow';
+import { DOCX_PARAGRAPH_DIALOG } from '../toolbar/toolbar-paragraph.component';
 import { injectPopupDismiss } from '../toolbar/toolbar-popup';
 import { MORE_PATHS, guardToolbarMousedown } from '../toolbar/toolbar-registry';
 import { download, downloadName } from './download';
 import { DocxMenuFileActions } from './menu-file-actions';
 import { DocxMenuFilePopupsComponent } from './menu-file-popups.component';
 import { barTriggers, isPoppedOutEditorTarget, restoreExportFocus } from './menu-keyboard';
-import { DocxMenuComponent } from './menu.component';
 import {
   DOCX_MENU_ROW_TABINDEX,
   DocxMenuBarState,
@@ -56,6 +55,7 @@ import {
   type MenuRegistration,
 } from './menu-state';
 import { DocxMenuSubmenuComponent } from './menu-submenu.component';
+import { DocxMenuComponent } from './menu.component';
 
 const REGISTRY_IDS = CHROME_MENUS.map((menu) => menu.id as string);
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -82,9 +82,9 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
  * Other content renders after the menus, and never moves into "⋯". With `[preset]="false"`,
  * the bar renders only your content.
  *
- * File › Open and Ctrl+O open a file picker, and File › Save and Ctrl+S download the document.
- * Give `openHandler` or `saveHandler` to replace them. File › Export converts through
- * `exporters` and downloads the result. File › Print, and Ctrl+P with a PDF handler, convert
+ * File > Open and Ctrl+O open a file picker, and File > Save and Ctrl+S download the document.
+ * Give `openHandler` or `saveHandler` to replace them. File > Export converts through
+ * `exporters` and downloads the result. File > Print, and Ctrl+P with a PDF handler, convert
  * through `exporters.pdf` and open the browser print dialog. The `export` and `print` popup
  * entries replace their dialogs.
  *
@@ -190,40 +190,40 @@ export class DocxEditorMenuComponent {
   readonly t = input<DocxMenuTranslate | undefined>(undefined);
   /** The name of the saved file. `.docx` is added. Defaults to the name of the opened file. */
   readonly fileName = input<string | undefined>(undefined);
-  /** Replaces File › Open and Ctrl+O. */
+  /** Replaces File > Open and Ctrl+O. */
   readonly openHandler = input<(() => void) | undefined>(undefined);
-  /** Replaces File › Save and Ctrl+S. */
+  /** Replaces File > Save and Ctrl+S. */
   readonly saveHandler = input<(() => void) | undefined>(undefined);
-  /** Opens page setup from File › Page setup. Defaults to the root's page setup dialog. */
+  /** Opens page setup from File > Page setup. Defaults to the root's page setup dialog. */
   readonly pageSetupHandler = input<((trigger: HTMLElement | null) => void) | undefined>(undefined);
   /**
-   * Opens the paragraph dialog from Format › Paragraph. Defaults to the dialog that the
+   * Opens the paragraph dialog from Format > Paragraph. Defaults to the dialog that the
    * `DOCX_PARAGRAPH_DIALOG` token gives, then to the root's paragraph dialog.
    */
   readonly paragraphDialogHandler = input<((trigger: HTMLElement | null) => void) | undefined>(
     undefined
   );
-  /** Opens the watermark dialog from Insert › Watermark. Defaults to the root's dialog. */
+  /** Opens the watermark dialog from Insert > Watermark. Defaults to the root's dialog. */
   readonly watermarkDialogHandler = input<((trigger: HTMLElement | null) => void) | undefined>(
     undefined
   );
   /**
-   * The converters of File › Export. File › Print also uses the PDF handler. A missing handler
+   * The converters of File > Export. File > Print also uses the PDF handler. A missing handler
    * shows an error.
    */
   readonly exporters = input<ChromeExportHandlers | undefined>(undefined);
   /**
-   * Whether File › Print first asks which markup prints and whether comments print. Defaults
+   * Whether File > Print first asks which markup prints and whether comments print. Defaults
    * to `true` with the packaged print dialog. A `print` popup component asks for it with
-   * `true` and renders the `choosing` state. With the `print` popup entry `false`, File › Print
+   * `true` and renders the `choosing` state. With the `print` popup entry `false`, File > Print
    * prints the current view without asking.
    */
   readonly printSettings = input<boolean | undefined>(undefined);
-  /** Replaces Help › Report issue, which opens this project's issue form. */
+  /** Replaces Help > Report issue, which opens this project's issue form. */
   readonly reportIssueHandler = input<(() => void) | undefined>(undefined);
-  /** Show Help › Report issue. With `false`, Help has no packaged row, and an empty Help leaves. */
+  /** Show Help > Report issue. With `false`, Help has no packaged row, and an empty Help leaves. */
   readonly reportIssue = input(true, { transform: booleanAttribute });
-  /** Emits the file that the user picks in File › Open, before the editor loads it. */
+  /** Emits the file that the user picks in File > Open, before the editor loads it. */
   readonly openFile = output<File>();
 
   private readonly state = inject(DocxMenuBarState);

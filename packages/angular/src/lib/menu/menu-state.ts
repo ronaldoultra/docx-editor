@@ -41,13 +41,13 @@ export interface MenuHandlers {
   readonly exportMarkdown?: () => void;
   readonly exportPdf?: () => void;
   readonly print?: () => void;
-  /** True when File › Print shows its shortcut: the bar handles it only with a PDF handler. */
+  /** True when File > Print shows its shortcut: the bar handles it only with a PDF handler. */
   readonly printShortcut?: boolean;
   readonly pageSetup?: (trigger: HTMLElement | null) => void;
   readonly paragraphDialog?: (trigger: HTMLElement | null) => void;
   readonly watermarkDialog?: (trigger: HTMLElement | null) => void;
   readonly reportIssue?: () => void;
-  /** `false` removes Help › Report issue, and the Help menu when it has no other content. */
+  /** `false` removes Help > Report issue, and the Help menu when it has no other content. */
   readonly reportIssueRow: boolean;
 }
 
@@ -143,7 +143,7 @@ export function injectMenuLabel(): Signal<(key: string) => string> {
 const ISSUE_URL = 'https://github.com/eigenpal/docx-editor/issues/new';
 
 /**
- * The prefilled issue form of Help › Report issue. The page URL has no query string and no
+ * The prefilled issue form of Help > Report issue. The page URL has no query string and no
  * fragment, because hosts keep tokens and ids there, and the issue form is public.
  */
 export function reportIssueUrl(view: Window): string {

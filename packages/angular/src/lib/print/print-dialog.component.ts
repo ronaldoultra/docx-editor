@@ -26,7 +26,7 @@ import { DocxEditorDialogBase } from '../dialog/packaged-dialog';
 let nextId = 0;
 
 /**
- * The dialog of File › Print. With the print settings step on, it first asks which markup
+ * The dialog of File > Print. With the print settings step on, it first asks which markup
  * prints and whether comments print. It then shows progress while the PDF handler converts the
  * document, and the failure when printing fails. The editor closes it before the browser print
  * dialog opens.

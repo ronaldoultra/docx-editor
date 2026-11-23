@@ -98,7 +98,7 @@ export function injectPageSetupDialog(): DocxDialogState<PageSetupDialogFields> 
 
 /**
  * The page setup dialog: page size, orientation, margins, and the scope, applied as one undo
- * step. The editor opens it from File › Page setup. Show it yourself with an `@if` block or the
+ * step. The editor opens it from File > Page setup. Show it yourself with an `@if` block or the
  * `open` input, and hide it on `closed`.
  *
  * Replace or restyle a part with `docxDialogPart` templates. The part names are `header`,

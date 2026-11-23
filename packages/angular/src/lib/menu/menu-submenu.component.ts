@@ -25,7 +25,7 @@ import { focusBy, focusEdge, panelItems } from './menu-keyboard';
 import { DOCX_MENU_ROW_TABINDEX, injectMenuLabel } from './menu-state';
 
 /**
- * A menu row that opens a nested panel at its inline end, such as Insert › Break. The row runs
+ * A menu row that opens a nested panel at its inline end, such as Insert > Break. The row runs
  * nothing, so it stays enabled, and each row inside answers for itself. The panel opens on
  * hover, on click, and on focus. The arrow key toward the panel moves the focus into it, and
  * the opposite arrow key or Escape gives the focus back to the row.
@@ -72,7 +72,7 @@ import { DOCX_MENU_ROW_TABINDEX, injectMenuLabel } from './menu-state';
         }
       </span>
       <span class="docx-menubar__item-label">{{ text() }}</span>
-      <span class="docx-menubar__item-caret" aria-hidden="true">›</span>
+      <span class="docx-menubar__item-caret" aria-hidden="true">></span>
     </button>
     @if (open()) {
       <div

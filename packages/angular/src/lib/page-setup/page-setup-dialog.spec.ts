@@ -111,7 +111,7 @@ beforeEach(() => configureZoneless());
 afterEach(() => document.body.replaceChildren());
 
 describe('the page setup dialog', () => {
-  test('File › Page setup opens it seeded, and Apply writes the margins in one step', async () => {
+  test('File > Page setup opens it seeded, and Apply writes the margins in one step', async () => {
     const { fixture, editor, update, openRow } = await mount();
     const trigger = await openRow('file', 'file.pageSetup');
     expect(dialog('pageSetup')).not.toBeNull();

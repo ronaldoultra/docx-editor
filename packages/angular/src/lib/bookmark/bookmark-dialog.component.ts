@@ -97,7 +97,7 @@ let nextId = 0;
 
 /**
  * The bookmark dialog: the list of bookmarks, sorted by name or location, and Add, Delete, and
- * Go To. The editor opens it from Insert › Bookmark and with Ctrl+Shift+F5 (Cmd+Shift+F5 on
+ * Go To. The editor opens it from Insert > Bookmark and with Ctrl+Shift+F5 (Cmd+Shift+F5 on
  * Apple platforms). Show it yourself with an `@if` block or the `open` input, and hide it on
  * `closed`. Opened inside a bookmark, it names that bookmark.
  *
