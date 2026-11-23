@@ -45,6 +45,7 @@ import {
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import type { DocxEditorColorMode } from './color-mode';
 import { DocxEditorContentComponent } from './content.component';
+import { DocxEditorPageNumberComponent } from './page-number/page-number.component';
 import { DOCX_EDITOR_SCOPED } from './context';
 import { DocxEditorContextMenuComponent } from './context-menu/context-menu.component';
 import { DocxEditorEquationComponent } from './equation/equation.component';
@@ -210,6 +211,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorNavigationComponent,
     DocxEditorHeaderFooterChromeComponent,
     DocxEditorNotesChromeComponent,
+    DocxEditorPageNumberComponent,
   ],
   providers: [DocxEditorI18n],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
@@ -298,40 +300,48 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               </div>
             </div>
           }
-          <docx-editor-viewport style="flex: 1; min-height: 0; min-width: 0; overflow-anchor: none">
-            @if (chrome() && navigation(); as pane) {
-              <docx-editor-navigation
-                [t]="pane.t"
-                [toggle]="pane.toggle ?? true"
-                [searchHighlight]="pane.searchHighlight ?? 'all'"
-                [findShortcut]="pane.findShortcut ?? true"
-                [goToShortcut]="pane.goToShortcut ?? true"
-                [paneWidth]="pane.paneWidth"
-                [defaultOpen]="pane.defaultOpen"
-                [defaultTab]="pane.defaultTab"
-                [open]="pane.open"
-                [tab]="pane.tab"
-                (openChange)="pane.onOpenChange?.($event)"
-                (tabChange)="pane.onTabChange?.($event)"
-              />
-            }
-            @if (chrome()) {
-              <docx-editor-header-footer-chrome />
-              <docx-editor-notes-chrome />
-            }
-            <docx-editor-content />
-            @if (packagedContextMenu(); as panel) {
-              <div
-                docxEditorContextMenu
-                [preset]="panel.preset ?? true"
-                [disabled]="panel.disabled ?? false"
-                [t]="panel.t"
-                [className]="panel.className"
-                [splitCellHandler]="panel.splitCellHandler"
-                (openChange)="panel.onOpenChange?.($event)"
-              ></div>
-            }
-          </docx-editor-viewport>
+          <div
+            data-testid="docx-editor-workspace"
+            style="position: relative; display: flex; flex: 1; min-height: 0; min-width: 0"
+          >
+            <docx-editor-viewport
+              style="flex: 1; min-height: 0; min-width: 0; overflow-anchor: none"
+            >
+              @if (chrome() && navigation(); as pane) {
+                <docx-editor-navigation
+                  [t]="pane.t"
+                  [toggle]="pane.toggle ?? true"
+                  [searchHighlight]="pane.searchHighlight ?? 'all'"
+                  [findShortcut]="pane.findShortcut ?? true"
+                  [goToShortcut]="pane.goToShortcut ?? true"
+                  [paneWidth]="pane.paneWidth"
+                  [defaultOpen]="pane.defaultOpen"
+                  [defaultTab]="pane.defaultTab"
+                  [open]="pane.open"
+                  [tab]="pane.tab"
+                  (openChange)="pane.onOpenChange?.($event)"
+                  (tabChange)="pane.onTabChange?.($event)"
+                />
+              }
+              @if (chrome()) {
+                <docx-editor-header-footer-chrome />
+                <docx-editor-notes-chrome />
+              }
+              <docx-editor-content />
+              @if (packagedContextMenu(); as panel) {
+                <div
+                  docxEditorContextMenu
+                  [preset]="panel.preset ?? true"
+                  [disabled]="panel.disabled ?? false"
+                  [t]="panel.t"
+                  [className]="panel.className"
+                  [splitCellHandler]="panel.splitCellHandler"
+                  (openChange)="panel.onOpenChange?.($event)"
+                ></div>
+              }
+            </docx-editor-viewport>
+            <docx-editor-page-number />
+          </div>
         </ng-container>
       }
     </div>

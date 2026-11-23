@@ -573,3 +573,4 @@ export {
   type ContentControlWidgetPartName,
 } from './lib/content-control/content-control-widget-parts';
 export { DocxEditorContentControlWidgetComponent } from './lib/content-control/content-control-widget.component';
+export { DocxEditorPageNumberComponent } from './lib/page-number/page-number.component';

@@ -1409,7 +1409,7 @@ export class DocxEditorComponent {
     readonly title: ModelSignal<string | undefined>;
     readonly translate: InputSignal<DocxEditorTranslate | undefined>;
     readonly zoom: InputSignal<number | undefined>;
-    readonly zoomMode: InputSignal<"auto" | ZoomMode | undefined>;
+    readonly zoomMode: InputSignal<ZoomMode | "auto" | undefined>;
     // (undocumented)
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorComponent, "docx-editor", never, { "author": { "alias": "author"; "isSignal": true; "required": false; }; "chrome": { "alias": "chrome"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "contextMenu": { "alias": "contextMenu"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "hyperlinkPopup": { "alias": "hyperlinkPopup"; "isSignal": true; "required": false; }; "i18n": { "alias": "i18n"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "menu": { "alias": "menu"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "navigation": { "alias": "navigation"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "title": { "alias": "title"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; "title": "titleChange"; }, never, never, true, never>;
     // (undocumented)
@@ -2217,6 +2217,27 @@ export class DocxEditorNotesContextMenuComponent {
 }
 
 // @public
+export class DocxEditorPageNumberComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly chipClass: Signal<string>;
+    readonly className: InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly label: Signal<string>;
+    // @internal
+    protected readonly shown: Signal<boolean>;
+    readonly styles: InputSignal<Readonly<Record<string, string>> | undefined>;
+    // @internal
+    protected readonly total: Signal<number>;
+    // @internal (undocumented)
+    protected readonly visible: Signal<boolean>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorPageNumberComponent, "docx-editor-page-number", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorPageNumberComponent, never>;
+}
+
+// @public
 export class DocxEditorPageSetupDialogComponent extends DocxEditorDialogBase {
     constructor();
     // @internal (undocumented)
@@ -2528,7 +2549,7 @@ export class DocxEditorRootDirective implements OnInit {
     readonly selectionChange: _angular_core.OutputEmitterRef<EditorSnapshot>;
     readonly translate: _angular_core.InputSignal<DocxEditorTranslate | undefined>;
     readonly zoom: _angular_core.InputSignal<number | undefined>;
-    readonly zoomMode: _angular_core.InputSignal<"auto" | ZoomMode | undefined>;
+    readonly zoomMode: _angular_core.InputSignal<ZoomMode | "auto" | undefined>;
     // (undocumented)
     static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorRootDirective, "[docxEditorRoot]", ["docxEditorRoot"], { "author": { "alias": "author"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; }, never, never, true, never>;
     // (undocumented)

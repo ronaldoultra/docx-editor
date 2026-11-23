@@ -215,8 +215,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorOpenFailureContext` | interface |  | todo |  |
 | `DocxEditorOpenFailureMessage` | type |  | todo |  |
 | `DocxEditorOpenFailureProps` | interface |  | todo |  |
-| `DocxEditorPageNumber` | const |  | todo |  |
-| `DocxEditorPageNumberProps` | interface |  | todo |  |
+| `DocxEditorPageNumber` | const | `DocxEditorPageNumberComponent` | ported | `<docx-editor-page-number>`. Inside `<docx-editor-viewport>`, it moves its readout into the viewport's parent element. The packaged `<docx-editor>` renders it beside the viewport in its workspace row. |
+| `DocxEditorPageNumberProps` | interface | `DocxEditorPageNumberComponent` | ported | Inputs `className` and `styles`. |
 | `DocxEditorPageSetupDialog` | const | `DocxEditorPageSetupDialogComponent` | ported | `<docx-editor-page-setup-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
 | `DocxEditorPageSetupDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorPaneSections` | const | `DocxEditorPaneSectionsComponent` | ported | Element `<docx-editor-pane-sections>` with the inputs `pane`, `sections`, and `filter`. |
@@ -400,7 +400,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `OutlineHeadingItem` | interface | `OutlineHeadingItem` | ported |  |
 | `PageIndicator` | const |  | todo |  |
 | `PageIndicatorProps` | interface |  | todo |  |
-| `PageNumberTranslationContext` | const |  | todo |  |
+| `PageNumberTranslationContext` | const |  | dropped | Dropped: a Vue bridge from the packaged `t` prop. Angular reads the root's `translate` input, with the active catalog for a key that it does not answer. |
 | `PageSetup` | re-export from core | `PageSetup` | ported |  |
 | `PageSetupDialogFields` | interface | `PageSetupDialogFields` | ported |  |
 | `PageSetupUpdate` | interface | `PageSetupUpdate` | ported |  |
@@ -707,8 +707,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/package-dependencies.test.ts` |  | todo |  |
 | `packages/vue/test/package-exports.test.ts` |  | todo |  |
 | `packages/vue/test/package-version.test.ts` |  | todo |  |
-| `packages/vue/test/page-number-opening.test.ts` |  | todo | Task 9.4a |
-| `packages/vue/test/page-number.test.ts` |  | todo | Task 9.4a |
+| `packages/vue/test/page-number-opening.test.ts` | `packages/angular/src/lib/page-number/page-number.spec.ts` | ported | Ported (task 9.4a): no count shows while a document opens; a counter shows the final page total once the last page is laid out. |
+| `packages/vue/test/page-number.test.ts` | `packages/angular/src/lib/page-number/page-number.spec.ts` | ported | Ported (task 9.4a): beside or inside the viewport, the readout stays outside the scroll container, scopes itself, and shows the page on scroll; it does not scope itself again under a scoped wrapper; the packaged editor renders it in the workspace row under one scope. The claim about a viewport that is not mounted yet is covered: inside the viewport, nothing renders until the viewport's parent is known. Added: the readout fades after 600 ms, leaves with its part, and reads the root's `translate` input. |
 | `packages/vue/test/paginated-form-save.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts` | ported | Keeps: `save()` refuses (`invalidArgs`) a form field value that its format does not accept, and saves the value again after undo. The Angular spec uses `<docx-editor>`, because `PaginatedDocxEditor` is not ported. |
 | `packages/vue/test/paragraph-dialog.test.ts` | `packages/angular/src/lib/paragraph/paragraph-dialog.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts` | ported | Keeps: the line spacing menu opens the dialog (a click test in the place of the source read); the dialog seeds every field from the selection; a mixed flag is indeterminate and survives OK; it opens focused, and Escape closes it; every mixed field can be resolved, and a mixed line spacing locks At until a rule is picked; only a changed field is written; an asChild Apply keeps the command and the packaged fields; a custom layout keeps Apply, places a packaged field (`docxDialogOutlet` for `Field`), and sets a value through `injectParagraphDialog`; a custom layout reads and sets the direction; a draft cannot apply to a replacement document; the direction field seeds and writes, opens blank when mixed, and stays mixed if untouched. |
 | `packages/vue/test/paragraph-hooks-lock-state.test.ts` | `packages/angular/src/lib/paragraph/paragraph-format.spec.ts` | todo | Ported (task 6.3): `injectParagraphFormat().isEnabled` follows the caret out of and back into a content lock, a data binding, and both, and viewing mode takes it away. The `useParagraphIndent` half ports with the rulers in task 9.4. |
