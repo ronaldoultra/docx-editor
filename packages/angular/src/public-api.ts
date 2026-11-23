@@ -255,6 +255,7 @@ export type {
   EditorSnapshot,
   ExecResult,
   FontConfiguration,
+  HeaderFooterState,
   PageSetup,
   Watermark,
   WatermarkState,
@@ -400,6 +401,8 @@ export {
 } from './lib/hyperlink/hyperlink-parts';
 export { DocxEditorHyperlinkComponent } from './lib/hyperlink/hyperlink.component';
 export { DocxEditorEquationComponent } from './lib/equation/equation.component';
+export { DocxEditorHeaderFooterChromeComponent } from './lib/header-footer/header-footer-chrome.component';
+export { injectHeaderFooterState } from './lib/header-footer/header-footer-state';
 export {
   emuToPoints,
   normalizeImageBytes,

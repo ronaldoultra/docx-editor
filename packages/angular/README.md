@@ -443,6 +443,27 @@ The pages draw a chart only when a chart renderer is installed. This package has
 
 Content of the panel replaces the packaged panes. Use `div[docxEditorChartPane]`, `div[docxEditorShapePane]`, `docx-editor-pane-sections`, or single parts, such as `<docx-chart-type>` and `<docx-shape-fill>`. `injectSelectedChart` and `injectSelectedShape` give the selected object and its commands.
 
+## Edit headers and footers
+
+A double-click on a header or footer opens it for editing. `<docx-editor-header-footer-chrome>` is the bar on the open region. It shows the region name, such as **First page header**, and **Same as previous** when the section inherits the part from the section before it. Its **Options** menu does these tasks:
+
+- Insert the page number, the page count, the section page count, or "Page X of Y".
+- Set a different first page, and different odd and even pages.
+- Link the part to the previous section, or unlink it.
+- Set the header and footer distances from the page edge, in inches.
+- Remove the header or footer, and close the region.
+
+The bar shows only while a header or footer is open, and it follows the painted region. The packaged `<docx-editor>` shows it with its chrome. In a composed editor, put it inside `<docx-editor-viewport>`, as the following template shows:
+
+```html
+<docx-editor-viewport>
+  <docx-editor-header-footer-chrome />
+  <docx-editor-content />
+</docx-editor-viewport>
+```
+
+To build a bar of your own, call `injectHeaderFooterState()` in an injection context. It gives the open region, its variant, and the section options. `editing` is `null` while the caret is in the body.
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:
@@ -470,7 +491,7 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, and `<docx-editor-equation>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, and `<docx-editor-header-footer-chrome>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
 The `menu`, `contextMenu`, and `navigation` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane. The following template saves with a host handler and logs each context menu opening:
 

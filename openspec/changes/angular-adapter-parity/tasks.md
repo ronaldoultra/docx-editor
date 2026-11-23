@@ -74,7 +74,7 @@
 
 ## 9. Header, footer, notes, content controls, and page furniture
 
-- [ ] 9.1 Add header and footer chrome; port the claims of `header-footer-chrome.test.ts`
+- [x] 9.1 Add header and footer chrome; port the claims of `header-footer-chrome.test.ts`
 - [ ] 9.2 Add notes chrome, note preview, note properties dialog, and the notes context menu; port the claims of `notes-context-menu.test.ts`
 - [ ] 9.3 Add the content control compound and widget; port the claims of `content-control-widget-parts.test.ts`
 - [ ] 9.4 Add the rulers and page number; port the claims of `page-number.test.ts` and `page-number-opening.test.ts`

@@ -62,6 +62,7 @@ import { FontConfigurationFragment } from '@docx-editor.dev/core/editor';
 import { FontOrigin } from '@docx-editor.dev/core/editor';
 import { FontResolver } from '@docx-editor.dev/core/editor';
 import { FontShapingOptions } from '@docx-editor.dev/core/editor';
+import { HeaderFooterState } from '@docx-editor.dev/core/contracts/editor';
 import { HIGHLIGHT_REFRESH_MS } from '@docx-editor.dev/core/editor';
 import { HighlightHit } from '@docx-editor.dev/core/editor';
 import { HighlightHit as HighlightHit_2 } from '@docx-editor.dev/core/contracts/editor';
@@ -670,7 +671,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.protectDocument" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.authors" | "review.editingMode" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "contentControl.remove" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderColor" | "table.borderStyle" | "table.borderWidth" | "table.cellFill" | "table.mergeCells" | "table.splitCell" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "toc.remove" | "toc.refresh" | "toc.refreshPageNumbers" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -1313,6 +1314,72 @@ export class DocxEditorExportDialogComponent extends DocxEditorDialogBase {
 
 // @public
 export type DocxEditorFonts = NonNullable<DocxEditorConfig['fonts']>;
+
+// @public
+export class DocxEditorHeaderFooterChromeComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly anchor: Signal<Readonly<Record<string, string>>>;
+    // @internal
+    protected applyDistance(field: 'headerDistanceTwips' | 'footerDistanceTwips', raw: string): void;
+    // @internal (undocumented)
+    protected readonly barClass: Signal<string>;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly footerInches: _angular_core.WritableSignal<string>;
+    // @internal
+    protected guard(event: Event): void;
+    // @internal (undocumented)
+    protected readonly headerInches: _angular_core.WritableSignal<string>;
+    // @internal (undocumented)
+    protected label(key: string): string;
+    // @internal (undocumented)
+    protected readonly menu: Signal<{
+        readonly evenOdd: {
+            readonly command: EditorCommand;
+            readonly enabled: boolean;
+            readonly reason: string | null;
+        };
+        readonly fields: readonly {
+            readonly command: EditorCommand;
+            readonly enabled: boolean;
+            readonly field: string;
+            readonly label: string;
+            readonly reason: string | null;
+        }[];
+        readonly link: {
+            readonly command: EditorCommand;
+            readonly enabled: boolean;
+            readonly reason: string | null;
+        };
+        readonly remove: {
+            readonly command: EditorCommand;
+            readonly enabled: boolean;
+            readonly reason: string | null;
+        };
+        readonly titlePage: {
+            readonly command: EditorCommand;
+            readonly enabled: boolean;
+            readonly reason: string | null;
+        };
+    } | null>;
+    // @internal (undocumented)
+    protected readonly open: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly regionKey: Signal<string>;
+    // @internal
+    protected run(command: EditorCommand, close?: boolean): void;
+    // @internal
+    protected readonly state: Signal<HeaderFooterState | null>;
+    // @internal (undocumented)
+    protected toggle(): void;
+    // @internal (undocumented)
+    protected valueOf(event: Event): string;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorHeaderFooterChromeComponent, "docx-editor-header-footer-chrome", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorHeaderFooterChromeComponent, never>;
+}
 
 // @public
 export class DocxEditorHyperlinkComponent {
@@ -2967,7 +3034,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly current: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
+        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
         state: EditorCommandState;
         text: string;
     }>;
@@ -2980,7 +3047,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly options: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
+        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
         state: EditorCommandState;
         text: string;
     }[]>;
@@ -3731,6 +3798,8 @@ export interface GoToRowView {
     readonly row: BookmarkSummary;
 }
 
+export { HeaderFooterState }
+
 export { HIGHLIGHT_REFRESH_MS }
 
 export { HighlightHit }
@@ -3899,6 +3968,9 @@ export function injectFonts(...origins: readonly FontOriginInput[]): MarkedFontR
 
 // @public
 export function injectGoToBookmark(options?: () => GoToBookmarkOptions): GoToBookmarkState;
+
+// @public
+export function injectHeaderFooterState(): Signal<HeaderFooterState | null>;
 
 // @public
 export function injectHighlightAt<R extends HighlightRange_2 = HighlightRange_2>(name?: string | (() => string | undefined)): Signal<HighlightHit_2<R> | null>;

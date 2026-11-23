@@ -175,8 +175,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorExportDialogProps` | interface | `DocxEditorExportDialogComponent` | ported | Inputs `open`, `format`, `pending`, `error`, `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output. `onClose` is `closeHandler`, and `style` is `styles`. |
 | `DocxEditorFontNotice` | const |  | todo |  |
 | `DocxEditorFontNoticeProps` | interface |  | todo |  |
-| `DocxEditorHeaderFooterChrome` | const |  | todo |  |
-| `DocxEditorHeaderFooterChromeProps` | interface |  | todo |  |
+| `DocxEditorHeaderFooterChrome` | const | `DocxEditorHeaderFooterChromeComponent` | ported | `<docx-editor-header-footer-chrome>`. Put it in the viewport. The packaged `<docx-editor>` shows it with its chrome. |
+| `DocxEditorHeaderFooterChromeProps` | interface | `DocxEditorHeaderFooterChromeComponent` | ported | Input `className`. |
 | `DocxEditorHorizontalRuler` | const |  | todo |  |
 | `DocxEditorHyperLink` | const | `DocxEditorHyperlinkComponent` | ported | `<docx-editor-hyperlink>`. Put it inside the viewport, or name it as the `hyperlink` entry of the popup registry. The parts are `docxHyperlinkPart` templates. The packaged `<docx-editor>` shows it unless `hyperlinkPopup` is `false` or a registry sets `hyperlink`. |
 | `DocxEditorHyperLinkNamespace` | interface | `DocxHyperlinkPartDirective`, `DocxHyperlinkUrlDirective`, `DocxHyperlinkCopyDirective`, `DocxHyperlinkEditDirective`, `DocxHyperlinkUnlinkDirective`, `DocxHyperlinkApplyDirective`, `DocxHyperlinkCancelDirective` | ported | Vue `Url`, `Copy`, `Edit`, `Unlink`, `Fields`, `Error`, `Apply`, and `Cancel` are part names of a `docxHyperlinkPart` template. The wiring directives wire a host's `asChild` element. `Fields` and `Error` have no wiring directive. |
@@ -304,7 +304,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `FontUrlSource` | re-export from core |  | todo |  |
 | `generateRulerTicks` | re-export from core |  | todo |  |
 | `GoToBookmarkProblem` | type | `GoToBookmarkProblem` | ported |  |
-| `HeaderFooterState` | type |  | todo |  |
+| `HeaderFooterState` | type | `HeaderFooterState` | ported | The core contract type, exported again. |
 | `HIGHLIGHT_REFRESH_MS` | re-export from core | `HIGHLIGHT_REFRESH_MS` | ported |  |
 | `HighlightHit` | re-export from core | `HighlightHit` | ported |  |
 | `HighlightKind` | re-export from core | `HighlightKind` | ported |  |
@@ -576,7 +576,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useGoToBookmark` | function | `injectGoToBookmark` | ported | Returns signals. The options are a function that can read signals. |
 | `UseGoToBookmarkOptions` | interface | `GoToBookmarkOptions` | ported |  |
 | `UseGoToBookmarkReturn` | interface | `GoToBookmarkState` | ported |  |
-| `useHeaderFooterState` | function |  | todo |  |
+| `useHeaderFooterState` | function | `injectHeaderFooterState` | ported |  |
 | `useHighlightAt` | function | `injectHighlightAt` | ported | Returns a signal. The set name can be a function that reads signals. |
 | `useHighlights` | function | `injectHighlights` | ported | Returns a signal. A signal source acts as a Vue ref: a signal that holds an array applies again only after a refresh, and a signal that holds an editor function runs again after document changes. The name and options can be functions that read signals. |
 | `UseHighlightsReturn` | interface | `HighlightsState` | ported |  |
@@ -679,7 +679,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/font-shaping-lifecycle.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: an equal new `fontShaping` keeps edits, selection, and undo; a changed `maxFontBytes` creates a new engine, and later equal values keep that one. |
 | `packages/vue/test/fonts-prop.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: a new `fonts` value on the root and on `<docx-editor>` reaches the same engine and session through `setFonts`. |
 | `packages/vue/test/form-field-i18n.test.ts` | `packages/angular/src/lib/i18n.spec.ts`, `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | ported | Ported: engine form labels follow the catalog and an explicit `translate` without a new engine, on the root and on `<docx-editor>`. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: on the root and on `<docx-editor>`, with the catalog and with an explicit `translate`, the open field options dialog follows the labels and keeps its element, its input, and its focus. |
-| `packages/vue/test/header-footer-chrome.test.ts` |  | todo | Task 9.1 |
+| `packages/vue/test/header-footer-chrome.test.ts` | `packages/angular/src/lib/header-footer/header-footer-chrome.spec.ts` | ported | Keeps: the bar is hidden until a header or footer opens; it shows the region at a placed, visible position; Options opens the menu with enabled page field rows; a press on the menu keeps it, and a canceled press on the pages closes it. Adds: Close leaves the region; a page field runs its command; the packaged editor shows the bar only with its chrome. |
 | `packages/vue/test/highlights-background-layout.test.ts` | `packages/angular/src/lib/highlights/highlights-background-layout.spec.ts` | ported | Keeps the claim: `injectHighlights` counts its ranges again as background layout adds pages. |
 | `packages/vue/test/host-window-chrome.test.ts` | `packages/angular/src/lib/host-window.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: the window panel renders in the pop-out while open and comes back on close; turning `open` off moves the panel back before the window closes; a picker in the pop-out closes on a press in its own window, not in the opener. |
 | `packages/vue/test/hydration-renderer-slots.test.ts` |  | todo | Task 10.5 |

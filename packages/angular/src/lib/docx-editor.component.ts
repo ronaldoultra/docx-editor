@@ -54,6 +54,7 @@ import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
 import type { NavigationTab } from './navigation/navigation-pane';
 import { DocxEditorNavigationComponent } from './navigation/navigation.component';
+import { DocxEditorHeaderFooterChromeComponent } from './header-footer/header-footer-chrome.component';
 import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
 import {
   DocxEditorRootDirective,
@@ -205,6 +206,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorContentComponent,
     DocxEditorContextMenuComponent,
     DocxEditorNavigationComponent,
+    DocxEditorHeaderFooterChromeComponent,
   ],
   providers: [DocxEditorI18n],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
@@ -310,6 +312,9 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                 (tabChange)="pane.onTabChange?.($event)"
               />
             }
+            @if (chrome()) {
+              <docx-editor-header-footer-chrome />
+            }
             <docx-editor-content />
             @if (packagedContextMenu(); as panel) {
               <div
@@ -337,8 +342,9 @@ export class DocxEditorComponent {
   readonly document = input<DocxEditorDocument | null | undefined>(undefined);
 
   /**
-   * Show the editor chrome: the formatting toolbar above the pages. `false` shows only the
-   * pages. Compose `fieldset[docxEditorToolbar]` yourself for another arrangement.
+   * Show the editor chrome: the formatting toolbar above the pages and the bar on an open header or
+   * footer. `false` shows only the pages. Compose `fieldset[docxEditorToolbar]` yourself for another
+   * arrangement.
    */
   readonly chrome = input(true, { transform: booleanAttribute });
 
