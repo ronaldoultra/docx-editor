@@ -307,7 +307,7 @@ export function buildContentControlCalendar(
     next.className = 'docx-content-control-calendar-nav';
     next.dataset.docxPart = 'nextMonth';
     next.dataset.docxCalendarNav = 'next';
-    next.textContent = '>';
+    next.textContent = '›';
     next.setAttribute('aria-label', t('contentControl.calendar.nextMonth'));
     stopPress(previous);
     stopPress(next);

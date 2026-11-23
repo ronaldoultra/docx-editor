@@ -72,7 +72,7 @@ import { DOCX_MENU_ROW_TABINDEX, injectMenuLabel } from './menu-state';
         }
       </span>
       <span class="docx-menubar__item-label">{{ text() }}</span>
-      <span class="docx-menubar__item-caret" aria-hidden="true">></span>
+      <span class="docx-menubar__item-caret" aria-hidden="true">›</span>
     </button>
     @if (open()) {
       <div
