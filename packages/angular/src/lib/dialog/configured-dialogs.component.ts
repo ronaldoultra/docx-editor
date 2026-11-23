@@ -1,11 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  NgZone,
   computed,
   effect,
+  inject,
+  signal,
   untracked,
   type Signal,
 } from '@angular/core';
+import {
+  editorHostDocument,
+  isHTMLElementNode,
+  type TextFormFieldDialogSession,
+} from '@docx-editor.dev/core/editor';
+import { DocxEditorBookmarkDialogComponent } from '../bookmark/bookmark-dialog.component';
 import { injectDocxEditor } from '../context';
 import { injectEditorState } from '../editor-state';
 import { DocxEditorPageSetupDialogComponent } from '../page-setup/page-setup-dialog.component';
@@ -16,6 +25,8 @@ import {
   type DocxEditorPopups,
 } from '../popups/popup-config';
 import { DocxPopupOutletComponent } from '../popups/popup-outlet.component';
+import { DocxEditorSplitCellDialogComponent } from '../split-cell/split-cell-dialog.component';
+import { DocxEditorTextFormFieldDialogComponent } from '../text-form-field/text-form-field-dialog.component';
 import { DocxEditorWatermarkDialogComponent } from '../watermark/watermark-dialog.component';
 import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
 
@@ -23,6 +34,10 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
  * Render the dialog that the root's dialog host has open: the popup registry entry, or the
  * packaged dialog when the registry has no entry. The dialog closes when the engine mounts
  * another document, and when its entry turns to `false`.
+ *
+ * It also registers the bookmark dialog and the field options dialog with the engine. The
+ * engine then opens the bookmark dialog for Insert › Bookmark, Ctrl+Shift+F5, and the
+ * `openBookmarkDialog` command, and sends its field options sessions here.
  *
  * @internal
  */
@@ -33,6 +48,9 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
     DocxEditorPageSetupDialogComponent,
     DocxEditorParagraphDialogComponent,
     DocxEditorWatermarkDialogComponent,
+    DocxEditorBookmarkDialogComponent,
+    DocxEditorSplitCellDialogComponent,
+    DocxEditorTextFormFieldDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
@@ -59,12 +77,38 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
           <docx-editor-watermark-dialog (closed)="close()" />
         }
       }
+      @case ('bookmark') {
+        @if (entry(); as popup) {
+          <docx-popup-outlet [entry]="popup" [inputs]="inputs" />
+        } @else {
+          <docx-editor-bookmark-dialog (closed)="close()" />
+        }
+      }
+      @case ('splitCell') {
+        @if (entry(); as popup) {
+          <docx-popup-outlet [entry]="popup" [inputs]="inputs" />
+        } @else {
+          <docx-editor-split-cell-dialog (closed)="close()" />
+        }
+      }
+    }
+    @if (fieldSession(); as session) {
+      @if (popups().textFormField; as popup) {
+        <docx-popup-outlet [entry]="popup" [inputs]="{ session }" [session]="session" />
+      } @else {
+        <docx-editor-text-form-field-dialog [session]="session" />
+      }
     }
   `,
 })
 export class DocxConfiguredDialogsComponent {
   private readonly host = injectDialogHost();
-  private readonly popups: Signal<DocxEditorPopups> = injectDocxEditorPopups();
+  private readonly zone = inject(NgZone);
+
+  /** @internal */
+  protected readonly popups: Signal<DocxEditorPopups> = injectDocxEditorPopups();
+  /** The open field options session. @internal */
+  protected readonly fieldSession = signal<TextFormFieldDialogSession | null>(null);
 
   /** @internal */
   protected readonly active: Signal<DocxEditorDialogKind | null> = computed(
@@ -95,6 +139,78 @@ export class DocxConfiguredDialogsComponent {
     effect(() => {
       const kind = this.active();
       if (kind && this.popups()[kind] === false) untracked(() => this.close());
+    });
+    effect(() => {
+      const session = this.fieldSession();
+      if (session && this.popups().textFormField === false) untracked(() => session.cancel());
+    });
+    this.registerBookmarkDialog();
+    this.registerFieldOptions();
+  }
+
+  /**
+   * Answer the engine's `openBookmarkDialog` request. A `false` entry registers nothing, so the
+   * command reports itself disabled instead of doing nothing.
+   */
+  private registerBookmarkDialog(): void {
+    const editor = injectDocxEditor();
+    const off = computed(() => this.popups().bookmark === false);
+    effect((onCleanup) => {
+      const instance = editor();
+      const host = this.host;
+      if (!instance || !host || off()) return;
+      const dispose = untracked(() =>
+        instance.setBookmarkChrome({
+          onRequest: () => {
+            // A menu row closes as the dialog opens. The trigger of its menu outlives it.
+            const focused = editorHostDocument(instance).activeElement;
+            const trigger = isHTMLElementNode(focused)
+              ? focused.closest('[data-menu]')?.querySelector<HTMLElement>('.docx-menubar__trigger')
+              : null;
+            this.zone.run(() => host.open('bookmark', trigger ?? null));
+          },
+        })
+      );
+      onCleanup(dispose);
+    });
+  }
+
+  /** Render the engine's field options sessions: the registry entry, or the packaged dialog. */
+  private registerFieldOptions(): void {
+    const editor = injectDocxEditor();
+    effect((onCleanup) => {
+      const instance = editor();
+      if (!instance) return;
+      const dispose = untracked(() =>
+        instance.setTextFormFieldChrome(
+          {
+            onRequest: (session) =>
+              this.zone.run(() => {
+                this.close();
+                if (untracked(this.popups).textFormField === false) {
+                  session.cancel();
+                  return;
+                }
+                this.fieldSession.set(session);
+                session.signal.addEventListener(
+                  'abort',
+                  () => {
+                    if (untracked(this.fieldSession) === session) {
+                      this.zone.run(() => this.fieldSession.set(null));
+                    }
+                  },
+                  { once: true }
+                );
+              }),
+          },
+          { fallback: true }
+        )
+      );
+      onCleanup(() => {
+        dispose();
+        untracked(this.fieldSession)?.cancel();
+        this.fieldSession.set(null);
+      });
     });
   }
 

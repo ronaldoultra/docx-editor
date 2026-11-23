@@ -224,6 +224,7 @@ export class DocxEditorRootDirective implements OnInit {
 
   constructor() {
     inject(DocxEditorPopupRegistry, { self: true }).use(() => this.popups());
+    this.context.useTranslate(() => this.translateResolver());
     this.context.useDark(() => resolveIsDark(this.colorMode() ?? 'light', this.systemDark()));
     effect((onCleanup) => {
       if (this.colorMode() !== 'system' || !this.isBrowser) return;

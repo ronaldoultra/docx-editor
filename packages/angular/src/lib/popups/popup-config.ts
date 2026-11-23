@@ -11,6 +11,7 @@ import {
 import type {
   ContentControlWidgetSession,
   InvalidTextFormFieldSession,
+  TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
 
 /**
@@ -90,6 +91,24 @@ export interface DocxEditorPopups {
    * editor renders `<docx-editor-watermark-dialog>`. `false` opens nothing.
    */
   watermark?: DocxEditorPopup<{ closeHandler: () => void }>;
+  /**
+   * The bookmark dialog that Insert › Bookmark, Ctrl+Shift+F5, and the `openBookmarkDialog`
+   * command open. Inputs: `closeHandler`. Omitted, the editor renders
+   * `<docx-editor-bookmark-dialog>`. `false` registers no bookmark dialog, so the command and
+   * the menu row are disabled.
+   */
+  bookmark?: DocxEditorPopup<{ closeHandler: () => void }>;
+  /**
+   * The split cells dialog that the table context menu and the toolbar open. Inputs:
+   * `closeHandler`. Omitted, the editor renders `<docx-editor-split-cell-dialog>`. `false`
+   * opens nothing.
+   */
+  splitCell?: DocxEditorPopup<{ closeHandler: () => void }>;
+  /**
+   * The field options dialog of a legacy text form field. Inputs: `session`. Omitted, the
+   * editor renders `<docx-editor-text-form-field-dialog>`. `false` cancels each session.
+   */
+  textFormField?: DocxEditorPopup<{ session: TextFormFieldDialogSession }>;
 }
 
 /**

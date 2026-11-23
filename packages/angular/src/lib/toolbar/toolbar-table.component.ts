@@ -26,6 +26,7 @@ import {
   type ChromeSlotId,
   type TableChromeSlotId,
 } from '@docx-editor.dev/core/editor';
+import { injectDialogHost } from '../dialog/dialog-host';
 import { injectEditorCommand, type EditorCommandState } from '../editor-command';
 import { DocxChromeIconComponent } from './chrome-icon.component';
 import { DocxTableChromeState } from './table-chrome-state';
@@ -37,8 +38,9 @@ import { chromeControlForSlot, guardToolbarMousedown } from './toolbar-registry'
 
 /**
  * Opens the editor dialogs that a toolbar control needs, such as the Split cells dialog. The
- * trigger receives the focus back when the dialog closes. Without a provider, the controls that
- * open a dialog do not render.
+ * trigger receives the focus back when the dialog closes. Inside an editor root, the root's
+ * dialogs are the default. Provide it to open your own dialog. Outside a root and without a
+ * provider, the controls that open a dialog do not render.
  *
  * @public
  */
@@ -538,9 +540,17 @@ export class DocxToolbarTableCellFillComponent extends TableColorBase {
   }
 }
 
+/** The dialogs of the enclosing root, or `null` outside a root. */
+function rootDialogs(): {
+  readonly open: (dialog: 'splitCell', trigger: HTMLElement | null) => void;
+} | null {
+  const host = injectDialogHost();
+  return host ? { open: (dialog, trigger) => host.open(dialog, trigger) } : null;
+}
+
 /**
- * The Split cells button (`table.splitCell`). It opens the Split cells dialog through
- * {@link DOCX_TOOLBAR_DIALOGS}, and it does not render without a provider.
+ * The Split cells button (`table.splitCell`). It opens the root's Split cells dialog, or the
+ * dialog of {@link DOCX_TOOLBAR_DIALOGS}. It does not render outside a root without a provider.
  *
  * @public
  */
@@ -572,7 +582,7 @@ export class DocxToolbarTableSplitCellComponent {
   private readonly label = injectToolbarLabel();
 
   /** @internal */
-  protected readonly dialogs = inject(DOCX_TOOLBAR_DIALOGS, { optional: true });
+  protected readonly dialogs = inject(DOCX_TOOLBAR_DIALOGS, { optional: true }) ?? rootDialogs();
   /** @internal */
   protected readonly command: EditorCommandState = injectEditorCommand('table.splitCell');
   /** @internal */

@@ -120,7 +120,7 @@ export interface DocxEditorContextMenuOptions {
   readonly t?: DocxMenuTranslate;
   /** More classes for the panel. */
   readonly className?: string;
-  /** Opens the split cells dialog. Without it, the menu has no Split cells row. */
+  /** Opens your own split cells dialog. Defaults to the editor's split cells dialog. */
   readonly splitCellHandler?: () => void;
   /** Receives `true` when the menu opens and `false` when it closes. */
   readonly onOpenChange?: (open: boolean) => void;

@@ -5,6 +5,9 @@
 ```ts
 
 import * as _angular_core from '@angular/core';
+import { BookmarkDialogNameState } from '@docx-editor.dev/core/editor';
+import { BookmarkSortOrder } from '@docx-editor.dev/core/editor';
+import { BookmarkSummary } from '@docx-editor.dev/core/contracts/editor';
 import { ChromeGroupId } from '@docx-editor.dev/core/editor';
 import { ChromeMenuEntry } from '@docx-editor.dev/core/editor';
 import { ChromeSlotId } from '@docx-editor.dev/core/editor';
@@ -62,6 +65,7 @@ import { ParagraphTabStop } from '@docx-editor.dev/core/editor';
 import { Provider } from '@angular/core';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
 import { Signal } from '@angular/core';
+import { SplitCellLimits } from '@docx-editor.dev/core/editor';
 import { SurfaceHyperlink } from '@docx-editor.dev/core/editor';
 import { TAB_ALIGNMENT_LABELS } from '@docx-editor.dev/core/editor';
 import { TabAlignment } from '@docx-editor.dev/core/editor';
@@ -69,6 +73,7 @@ import { TabLeaderName } from '@docx-editor.dev/core/editor';
 import { TableChromeDraft } from '@docx-editor.dev/core/editor';
 import { TableChromeSlotId } from '@docx-editor.dev/core/editor';
 import { TemplateRef } from '@angular/core';
+import { TextFormFieldDialogSession } from '@docx-editor.dev/core/editor';
 import { TFunction } from '@docx-editor.dev/core/i18n';
 import { ToolbarValueMap } from '@docx-editor.dev/core/editor';
 import { Translations } from '@docx-editor.dev/core/i18n';
@@ -99,6 +104,34 @@ export interface BarItem {
     readonly extras: TemplateRef<unknown> | null;
     // (undocumented)
     readonly id: string;
+}
+
+// @public
+export interface BookmarkDialogFields {
+    name: string;
+    showHidden: boolean;
+    sortBy: BookmarkSortOrder;
+}
+
+// @public
+export interface BookmarkDialogState extends DocxDialogState<BookmarkDialogFields> {
+    readonly canDelete: Signal<boolean>;
+    readonly canGoTo: Signal<boolean>;
+    readonly duplicates: Signal<number>;
+    goTo(): void;
+    keepFirst(): void;
+    remove(): void;
+    readonly rows: Signal<readonly BookmarkSummary[]>;
+}
+
+// @public
+export interface BookmarksState {
+    readonly bookmarks: Signal<readonly BookmarkSummary[]>;
+    goTo(name: string): ExecResult;
+    insert(name: string): ExecResult;
+    readonly isWritable: Signal<boolean>;
+    keepFirst(name: string): ExecResult;
+    remove(name: string): ExecResult;
 }
 
 export { ChromeSlotId }
@@ -332,7 +365,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"alignment.center" | "alignment.justify" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.selectTable" | "table.mergeCells" | "table.splitCell" | "table.borderColor" | "table.borderWidth" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.selectTable" | "table.mergeCells" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -433,6 +466,60 @@ export interface DocxDialogState<T extends object> {
 }
 
 // @public
+export class DocxEditorBookmarkDialogComponent extends DocxEditorDialogBase {
+    constructor();
+    // @internal (undocumented)
+    protected readonly bookmarks: BookmarksState;
+    // @internal (undocumented)
+    protected checked(event: Event): boolean;
+    // @internal (undocumented)
+    protected readonly duplicates: Signal<number>;
+    // @internal (undocumented)
+    protected goTo(): void;
+    // @internal (undocumented)
+    protected readonly ids: {
+        readonly message: string;
+        readonly name: string;
+        readonly sort: string;
+    };
+    // @internal (undocumented)
+    protected inputValue(event: Event): string;
+    // @internal (undocumented)
+    protected keepFirst(): void;
+    // @internal (undocumented)
+    protected readonly message: Signal<string | null>;
+    // @internal (undocumented)
+    protected readonly nameState: Signal<BookmarkDialogNameState>;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected readonly orders: readonly {
+        labelKey: string;
+        value: BookmarkSortOrder;
+    }[];
+    // @internal (undocumented)
+    protected readonly problem: Signal<BookmarkDialogNameState['problem']>;
+    // @internal (undocumented)
+    protected readonly refused: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected remove(): void;
+    // @internal (undocumented)
+    protected readonly rows: Signal<readonly BookmarkSummary[]>;
+    // @internal (undocumented)
+    protected readonly selected: Signal<string>;
+    // @internal (undocumented)
+    protected readonly state: BookmarkDialogState;
+    // @internal (undocumented)
+    protected readonly values: _angular_core.WritableSignal<BookmarkDialogFields>;
+    // @internal
+    protected readonly visited: _angular_core.WritableSignal<boolean>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorBookmarkDialogComponent, "docx-editor-bookmark-dialog", never, {}, {}, ["parts"], ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorBookmarkDialogComponent, never>;
+}
+
+// @public
 export type DocxEditorColorMode = 'light' | 'dark' | 'system';
 
 // @public
@@ -513,11 +600,15 @@ export class DocxEditorContext {
     readonly editor: Signal<DocxEditorInstance | null>;
     // @internal
     get engineListenerCount(): number;
+    // @internal
+    readonly engineTranslate: Signal<DocxEditorTranslate | null>;
     readonly revision: Signal<number>;
     // @internal (undocumented)
     setContentElement(element: HTMLElement | null): void;
     // @internal
     useDark(source: () => boolean): void;
+    // @internal
+    useTranslate(source: () => DocxEditorTranslate | null): void;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorContext, never>;
     // (undocumented)
@@ -594,7 +685,7 @@ export abstract class DocxEditorDialogBase {
 }
 
 // @public
-export type DocxEditorDialogKind = 'pageSetup' | 'paragraph' | 'watermark';
+export type DocxEditorDialogKind = 'pageSetup' | 'paragraph' | 'watermark' | 'bookmark' | 'splitCell';
 
 // @public
 export type DocxEditorDirection = 'ltr' | 'rtl';
@@ -674,6 +765,27 @@ export interface DocxEditorI18nOptions {
 }
 
 export { DocxEditorInstance }
+
+// @public
+export class DocxEditorInvalidTextFormFieldDialogComponent {
+    constructor();
+    // @internal (undocumented)
+    protected acknowledge(): void;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly closed: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly label: Signal<DocxEditorTranslate>;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    readonly preset: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly session: _angular_core.InputSignal<InvalidTextFormFieldSession>;
+    readonly styles: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorInvalidTextFormFieldDialogComponent, "docx-editor-invalid-text-form-field-dialog", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "preset": { "alias": "preset"; "isSignal": true; "required": false; }; "session": { "alias": "session"; "isSignal": true; "required": true; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorInvalidTextFormFieldDialogComponent, never>;
+}
 
 // @public
 export class DocxEditorMenuComponent {
@@ -866,6 +978,9 @@ export interface DocxEditorPopupEntry {
 
 // @public
 export interface DocxEditorPopups {
+    bookmark?: DocxEditorPopup<{
+        closeHandler: () => void;
+    }>;
     contentControl?: DocxEditorPopup;
     contentControlCheckbox?: DocxEditorPopup<{
         session: ContentControlWidgetSession;
@@ -887,6 +1002,12 @@ export interface DocxEditorPopups {
     }>;
     paragraph?: DocxEditorPopup<{
         closeHandler: () => void;
+    }>;
+    splitCell?: DocxEditorPopup<{
+        closeHandler: () => void;
+    }>;
+    textFormField?: DocxEditorPopup<{
+        session: TextFormFieldDialogSession;
     }>;
     watermark?: DocxEditorPopup<{
         closeHandler: () => void;
@@ -929,6 +1050,77 @@ export class DocxEditorRootDirective implements OnInit {
 
 // @public
 export type DocxEditorRootMode = 'edit' | 'view' | 'suggesting';
+
+// @public
+export class DocxEditorSplitCellDialogComponent extends DocxEditorDialogBase {
+    constructor();
+    // @internal (undocumented)
+    protected readonly fields: readonly {
+        readonly labelKey: string;
+        readonly name: keyof SplitCellDialogFields;
+    }[];
+    // @internal (undocumented)
+    protected readonly ids: Readonly<Record<'columns' | 'rows' | 'message', string>>;
+    // @internal (undocumented)
+    protected inputValue(event: Event): string;
+    // @internal (undocumented)
+    protected readonly invalidField: Signal<keyof SplitCellDialogFields | null>;
+    // @internal (undocumented)
+    protected max(field: keyof SplitCellDialogFields): number;
+    // @internal (undocumented)
+    protected readonly message: Signal<string | null>;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected readonly state: SplitCellDialogState;
+    // @internal (undocumented)
+    protected readonly values: _angular_core.WritableSignal<SplitCellDialogFields>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorSplitCellDialogComponent, "docx-editor-split-cell-dialog", never, {}, {}, ["parts"], ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorSplitCellDialogComponent, never>;
+}
+
+// @public
+export class DocxEditorTextFormFieldDialogComponent {
+    constructor();
+    // @internal (undocumented)
+    protected cancel(): void;
+    // @internal (undocumented)
+    protected checked(event: Event): boolean;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly closed: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly fieldNames: readonly (keyof TextFormFieldDialogFields)[];
+    // @internal (undocumented)
+    protected formatLabel(format: string): string;
+    // @internal (undocumented)
+    protected readonly formats: Signal<readonly string[]>;
+    // @internal (undocumented)
+    protected inputValue(event: Event): string;
+    // @internal (undocumented)
+    protected readonly knownType: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly label: Signal<DocxEditorTranslate>;
+    // @internal (undocumented)
+    protected numberValue(event: Event): number;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    readonly preset: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly session: _angular_core.InputSignal<TextFormFieldDialogSession | null>;
+    // @internal (undocumented)
+    protected readonly state: DocxDialogState<TextFormFieldDialogFields>;
+    readonly styles: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    // @internal (undocumented)
+    protected readonly types: readonly string[];
+    // @internal (undocumented)
+    protected readonly values: _angular_core.WritableSignal<TextFormFieldDialogFields>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorTextFormFieldDialogComponent, "docx-editor-text-form-field-dialog", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "preset": { "alias": "preset"; "isSignal": true; "required": false; }; "session": { "alias": "session"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, {}, ["parts"], ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorTextFormFieldDialogComponent, never>;
+}
 
 // @public
 export class DocxEditorToolbarComponent {
@@ -2184,6 +2376,12 @@ export interface HyperlinkPopupState {
 export { ImageDecodePort }
 
 // @public
+export function injectBookmarkDialog(): BookmarkDialogState;
+
+// @public
+export function injectBookmarks(): BookmarksState;
+
+// @public
 export function injectChromeDir(): Signal<DocxEditorDirection | undefined>;
 
 // @public
@@ -2259,7 +2457,13 @@ export function injectParagraphStyle(): ParagraphStyleState;
 export function injectScopeClassName(): Signal<'' | 'docx-editor ' | 'docx-editor dark '>;
 
 // @public
+export function injectSplitCellDialog(): SplitCellDialogState;
+
+// @public
 export function injectTableBorderTargetLabel(): Signal<string>;
+
+// @public
+export function injectTextFormFieldDialog(): DocxDialogState<TextFormFieldDialogFields>;
 
 // @public
 export function injectToolbarLabel(): Signal<(key: string) => string>;
@@ -2491,6 +2695,17 @@ export interface SlotOverrides {
     readonly tableOverrides: ReadonlyMap<ToolbarArrangementKey, DocxSlotDirective>;
 }
 
+// @public
+export interface SplitCellDialogFields {
+    columns: string;
+    rows: string;
+}
+
+// @public
+export interface SplitCellDialogState extends DocxDialogState<SplitCellDialogFields> {
+    readonly limits: Signal<SplitCellLimits | null>;
+}
+
 // @internal
 export abstract class TableColorBase extends TableControlBase {
     constructor(slot: 'table.borderColor' | 'table.cellFill', labelKey: string, defaultHex: string);
@@ -2552,6 +2767,15 @@ export interface TableSlotState {
     readonly disabledReason: string | null;
     // (undocumented)
     readonly enabled: boolean;
+}
+
+// @public
+export interface TextFormFieldDialogFields {
+    defaultText: string;
+    enabled: boolean;
+    format: string;
+    maxLength: number;
+    type: string;
 }
 
 export { TFunction }

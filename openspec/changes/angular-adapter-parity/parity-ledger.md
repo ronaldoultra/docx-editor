@@ -23,7 +23,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `acceptedTextRanges` | re-export from core | | todo | |
 | `AnchorHighlightAnimation` | re-export from core | | todo | |
 | `AnchorHighlightOptions` | re-export from core | | todo | |
-| `BookmarkDialogFields` | interface | | todo | |
+| `BookmarkDialogFields` | interface | `BookmarkDialogFields` | ported |  |
 | `CHART_TYPE_CHOICES` | re-export from core | | todo | |
 | `ChartColor` | re-export from core | | todo | |
 | `ChartData` | re-export from core | | todo | |
@@ -111,7 +111,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ContextMenuRemoveToc` | const | `DocxContextMenuRowComponent` | ported | `<docx-context-menu-row row="toc.remove">`. One component with a `row` input replaces the Vue component of each row. |
 | `ContextMenuSelectAll` | const | `DocxContextMenuRowComponent` | ported | `<docx-context-menu-row row="edit.selectAll">`. One component with a `row` input replaces the Vue component of each row. |
 | `ContextMenuSelectTable` | const | `DocxContextMenuRowComponent` | ported | `<docx-context-menu-row row="table.selectTable">`. One component with a `row` input replaces the Vue component of each row. |
-| `ContextMenuSplitCell` | const | `DocxContextMenuRowComponent` | ported | `<docx-context-menu-row row="table.splitCell">`. The row shows in a table when the menu has a `splitCellHandler`. The split cell dialog lands in task 6.4. |
+| `ContextMenuSplitCell` | const | `DocxContextMenuRowComponent` | ported | `<docx-context-menu-row row="table.splitCell">`. The row shows in a table inside an editor root, and opens the root's split cells dialog. A `splitCellHandler` replaces the opener. |
 | `ContextMenuStart` | const | `DocxContextMenuStartComponent` | ported | `docx-context-menu-start`. The menu adds one separator below all starts, and only when a start has rows. |
 | `ContextMenuStartProps` | interface | `DocxContextMenuStartComponent` | ported | The rows are projected content. |
 | `ContextMenuTableRowProps` | interface | `DocxContextMenuRowComponent` | ported | The input `destructive` on a table row. |
@@ -139,8 +139,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditor` | const | `DocxEditorComponent` | todo | `<docx-editor>` composes the root, the viewport, and the content. The chrome parts (toolbar, menus, rulers, navigation, dialogs) and the compound members (`DocxEditor.Toolbar` and the rest) port with phases 4 to 10. |
 | `DocxEditorAuthorStyle` | const | | todo | |
 | `DocxEditorAuthorStyleProps` | interface | | todo | |
-| `DocxEditorBookmarkDialog` | const | | todo | |
-| `DocxEditorBookmarkDialogProps` | interface | | todo | |
+| `DocxEditorBookmarkDialog` | const | `DocxEditorBookmarkDialogComponent` | ported | `<docx-editor-bookmark-dialog>`. The Vue compound parts are `docxDialogPart` templates: `apply` (Add), `delete`, `goto`, `keepfirst`, and the fields `name`, `list`, `sortBy`, and `showHidden`. |
+| `DocxEditorBookmarkDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorChartAxes` | const | | todo | |
 | `DocxEditorChartCategoryAxisTitle` | const | | todo | |
 | `DocxEditorChartData` | const | | todo | |
@@ -186,8 +186,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorImageInsertErrorDialogProps` | interface | | todo | |
 | `DocxEditorImagePropertiesDialog` | const | | todo | |
 | `DocxEditorImagePropertiesDialogProps` | interface | | todo | |
-| `DocxEditorInvalidTextFormFieldDialog` | const | | todo | |
-| `DocxEditorInvalidTextFormFieldDialogProps` | interface | | todo | |
+| `DocxEditorInvalidTextFormFieldDialog` | const | `DocxEditorInvalidTextFormFieldDialogComponent` | ported | `<docx-editor-invalid-text-form-field-dialog>`. Give it as the `invalidTextFormField` popup entry. |
+| `DocxEditorInvalidTextFormFieldDialogProps` | interface | `DocxEditorInvalidTextFormFieldDialogComponent` | ported | Inputs `session`, `className`, `styles`, and `preset`. With `preset` set to `false`, the projected content replaces the packaged message, as the Vue `children` do. |
 | `DocxEditorLoading` | const | | todo | |
 | `DocxEditorLoadingComponent` | interface | | todo | |
 | `DocxEditorLoadingProps` | interface | | todo | |
@@ -224,7 +224,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorParagraphDialog` | const | `DocxEditorParagraphDialogComponent` | ported | `<docx-editor-paragraph-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. Changed: Clear all sets `clearedAllTabStops`, so a cleared list that equals the seed is still a decision. |
 | `DocxEditorParagraphDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorPopup` | type | `DocxEditorPopup` | ported | A component class, a `DocxEditorPopupEntry` (`{ component, inputs }`), or `false`, in the place of a render function. The editor renders the class and sets its inputs, such as `session`. |
-| `DocxEditorPopups` | interface | `DocxEditorPopups` | todo | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Missing: `bookmark`, `splitCell`, `textFormField` (6.4), `export`, `print` (6.5), `imageInsertError`, `imageProperties`, `imageAltText` (8.1), `noteProperties`, `notesContextMenu`, `notePreview` (9.2), `revisionMarkup` (10.2), `compareDocuments` (10.3). |
+| `DocxEditorPopups` | interface | `DocxEditorPopups` | todo | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Since task 6.4: `bookmark`, `splitCell`, and `textFormField`. Missing: `export`, `print` (6.5), `imageInsertError`, `imageProperties`, `imageAltText` (8.1), `noteProperties`, `notesContextMenu`, `notePreview` (9.2), `revisionMarkup` (10.2), `compareDocuments` (10.3). |
 | `DocxEditorPrintDialog` | const | | todo | |
 | `DocxEditorPrintDialogProps` | interface | | todo | |
 | `DocxEditorProps` | interface | `DocxEditorComponent` | todo | Has `document`, `chrome`, `title` (a `model`, so `[(title)]`; Vue `onTitleChange` is the `titleChange` output, and the title is always editable), `menu`, `contextMenu`, `mode`, `colorMode`, `i18n`, `translate` (Vue `t`), `locale`, `author`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `fonts`, `fontShaping`, `modules`, `imageDecodePort`, and the outputs `ready`, `change`, `selectionChange`, `error`, `openFailure`, `fontError`. Vue `onSave` and `onOpen` are `saveHandler` and `openHandler` in `[menu]`. Missing: `popups`, `hyperlinkPopup` (6.7), `navigation` (7.3), `rulers`, `openFailure` dialog (9.6), `revisionMarkup`, `reviewDisplayMode` (10.4), the `titleBarLeft` and `titleBarRight` slots, `class` (hosts set it on the element). |
@@ -247,10 +247,10 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorShapePaneProps` | interface | | todo | |
 | `DocxEditorSidePanel` | const | | todo | |
 | `DocxEditorSidePanelProps` | interface | | todo | |
-| `DocxEditorSplitCellDialog` | const | | todo | |
-| `DocxEditorSplitCellDialogProps` | interface | | todo | |
-| `DocxEditorTextFormFieldDialog` | const | | todo | |
-| `DocxEditorTextFormFieldDialogProps` | interface | | todo | |
+| `DocxEditorSplitCellDialog` | const | `DocxEditorSplitCellDialogComponent` | ported | `<docx-editor-split-cell-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
+| `DocxEditorSplitCellDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
+| `DocxEditorTextFormFieldDialog` | const | `DocxEditorTextFormFieldDialogComponent` | ported | `<docx-editor-text-form-field-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
+| `DocxEditorTextFormFieldDialogProps` | interface | `DocxEditorTextFormFieldDialogComponent` | ported | Inputs `session`, `className`, `styles`, and `preset`. |
 | `DocxEditorToolbar` | const | `DocxEditorToolbarComponent` | ported | `fieldset[docxEditorToolbar]`. The compound members are standalone parts (`docxToolbarButton`, `docxToolbarAction`, `docxToolbarSeparator`) and `ng-template` directives (`docxSlot`, `docxToolbarGroup`), see D3. |
 | `DocxEditorToolbarGroupProps` | interface | `DocxToolbarGroupDirective` | ported | The props are the directive inputs. `class` is `className`, because an `ng-template` takes no class. |
 | `DocxEditorToolbarNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each toolbar part is a standalone component with its own selector (see the README table of toolbar parts), and `docxSlot` replaces a part in place. |
@@ -500,7 +500,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ShapePartProps` | type | | todo | |
 | `Slot` | const | | todo | |
 | `SlotProps` | interface | | todo | |
-| `SplitCellDialogFields` | interface | | todo | |
+| `SplitCellDialogFields` | interface | `SplitCellDialogFields` | ported |  |
 | `TableAction` | type | | todo | |
 | `TableBorderColorNamespace` | interface | `DocxToolbarTableBorderColorComponent` | ported | `div[docxToolbarTableBorderColor]`. The swatch body is the toolbar hex color picker; the shared color picker compound ports with phase 8. |
 | `TableBorderStyleNamespace` | interface | `DocxToolbarTableBorderStyleComponent` | ported | `div[docxToolbarTableBorderStyle]`. |
@@ -510,7 +510,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `TableChromeItemProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
 | `TableChromePartComponent` | interface | | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
 | `TableChromePartProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
-| `TextFormFieldDialogFields` | interface | | todo | |
+| `TextFormFieldDialogFields` | interface | `TextFormFieldDialogFields` | ported |  |
 | `TextMatch` | re-export from core | | todo | |
 | `textOffsetFromAccepted` | re-export from core | | todo | |
 | `ToolbarActionProps` | interface | `DocxToolbarActionComponent` | ported | The `select` emit is the `select` output. |
@@ -533,10 +533,10 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `UnsupportedElement` | re-export from core | | todo | |
 | `UnsupportedElementLayout` | re-export from core | | todo | |
 | `UnsupportedElementRule` | re-export from core | | todo | |
-| `useBookmarkDialog` | function | | todo | |
-| `UseBookmarkDialogReturn` | interface | | todo | |
-| `useBookmarks` | function | | todo | |
-| `UseBookmarksReturn` | interface | | todo | |
+| `useBookmarkDialog` | function | `injectBookmarkDialog` | ported |  |
+| `UseBookmarkDialogReturn` | interface | `BookmarkDialogState` | ported | The Vue computed refs are signals. |
+| `useBookmarks` | function | `injectBookmarks` | ported |  |
+| `UseBookmarksReturn` | interface | `BookmarksState` | ported | The Vue shallow refs are signals. |
 | `useChromeDir` | function | `injectChromeDir` | ported |  |
 | `useChromeTranslate` | function | | todo | |
 | `useCommentDraftRequest` | function | | todo | |
@@ -619,11 +619,11 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `UseSelectedChartReturn` | interface | | todo | |
 | `useSelectedShape` | function | | todo | |
 | `UseSelectedShapeReturn` | interface | | todo | |
-| `useSplitCellDialog` | function | | todo | |
-| `UseSplitCellDialogReturn` | interface | | todo | |
+| `useSplitCellDialog` | function | `injectSplitCellDialog` | ported |  |
+| `UseSplitCellDialogReturn` | interface | `SplitCellDialogState` | ported | `limits` is a signal. |
 | `useTableBorderTargetLabel` | function | `injectTableBorderTargetLabel` | ported |   |
-| `useTextFormFieldDialog` | function | | todo | |
-| `UseTextFormFieldDialogReturn` | interface | | todo | |
+| `useTextFormFieldDialog` | function | `injectTextFormFieldDialog` | ported |  |
+| `UseTextFormFieldDialogReturn` | interface | `DocxDialogState` | ported | `DocxDialogState<TextFormFieldDialogFields>`. |
 | `useToolbarContext` | function | `injectToolbarLabel` | ported | The only public reading of the toolbar context is its label function. |
 | `useToolbarLabel` | function | `injectToolbarLabel` | ported |  |
 | `useToolbarLabelFor` | function | `injectToolbarLabel` | ported | A host that needs its own translation passes the toolbar `t` input. |
@@ -651,7 +651,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 
 | Vue test | Angular spec | Status | Notes |
 | --- | --- | --- | --- |
-| `packages/vue/test/bookmark-dialog.test.ts` | | todo | Task 6.4 |
+| `packages/vue/test/bookmark-dialog.test.ts` | `packages/angular/src/lib/bookmark/bookmark-dialog.spec.ts` | ported | Keeps: the Insert menu opens the dialog, and Add bookmarks the selection and closes; the list sorts by name or location and shows hidden bookmarks on request; invalid names disable Add and say why, and an existing name explains the move; Delete removes the picked bookmark, and Go To selects one and keeps the dialog; Ctrl+Shift+F5 opens the dialog in the content mount, named for the bookmark at the caret; a `bookmark` registry component replaces the dialog, `false` disables the command and the menu row, and the command opens it; a name with copies says so, and Keep first removes them. Added: the focus goes back to the menu trigger; Enter adds; Cancel writes nothing; an entry that turns back on registers the dialog again. |
 | `packages/vue/test/build-external.test.ts` | | todo | |
 | `packages/vue/test/chrome-composition.test.ts` | `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-table.spec.ts` | todo | Ported (task 4.1): the default bar follows the registry with slot ids; a hidden slot leaves the bar; a slot override keeps registry order and its class; `preset=false` renders only the composed content; Bold reflects live engine state; Escape closes the More panel before the header scope and the format painter; More closes when focus leaves. Ported (tasks 4.2 to 4.4): the contextual table chrome shows in a table only, collapses before the ordinary groups, leads the More panel, and its menu takes its own Escape; the line-spacing menu ticks the spacing in force, also one that no preset matches; a dropdown inside More takes the first Escape and the panel the second; Escape from a host input closes the editing-mode menu and keeps its default. Dropped: the deprecated `slot` prop of `Toolbar.Button`, which Angular never had. Ported (task 6.3): More stays open behind the paragraph dialog that it opened, and the focus comes back to the line spacing trigger. The reviewer-icon claim ports with task 10.1. The menu, context menu, navigation, hyperlink, loading, image, content control, header and footer, and font notice claims port with phases 5 to 9. |
 | `packages/vue/test/chrome-popup-dismissal.test.ts` | `packages/angular/src/lib/chrome-popup-dismissal.spec.ts` | ported | Keeps: for the menu bar and the reviewers menu, an Escape from the pages closes the popup and stops there, and an Escape from a host input closes it and keeps its default; focus that moves to another control closes the menu bar and a picker, and the Escape then reaches that control; focus that moves into a host's modal dialog closes a picker. Added: the reviewers menu lists the authors, and the arrow keys and Home move between its rows. |
@@ -663,22 +663,22 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/context-menu-link.test.ts` | `packages/angular/src/lib/context-menu/context-menu-link.spec.ts`, `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts` | ported | Keeps (task 5.2): the row is enabled and opens the registered link UI; in viewing mode it is disabled with the engine reason; a `text.link` slot template replaces the row; on a link the row says Edit link. Keeps (task 6.2): on a link the row opens the edit fields with the address; Escape, Enter, and Cancel close the popup and give the focus back to the document, and Escape keeps the selection. Changed: jsdom cannot focus the pages, so the specs count the engine's `focus` calls. Added: an empty address refuses Apply with an alert, and a press outside closes the popup. |
 | `packages/vue/test/context-menu-placement.test.ts` | `packages/angular/src/lib/context-menu/context-menu-placement.spec.ts` | ported |  |
 | `packages/vue/test/context-menu-start.test.ts` | `packages/angular/src/lib/context-menu/context-menu-target.spec.ts` | ported | Angular has no fragments: the spec checks that each start moves up and that the host rows stay below. The menu adds one separator below all starts. |
-| `packages/vue/test/context-menu-target.test.ts` | `packages/angular/src/lib/context-menu/context-menu-target.spec.ts`, `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts` | todo | Ported (task 5.2): the pages, the canvas, painted text, a painted drop-down field, and the content mount open the menu; a form control beside the pages keeps the browser menu, its focus, and its selection; a right-click on the open menu keeps it in place. Ported (task 6.2), in `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts`: the link popup renders inside the content mount; a right-click in its address field, on the panel, or on its buttons keeps the browser menu, the focus, the draft, and the selection. The dialog claims port with task 6.4. |
-| `packages/vue/test/context-menu.test.ts` | `packages/angular/src/lib/context-menu/context-menu.spec.ts` | todo | Ported (task 5.2): a right-click opens the panel at the pointer; engine changes keep the one listener; the default rows; Paste closes before the clipboard read settles; a refused read disables Paste with the reason; the form field row opens the field dialog; the table of contents rows and Remove. Added: the table rows, Insert row below, and Split cells. The claim that the dialog saves the field ports with task 6.4. |
+| `packages/vue/test/context-menu-target.test.ts` | `packages/angular/src/lib/context-menu/context-menu-target.spec.ts`, `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts`, `packages/angular/src/lib/bookmark/bookmark-dialog.spec.ts` | ported | Ported (task 5.2): the pages, the canvas, painted text, a painted drop-down field, and the content mount open the menu; a form control beside the pages keeps the browser menu, its focus, and its selection; a right-click on the open menu keeps it in place. Ported (task 6.2), in `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts`: the link popup renders inside the content mount; a right-click in its address field, on the panel, or on its buttons keeps the browser menu, the focus, the draft, and the selection. Ported (task 6.4), in `packages/angular/src/lib/bookmark/bookmark-dialog.spec.ts`: a dialog opens in the content mount, and a right-click on its label or on the dialog keeps the browser menu. |
+| `packages/vue/test/context-menu.test.ts` | `packages/angular/src/lib/context-menu/context-menu.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | todo | Ported (task 5.2): a right-click opens the panel at the pointer; engine changes keep the one listener; the default rows; Paste closes before the clipboard read settles; a refused read disables Paste with the reason; the form field row opens the field dialog; the table of contents rows and Remove. Added: the table rows, Insert row below, and Split cells. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the field row opens the packaged options dialog, and Apply saves the field. Changed: in a root, the Split cells row shows without a handler and opens the root's dialog. The Add comment claims port with the review rail (phase 10). |
 | `packages/vue/test/deferred-notifier.test.ts` | | todo | Task 10.5 |
 | `packages/vue/test/dialog-customization.test.ts` | `packages/angular/src/lib/dialog/dialog-parts.spec.ts` | ported | Keeps, on a spec dialog with the Field Options session contract: a custom Apply keeps the field wiring and closes only after an accepted write; a refused write stays open with an alert, and an abort closes the dialog; host classes merge with the packaged classes, and `asChild` keeps the packaged classes off the host element; a part forwards host attributes but keeps its own wiring; replacement content keeps its markup, a live label, the element, and the wiring. Changed: a host's own `(click)` on its element runs beside the part's handler, because Angular adds listeners and cannot drop them; the attribute `onclick` does not apply. Dropped: the SFC `children` forwarding claim (Vue-only mechanism). Added: a hidden part, `keepContent`, a component in a part template that reads `injectDialog()`, `preset` false, and the native dialog's focus, Escape, and scope class. |
 | `packages/vue/test/document-refresh-edit.test.ts` | | todo | Task 10.3 |
 | `packages/vue/test/editing-mode-author.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: `<docx-editor mode='suggesting'>` with the review module waits for an author, then records typing as tracked changes by that author; the open editing mode menu tracks author arrival and removal without a mode change; keyboard travel skips Suggesting without an author. |
 | `packages/vue/test/editor-accessibility.test.ts` | | todo | Task 10.5 |
 | `packages/vue/test/editor-composition.test.ts` | | todo | Task 10.5 |
-| `packages/vue/test/engine-popup-renderers.test.ts` | `packages/angular/src/lib/popups/engine-popups.spec.ts` | todo | Ported (task 6.1), with a spec widget renderer: value widget ownership for the native, custom, and manual cases; checkbox presses reach a renderer only through `contentControlCheckbox`; picture presses reach a renderer only through `contentControlPicture`. Added: a live `false` entry cancels the next session, and a removed entry gives the presses back to the engine. The claims about the packaged widget's own UI (date normalization, focus cleanup, the dropdown list, the gallery) port with task 9.3, and the invalid-field acknowledgement with task 6.4. |
+| `packages/vue/test/engine-popup-renderers.test.ts` | `packages/angular/src/lib/popups/engine-popups.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | todo | Ported (task 6.1), with a spec widget renderer: value widget ownership for the native, custom, and manual cases; checkbox presses reach a renderer only through `contentControlCheckbox`; picture presses reach a renderer only through `contentControlPicture`. Added: a live `false` entry cancels the next session, and a removed entry gives the presses back to the engine. The claims about the packaged widget's own UI (date normalization, focus cleanup, the dropdown list, the gallery) port with task 9.3. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the invalid-field acknowledgement closes the modal before the engine restores the focus. |
 | `packages/vue/test/equation-popup.test.ts` | | todo | Task 6.6 |
 | `packages/vue/test/export-popup.test.ts` | | todo | Task 6.5 |
 | `packages/vue/test/field-results-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass `fieldResults`; `'editable'` types inside the saved result, the default types after it. A later change is ignored and warns once. |
 | `packages/vue/test/font-origins.test.ts` | `packages/angular/src/lib/fonts.spec.ts` | ported | Keeps: an eager loader holds the document until it settles; a failing loader releases it and warns; eager origins compose first-wins and one rejection keeps the others; an on-demand resolver releases the document at once behind one stable identity that reads the latest origins; one resolver makes a list on demand, and a loader in it gets no argument; `injectFonts` gives the request to marked and unmarked resolvers of every arity, composes resolvers, returns a marked resolver, reports a function that returns an origin, reads `computed` and signal origins again on each resolve. |
 | `packages/vue/test/font-shaping-lifecycle.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: an equal new `fontShaping` keeps edits, selection, and undo; a changed `maxFontBytes` creates a new engine, and later equal values keep that one. |
 | `packages/vue/test/fonts-prop.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: a new `fonts` value on the root and on `<docx-editor>` reaches the same engine and session through `setFonts`. |
-| `packages/vue/test/form-field-i18n.test.ts` | `packages/angular/src/lib/i18n.spec.ts`, `packages/angular/src/lib/live-inputs.spec.ts` | todo | Ported: engine form labels follow the catalog and an explicit `translate` without a new engine, on the root and on `<docx-editor>`. The text form field dialog claims (the open dialog keeps its input and focus) port with task 6.4. |
+| `packages/vue/test/form-field-i18n.test.ts` | `packages/angular/src/lib/i18n.spec.ts`, `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | ported | Ported: engine form labels follow the catalog and an explicit `translate` without a new engine, on the root and on `<docx-editor>`. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: on the root and on `<docx-editor>`, with the catalog and with an explicit `translate`, the open field options dialog follows the labels and keeps its element, its input, and its focus. |
 | `packages/vue/test/header-footer-chrome.test.ts` | | todo | Task 9.1 |
 | `packages/vue/test/highlights-background-layout.test.ts` | | todo | Task 7.2 |
 | `packages/vue/test/host-window-chrome.test.ts` | `packages/angular/src/lib/host-window.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: the window panel renders in the pop-out while open and comes back on close; turning `open` off moves the panel back before the window closes; a picker in the pop-out closes on a press in its own window, not in the opener. |

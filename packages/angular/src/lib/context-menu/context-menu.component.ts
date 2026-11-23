@@ -30,6 +30,7 @@ import {
 } from '@docx-editor.dev/core/editor';
 import { injectScopeClassName } from '../color-mode';
 import { injectDocxEditor, injectDocxEditorContext } from '../context';
+import { injectDialogHost } from '../dialog/dialog-host';
 import { injectEditorState } from '../editor-state';
 import { injectChromeDir, type DocxEditorDirection } from '../i18n';
 import { DocxMenuItemComponent } from '../menu/menu-item.component';
@@ -240,7 +241,10 @@ export class DocxEditorContextMenuComponent {
   readonly t = input<DocxMenuTranslate | undefined>(undefined);
   /** More classes for the panel. */
   readonly className = input<string | undefined>(undefined);
-  /** Opens the split cells dialog. Without it, the menu has no Split cells row. */
+  /**
+   * Opens the split cells dialog. Inside an editor root, the root's split cells dialog is the
+   * default. Outside a root, the menu has no Split cells row without it.
+   */
   readonly splitCellHandler = input<(() => void) | undefined>(undefined);
   /** Emits `true` when the menu opens and `false` when it closes. */
   readonly openChange = output<boolean>();
@@ -333,7 +337,9 @@ export class DocxEditorContextMenuComponent {
     state.useClose((restoreFocus) => this.close(restoreFocus));
     this.bar.useTranslate(() => this.t());
     effect(() => state.preset.set(this.preset()));
-    effect(() => state.splitCell.set(this.splitCellHandler()));
+    const dialogs = injectDialogHost();
+    const rootSplitCell = dialogs ? () => dialogs.open('splitCell') : undefined;
+    effect(() => state.splitCell.set(this.splitCellHandler() ?? rootSplitCell));
     effect(() => {
       if (this.disabled()) untracked(() => this.close(false));
     });

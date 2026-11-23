@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { deferredTick } from './deferred-notifier';
+import type { DocxEditorTranslate } from './root.directive';
 
 /**
  * The engine instance of one editor root, and the state that its controls share.
@@ -27,6 +28,7 @@ export class DocxEditorContext {
   private readonly revisionSignal = signal(0);
   private readonly contentElementSignal = signal<HTMLElement | null>(null);
   private readonly darkSource = signal<() => boolean>(() => false);
+  private readonly translateSource = signal<() => DocxEditorTranslate | null>(() => null);
   private engineListeners = 0;
 
   /** The engine instance, or `null` before the root creates it and after it destroys it. */
@@ -44,6 +46,17 @@ export class DocxEditorContext {
 
   /** True when the root's `colorMode` resolves to dark. */
   readonly dark: Signal<boolean> = computed(() => this.darkSource()());
+
+  /**
+   * The function that the engine uses for its labels: the root's `translate` input, or the
+   * active catalog. The packaged form field dialogs use it, so that they say what the engine
+   * says.
+   *
+   * @internal
+   */
+  readonly engineTranslate: Signal<DocxEditorTranslate | null> = computed(() =>
+    this.translateSource()()
+  );
 
   /**
    * The number of listeners that the root holds on the engine. All state signals under the root
@@ -88,6 +101,11 @@ export class DocxEditorContext {
   /** Read the dark state from `source`, which can read signals. @internal */
   useDark(source: () => boolean): void {
     this.darkSource.set(source);
+  }
+
+  /** Read the engine's label function from `source`, which can read signals. @internal */
+  useTranslate(source: () => DocxEditorTranslate | null): void {
+    this.translateSource.set(source);
   }
 }
 

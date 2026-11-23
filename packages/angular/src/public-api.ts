@@ -271,6 +271,25 @@ export {
   injectWatermarkDialog,
   type WatermarkDialogFieldName,
 } from './lib/watermark/watermark-dialog.component';
+export { injectBookmarks, type BookmarksState } from './lib/bookmark/bookmarks';
+export {
+  DocxEditorBookmarkDialogComponent,
+  injectBookmarkDialog,
+  type BookmarkDialogFields,
+  type BookmarkDialogState,
+} from './lib/bookmark/bookmark-dialog.component';
+export {
+  DocxEditorSplitCellDialogComponent,
+  injectSplitCellDialog,
+  type SplitCellDialogFields,
+  type SplitCellDialogState,
+} from './lib/split-cell/split-cell-dialog.component';
+export {
+  DocxEditorTextFormFieldDialogComponent,
+  injectTextFormFieldDialog,
+  type TextFormFieldDialogFields,
+} from './lib/text-form-field/text-form-field-dialog.component';
+export { DocxEditorInvalidTextFormFieldDialogComponent } from './lib/text-form-field/invalid-text-form-field-dialog.component';
 export {
   injectHyperlinkPopup,
   injectHyperlinkPopupInstance,

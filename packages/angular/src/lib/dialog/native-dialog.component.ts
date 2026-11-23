@@ -17,6 +17,13 @@ import {
 import { hostDocumentOf, isHTMLElementNode, trapTabWithin } from '@docx-editor.dev/core/editor';
 import { injectDocxEditorContext } from '../context';
 
+/** Close the dialog element. Without `close()`, as in some test DOMs, drop its `open` state. */
+function closePanel(panel: HTMLDialogElement): void {
+  if (!panel.open) return;
+  panel.close?.();
+  panel.removeAttribute('open');
+}
+
 /**
  * A modal `<dialog>` for the packaged dialogs. It opens with `showModal()`, moves the focus to
  * its first control, keeps Tab inside, and closes on Escape, on a press outside its box, and when
@@ -103,16 +110,13 @@ export class DocxNativeDialogComponent {
       const session = this.sessionSignal();
       const panel = this.panel().nativeElement;
       if (!session) return;
-      const abort = () => {
-        if (panel.open) panel.close?.();
-      };
+      const abort = () => closePanel(panel);
       if (session.aborted) abort();
       session.addEventListener('abort', abort, { once: true });
       onCleanup(() => session.removeEventListener('abort', abort));
     });
     inject(DestroyRef).onDestroy(() => {
-      const panel = this.panel().nativeElement;
-      if (panel.open) panel.close?.();
+      closePanel(this.panel().nativeElement);
       if (this.restoreFocus() && this.opener?.isConnected) {
         this.opener.focus({ preventScroll: true });
       }

@@ -292,12 +292,12 @@ describe('docxEditorContextMenu', () => {
       'table.insertColumnLeft',
       'table.insertColumnRight',
       'table.mergeCells',
+      'table.splitCell',
       'table.deleteRow',
       'table.deleteColumn',
       'table.deleteTable',
     ]);
     const panel = contextMenuPanel(view.root)!;
-    expect(panel.querySelector('[data-slot="table.splitCell"]')).toBeNull();
     expect(
       panel
         .querySelector('[data-slot="table.deleteTable"]')!
