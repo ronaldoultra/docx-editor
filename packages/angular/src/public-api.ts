@@ -538,3 +538,38 @@ export type {
   ShapeOutlineState,
   ShapePaneChange,
 } from '@docx-editor.dev/core/editor';
+export {
+  CONTENT_CONTROL_SLOTS,
+  injectContentControl,
+  type ContentControlChrome,
+  type ContentControlInspectorState,
+  type ContentControlLock,
+  type ContentControlSlotId,
+} from './lib/content-control/content-control-state';
+export {
+  DocxContentControlCloseDirective,
+  DocxContentControlPartDirective,
+  DocxContentControlRemoveDirective,
+  DocxEditorContentControlComponent,
+  type ContentControlPartName,
+} from './lib/content-control/content-control.component';
+export { DocxToolbarContentControlInspectorComponent } from './lib/content-control/toolbar-content-control-inspector.component';
+export {
+  injectContentControlWidget,
+  type ContentControlWidgetEntry,
+  type ContentControlWidgetState,
+} from './lib/content-control/content-control-widget-state';
+export {
+  DocxContentControlWidgetApplyDirective,
+  DocxContentControlWidgetCancelDirective,
+  DocxContentControlWidgetDayDirective,
+  DocxContentControlWidgetItemDirective,
+  DocxContentControlWidgetNextMonthDirective,
+  DocxContentControlWidgetPartComponent,
+  DocxContentControlWidgetPartDirective,
+  DocxContentControlWidgetPictureDirective,
+  DocxContentControlWidgetPreviousMonthDirective,
+  DocxContentControlWidgetTodayDirective,
+  type ContentControlWidgetPartName,
+} from './lib/content-control/content-control-widget-parts';
+export { DocxEditorContentControlWidgetComponent } from './lib/content-control/content-control-widget.component';

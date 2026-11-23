@@ -11,6 +11,8 @@ import { BookmarkDialogNameState } from '@docx-editor.dev/core/editor';
 import { BookmarkPlace } from '@docx-editor.dev/core/contracts/editor';
 import { BookmarkSortOrder } from '@docx-editor.dev/core/editor';
 import { BookmarkSummary } from '@docx-editor.dev/core/contracts/editor';
+import { CalendarDay } from '@docx-editor.dev/core/editor';
+import { CalendarMonth } from '@docx-editor.dev/core/editor';
 import { CHART_TYPE_CHOICES } from '@docx-editor.dev/core/editor';
 import { ChartColor } from '@docx-editor.dev/core/editor';
 import { ChartData } from '@docx-editor.dev/core/editor';
@@ -27,6 +29,8 @@ import { ChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ChromeSlotId } from '@docx-editor.dev/core/editor';
 import { ClearAnchorHighlightOptions } from '@docx-editor.dev/core/editor';
 import { ColorPick } from '@docx-editor.dev/core/editor';
+import { ContentControlListNavigation } from '@docx-editor.dev/core/editor';
+import { ContentControlSummary } from '@docx-editor.dev/core';
 import { ContentControlWidgetSession } from '@docx-editor.dev/core/editor';
 import { ContentLockPolicy } from '@docx-editor.dev/core/editor';
 import { DocumentChange } from '@docx-editor.dev/core/contracts/editor';
@@ -38,7 +42,7 @@ import { DocumentSearchHighlight } from '@docx-editor.dev/core/editor';
 import { DocumentSearchNavigateOptions } from '@docx-editor.dev/core/editor';
 import { DocumentSearchOptions } from '@docx-editor.dev/core/editor';
 import { DocumentSource } from '@docx-editor.dev/core/contracts/editor';
-import * as _docx_editor_dev_core_contracts_editor from '@docx-editor.dev/core/contracts/editor';
+import * as _docx_editor_dev_core from '@docx-editor.dev/core';
 import * as _docx_editor_dev_core_editor from '@docx-editor.dev/core/editor';
 import { DocxEditorConfig } from '@docx-editor.dev/core/editor';
 import { DocxEditorInstance } from '@docx-editor.dev/core/editor';
@@ -286,6 +290,118 @@ export interface ColorSplitConfig {
     readonly defaultValue: string;
     // (undocumented)
     readonly slot: ChromeSlotId;
+}
+
+// @public
+export const CONTENT_CONTROL_SLOTS: {
+    readonly formFill: "contentControl.formFill";
+    readonly inspector: "contentControl.inspector";
+    readonly remove: "contentControl.remove";
+    readonly showAll: "contentControl.showAll";
+};
+
+// @public
+export interface ContentControlChrome {
+    // (undocumented)
+    readonly canRemove: Signal<boolean>;
+    // (undocumented)
+    readonly canSetValue: Signal<boolean>;
+    // (undocumented)
+    closeInspector(): void;
+    readonly control: Signal<ContentControlInspectorState | null>;
+    readonly controls: Signal<readonly ContentControlSummary[]>;
+    readonly formFill: Signal<boolean>;
+    readonly inspectorOpen: Signal<boolean>;
+    // (undocumented)
+    openInspector(): void;
+    remove(): ExecResult;
+    readonly removeDisabledReason: Signal<string | null>;
+    // (undocumented)
+    setFormFill(on: boolean): void;
+    // (undocumented)
+    setShowAll(show: boolean): void;
+    setValue(value: string): ExecResult;
+    readonly setValueDisabledReason: Signal<string | null>;
+    readonly showAll: Signal<boolean>;
+    // (undocumented)
+    toggleFormFill(): void;
+    // (undocumented)
+    toggleInspector(): void;
+    // (undocumented)
+    toggleShowAll(): void;
+}
+
+// @public
+export interface ContentControlInspectorState {
+    // (undocumented)
+    readonly alias: string | null;
+    readonly bound: boolean;
+    // (undocumented)
+    readonly controlType: ContentControlSummary['controlType'];
+    // (undocumented)
+    readonly effectiveLock: ContentControlLock | null;
+    // (undocumented)
+    readonly id: string;
+    readonly locked: boolean;
+    readonly placeholder: boolean;
+    readonly removalLocked: boolean;
+    // (undocumented)
+    readonly tag: string | null;
+}
+
+// @public
+export type ContentControlLock = 'unlocked' | 'sdtLocked' | 'contentLocked' | 'sdtContentLocked';
+
+// @public
+export type ContentControlPartName = 'header' | 'fields' | 'remove';
+
+// @public
+export type ContentControlSlotId = (typeof CONTENT_CONTROL_SLOTS)[keyof typeof CONTENT_CONTROL_SLOTS];
+
+// @public
+export interface ContentControlWidgetEntry {
+    // (undocumented)
+    readonly displayText: string;
+    // (undocumented)
+    readonly value: string;
+}
+
+// @public
+export type ContentControlWidgetPartName = 'calendar' | 'header' | 'previousMonth' | 'navigation' | 'month' | 'year' | 'nextMonth' | 'title' | 'weekdays' | 'grid' | 'today' | 'list' | 'input' | 'picture' | 'error' | 'footer' | 'apply' | 'cancel';
+
+// @public
+export interface ContentControlWidgetState {
+    readonly accept: string;
+    apply(value?: string): boolean;
+    applyDateText(): boolean;
+    readonly calendar: Signal<CalendarMonth>;
+    cancel(): void;
+    readonly dateText: Signal<string>;
+    focusDay(iso: string): void;
+    readonly focusIso: Signal<string | null>;
+    readonly isEnabled: Signal<boolean>;
+    // (undocumented)
+    readonly items: Signal<readonly ContentControlWidgetEntry[]>;
+    // (undocumented)
+    readonly kind: Signal<ContentControlWidgetSession['kind']>;
+    readonly listId: string;
+    readonly listNavigation: ContentControlListNavigation;
+    // (undocumented)
+    nextMonth(): void;
+    // (undocumented)
+    previousMonth(): void;
+    readonly refused: Signal<boolean>;
+    replaceImage(source: Blob | Uint8Array): Promise<boolean>;
+    selectDay(iso: string): boolean;
+    selectToday(): boolean;
+    // (undocumented)
+    readonly session: Signal<ContentControlWidgetSession>;
+    // (undocumented)
+    setDateText(text: string): void;
+    // (undocumented)
+    setValue(value: string): void;
+    showMonth(year: number, month: number): void;
+    readonly value: Signal<string>;
 }
 
 export { ContentLockPolicy }
@@ -586,6 +702,193 @@ export class DocxColorPickerTriggerComponent {
 }
 
 // @public
+export class DocxContentControlCloseDirective {
+    // @internal (undocumented)
+    protected readonly chrome: ContentControlChrome;
+    // @internal (undocumented)
+    protected guard(event: MouseEvent): void;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlCloseDirective, "[docxContentControlClose]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlCloseDirective, never>;
+}
+
+// @public
+export class DocxContentControlPartDirective {
+    readonly asChild: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly attributes: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    readonly docxContentControlPart: _angular_core.InputSignal<ContentControlPartName>;
+    readonly hidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly keepContent: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly styles: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    readonly template: TemplateRef<unknown>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlPartDirective, "ng-template[docxContentControlPart]", never, { "asChild": { "alias": "asChild"; "isSignal": true; "required": false; }; "attributes": { "alias": "attributes"; "isSignal": true; "required": false; }; "className": { "alias": "className"; "isSignal": true; "required": false; }; "docxContentControlPart": { "alias": "docxContentControlPart"; "isSignal": true; "required": true; }; "hidden": { "alias": "hidden"; "isSignal": true; "required": false; }; "keepContent": { "alias": "keepContent"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlPartDirective, never>;
+}
+
+// @public
+export class DocxContentControlRemoveDirective {
+    // @internal (undocumented)
+    protected readonly chrome: ContentControlChrome;
+    // @internal (undocumented)
+    protected guard(event: MouseEvent): void;
+    // @internal (undocumented)
+    protected press(): void;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlRemoveDirective, "[docxContentControlRemove]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlRemoveDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetApplyDirective {
+    // @internal (undocumented)
+    protected press(): void;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetApplyDirective, "[docxContentControlWidgetApply]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetApplyDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetCancelDirective {
+    // @internal (undocumented)
+    protected press(event: Event): void;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetCancelDirective, "[docxContentControlWidgetCancel]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetCancelDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetDayDirective {
+    readonly day: _angular_core.InputSignal<CalendarDay>;
+    // @internal
+    protected readonly focused: Signal<boolean>;
+    // @internal (undocumented)
+    protected roam(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected stop(event: Event): void;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetDayDirective, "[docxContentControlWidgetDay]", never, { "day": { "alias": "docxContentControlWidgetDay"; "isSignal": true; "required": true; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetDayDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetItemDirective {
+    readonly item: _angular_core.InputSignal<ContentControlWidgetEntry>;
+    // @internal (undocumented)
+    protected stop(event: Event): void;
+    // @internal
+    protected readonly tabIndex: Signal<number>;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetItemDirective, "[docxContentControlWidgetItem]", never, { "item": { "alias": "docxContentControlWidgetItem"; "isSignal": true; "required": true; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetItemDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetNextMonthDirective {
+    // @internal (undocumented)
+    protected stop(event: Event): void;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetNextMonthDirective, "[docxContentControlWidgetNextMonth]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetNextMonthDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetPartComponent {
+    readonly name: _angular_core.InputSignal<ContentControlWidgetPartName>;
+    // @internal (undocumented)
+    protected readonly template: Signal<TemplateRef<unknown> | null>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxContentControlWidgetPartComponent, "docx-editor-content-control-widget-part", never, { "name": { "alias": "name"; "isSignal": true; "required": true; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetPartComponent, never>;
+}
+
+// @public
+export class DocxContentControlWidgetPartDirective {
+    readonly asChild: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly attributes: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    readonly docxContentControlWidgetPart: _angular_core.InputSignal<ContentControlWidgetPartName>;
+    readonly hidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly keepContent: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly styles: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    readonly template: TemplateRef<unknown>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetPartDirective, "ng-template[docxContentControlWidgetPart]", never, { "asChild": { "alias": "asChild"; "isSignal": true; "required": false; }; "attributes": { "alias": "attributes"; "isSignal": true; "required": false; }; "className": { "alias": "className"; "isSignal": true; "required": false; }; "docxContentControlWidgetPart": { "alias": "docxContentControlWidgetPart"; "isSignal": true; "required": true; }; "hidden": { "alias": "hidden"; "isSignal": true; "required": false; }; "keepContent": { "alias": "keepContent"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetPartDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetPictureDirective {
+    constructor();
+    readonly autoOpen: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected choose(event: Event): void;
+    // @internal (undocumented)
+    protected stop(event: Event): void;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetPictureDirective, "input[docxContentControlWidgetPicture]", never, { "autoOpen": { "alias": "autoOpen"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetPictureDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetPreviousMonthDirective {
+    // @internal (undocumented)
+    protected stop(event: Event): void;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetPreviousMonthDirective, "[docxContentControlWidgetPreviousMonth]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetPreviousMonthDirective, never>;
+}
+
+// @public
+export class DocxContentControlWidgetTodayDirective {
+    // @internal (undocumented)
+    protected stop(event: Event): void;
+    // @internal (undocumented)
+    protected readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxContentControlWidgetTodayDirective, "[docxContentControlWidgetToday]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetTodayDirective, never>;
+}
+
+// @public
 export class DocxContextMenuCellAlignmentComponent {
     // @internal (undocumented)
     protected align(index: number): void;
@@ -672,7 +975,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "contentControl.remove" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.protectDocument" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderColor" | "table.borderStyle" | "table.borderWidth" | "table.cellFill" | "table.mergeCells" | "table.splitCell" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "toc.remove" | "toc.refresh" | "toc.refreshPageNumbers" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -1134,6 +1437,83 @@ export class DocxEditorContentComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorContentComponent, "docx-editor-content", never, {}, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorContentComponent, never>;
+}
+
+// @public
+export class DocxEditorContentControlComponent {
+    constructor();
+    readonly chrome: ContentControlChrome;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly closeIcon: string;
+    // @internal
+    protected readonly fields: Signal<readonly {
+        readonly label: string;
+        readonly testId: string;
+        readonly value: string;
+    }[]>;
+    readonly hidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected onPanelMousedown(event: MouseEvent): void;
+    readonly preset: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected readonly removeIcon: string;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // @internal (undocumented)
+    protected readonly titleId: string;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorContentControlComponent, "docx-editor-content-control", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "hidden": { "alias": "hidden"; "isSignal": true; "required": false; }; "preset": { "alias": "preset"; "isSignal": true; "required": false; }; }, {}, ["parts"], ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorContentControlComponent, never>;
+}
+
+// @public
+export class DocxEditorContentControlWidgetComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly announced: {
+        $implicit: boolean;
+    };
+    readonly autoOpenPicture: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal
+    protected readonly closed: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly combo: Signal<boolean>;
+    // @internal
+    protected readonly immediate: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly label: Signal<DocxEditorTranslate>;
+    // @internal (undocumented)
+    protected readonly monthNames: Signal<readonly string[]>;
+    // @internal (undocumented)
+    protected onInput(event: Event): void;
+    // @internal (undocumented)
+    protected onInputKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected onYearKeydown(event: KeyboardEvent): void;
+    // @internal
+    partTemplate(name: string): TemplateRef<unknown> | null;
+    // @internal (undocumented)
+    protected pickMonth(event: Event): void;
+    // @internal
+    protected pickYear(event: Event): void;
+    // @internal (undocumented)
+    protected readonly placeholder: Signal<string | null>;
+    readonly preset: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly session: _angular_core.InputSignal<ContentControlWidgetSession>;
+    // @internal (undocumented)
+    protected readonly typeLabel: Signal<string>;
+    // @internal
+    protected readonly weeks: Signal<readonly (readonly CalendarDay[])[]>;
+    readonly widget: ContentControlWidgetState;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorContentControlWidgetComponent, "docx-editor-content-control-widget", never, { "autoOpenPicture": { "alias": "autoOpenPicture"; "isSignal": true; "required": false; }; "className": { "alias": "className"; "isSignal": true; "required": false; }; "preset": { "alias": "preset"; "isSignal": true; "required": false; }; "session": { "alias": "session"; "isSignal": true; "required": true; }; }, {}, ["parts"], ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorContentControlWidgetComponent, never>;
 }
 
 // @public
@@ -2096,7 +2476,7 @@ export class DocxEditorPrintDialogComponent extends DocxEditorDialogBase {
     // @internal (undocumented)
     protected readonly modes: readonly {
         readonly labelKey: "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original";
-        readonly mode: _docx_editor_dev_core_editor.ReviewDisplayMode;
+        readonly mode: _docx_editor_dev_core.ReviewDisplayMode;
     }[];
     // @internal (undocumented)
     protected onComments(event: Event): void;
@@ -2165,7 +2545,7 @@ export class DocxEditorShapeFillComponent extends DocxObjectButtonPart {
     // @internal
     protected readonly readOnlyFill: Signal<{
         text: string;
-        type: "picture" | "mixed" | "none" | "solid" | "gradient" | "pattern";
+        type: "picture" | "pattern" | "none" | "mixed" | "solid" | "gradient";
     } | null>;
     // @internal (undocumented)
     protected readonly summary: Signal<string>;
@@ -3226,7 +3606,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly current: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
+        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
         state: EditorCommandState;
         text: string;
     }>;
@@ -3239,7 +3619,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly options: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
+        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
         state: EditorCommandState;
         text: string;
     }[]>;
@@ -3304,6 +3684,26 @@ export class DocxToolbarChartInsertComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxToolbarChartInsertComponent, "div[docxToolbarChartInsert]", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; }, {}, never, ["*"], true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxToolbarChartInsertComponent, never>;
+}
+
+// @public
+export class DocxToolbarContentControlInspectorComponent {
+    // @internal (undocumented)
+    protected readonly chrome: ContentControlChrome;
+    // @internal (undocumented)
+    protected readonly command: EditorCommandState;
+    // @internal (undocumented)
+    protected readonly guard: (event: Event) => void;
+    // @internal (undocumented)
+    protected readonly panel: boolean;
+    // @internal (undocumented)
+    protected readonly paths: readonly string[] | null;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxToolbarContentControlInspectorComponent, "button[docxToolbarContentControlInspector]", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxToolbarContentControlInspectorComponent, never>;
 }
 
 // @public
@@ -3720,7 +4120,7 @@ export class DocxToolbarTableBorderStyleComponent extends TableControlBase {
         previewClass: string;
         selected: boolean;
         text: string;
-        value: _docx_editor_dev_core_contracts_editor.TableBorderStyle;
+        value: _docx_editor_dev_core.TableBorderStyle;
     }[]>;
     // @internal (undocumented)
     protected readonly paths: readonly string[] | null;
@@ -4106,6 +4506,12 @@ export function injectBookmarks(): BookmarksState;
 
 // @public
 export function injectChromeDir(): Signal<DocxEditorDirection | undefined>;
+
+// @public
+export function injectContentControl(): ContentControlChrome;
+
+// @public
+export function injectContentControlWidget(): ContentControlWidgetState;
 
 // @public
 export function injectContextMenuAnchor(): Signal<ContextMenuAnchor | null>;

@@ -56,7 +56,8 @@ export type DocxEditorPopup<Inputs extends object = Record<string, never>> =
 export interface DocxEditorPopups {
   /**
    * The value picker of a drop-down list, combo box, date, or building block gallery content
-   * control. Inputs: `session`.
+   * control. Inputs: `session`. Omitted, the engine paints its own picker.
+   * `DocxEditorContentControlWidgetComponent` renders the packaged picker.
    */
   contentControlWidget?: DocxEditorPopup<{ session: ContentControlWidgetSession }>;
   /**
@@ -73,7 +74,10 @@ export interface DocxEditorPopups {
   invalidTextFormField?: DocxEditorPopup<{ session: InvalidTextFormFieldSession }>;
   /** The hyperlink popup. It registers its own link UI with the engine. */
   hyperlink?: DocxEditorPopup;
-  /** The content control popup. */
+  /**
+   * The content control inspector, which the `contentControl.inspector` toolbar button opens.
+   * `<docx-editor>` renders `<docx-editor-content-control>` when the entry is omitted.
+   */
   contentControl?: DocxEditorPopup;
   /** The equation popup. It registers its own equation UI with the engine. */
   equation?: DocxEditorPopup;

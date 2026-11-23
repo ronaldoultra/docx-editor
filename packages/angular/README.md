@@ -484,6 +484,33 @@ The packaged `<docx-editor>` shows the note chrome with its chrome. In a compose
 
 The popup registry entries `notePreview`, `notesContextMenu`, and `noteProperties` replace the packaged parts. Each entry gets the inputs of the part that it replaces. `false` turns a part off. `injectNoteScopeState()` gives the open note, and `injectNotePropertiesState()` gives the note numbering of the caret section.
 
+## Edit content controls
+
+The **Content control properties** toolbar button opens `<docx-editor-content-control>`. This inspector shows the alias, tag, type, lock, placeholder, and binding of the control at the caret. Its **Remove** action removes the control and keeps its content. Escape, a press outside, or a caret that leaves the control closes it.
+
+The packaged `<docx-editor>` renders the inspector as the `contentControl` popup. In a composed editor, put it inside `<docx-editor-viewport>`. `injectContentControl()` gives the same state to your own controls: the control at the caret, the show-all and form-fill toggles, and the inspector.
+
+The engine paints its own value pickers for drop-down lists, combo boxes, dates, and galleries. To render them in Angular, name `DocxEditorContentControlWidgetComponent` as the `contentControlWidget` popup entry, as the following example shows:
+
+```ts
+providers: [
+  provideDocxEditorPopups({ contentControlWidget: DocxEditorContentControlWidgetComponent }),
+];
+```
+
+The component renders the same arrangement as the engine, from the same stylesheet classes. Restyle or replace one part with a `docxContentControlWidgetPart` template, as the following template shows:
+
+```html
+<docx-editor-content-control-widget [session]="session()">
+  <ng-template docxContentControlWidgetPart="list" className="brand-list" keepContent />
+  <ng-template docxContentControlWidgetPart="cancel" asChild>
+    <a href="#close" docxContentControlWidgetCancel>Close</a>
+  </ng-template>
+</docx-editor-content-control-widget>
+```
+
+With `[preset]="false"`, only your content renders. Compose it from `<docx-editor-content-control-widget-part name="…">`, the `docxContentControlWidget*` wiring directives, and `injectContentControlWidget()`. Name the same component as the `contentControlCheckbox` or `contentControlPicture` entry to handle checkbox and picture presses: without your content, it toggles a checkbox at once and opens the file dialog for a picture.
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:
@@ -511,7 +538,7 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-header-footer-chrome>`, and `<docx-editor-notes-chrome>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-content-control>`, `<docx-editor-header-footer-chrome>`, and `<docx-editor-notes-chrome>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
 The `menu`, `contextMenu`, and `navigation` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane. The following template saves with a host handler and logs each context menu opening:
 

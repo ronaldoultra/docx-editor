@@ -76,7 +76,7 @@
 
 - [x] 9.1 Add header and footer chrome; port the claims of `header-footer-chrome.test.ts`
 - [x] 9.2 Add notes chrome, note preview, note properties dialog, and the notes context menu; port the claims of `notes-context-menu.test.ts`
-- [ ] 9.3 Add the content control compound and widget; port the claims of `content-control-widget-parts.test.ts`
+- [x] 9.3 Add the content control compound and widget; port the claims of `content-control-widget-parts.test.ts`
 - [ ] 9.4 Add the rulers and page number; port the claims of `page-number.test.ts` and `page-number-opening.test.ts`
 - [ ] 9.5 Add the loading, open-failure, font notice, and unsupported-element parts; port the claims of `loading-indicator.test.ts`, `loading-continued.test.ts`, `open-failure-part.test.ts`, and `unsupported-elements.test.ts`
 - [ ] 9.6 Add the `rulers` and `openFailure` inputs to `<docx-editor>`, update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass

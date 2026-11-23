@@ -37,6 +37,7 @@ import {
   type LockedControlNavigation,
 } from '@docx-editor.dev/core/editor';
 import { resolveIsDark, subscribeSystemDark, type DocxEditorColorMode } from './color-mode';
+import { DocxContentControlChrome } from './content-control/content-control-state';
 import { DocxEditorContext } from './context';
 import { DocxDialogHost } from './dialog/dialog-host';
 import { DocxHyperlinkPopupRegistry } from './hyperlink/hyperlink-state';
@@ -95,6 +96,7 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
     DocxDialogHost,
     DocxNavigationLayout,
     DocxImageInsert,
+    DocxContentControlChrome,
   ],
 })
 export class DocxEditorRootDirective implements OnInit {

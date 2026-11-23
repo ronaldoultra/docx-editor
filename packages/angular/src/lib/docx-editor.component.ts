@@ -48,6 +48,7 @@ import { DocxEditorContentComponent } from './content.component';
 import { DOCX_EDITOR_SCOPED } from './context';
 import { DocxEditorContextMenuComponent } from './context-menu/context-menu.component';
 import { DocxEditorEquationComponent } from './equation/equation.component';
+import { DocxEditorContentControlComponent } from './content-control/content-control.component';
 import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
@@ -396,8 +397,8 @@ export class DocxEditorComponent {
 
   /**
    * The popups that the editor hosts, by id. Each entry replaces the same entry of a provided
-   * `DOCX_EDITOR_POPUPS` and of the packaged defaults: the hyperlink popup and the equation
-   * popup. `false` turns a popup off. A `contextMenu` entry replaces the packaged context menu,
+   * `DOCX_EDITOR_POPUPS` and of the packaged defaults: the hyperlink popup, the equation popup,
+   * and the content control inspector. `false` turns a popup off. A `contextMenu` entry replaces the packaged context menu,
    * and the `contextMenu` input then has no effect.
    */
   readonly popups: InputSignal<DocxEditorPopups | undefined> = input<DocxEditorPopups | undefined>(
@@ -429,6 +430,7 @@ export class DocxEditorComponent {
       defaults.hyperlink = this.hyperlinkPopup() ? DocxEditorHyperlinkComponent : false;
     }
     if (!isSet('equation')) defaults.equation = DocxEditorEquationComponent;
+    if (!isSet('contentControl')) defaults.contentControl = DocxEditorContentControlComponent;
     return own ? { ...defaults, ...own } : defaults;
   });
 
