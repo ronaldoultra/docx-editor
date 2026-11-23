@@ -5,7 +5,8 @@ import {
   takePaneRequest,
   type DocxEditorInstance,
 } from '@docx-editor.dev/core/editor';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { installStubChartRenderer } from '../../testing/chart-renderer';
 import {
   contextMenuPanel,
   contextMenuSlots,
@@ -331,6 +332,12 @@ describe('docxEditorContextMenu', () => {
 });
 
 describe('the Edit chart row (context-menu-chart.test.ts)', () => {
+  // The chart chrome shows only while a chart renderer is installed (`chartsRenderable`).
+  let uninstallChartRenderer = () => {};
+  beforeAll(() => {
+    uninstallChartRenderer = installStubChartRenderer();
+  });
+  afterAll(() => uninstallChartRenderer());
   beforeEach(() => configureZoneless());
   afterEach(() => {
     document.body.replaceChildren();

@@ -475,6 +475,8 @@ export {
   DocxChartAxisTitlePart,
 } from './lib/objects/chart-parts.component';
 export { DocxEditorChartDataComponent } from './lib/objects/chart-data.component';
+export { DocxToolbarChartInsertComponent } from './lib/objects/toolbar-chart-insert.component';
+export { CHART_TYPE_CHOICES, chartTypeLabelKey } from '@docx-editor.dev/core/editor';
 export {
   DocxEditorPaneSectionsComponent,
   OBJECT_SLOT_PARTS,

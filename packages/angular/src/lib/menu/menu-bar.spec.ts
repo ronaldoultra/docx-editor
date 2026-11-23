@@ -2,6 +2,7 @@
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import { CHROME_MENUS, type DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { installStubChartRenderer } from '../../testing/chart-renderer';
 import { docx, largeDocx, paragraph } from '../../testing/docx';
 import { configureZoneless, engineOf, render, settle } from '../../testing/harness';
 import { measure, restoreResizeObserver, useMockResizeObserver } from '../../testing/toolbar';
@@ -174,7 +175,7 @@ describe('menu bar composition', () => {
     root.remove();
   });
 
-  test('saveHandler runs when File › Save is chosen, and the menu closes', async () => {
+  test('saveHandler runs when File > Save is chosen, and the menu closes', async () => {
     const fixture = await render(DefaultHostComponent);
     const root: HTMLElement = fixture.nativeElement;
     const trigger = triggerOf(root, 'file');
@@ -189,7 +190,7 @@ describe('menu bar composition', () => {
     fixture.destroy();
   });
 
-  test('File › Page setup runs pageSetupHandler with the File trigger', async () => {
+  test('File > Page setup runs pageSetupHandler with the File trigger', async () => {
     const fixture = await render(DefaultHostComponent);
     const root: HTMLElement = fixture.nativeElement;
     const trigger = triggerOf(root, 'file');
@@ -243,7 +244,7 @@ describe('menu bar composition', () => {
     fixture.destroy();
   });
 
-  test('Insert › Table opens the size grid, and a pick inserts the table and closes the bar', async () => {
+  test('Insert > Table opens the size grid, and a pick inserts the table and closes the bar', async () => {
     const fixture = await render(DefaultHostComponent);
     const root: HTMLElement = fixture.nativeElement;
     triggerOf(root, 'insert').click();
@@ -259,6 +260,29 @@ describe('menu bar composition', () => {
     expect(root.querySelector('[role="menu"]')).toBeNull();
     expect(fixture.componentInstance.editor().snapshot().table).not.toBeNull();
     fixture.destroy();
+  });
+
+  test('Insert > Chart shows only while a chart renderer is installed', async () => {
+    // Without a renderer, the pages show a chart as a placeholder, so the menu leaves it out.
+    const bare = await render(DefaultHostComponent);
+    triggerOf(bare.nativeElement, 'insert').click();
+    await settle(bare, 2);
+    const empty = bare.nativeElement.querySelector('docx-menu-chart-picker');
+    expect(empty).not.toBeNull();
+    expect(empty.childElementCount).toBe(0);
+    bare.destroy();
+
+    const uninstall = installStubChartRenderer();
+    try {
+      const fixture = await render(DefaultHostComponent);
+      triggerOf(fixture.nativeElement, 'insert').click();
+      await settle(fixture, 2);
+      const picker = fixture.nativeElement.querySelector('docx-menu-chart-picker');
+      expect(picker.childElementCount).toBeGreaterThan(0);
+      fixture.destroy();
+    } finally {
+      uninstall();
+    }
   });
 
   test('the Review menu ends with Markup options and its Reviewers row', async () => {

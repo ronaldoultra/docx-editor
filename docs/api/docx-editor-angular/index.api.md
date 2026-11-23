@@ -11,12 +11,14 @@ import { BookmarkDialogNameState } from '@docx-editor.dev/core/editor';
 import { BookmarkPlace } from '@docx-editor.dev/core/contracts/editor';
 import { BookmarkSortOrder } from '@docx-editor.dev/core/editor';
 import { BookmarkSummary } from '@docx-editor.dev/core/contracts/editor';
+import { CHART_TYPE_CHOICES } from '@docx-editor.dev/core/editor';
 import { ChartColor } from '@docx-editor.dev/core/editor';
 import { ChartData } from '@docx-editor.dev/core/editor';
 import { ChartFormat } from '@docx-editor.dev/core/editor';
 import { ChartFormatChange } from '@docx-editor.dev/core/editor';
 import { ChartPaneChange } from '@docx-editor.dev/core/editor';
 import { ChartType } from '@docx-editor.dev/core/editor';
+import { chartTypeLabelKey } from '@docx-editor.dev/core/editor';
 import { ChromeExportFormat } from '@docx-editor.dev/core/editor';
 import { ChromeExportHandlers } from '@docx-editor.dev/core/editor';
 import { ChromeGroupId } from '@docx-editor.dev/core/editor';
@@ -193,6 +195,8 @@ export interface BookmarksState {
     remove(name: string): ExecResult;
 }
 
+export { CHART_TYPE_CHOICES }
+
 export { ChartColor }
 
 export { ChartData }
@@ -215,6 +219,8 @@ export interface ChartSeriesColorsProps extends ChartPartProps {
 export type ChartTogglePartProps = ObjectButtonPartProps;
 
 export { ChartType }
+
+export { chartTypeLabelKey }
 
 export { ChromeExportFormat }
 
@@ -3001,6 +3007,44 @@ export class DocxToolbarButtonComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxToolbarButtonComponent, "button[docxToolbarButton]", never, { "docxToolbarButton": { "alias": "docxToolbarButton"; "isSignal": true; "required": true; }; }, {}, never, ["*"], true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxToolbarButtonComponent, never>;
+}
+
+// @public
+export class DocxToolbarChartInsertComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly choices: readonly ChartType[];
+    // @internal (undocumented)
+    protected choose(type: ChartType): void;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly command: EditorValueCommandState<ChartType>;
+    // @internal (undocumented)
+    protected readonly guard: (event: Event) => void;
+    // @internal (undocumented)
+    protected iconOf(type: ChartType): readonly string[];
+    // @internal (undocumented)
+    protected labelOf(type: ChartType): TranslationKey;
+    // @internal (undocumented)
+    protected readonly menuId: string;
+    // @internal (undocumented)
+    protected readonly open: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly panel: boolean;
+    // @internal (undocumented)
+    protected readonly paths: readonly string[] | null;
+    // @internal
+    protected readonly renderable: boolean;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // @internal (undocumented)
+    protected readonly triggerClass: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxToolbarChartInsertComponent, "div[docxToolbarChartInsert]", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxToolbarChartInsertComponent, never>;
 }
 
 // @public

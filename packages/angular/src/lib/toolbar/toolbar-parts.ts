@@ -14,6 +14,7 @@ import {
 import { DocxToolbarImageAltTextComponent } from '../images/toolbar-image-alt-text.component';
 import { DocxToolbarImageWrapComponent } from '../images/toolbar-image-wrap.component';
 import { OBJECT_SLOT_PARTS } from '../objects/pane-sections.component';
+import { DocxToolbarChartInsertComponent } from '../objects/toolbar-chart-insert.component';
 import { DocxToolbarEditingModeComponent } from './toolbar-editing-mode.component';
 import { DocxToolbarReviewersComponent } from './toolbar-reviewers.component';
 import { DocxToolbarTableInsertComponent } from './toolbar-table-insert.component';
@@ -50,6 +51,7 @@ export const SHAPED_PARTS: Partial<Record<ToolbarArrangementKey, Type<unknown>>>
   'image.properties': DocxToolbarImagePropertiesComponent,
   'image.wrap': DocxToolbarImageWrapComponent,
   'image.altText': DocxToolbarImageAltTextComponent,
+  'insert.chart': DocxToolbarChartInsertComponent,
   // The contextual shape and chart groups: the object parts in their compact form.
   ...OBJECT_SLOT_PARTS,
 };
@@ -92,6 +94,7 @@ export const PANEL_ROW_SLOTS: ReadonlySet<ToolbarArrangementKey> = new Set<Toolb
   'image.properties',
   'image.wrap',
   'image.altText',
+  'insert.chart',
 ]);
 
 /** The part of a default entry, or `null` for a command button. */

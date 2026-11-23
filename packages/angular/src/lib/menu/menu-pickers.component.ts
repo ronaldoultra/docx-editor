@@ -1,5 +1,5 @@
 // The menu rows that are more than one command: the insert-table grid, the chart types, the
-// reviewers, and Help › Report issue.
+// reviewers, and Help > Report issue.
 
 import {
   ChangeDetectionStrategy,
@@ -17,6 +17,7 @@ import {
   CHART_INSERT_CHOICES,
   chartTypeIconPaths,
   chartTypeLabelKey,
+  chartsRenderable,
   hostWindowOf,
   type ChartType,
   type ReviewAuthorInfo,
@@ -36,7 +37,7 @@ import { DocxMenuBarState, injectMenuLabel, reportIssueUrl } from './menu-state'
 import { DocxMenuSubmenuComponent } from './menu-submenu.component';
 
 /**
- * Insert › Table: the size grid behind a submenu when the engine can insert a table, and a
+ * Insert > Table: the size grid behind a submenu when the engine can insert a table, and a
  * disabled row with the engine's reason when it cannot. A submenu that opens onto a grid where
  * nothing can be picked is worse than a disabled row.
  *
@@ -77,8 +78,9 @@ export class DocxMenuTablePickerComponent {
 }
 
 /**
- * Insert › Chart: the chart types behind a submenu when the engine can insert a chart, and a
- * disabled row with the engine's reason when it cannot.
+ * Insert > Chart: the chart types behind a submenu when the engine can insert a chart, and a
+ * disabled row with the engine's reason when it cannot. Without a chart renderer
+ * (`chartsRenderable`), no row.
  *
  * @internal
  */
@@ -87,7 +89,8 @@ export class DocxMenuTablePickerComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DocxMenuItemComponent, DocxMenuRowComponent, DocxMenuSubmenuComponent],
   host: { style: 'display: contents' },
-  template: `@if (command.isEnabled()) {
+  template: `@if (!renderable) {
+    } @else if (command.isEnabled()) {
       <docx-menu-submenu [labelKey]="labelKey() ?? controlKey" [paths]="paths">
         @for (type of choices; track type) {
           <button
@@ -114,6 +117,12 @@ export class DocxMenuChartPickerComponent {
   protected readonly command = injectEditorValueCommand('insert.chart');
   /** @internal */
   protected readonly label = injectMenuLabel();
+  /**
+   * No row without a chart renderer: the pages would show the chart as a placeholder.
+   * TODO(charts): remove the gate with a renderer in `core`.
+   * @internal
+   */
+  protected readonly renderable: boolean = chartsRenderable();
   /** @internal */
   protected readonly choices = CHART_INSERT_CHOICES;
   /** @internal */
@@ -236,7 +245,7 @@ export class DocxMenuReviewersComponent {
 }
 
 /**
- * Help › Report issue. The bar's `reportIssueHandler` replaces the packaged action, which opens
+ * Help > Report issue. The bar's `reportIssueHandler` replaces the packaged action, which opens
  * this project's issue form in a new tab. The bar's `reportIssue` input set to `false` removes
  * the row.
  *
