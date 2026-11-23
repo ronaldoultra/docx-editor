@@ -237,7 +237,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorRoot` | const | `DocxEditorRootDirective` | ported | Directive `docxEditorRoot`. The props and listeners rows track the inputs and outputs that are still missing. |
 | `DocxEditorRootListeners` | interface | `DocxEditorRootDirective` | todo | Has the `ready`, `change`, `fontError`, `selectionChange`, `error`, and `openFailure` outputs. Missing: `revisionMarkupChange` (10.4). |
 | `DocxEditorRootProps` | interface | `DocxEditorRootDirective` | todo | Has `document`, `mode`, `colorMode`, `locale`, `translate`, `author`, `fonts`, `fontShaping`, `imageDecodePort`, `modules`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `popups`. Missing: `revisionMarkup`, `reviewDisplayMode` (10.4), `tableInteractionLabel` (4.4). |
-| `DocxEditorRulerProps` | interface |  | todo |  |
+| `DocxEditorRulerProps` | interface | `DocxEditorVerticalRulerComponent` | todo | Inputs `unit`, `className`, and `styles` (Vue `style`) on `<docx-editor-vertical-ruler>`. The horizontal ruler takes them in task 9.4c. |
 | `DocxEditorShapeFill` | const | `DocxEditorShapeFillComponent` | ported | Element `<docx-shape-fill>`. |
 | `DocxEditorShapeFillTransparency` | const | `DocxEditorShapeFillTransparencyComponent` | ported | Element `<docx-shape-fill-transparency>`. |
 | `DocxEditorShapeOutlineColor` | const | `DocxEditorShapeOutlineColorComponent` | ported | Element `<docx-shape-outline-color>`. |
@@ -258,7 +258,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorToolbarSlotProps` | interface | `DocxSlotDirective` | ported | `slotId`, `hidden`, and `overflowContent` are `docxSlot`, `docxSlotHidden`, and `docxSlotOverflow`. |
 | `DocxEditorUnsupportedElement` | const |  | todo |  |
 | `DocxEditorUnsupportedElementProps` | interface |  | todo |  |
-| `DocxEditorVerticalRuler` | const |  | todo |  |
+| `DocxEditorVerticalRuler` | const | `DocxEditorVerticalRulerComponent` | ported | `<docx-editor-vertical-ruler>`. It applies a margin change to the section at the caret as one undo step. The review gutter does not narrow its room yet (phase 10). |
 | `DocxEditorViewport` | const | `DocxEditorViewportComponent` | ported |  |
 | `DocxEditorViewportProps` | interface | `DocxEditorViewportComponent` | ported | Angular hosts set `class` and `style` on the host element. Children are content projection. |
 | `DocxEditorWatermarkDialog` | const | `DocxEditorWatermarkDialogComponent`, `DocxEditorWatermarkPreviewComponent` | ported | `<docx-editor-watermark-dialog>`. `Preview` is the `preview` part and the `<docx-editor-watermark-preview>` component. The other compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
@@ -302,7 +302,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `FontSource` | re-export from core |  | todo |  |
 | `FontSourceSubstitution` | re-export from core |  | todo |  |
 | `FontUrlSource` | re-export from core |  | todo |  |
-| `generateRulerTicks` | re-export from core |  | todo |  |
+| `generateRulerTicks` | re-export from core | `generateRulerTicks` | ported |  |
 | `GoToBookmarkProblem` | type | `GoToBookmarkProblem` | ported |  |
 | `HeaderFooterState` | type | `HeaderFooterState` | ported | The core contract type, exported again. |
 | `HIGHLIGHT_REFRESH_MS` | re-export from core | `HIGHLIGHT_REFRESH_MS` | ported |  |
@@ -431,8 +431,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ParagraphTextSpan` | re-export from core |  | todo |  |
 | `provideDocxEditor` | function |  | dropped | Vue-only mechanism. In Angular, `docxEditorRoot` owns the engine, and a host reads it with `injectDocxEditor` or the directive's `context`. |
 | `ProvideDocxEditorResult` | interface |  | dropped | Vue-only mechanism, see `provideDocxEditor`. |
-| `PX_PER_CM` | re-export from core |  | todo |  |
-| `PX_PER_INCH` | re-export from core |  | todo |  |
+| `PX_PER_CM` | re-export from core | `PX_PER_CM` | ported |  |
+| `PX_PER_INCH` | re-export from core | `PX_PER_INCH` | ported |  |
 | `RefreshChange` | re-export from core |  | todo |  |
 | `RefreshChangeInput` | re-export from core |  | todo |  |
 | `RefreshFailureCode` | re-export from core |  | todo |  |
@@ -474,10 +474,10 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `RevisionMarkupNamedColor` | re-export from core |  | todo |  |
 | `RevisionMarkupOptions` | re-export from core |  | todo |  |
 | `RevisionStyles` | re-export from core |  | todo |  |
-| `RULER_WIDTH` | const |  | todo |  |
-| `rulerPageBox` | re-export from core |  | todo |  |
-| `RulerTick` | re-export from core |  | todo |  |
-| `RulerUnit` | re-export from core |  | todo |  |
+| `RULER_WIDTH` | const | `RULER_WIDTH` | ported |  |
+| `rulerPageBox` | re-export from core | `rulerPageBox` | ported |  |
+| `RulerTick` | re-export from core | `RulerTick` | ported |  |
+| `RulerUnit` | re-export from core | `RulerUnit` | ported |  |
 | `runToolbarCommand` | re-export from core | `injectEditorCommand` | ported | `execute` runs `runToolbarCommand`. See `toolbarCommandState`. |
 | `ScopedChromeAnchor` | interface |  | todo |  |
 | `ScopedChromeAnchorPlacement` | type |  | todo |  |
@@ -635,8 +635,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useZoom` | function | `injectZoom` | ported |  |
 | `UseZoomResult` | interface | `ZoomState` | ported |  |
 | `VERSION` | const |  | todo |  |
-| `VerticalRuler` | const |  | todo |  |
-| `VerticalRulerProps` | interface |  | todo |  |
+| `VerticalRuler` | const | `DocxVerticalRulerComponent` | ported | `<docx-vertical-ruler>`, driven by its inputs alone. |
+| `VerticalRulerProps` | interface | `DocxVerticalRulerComponent` | ported | Inputs `pageSetup`, `zoom`, `editable`, `unit`, `className`, and `styles` (Vue `style`). The Vue callbacks are the outputs `topMarginChange`, `bottomMarginChange`, and `marginDragEnd`. |
 | `Watermark` | re-export from core | `Watermark` | ported |  |
 | `WatermarkDialogFieldName` | type | `WatermarkDialogFieldName` | ported |  |
 | `WatermarkDialogFields` | interface | `WatermarkDialogFields` | ported |  |
@@ -669,7 +669,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/dialog-customization.test.ts` | `packages/angular/src/lib/dialog/dialog-parts.spec.ts` | ported | Keeps, on a spec dialog with the Field Options session contract: a custom Apply keeps the field wiring and closes only after an accepted write; a refused write stays open with an alert, and an abort closes the dialog; host classes merge with the packaged classes, and `asChild` keeps the packaged classes off the host element; a part forwards host attributes but keeps its own wiring; replacement content keeps its markup, a live label, the element, and the wiring. Changed: a host's own `(click)` on its element runs beside the part's handler, because Angular adds listeners and cannot drop them; the attribute `onclick` does not apply. Dropped: the SFC `children` forwarding claim (Vue-only mechanism). Added: a hidden part, `keepContent`, a component in a part template that reads `injectDialog()`, `preset` false, and the native dialog's focus, Escape, and scope class. |
 | `packages/vue/test/document-refresh-edit.test.ts` |  | todo | Task 10.3 |
 | `packages/vue/test/editing-mode-author.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: `<docx-editor mode='suggesting'>` with the review module waits for an author, then records typing as tracked changes by that author; the open editing mode menu tracks author arrival and removal without a mode change; keyboard travel skips Suggesting without an author. |
-| `packages/vue/test/editor-accessibility.test.ts` |  | todo | Task 10.5 |
+| `packages/vue/test/editor-accessibility.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported (task 9.4b): the vertical margin keys commit bounded values and respect a disabled ruler; in a root, a top margin key applies one undo step, and its label follows the catalog. The viewport, pages, and toolbar claims port in task 10.5. |
 | `packages/vue/test/editor-composition.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/engine-popup-renderers.test.ts` | `packages/angular/src/lib/popups/engine-popups.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | todo | Ported (task 6.1), with a spec widget renderer: value widget ownership for the native, custom, and manual cases; checkbox presses reach a renderer only through `contentControlCheckbox`; picture presses reach a renderer only through `contentControlPicture`. Added: a live `false` entry cancels the next session, and a removed entry gives the presses back to the engine. Ported (task 9.3), in `packages/angular/src/lib/content-control/content-control-widget.spec.ts`: the packaged widget's own UI (date normalization, focus cleanup, the dropdown list, the gallery). Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the invalid-field acknowledgement closes the modal before the engine restores the focus. |
 | `packages/vue/test/equation-popup.test.ts` | `packages/angular/src/lib/equation/equation.spec.ts` | ported | Focus return counts `editor.focus` calls, because jsdom cannot focus the pages. |
@@ -715,7 +715,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/paragraph-style-labels.test.ts` | `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: built-in styles take the catalog label (also a localized style id such as `Ttulo1`), and the document's own styles keep their name. |
 | `packages/vue/test/popup-config.test.ts` | `packages/angular/src/lib/popups/popup-config.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts`, `packages/angular/src/lib/notes/notes-chrome.spec.ts` | ported | Ported (task 6.1): the root hosts only configured popups, inside the content, and honors live `false` entries; components keep their state across new registry objects and stay with their editor; a new session resets a draft, and a new entry object with the same component keeps it. Added: static inputs of an entry, and `DOCX_EDITOR_POPUPS` under the root's entries. Ported (task 6.7), in `packages/angular/src/lib/packaged-popups.spec.ts`: explicit entries, also `false`, win over the `hyperlinkPopup` flag; the packaged editor mounts a configured hyperlink once, inside the content; a `contextMenu` entry replaces the packaged menu without its options and reads the editor catalog with `injectTranslation()`. Ported (task 9.2), in `packages/angular/src/lib/notes/notes-chrome.spec.ts`: note popup callbacks stay within the editor that receives the gesture. |
 | `packages/vue/test/print-popup.test.ts` | `packages/angular/src/lib/print/print-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>` where the Vue test runs both. Dropped: the server render of the menu, a Vue server renderer claim, and `DocxEditorMenu.Print.docxSlot`, a Vue static part. Changed: unmounting is `fixture.destroy()`. |
-| `packages/vue/test/props-primitives.test.ts` |  | todo | Task 10.5 |
+| `packages/vue/test/props-primitives.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported (task 9.4b): `RULER_WIDTH` and the vertical ruler from its inputs alone. The horizontal ruler claim ports in task 9.4c; the rest in task 10.5. |
 | `packages/vue/test/review-gutter.test.ts` |  | todo | Task 10.1 |
 | `packages/vue/test/review-overflow-navigation.test.ts` |  | todo | Task 10.2 |
 | `packages/vue/test/revision-markup.test.ts` |  | todo | Task 10.2 |
@@ -736,5 +736,5 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/unsupported-elements.test.ts` |  | todo | Task 9.5 |
 | `packages/vue/test/use-comment-draft-request.test.ts` |  | todo | Task 10.1 |
 | `packages/vue/test/use-editor-command.test.ts` | `packages/angular/src/lib/editor-command.spec.ts` | ported | Keeps: state follows a payload change with the same type; `execute` returns false on a refusal; many commands share the root listeners; custom equality stops slice updates; a burst collapses through the deferred notifier; outside a root the command is disabled; range binding groups keyboard repeats and cleans up; a held stepper starts before its own keydown handler. |
-| `packages/vue/test/viewport-rail.test.ts` |  | todo | Task 10.1 |
+| `packages/vue/test/viewport-rail.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported (task 9.4b): the ruler frame snaps its reservation while a replacement document opens. The review rail claims port in task 10.1. |
 | `packages/vue/test/watermark-dialog.test.ts` | `packages/angular/src/lib/watermark/watermark-dialog.spec.ts` | ported | Keeps: Insert > Watermark opens the dialog, and Apply sets a text watermark in one undo step; it seeds from the existing watermark, and No watermark removes it; Cancel writes nothing; a chosen picture applies as a picture watermark, and the preview follows Auto and a scale; custom presets fill the preset select, and typed text shows Custom; the preview draws the draft and follows every field; Select picture works for any kind and switches to Picture; the first focus lands on the checked kind; an unchanged Apply writes nothing; No watermark on a document without one is no change; a custom layout places the preview part, which follows the draft. Changed: the spec stubs object URLs and `File.arrayBuffer`, which jsdom lacks. Dropped: the `Body` part with children, because an Angular host writes its own layout element. |

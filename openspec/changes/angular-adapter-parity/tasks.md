@@ -78,7 +78,7 @@
 - [x] 9.2 Add notes chrome, note preview, note properties dialog, and the notes context menu; port the claims of `notes-context-menu.test.ts`
 - [x] 9.3 Add the content control compound and widget; port the claims of `content-control-widget-parts.test.ts`
 - [x] 9.4a Add the page number; port the claims of `page-number.test.ts` and `page-number-opening.test.ts`
-- [ ] 9.4b Add the ruler frame (`DocxEditorRulers`), the vertical ruler, and the ruler ticks (`generateRulerTicks`, `RulerTick`, `RulerUnit`); port the ruler claims of `viewport-rail.test.ts`, `editor-accessibility.test.ts`, and the vertical ruler claim of `props-primitives.test.ts`
+- [x] 9.4b Add the ruler frame (`DocxEditorRulers`), the vertical ruler, and the ruler ticks (`generateRulerTicks`, `RulerTick`, `RulerUnit`); port the ruler claims of `viewport-rail.test.ts`, `editor-accessibility.test.ts`, and the vertical ruler claim of `props-primitives.test.ts`
 - [ ] 9.4c Add the horizontal ruler with the drag of indents, tab stops, and margins; port the horizontal ruler claim of `props-primitives.test.ts`
 - [ ] 9.5 Add the loading, open-failure, font notice, and unsupported-element parts; port the claims of `loading-indicator.test.ts`, `loading-continued.test.ts`, `open-failure-part.test.ts`, and `unsupported-elements.test.ts`
 - [ ] 9.6 Add the `rulers` and `openFailure` inputs to `<docx-editor>`, update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass

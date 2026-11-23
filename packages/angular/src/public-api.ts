@@ -574,3 +574,24 @@ export {
 } from './lib/content-control/content-control-widget-parts';
 export { DocxEditorContentControlWidgetComponent } from './lib/content-control/content-control-widget.component';
 export { DocxEditorPageNumberComponent } from './lib/page-number/page-number.component';
+export {
+  DocxVerticalRulerComponent,
+  RULER_WIDTH,
+  type RulerMarker,
+  type VerticalRulerMarkerView,
+  type VerticalRulerTickView,
+} from './lib/ruler/vertical-ruler.component';
+export type {
+  RulerMarginDrag,
+  PendingMargins,
+  RulerMarginSide,
+} from './lib/ruler/ruler-margin-drag';
+export { DocxEditorVerticalRulerComponent } from './lib/ruler/rulers.component';
+export {
+  generateRulerTicks,
+  rulerPageBox,
+  PX_PER_CM,
+  PX_PER_INCH,
+  type RulerTick,
+  type RulerUnit,
+} from '@docx-editor.dev/core/editor';
