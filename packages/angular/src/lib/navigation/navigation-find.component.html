@@ -1,0 +1,83 @@
+<div
+  docxNavigationSearchBox
+  handlesEnter
+  [value]="context.value.search.query()"
+  [placeholder]="label()('navigation.find.placeholder')"
+  [label]="label()('navigation.find.inputAriaLabel')"
+  [clearLabel]="label()('navigation.find.clearAriaLabel')"
+  [autoFocus]="autoFocus()"
+  (valueChange)="context.value.search.setQuery($event)"
+  (cleared)="context.value.search.clear()"
+  (enter)="onEnter($event)"
+></div>
+<div
+  class="docx-nav__options"
+  role="group"
+  [attr.aria-label]="label()('navigation.find.optionsAriaLabel')"
+>
+  <label class="docx-nav__option">
+    <input
+      type="checkbox"
+      [checked]="context.value.search.matchCase()"
+      (change)="context.value.search.setMatchCase(checked($event))"
+    />
+    {{ label()('navigation.find.matchCase') }}
+  </label>
+  <label class="docx-nav__option">
+    <input
+      type="checkbox"
+      [checked]="context.value.search.wholeWord()"
+      (change)="context.value.search.setWholeWord(checked($event))"
+    />
+    {{ label()('navigation.find.wholeWord') }}
+  </label>
+</div>
+<div class="docx-nav__resultbar">
+  <span class="docx-nav__count" aria-live="polite">{{ status() }}</span>
+  <span class="docx-nav__steppers">
+    <button
+      type="button"
+      class="docx-nav__stepper"
+      [attr.aria-label]="label()('navigation.find.previousAriaLabel')"
+      [disabled]="context.value.search.matches().length === 0"
+      (click)="context.value.search.previous()"
+    >
+      <svg [docxNavigationIcon]="upIcon" [size]="18"></svg>
+    </button>
+    <button
+      type="button"
+      class="docx-nav__stepper"
+      [attr.aria-label]="label()('navigation.find.nextAriaLabel')"
+      [disabled]="context.value.search.matches().length === 0"
+      (click)="context.value.search.next()"
+    >
+      <svg [docxNavigationIcon]="downIcon" [size]="18"></svg>
+    </button>
+  </span>
+</div>
+@if (context.value.search.matches().length > 0) {
+  <ul class="docx-nav__list" [attr.aria-label]="label()('navigation.find.resultsAriaLabel')">
+    @for (
+      match of context.value.search.matches();
+      track match.blockId + '-' + match.start + '-' + $index
+    ) {
+      <li>
+        <button
+          type="button"
+          class="docx-nav__result"
+          [class.docx-nav__result--active]="$index === context.value.search.activeIndex()"
+          [attr.aria-current]="$index === context.value.search.activeIndex() ? 'true' : null"
+          (click)="pick($index)"
+        >
+          <span class="docx-nav__result-text">
+            <bdi>
+              <span [textContent]="match.contextBefore"></span>
+              <mark class="docx-nav__result-hit" [textContent]="match.text"></mark>
+              <span [textContent]="match.contextAfter"></span>
+            </bdi>
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+}

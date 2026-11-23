@@ -6,6 +6,7 @@
 
 import * as _angular_core from '@angular/core';
 import { BookmarkDialogNameState } from '@docx-editor.dev/core/editor';
+import { BookmarkPlace } from '@docx-editor.dev/core/contracts/editor';
 import { BookmarkSortOrder } from '@docx-editor.dev/core/editor';
 import { BookmarkSummary } from '@docx-editor.dev/core/contracts/editor';
 import { ChromeExportFormat } from '@docx-editor.dev/core/editor';
@@ -20,6 +21,8 @@ import { DocumentChange } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentEditingMode } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentHandle } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentOpenFailure } from '@docx-editor.dev/core/contracts/editor';
+import { DocumentSearchFindOptions } from '@docx-editor.dev/core/editor';
+import { DocumentSearchHighlight } from '@docx-editor.dev/core/editor';
 import { DocumentSource } from '@docx-editor.dev/core/contracts/editor';
 import * as _docx_editor_dev_core_contracts_editor from '@docx-editor.dev/core/contracts/editor';
 import * as _docx_editor_dev_core_editor from '@docx-editor.dev/core/editor';
@@ -78,6 +81,7 @@ import { TableChromeDraft } from '@docx-editor.dev/core/editor';
 import { TableChromeSlotId } from '@docx-editor.dev/core/editor';
 import { TemplateRef } from '@angular/core';
 import { TextFormFieldDialogSession } from '@docx-editor.dev/core/editor';
+import { TextMatch } from '@docx-editor.dev/core/contracts/editor';
 import { TFunction } from '@docx-editor.dev/core/i18n';
 import { ToolbarValueMap } from '@docx-editor.dev/core/editor';
 import { Translations } from '@docx-editor.dev/core/i18n';
@@ -259,6 +263,44 @@ export { DocumentHandle }
 
 export { DocumentOpenFailure }
 
+// @public
+export interface DocumentOutlineResult {
+    readonly goTo: (blockId: string) => void;
+    readonly headings: Signal<readonly OutlineHeading[]>;
+    readonly isEmpty: Signal<boolean>;
+    readonly items: Signal<readonly OutlineHeadingItem[]>;
+    readonly selectedBlockId: Signal<string | null>;
+}
+
+// @public
+export interface DocumentSearchInjectOptions {
+    readonly highlight?: DocumentSearchHighlight;
+}
+
+// @public
+export interface DocumentSearchResult {
+    readonly activeIndex: Signal<number>;
+    readonly activeMatch: Signal<TextMatch | null>;
+    readonly clear: () => void;
+    readonly find: (query: string, options?: DocumentSearchFindOptions) => readonly TextMatch[];
+    readonly goTo: (index: number) => boolean;
+    readonly isPending: Signal<boolean>;
+    // (undocumented)
+    readonly matchCase: Signal<boolean>;
+    readonly matches: Signal<readonly TextMatch[]>;
+    readonly next: () => boolean;
+    readonly previous: () => boolean;
+    readonly query: Signal<string>;
+    // (undocumented)
+    readonly setMatchCase: (value: boolean) => void;
+    readonly setQuery: (query: string) => void;
+    // (undocumented)
+    readonly setWholeWord: (value: boolean) => void;
+    readonly truncated: Signal<boolean>;
+    // (undocumented)
+    readonly wholeWord: Signal<boolean>;
+}
+
 export { DocumentSource }
 
 // @public
@@ -373,7 +415,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"table.splitCell" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -932,6 +974,41 @@ export interface DocxEditorMenuOptions {
 export type DocxEditorMode = DocxEditorRootMode;
 
 // @public
+export class DocxEditorNavigationComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly chromeDir: Signal<DocxEditorDirection | undefined>;
+    readonly defaultOpen: _angular_core.InputSignal<boolean | undefined>;
+    readonly defaultTab: _angular_core.InputSignal<NavigationTab | undefined>;
+    readonly findShortcut: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly goToShortcut: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected readonly inset: number;
+    // @internal
+    protected readonly label: Signal<DocxEditorTranslate>;
+    // @internal (undocumented)
+    protected onKeyDown(event: KeyboardEvent): void;
+    readonly open: _angular_core.InputSignal<boolean | undefined>;
+    readonly openChange: _angular_core.OutputEmitterRef<boolean>;
+    // @internal (undocumented)
+    protected readonly pane: NavigationPaneState;
+    readonly paneWidth: _angular_core.InputSignalWithTransform<number | undefined, unknown>;
+    // @internal (undocumented)
+    protected readonly reservation: Signal<number>;
+    // @internal (undocumented)
+    protected readonly scope: Signal<'' | 'docx-editor ' | 'docx-editor dark '>;
+    readonly searchHighlight: _angular_core.InputSignal<DocumentSearchHighlight>;
+    readonly t: _angular_core.InputSignal<DocxEditorTranslate | undefined>;
+    readonly tab: _angular_core.InputSignal<NavigationTab | undefined>;
+    readonly tabChange: _angular_core.OutputEmitterRef<NavigationTab>;
+    readonly toggle: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorNavigationComponent, "docx-editor-navigation", never, { "defaultOpen": { "alias": "defaultOpen"; "isSignal": true; "required": false; }; "defaultTab": { "alias": "defaultTab"; "isSignal": true; "required": false; }; "findShortcut": { "alias": "findShortcut"; "isSignal": true; "required": false; }; "goToShortcut": { "alias": "goToShortcut"; "isSignal": true; "required": false; }; "open": { "alias": "open"; "isSignal": true; "required": false; }; "paneWidth": { "alias": "paneWidth"; "isSignal": true; "required": false; }; "searchHighlight": { "alias": "searchHighlight"; "isSignal": true; "required": false; }; "t": { "alias": "t"; "isSignal": true; "required": false; }; "tab": { "alias": "tab"; "isSignal": true; "required": false; }; "toggle": { "alias": "toggle"; "isSignal": true; "required": false; }; }, { "openChange": "openChange"; "tabChange": "tabChange"; }, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorNavigationComponent, never>;
+}
+
+// @public
 export class DocxEditorPageSetupDialogComponent extends DocxEditorDialogBase {
     constructor();
     // @internal (undocumented)
@@ -1338,6 +1415,8 @@ export class DocxEditorViewportComponent {
     protected readonly fitting: _angular_core.Signal<boolean>;
     // @internal (undocumented)
     protected readonly label: _angular_core.Signal<string>;
+    // @internal
+    protected readonly navShift: _angular_core.Signal<string>;
     // @internal (undocumented)
     protected readonly scoped: _angular_core.Signal<boolean>;
     // (undocumented)
@@ -1834,6 +1913,185 @@ export class DocxNativeDialogComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNativeDialogComponent, "docx-native-dialog", never, { "busy": { "alias": "busy"; "isSignal": true; "required": false; }; "className": { "alias": "className"; "isSignal": true; "required": false; }; "describedBy": { "alias": "describedBy"; "isSignal": true; "required": false; }; "dismissOutside": { "alias": "dismissOutside"; "isSignal": true; "required": false; }; "kind": { "alias": "kind"; "isSignal": true; "required": true; }; "label": { "alias": "label"; "isSignal": true; "required": true; }; "restoreFocus": { "alias": "restoreFocus"; "isSignal": true; "required": false; }; "role": { "alias": "role"; "isSignal": true; "required": false; }; "sessionSignal": { "alias": "sessionSignal"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, { "dialogKeydown": "dialogKeydown"; "dismiss": "dismiss"; }, never, ["*"], true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNativeDialogComponent, never>;
+}
+
+// @public
+export class DocxNavigationCloseComponent {
+    // @internal (undocumented)
+    protected readonly context: DocxNavigationContext;
+    // @internal (undocumented)
+    protected readonly icon: string;
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationCloseComponent, "button[docxNavigationClose]", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationCloseComponent, never>;
+}
+
+// @internal
+export class DocxNavigationContext {
+    connect(value: NavigationContextValue): void;
+    get value(): NavigationContextValue;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationContext, never>;
+    // (undocumented)
+    static ɵprov: _angular_core.ɵɵInjectableDeclaration<DocxNavigationContext>;
+}
+
+// @public
+export class DocxNavigationFindComponent {
+    // @internal (undocumented)
+    protected readonly autoFocus: Signal<boolean>;
+    // @internal (undocumented)
+    protected checked(event: Event): boolean;
+    // @internal (undocumented)
+    protected readonly context: DocxNavigationContext;
+    // @internal (undocumented)
+    protected readonly downIcon: string;
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // @internal
+    protected onEnter(backward: boolean): void;
+    // @internal (undocumented)
+    protected pick(index: number): void;
+    // @internal
+    protected readonly status: Signal<string>;
+    // @internal (undocumented)
+    protected readonly upIcon: string;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationFindComponent, "[docxNavigationFind]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationFindComponent, never>;
+}
+
+// @public
+export class DocxNavigationGoToComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly absent: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly addBookmark: EditorCommandState;
+    // @internal (undocumented)
+    protected readonly baseId: string;
+    // @internal (undocumented)
+    protected checked(event: Event): boolean;
+    // @internal (undocumented)
+    protected readonly context: DocxNavigationContext;
+    // @internal
+    protected readonly count: Signal<string>;
+    // @internal (undocumented)
+    protected readonly goTo: GoToBookmarkState;
+    // @internal
+    protected readonly groups: Signal<readonly GoToGroupView[]>;
+    // @internal (undocumented)
+    protected readonly icon: string;
+    // @internal (undocumented)
+    protected inputValue(event: Event): string;
+    // @internal (undocumented)
+    protected jump(name?: string): void;
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string, params?: Record<string, string | number>) => string>;
+    // @internal
+    protected readonly message: Signal<string>;
+    // @internal (undocumented)
+    protected onKeyDown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected optionId(index: number): string;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationGoToComponent, "[docxNavigationGoTo]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationGoToComponent, never>;
+}
+
+// @public
+export class DocxNavigationHeaderComponent {
+    constructor();
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationHeaderComponent, "[docxNavigationHeader]", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationHeaderComponent, never>;
+}
+
+// @public
+export class DocxNavigationHeadingsComponent {
+    // @internal (undocumented)
+    protected readonly absent: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly context: DocxNavigationContext;
+    // @internal (undocumented)
+    protected readonly filter: _angular_core.WritableSignal<string>;
+    // @internal (undocumented)
+    protected readonly items: Signal<readonly OutlineHeadingItem[]>;
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // @internal (undocumented)
+    protected pick(blockId: string): void;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationHeadingsComponent, "[docxNavigationHeadings]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationHeadingsComponent, never>;
+}
+
+// @public
+export class DocxNavigationTabComponent {
+    // @internal (undocumented)
+    protected readonly context: DocxNavigationContext;
+    readonly docxNavigationTab: _angular_core.InputSignal<NavigationTab>;
+    // @internal (undocumented)
+    protected readonly goToKeys: string;
+    // @internal
+    protected readonly goToTitle: Signal<string | null>;
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // @internal (undocumented)
+    protected readonly selected: Signal<boolean>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationTabComponent, "button[docxNavigationTab]", never, { "docxNavigationTab": { "alias": "docxNavigationTab"; "isSignal": true; "required": true; }; }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationTabComponent, never>;
+}
+
+// @public
+export class DocxNavigationTabsComponent {
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // @internal (undocumented)
+    protected onKeyDown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected readonly tabs: readonly NavigationTab[];
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationTabsComponent, "[docxNavigationTabs]", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationTabsComponent, never>;
+}
+
+// @public
+export class DocxNavigationTitleComponent {
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationTitleComponent, "[docxNavigationTitle]", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationTitleComponent, never>;
+}
+
+// @public
+export class DocxNavigationToggleComponent {
+    // @internal (undocumented)
+    protected readonly context: DocxNavigationContext;
+    // @internal (undocumented)
+    protected readonly icon: string;
+    // @internal (undocumented)
+    protected readonly keyShortcuts: Signal<string | null>;
+    // @internal (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // @internal
+    protected readonly title: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxNavigationToggleComponent, "button[docxNavigationToggle]", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationToggleComponent, never>;
 }
 
 // @public
@@ -2454,6 +2712,55 @@ export { FontResolver }
 
 export { FontShapingOptions }
 
+// @public
+export interface GoToBookmarkOptions {
+    readonly enabled?: boolean;
+}
+
+// @public
+export type GoToBookmarkProblem = 'empty' | 'notFound' | 'failed';
+
+// @public
+export interface GoToBookmarkState {
+    readonly activeIndex: Signal<number>;
+    readonly bookmarks: Signal<readonly BookmarkSummary[]>;
+    readonly go: (name?: string) => ExecResult;
+    readonly move: (delta: number) => void;
+    readonly problem: Signal<GoToBookmarkProblem | null>;
+    readonly problemName: Signal<string>;
+    readonly query: Signal<string>;
+    readonly rows: Signal<readonly BookmarkSummary[]>;
+    readonly setActiveIndex: (index: number) => void;
+    readonly setQuery: (query: string) => void;
+    // (undocumented)
+    readonly setShowHidden: (showHidden: boolean) => void;
+    // (undocumented)
+    readonly setSortBy: (sortBy: BookmarkSortOrder) => void;
+    readonly showHidden: Signal<boolean>;
+    // (undocumented)
+    readonly sortBy: Signal<BookmarkSortOrder>;
+}
+
+// @internal
+export interface GoToGroupView {
+    // (undocumented)
+    readonly labelKey: string | null;
+    // (undocumented)
+    readonly place: BookmarkPlace | null;
+    // (undocumented)
+    readonly rows: readonly GoToRowView[];
+}
+
+// @internal
+export interface GoToRowView {
+    // (undocumented)
+    readonly index: number;
+    readonly name: readonly [string, string, string];
+    readonly placeKey: string | null;
+    // (undocumented)
+    readonly row: BookmarkSummary;
+}
+
 export { HistoryGroupBindingOptions }
 
 // @public
@@ -2536,6 +2843,12 @@ export function injectContextMenuTarget(): Signal<HTMLElement | null>;
 export function injectDialog<T extends object>(): DocxDialogState<T>;
 
 // @public
+export function injectDocumentOutline(): DocumentOutlineResult;
+
+// @public
+export function injectDocumentSearch(options?: () => DocumentSearchInjectOptions): DocumentSearchResult;
+
+// @public
 export function injectDocxEditor(): Signal<DocxEditorInstance | null>;
 
 // @public
@@ -2567,6 +2880,9 @@ export function injectFontFamily(): FontFamilyState;
 
 // @public
 export function injectFonts(...origins: readonly FontOriginInput[]): MarkedFontResolver;
+
+// @public
+export function injectGoToBookmark(options?: () => GoToBookmarkOptions): GoToBookmarkState;
 
 // @public
 export function injectHistoryGroup(options: HistoryGroupOptions): HistoryGroupState;
@@ -2674,7 +2990,86 @@ export interface ModeOption {
     readonly paths: readonly string[];
 }
 
+// @public
+export const NAVIGATION_PANE_GAP = 16;
+
+// @public
+export const NAVIGATION_PANE_INSET = 32;
+
+// @public
+export const NAVIGATION_PANE_MIN_PAGE_ROOM = 320;
+
+// @public
+export const NAVIGATION_PANE_WIDTH = 280;
+
+// @internal
+export interface NavigationContextValue {
+    readonly findShortcut: Signal<boolean>;
+    readonly goToShortcut: Signal<boolean>;
+    readonly intents: NavigationIntents;
+    // (undocumented)
+    readonly outline: DocumentOutlineResult;
+    // (undocumented)
+    readonly pane: NavigationPaneState;
+    // (undocumented)
+    readonly search: DocumentSearchResult;
+    readonly t: Signal<DocxEditorTranslate>;
+}
+
+// @internal
+export interface NavigationIntents {
+    readonly close: () => void;
+    readonly openTab: (tab: NavigationTab) => void;
+    readonly picked: () => void;
+    readonly toggle: () => void;
+}
+
+// @public
+export function navigationPaneOverlays(viewportWidth: number, reservation: number): boolean;
+
+// @public
+export function navigationPaneReservation(paneWidth?: number): number;
+
+// @public
+export interface NavigationPaneState {
+    readonly open: Signal<boolean>;
+    readonly overlay: Signal<boolean>;
+    readonly paneWidth: Signal<number>;
+    readonly setOpen: (open: boolean) => void;
+    readonly setTab: (tab: NavigationTab) => void;
+    readonly shift: Signal<number>;
+    readonly tab: Signal<NavigationTab>;
+    readonly toggle: () => void;
+}
+
+// @public
+export function navigationShift(input: NavigationShiftInput): number;
+
+// @public
+export interface NavigationShiftInput {
+    readonly docked?: boolean;
+    readonly inlineEndReservation?: number;
+    readonly inlineStartReservation?: number;
+    readonly pageWidthPx: number;
+    readonly reservation: number;
+    readonly viewportWidth: number;
+}
+
+// @public
+export type NavigationTab = 'headings' | 'find' | 'goto';
+
 export { ObjectSlotValueMap }
+
+// @public
+export type OutlineHeading = ReturnType<Editor['getOutline']>[number];
+
+// @public
+export interface OutlineHeadingItem {
+    // (undocumented)
+    readonly depth: number;
+    // (undocumented)
+    readonly heading: OutlineHeading;
+}
 
 export { PageSetup }
 

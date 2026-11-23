@@ -1,0 +1,174 @@
+@let rows = goTo.rows();
+@let active = goTo.activeIndex();
+@let noBookmarks = goTo.bookmarks().length === 0;
+<div class="docx-nav__searchbox">
+  <svg class="docx-nav__search-icon" [docxNavigationIcon]="icon" [size]="18"></svg>
+  <input
+    type="text"
+    role="combobox"
+    class="docx-nav__search-input"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [value]="goTo.query()"
+    [attr.placeholder]="label()('navigation.goTo.placeholder')"
+    [attr.aria-label]="label()('navigation.goTo.label')"
+    [attr.aria-describedby]="active >= 0 ? baseId + '-hint' : null"
+    [attr.aria-expanded]="rows.length > 0"
+    [attr.aria-controls]="rows.length > 0 ? baseId + '-list' : null"
+    [attr.aria-activedescendant]="active >= 0 ? optionId(active) : null"
+    (input)="goTo.setQuery(inputValue($event))"
+    (keydown)="onKeyDown($event)"
+  />
+  @if (active >= 0) {
+    <kbd class="docx-nav__goto-enter" aria-hidden="true">↵</kbd>
+  }
+  <span class="docx-editor-sr-only" [id]="baseId + '-hint'">{{
+    label()('navigation.goTo.enterHint')
+  }}</span>
+</div>
+
+<div class="docx-nav__goto-controls">
+  <div
+    class="docx-nav__segmented"
+    role="radiogroup"
+    [attr.aria-label]="label()('dialogs.bookmark.sortBy')"
+  >
+    <label class="docx-nav__segment" [attr.data-checked]="goTo.sortBy() === 'name' ? 'true' : null">
+      <input
+        type="radio"
+        class="docx-nav__segment-input"
+        [name]="baseId + '-sort'"
+        [checked]="goTo.sortBy() === 'name'"
+        (change)="goTo.setSortBy('name')"
+      />
+      {{ label()('dialogs.bookmark.sortName') }}
+    </label>
+    <label
+      class="docx-nav__segment"
+      [attr.data-checked]="goTo.sortBy() === 'location' ? 'true' : null"
+    >
+      <input
+        type="radio"
+        class="docx-nav__segment-input"
+        [name]="baseId + '-sort'"
+        [checked]="goTo.sortBy() === 'location'"
+        (change)="goTo.setSortBy('location')"
+      />
+      {{ label()('dialogs.bookmark.sortLocation') }}
+    </label>
+  </div>
+  <label class="docx-nav__option">
+    <input
+      type="checkbox"
+      [checked]="goTo.showHidden()"
+      (change)="goTo.setShowHidden(checked($event))"
+    />
+    {{ label()('dialogs.bookmark.showHidden') }}
+  </label>
+</div>
+
+@if (noBookmarks && !absent()) {
+  <div class="docx-nav__goto-empty">
+    <svg class="docx-nav__goto-empty-icon" [docxNavigationIcon]="icon" [size]="24"></svg>
+    <p class="docx-nav__goto-empty-title">{{ label()('navigation.goTo.empty') }}</p>
+    <p class="docx-nav__goto-empty-hint">{{ label()('navigation.goTo.emptyHint') }}</p>
+    <button
+      type="button"
+      class="docx-nav__goto-add"
+      [disabled]="!addBookmark.isEnabled()"
+      [attr.title]="addBookmark.disabledReason()"
+      (click)="addBookmark.execute()"
+      [textContent]="label()('navigation.goTo.add')"
+    ></button>
+  </div>
+}
+
+@if (!noBookmarks) {
+  <div class="docx-nav__goto-heading">
+    <span [id]="baseId + '-label'" [textContent]="label()('navigation.goTo.listAriaLabel')"></span>
+    <span class="docx-nav__goto-count" [textContent]="count()"></span>
+  </div>
+}
+
+<p class="docx-nav__goto-message" role="status">{{ message() }}</p>
+
+<ng-template #rowTemplate let-view>
+  <li
+    role="option"
+    [id]="optionId(view.index)"
+    [attr.aria-selected]="view.index === active"
+    class="docx-nav__goto-row"
+    [class.docx-nav__goto-row--active]="view.index === active"
+    [attr.data-point]="view.row.empty ? 'true' : null"
+    (mousedown)="$event.preventDefault()"
+    (click)="jump(view.row.name)"
+  >
+    <span class="docx-nav__goto-icon" aria-hidden="true">
+      @if (view.row.empty) {
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path
+            d="M5.5 2.5h5M5.5 13.5h5M8 2.5v11"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-linecap="round"
+          />
+        </svg>
+      } @else {
+        <svg [docxNavigationIcon]="icon" [size]="16"></svg>
+      }
+    </span>
+    <span class="docx-nav__result-text">
+      <bdi>
+        <span [textContent]="view.name[0]"></span>
+        @if (view.name[1]) {
+          <span class="docx-nav__goto-match" [textContent]="view.name[1]"></span>
+        }
+        <span [textContent]="view.name[2]"></span>
+      </bdi>
+    </span>
+    @if (view.row.atSelection) {
+      <span class="docx-nav__goto-here" [attr.title]="label()('navigation.goTo.atCaret')">
+        <span class="docx-editor-sr-only">{{ label()('navigation.goTo.atCaret') }}</span>
+      </span>
+    }
+    @if (view.placeKey) {
+      <span class="docx-nav__goto-place">{{ label()(view.placeKey) }}</span>
+    }
+  </li>
+</ng-template>
+
+@if (rows.length > 0) {
+  <ul
+    class="docx-nav__list docx-nav__goto-list"
+    role="listbox"
+    [id]="baseId + '-list'"
+    [attr.aria-labelledby]="baseId + '-label'"
+  >
+    @for (group of groups(); track group.place) {
+      @if (group.place === null) {
+        @for (view of group.rows; track view.row.name) {
+          <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: view }" />
+        }
+      } @else {
+        <li
+          role="group"
+          class="docx-nav__goto-group"
+          [attr.aria-labelledby]="baseId + '-group-' + group.place"
+        >
+          <div
+            class="docx-nav__goto-group-label"
+            [id]="baseId + '-group-' + group.place"
+            [textContent]="label()(group.labelKey!)"
+          ></div>
+          <ul role="none" class="docx-nav__goto-sublist">
+            @for (view of group.rows; track view.row.name) {
+              <ng-container *ngTemplateOutlet="rowTemplate; context: { $implicit: view }" />
+            }
+          </ul>
+        </li>
+      }
+    }
+  </ul>
+}

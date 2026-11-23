@@ -41,6 +41,7 @@ import { DocxEditorContext } from './context';
 import { DocxDialogHost } from './dialog/dialog-host';
 import { DocxHyperlinkPopupRegistry } from './hyperlink/hyperlink-state';
 import { injectTranslation } from './i18n';
+import { DocxNavigationLayout } from './navigation/navigation-layout';
 import { DocxEditorPopupRegistry, type DocxEditorPopups } from './popups/popup-config';
 import {
   applyZoomInputs,
@@ -91,6 +92,7 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
     DocxEditorPopupRegistry,
     DocxHyperlinkPopupRegistry,
     DocxDialogHost,
+    DocxNavigationLayout,
   ],
 })
 export class DocxEditorRootDirective implements OnInit {

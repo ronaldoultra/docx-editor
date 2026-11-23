@@ -197,9 +197,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorMenuNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each menu part is a standalone component with its own selector, and the pinned parts (`Menu.File`, `Menu.Save`, `Menu.PageSetup`, and the rest) are `<docx-menu menu="file">` and `<docx-menu-item slotId="file.save">`. |
 | `DocxEditorMenuProps` | interface | `DocxEditorMenuComponent` | ported | Inputs `preset`, `overflow`, `t`, `fileName`, `openHandler`, `saveHandler`, `pageSetupHandler`, `paragraphDialogHandler`, `watermarkDialogHandler`, `reportIssueHandler`, `reportIssue`, and the `openFile` output. `className` is the host `class`. `exporters` and `printSettings` are inputs since task 6.5, and `DocxEditorMenuOptions` has the same fields. Without a handler, the page setup, paragraph, and watermark rows open the root's dialogs (task 6.3). The `menu` input of `<docx-editor>` takes the same options as `DocxEditorMenuOptions`, with `onOpenFile` for the output. |
 | `DocxEditorNamespace` | interface | | todo | |
-| `DocxEditorNavigation` | const | | todo | |
-| `DocxEditorNavigationNamespace` | interface | | todo | |
-| `DocxEditorNavigationProps` | interface | | todo | |
+| `DocxEditorNavigation` | const | `DocxEditorNavigationComponent` | ported | `<docx-editor-navigation>`. Put it in the viewport. The default parts are the header, the tabs, and the Headings, Find, and Go to panels. Content replaces them. |
+| `DocxEditorNavigationNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each part is a standalone attribute component, such as `div[docxNavigationHeader]`. |
+| `DocxEditorNavigationProps` | interface | `DocxEditorNavigationComponent` | ported | Inputs `t`, `toggle` (a boolean: a custom disc is `button[docxNavigationToggle]` with content), `searchHighlight`, `findShortcut`, `goToShortcut`, `paneWidth`, `defaultOpen`, `defaultTab`, `open`, and `tab`, and the outputs `openChange` and `tabChange` (Vue `onOpenChange` and `onTabChange`), so `[(open)]` and `[(tab)]` work. Hosts set `class` and `style` on the element. |
 | `DocxEditorNotePreview` | const | | todo | |
 | `DocxEditorNotePreviewProps` | interface | | todo | |
 | `DocxEditorNotePropertiesDialog` | const | | todo | |
@@ -303,7 +303,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `FontSourceSubstitution` | re-export from core | | todo | |
 | `FontUrlSource` | re-export from core | | todo | |
 | `generateRulerTicks` | re-export from core | | todo | |
-| `GoToBookmarkProblem` | type | | todo | |
+| `GoToBookmarkProblem` | type | `GoToBookmarkProblem` | ported | |
 | `HeaderFooterState` | type | | todo | |
 | `HIGHLIGHT_REFRESH_MS` | re-export from core | | todo | |
 | `HighlightHit` | re-export from core | | todo | |
@@ -358,26 +358,26 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `MenuTableGridProps` | interface |  | dropped | Dropped: the registry `table.insert` row renders the size grid itself. A host grid is the toolbar's `docx-table-size-grid`, which ports as a public part with task 8.1 if a host needs it. |
 | `NavigateHighlightCommand` | re-export from core | | todo | |
 | `NavigateToChangeOptions` | re-export from core | | todo | |
-| `NAVIGATION_PANE_GAP` | const | | todo | |
-| `NAVIGATION_PANE_INSET` | const | | todo | |
-| `NAVIGATION_PANE_MIN_PAGE_ROOM` | const | | todo | |
-| `NAVIGATION_PANE_WIDTH` | const | | todo | |
-| `NavigationClose` | const | | todo | |
-| `NavigationFind` | const | | todo | |
-| `NavigationGoTo` | const | | todo | |
-| `NavigationHeader` | const | | todo | |
-| `NavigationHeadings` | const | | todo | |
-| `navigationPaneOverlays` | function | | todo | |
-| `navigationPaneReservation` | function | | todo | |
-| `NavigationPartProps` | interface | | todo | |
-| `navigationShift` | function | | todo | |
-| `NavigationShiftInput` | interface | | todo | |
-| `NavigationTab` | const | | todo | |
-| `NavigationTabProps` | interface | | todo | |
-| `NavigationTabs` | const | | todo | |
-| `NavigationTabValue` | type | | todo | |
-| `NavigationTitle` | const | | todo | |
-| `NavigationToggle` | const | | todo | |
+| `NAVIGATION_PANE_GAP` | const | `NAVIGATION_PANE_GAP` | ported | |
+| `NAVIGATION_PANE_INSET` | const | `NAVIGATION_PANE_INSET` | ported | |
+| `NAVIGATION_PANE_MIN_PAGE_ROOM` | const | `NAVIGATION_PANE_MIN_PAGE_ROOM` | ported | |
+| `NAVIGATION_PANE_WIDTH` | const | `NAVIGATION_PANE_WIDTH` | ported | |
+| `NavigationClose` | const | `DocxNavigationCloseComponent` | ported | `button[docxNavigationClose]`. Content replaces the arrow icon. |
+| `NavigationFind` | const | `DocxNavigationFindComponent` | ported | `[docxNavigationFind]`, the Find tab panel. |
+| `NavigationGoTo` | const | `DocxNavigationGoToComponent` | ported | `[docxNavigationGoTo]`, the Go to tab panel. |
+| `NavigationHeader` | const | `DocxNavigationHeaderComponent` | ported | `[docxNavigationHeader]`. Content replaces the close arrow and the title. |
+| `NavigationHeadings` | const | `DocxNavigationHeadingsComponent` | ported | `[docxNavigationHeadings]`, the Headings tab panel. |
+| `navigationPaneOverlays` | function | `navigationPaneOverlays` | ported | |
+| `navigationPaneReservation` | function | `navigationPaneReservation` | ported | |
+| `NavigationPartProps` | interface |  | dropped | Dropped: each part is an attribute component on the element that it renders, so hosts set `class`, `style`, and other attributes on the element. Content replaces the default content. |
+| `navigationShift` | function | `navigationShift` | ported | |
+| `NavigationShiftInput` | interface | `NavigationShiftInput` | ported | |
+| `NavigationTab` | const | `DocxNavigationTabComponent` | ported | `button[docxNavigationTab]`, with the tab as the attribute value: `<button docxNavigationTab="find">`. |
+| `NavigationTabProps` | interface | `DocxNavigationTabComponent` | ported | `value` is the `docxNavigationTab` input. |
+| `NavigationTabs` | const | `DocxNavigationTabsComponent` | ported | `[docxNavigationTabs]`. Content replaces the three tabs. |
+| `NavigationTabValue` | type | `NavigationTab` | ported | |
+| `NavigationTitle` | const | `DocxNavigationTitleComponent` | ported | `[docxNavigationTitle]`. Content replaces the title. |
+| `NavigationToggle` | const | `DocxNavigationToggleComponent` | ported | `button[docxNavigationToggle]`, the disc. Content replaces the icon. |
 | `NormalizedImagePayload` | type | | todo | |
 | `normalizeImageBytes` | function | | todo | |
 | `NotePropertiesState` | type | | todo | |
@@ -396,8 +396,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `OUTLINE_BUTTON_RESERVED_SPACE` | const | | todo | |
 | `OUTLINE_LEFT_OFFSET` | const | | todo | |
 | `OUTLINE_RESERVED_SPACE` | const | | todo | |
-| `OutlineHeading` | type | | todo | |
-| `OutlineHeadingItem` | interface | | todo | |
+| `OutlineHeading` | type | `OutlineHeading` | ported | |
+| `OutlineHeadingItem` | interface | `OutlineHeadingItem` | ported | |
 | `PageIndicator` | const | | todo | |
 | `PageIndicatorProps` | interface | | todo | |
 | `PageNumberTranslationContext` | const | | todo | |
@@ -551,11 +551,11 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useContextMenuHighlights` | function | `injectContextMenuHighlights` | ported |  |
 | `useContextMenuTarget` | function | `injectContextMenuTarget` | ported |  |
 | `UseDialogReturn` | interface | `DocxDialogState` | ported | Signals in the place of refs. `injectDialog()` reads it inside a dialog. |
-| `useDocumentOutline` | function | | todo | |
-| `UseDocumentOutlineResult` | interface | | todo | |
-| `useDocumentSearch` | function | | todo | |
-| `UseDocumentSearchOptions` | interface | | todo | |
-| `UseDocumentSearchResult` | interface | | todo | |
+| `useDocumentOutline` | function | `injectDocumentOutline` | ported | Returns signals. |
+| `UseDocumentOutlineResult` | interface | `DocumentOutlineResult` | ported | |
+| `useDocumentSearch` | function | `injectDocumentSearch` | ported | Returns signals. The options are a function that can read signals. |
+| `UseDocumentSearchOptions` | interface | `DocumentSearchInjectOptions` | ported | |
+| `UseDocumentSearchResult` | interface | `DocumentSearchResult` | ported | |
 | `useDocxEditor` | function | `injectDocxEditor` | ported |  |
 | `useDocxSource` | function | `injectDocxSource` | ported |  |
 | `UseDocxSourceOptions` | interface | `DocxSourceOptions` | ported |  |
@@ -573,9 +573,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useFontFamily` | function | `injectFontFamily` | ported |  |
 | `UseFontFamilyResult` | interface | `FontFamilyState` | ported |  |
 | `useFonts` | function | `injectFonts` | ported | It needs no injection context. |
-| `useGoToBookmark` | function | | todo | |
-| `UseGoToBookmarkOptions` | interface | | todo | |
-| `UseGoToBookmarkReturn` | interface | | todo | |
+| `useGoToBookmark` | function | `injectGoToBookmark` | ported | Returns signals. The options are a function that can read signals. |
+| `UseGoToBookmarkOptions` | interface | `GoToBookmarkOptions` | ported | |
+| `UseGoToBookmarkReturn` | interface | `GoToBookmarkState` | ported | |
 | `useHeaderFooterState` | function | | todo | |
 | `useHighlightAt` | function | | todo | |
 | `useHighlights` | function | | todo | |
@@ -699,9 +699,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/menu-download-name.test.ts` | `packages/angular/src/lib/menu/download.spec.ts` | ported | Keeps: a long run of dots and spaces stays linear; device names with an extension and a padded suffix; truncation leaves no trailing dot or space. |
 | `packages/vue/test/menu-opening.test.ts` | `packages/angular/src/lib/menu/menu-bar.spec.ts` | ported | Keeps: the bar closes and its triggers are disabled while the next document opens, and they come back after the open. |
 | `packages/vue/test/merge-arrangement.test.ts` | | todo | Task 10.5 |
-| `packages/vue/test/navigation-goto.test.ts` | | todo | Task 7.1 |
-| `packages/vue/test/navigation-heading-page-break.test.ts` | | todo | Task 7.1 |
-| `packages/vue/test/navigation-pane-host.test.ts` | | todo | Task 7.1 |
+| `packages/vue/test/navigation-goto.test.ts` | `packages/angular/src/lib/navigation/navigation-goto.spec.ts` | ported | Keeps all claims: Ctrl+G and `openGoTo` open the tab with the name box focused; `goToShortcut: false` leaves the chord; the list sorts by name with numbers in order and shows hidden bookmarks on request; typing filters, the arrows move, and Enter jumps and gives focus to the document; an unknown name shows a message and moves nothing; the list follows the document; a read-only document jumps; the highlight follows its bookmark, and Home and End jump; Enter with nothing typed asks for a name; Escape clears, then closes; the list count, the match marks, and the groups by place; a host Go To UI with its shortcut off keeps Ctrl+G; a document without bookmarks explains how to add one. jsdom cannot focus the pages, so the spec counts calls to `editor.focus`. |
+| `packages/vue/test/navigation-heading-page-break.test.ts` | `packages/angular/src/lib/navigation/navigation-heading-page-break.spec.ts` | todo | Ported (task 7.1): a heading click in the navigation pane puts the caret at the heading text, after a leading page break, and keeps offset 0 for a heading without a break. The document outline claim moves to task 7.2. |
+| `packages/vue/test/navigation-pane-host.test.ts` | `packages/angular/src/lib/navigation/navigation-pane-host.spec.ts` | todo | Ported (task 7.1): the sticky pane in the scroll container; Ctrl/Cmd+F opens, refocuses, takes only the platform modifier, drops a declined request, drives a controlled pane, stays in its editor, and follows `findShortcut`; the disc label on macOS in Portuguese and at runtime; focus into Headings and back to the disc, Escape back to the opener, a removed pane, and the pages without scrolling (counted through `editor.focus`); narrow viewports, the review rail padding, inert page content, and a press on the page; the root `translate` and the pane `t`; the widest page; an open toolbar popup; and the inert focus target rules. The packaged editor claim moves to task 7.3. |
 | `packages/vue/test/notes-context-menu.test.ts` | | todo | Task 9.2 |
 | `packages/vue/test/open-failure-part.test.ts` | | todo | Task 9.5 |
 | `packages/vue/test/package-dependencies.test.ts` | | todo | |

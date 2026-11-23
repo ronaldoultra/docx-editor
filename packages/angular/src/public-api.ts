@@ -119,6 +119,46 @@ export {
   type ContextMenuRowId,
 } from './lib/context-menu/context-menu-state';
 export type { ContextMenuAnchor } from './lib/context-menu/context-menu-target';
+export { DocxEditorNavigationComponent } from './lib/navigation/navigation.component';
+export {
+  DocxNavigationCloseComponent,
+  DocxNavigationFindComponent,
+  DocxNavigationHeaderComponent,
+  DocxNavigationHeadingsComponent,
+  DocxNavigationTabComponent,
+  DocxNavigationTabsComponent,
+  DocxNavigationTitleComponent,
+  DocxNavigationToggleComponent,
+} from './lib/navigation/navigation-parts.component';
+export { DocxNavigationGoToComponent } from './lib/navigation/navigation-goto.component';
+export type { NavigationPaneState, NavigationTab } from './lib/navigation/navigation-pane';
+export {
+  NAVIGATION_PANE_GAP,
+  NAVIGATION_PANE_INSET,
+  NAVIGATION_PANE_MIN_PAGE_ROOM,
+  NAVIGATION_PANE_WIDTH,
+  navigationPaneOverlays,
+  navigationPaneReservation,
+  navigationShift,
+  type NavigationShiftInput,
+} from './lib/navigation/navigation-geometry';
+export {
+  injectDocumentOutline,
+  type DocumentOutlineResult,
+  type OutlineHeading,
+  type OutlineHeadingItem,
+} from './lib/navigation/document-outline';
+export {
+  injectDocumentSearch,
+  type DocumentSearchInjectOptions,
+  type DocumentSearchResult,
+} from './lib/navigation/document-search';
+export {
+  injectGoToBookmark,
+  type GoToBookmarkOptions,
+  type GoToBookmarkProblem,
+  type GoToBookmarkState,
+} from './lib/navigation/go-to-bookmark';
 // Internal types that the protected members of the toolbar parts name. They are not API.
 export type {
   BarGroup,
@@ -143,6 +183,12 @@ export type {
   WatermarkPreviewText,
 } from './lib/watermark/watermark-dialog-model';
 export type { DocxMenuBarState, MenuHandlers, MenuRegistration } from './lib/menu/menu-state';
+export type {
+  DocxNavigationContext,
+  NavigationContextValue,
+} from './lib/navigation/navigation-context';
+export type { NavigationIntents } from './lib/navigation/navigation-focus';
+export type { GoToGroupView, GoToRowView } from './lib/navigation/navigation-goto.component';
 export type {
   ContextMenuEntry,
   ContextMenuRowOverride,
