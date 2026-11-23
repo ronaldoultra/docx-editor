@@ -242,6 +242,8 @@ export class DocxEditorRootDirective implements OnInit {
       if (source === undefined || source === null || source === this.loaded) return;
       this.loaded = source;
       editor.load(source);
+      // A load into an engine without an attached surface publishes no event.
+      untracked(() => this.context.refresh());
     });
     this.whenEditor((editor) => {
       const mode = this.mode();

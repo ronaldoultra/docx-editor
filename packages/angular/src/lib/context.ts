@@ -93,6 +93,16 @@ export class DocxEditorContext {
     };
   }
 
+  /**
+   * Read the engine state again. The engine publishes no event for some state changes, such as
+   * a load into an engine without an attached surface.
+   *
+   * @internal
+   */
+  refresh(): void {
+    this.revisionSignal.update((n) => n + 1);
+  }
+
   /** @internal */
   setContentElement(element: HTMLElement | null): void {
     this.contentElementSignal.set(element);

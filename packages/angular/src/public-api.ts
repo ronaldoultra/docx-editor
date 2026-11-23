@@ -617,3 +617,11 @@ export {
   type RulerTick,
   type RulerUnit,
 } from '@docx-editor.dev/core/editor';
+export {
+  DocxEditorLoadingComponent,
+  DocxEditorLoadingSpinnerComponent,
+  DocxLoadingIndicatorDirective,
+  DocxLoadingScreenDirective,
+} from './lib/loading/loading.component';
+export { DocxEditorFontNoticeComponent } from './lib/loading/font-notice.component';
+export { LOADING_SNAPSHOT } from '@docx-editor.dev/core/editor';

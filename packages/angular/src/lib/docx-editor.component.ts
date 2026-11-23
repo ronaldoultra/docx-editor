@@ -5,6 +5,8 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChild,
+  effect,
   inject,
   input,
   model,
@@ -51,6 +53,12 @@ import { DocxEditorContextMenuComponent } from './context-menu/context-menu.comp
 import { DocxEditorEquationComponent } from './equation/equation.component';
 import { DocxEditorContentControlComponent } from './content-control/content-control.component';
 import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
+import { DocxEditorFontNoticeComponent } from './loading/font-notice.component';
+import {
+  DocxEditorLoadingComponent,
+  DocxLoadingIndicatorDirective,
+  warnLoadingIndicatorWithoutChrome,
+} from './loading/loading.component';
 import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
@@ -187,6 +195,10 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
  * host that composes its own editor reaches the same behavior. The engine in `@docx-editor.dev/core` reads, lays out,
  * paints, and edits the document.
  *
+ * While a document opens, a loading screen covers the workspace. Put an
+ * `<ng-template docxLoadingIndicator>` inside the element to replace its spinner. A notice above
+ * the workspace lists the fonts that the pages show with substitutes.
+ *
  * The engine runs outside the Angular zone when zone.js is present. Only the outputs and the
  * state that templates read enter the zone again.
  *
@@ -212,6 +224,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorHeaderFooterChromeComponent,
     DocxEditorNotesChromeComponent,
     DocxEditorPageNumberComponent,
+    DocxEditorLoadingComponent,
+    DocxEditorFontNoticeComponent,
   ],
   providers: [DocxEditorI18n],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
@@ -299,6 +313,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                 <fieldset docxEditorToolbar></fieldset>
               </div>
             </div>
+            <docx-editor-font-notice />
           }
           <div
             data-testid="docx-editor-workspace"
@@ -341,6 +356,9 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               }
             </docx-editor-viewport>
             <docx-editor-page-number />
+            @if (chrome()) {
+              <docx-editor-loading overlay [indicator]="loadingIndicator()?.template" />
+            }
           </div>
         </ng-container>
       }
@@ -529,6 +547,15 @@ export class DocxEditorComponent {
   private readonly zone = inject(NgZone);
   private readonly root = viewChild(DocxEditorRootDirective);
 
+  /**
+   * A `docxLoadingIndicator` template inside `<docx-editor>`: your own indicator in place of
+   * the packaged spinner. It shows only with `chrome`.
+   *
+   * @internal
+   */
+  protected readonly loadingIndicator: Signal<DocxLoadingIndicatorDirective | undefined> =
+    contentChild(DocxLoadingIndicatorDirective);
+
   /** @internal */
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();
   /** @internal */
@@ -540,6 +567,9 @@ export class DocxEditorComponent {
     const i18n = inject(DocxEditorI18n, { self: true });
     i18n.use(() => this.i18n());
     this.t = i18n.t;
+    effect(() => {
+      if (!this.chrome() && this.loadingIndicator()) warnLoadingIndicatorWithoutChrome();
+    });
   }
 
   /** @internal */
