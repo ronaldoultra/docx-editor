@@ -4335,7 +4335,7 @@ a.docx-hyperlink:focus-visible {
   padding: 0 8px;
   border: none;
   border-radius: 4px;
-  background: transparent;
+  background: var(--doc-surface);
   color: var(--doc-text);
   font: inherit;
   white-space: nowrap;
@@ -4348,7 +4348,7 @@ a.docx-hyperlink:focus-visible {
 /* Shared font picker appearance for default toolbars and composed hosts. */
 .docx-toolbar__font-family-trigger {
   min-width: 150px;
-  height: 30px;
+  height: 32px;
   padding: 0 10px;
   border: 1px solid var(--doc-border);
   border-radius: 6px;
@@ -5145,7 +5145,7 @@ a.docx-hyperlink:focus-visible {
 
 .docx-note-properties__scope {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
+  grid-template-columns: 132px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   font-size: 13px;
@@ -5199,7 +5199,7 @@ a.docx-hyperlink:focus-visible {
   width: 100%;
   min-height: 34px;
   box-sizing: border-box;
-  padding: 6px 30px 6px 9px;
+  padding: 6px 32px 6px 9px;
   font: inherit;
   font-size: 13px;
   color: var(--doc-text);
@@ -6806,8 +6806,8 @@ a.docx-hyperlink:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex: 0 0 auto;
   border-radius: 50%;
   /* The full author colour, not the softened disc: white initials on the softened disc fell
@@ -7527,7 +7527,7 @@ p.docx-review__refused {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
+  min-height: 32px;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 13px;
@@ -8725,7 +8725,7 @@ p.docx-review__refused {
   margin: 0;
   padding: 0 8px;
   font: inherit;
-  line-height: 30px;
+  line-height: 32px;
   color: var(--doc-text);
   background: var(--doc-surface);
   border: 1px solid var(--doc-border-input);
@@ -10098,7 +10098,7 @@ p.docx-review__refused {
 }
 
 .docx-editor .docx-chart-pane__grid-auto {
-  height: 30px;
+  height: 32px;
   padding: 0 10px;
   font: inherit;
   font-size: 13px;
