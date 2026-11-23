@@ -69,8 +69,8 @@
 
 - [x] 8.1 Add image insert, wrap, alt text, and properties controls; port the claims of `image-authoring.test.ts`, `image-insert-refusal.test.ts`, `image-overlay-history.test.ts`, and `image-panel-rows.test.ts`
 - [x] 8.2 Add object controls and the side panel; port the claims of the object control types in `object-control-types.ts` as compile-time specs (the side panel needs its packaged panes, so the Chart pane, the Format shape pane, `injectSelectedChart`, and `injectSelectedShape` also landed here)
-- [ ] 8.3 Add the chart insert (the shape pane and the chart pane landed with 8.2); verify specs that a chart type change and a shape fill change commit through the engine
-- [ ] 8.4 Update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass
+- [x] 8.3 Add the chart insert (the shape pane and the chart pane landed with 8.2); verify specs that a chart type change and a shape fill change commit through the engine
+- [x] 8.4 Update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass
 
 ## 9. Header, footer, notes, content controls, and page furniture
 
@@ -114,6 +114,8 @@ Rules for tasks 8.3 to 10.6, to spend fewer tokens:
 - [ ] 12.1 Add the composition API and the override mechanism to the parts that shipped without them after task 8.2, move the `Deferred: composition API` ledger rows back to `ported`, and port the composition and override claims of their Vue tests
 
 ## Workflow follow-up
+
+- TODO(charts): this fork has no chart renderer since the `pro` package left, so the pages show each chart as a placeholder ("Chart not shown"). Until a renderer is installed, `chartsRenderable()` in `packages/core/src/editor/chart-chrome.ts` hides Insert > Chart and Edit chart, and the double press on a chart opens no pane. The `insertChart` command and the chart edits still work. Write a chart renderer in `core`, without code from `pro`, and install it with `installDrawingRenderers`. Then the chart chrome comes back without an adapter change.
 
 - Archive this change after phase 11 merges, so that the `header-footer-editing` removal and the four new capability specs move into `openspec/specs/`.
 - Publish a final `@docx-editor.dev/vue` release note that names `@docx-editor.dev/angular` as the replacement, if the Vue package was ever published from this fork.

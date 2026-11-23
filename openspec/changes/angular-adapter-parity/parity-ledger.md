@@ -24,20 +24,20 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `AnchorHighlightAnimation` | re-export from core | `AnchorHighlightAnimation` | ported |  |
 | `AnchorHighlightOptions` | re-export from core | `AnchorHighlightOptions` | ported |  |
 | `BookmarkDialogFields` | interface | `BookmarkDialogFields` | ported |  |
-| `CHART_TYPE_CHOICES` | re-export from core |  | todo |  |
+| `CHART_TYPE_CHOICES` | re-export from core | `CHART_TYPE_CHOICES` | ported |  |
 | `ChartColor` | re-export from core | `ChartColor` | ported |  |
 | `ChartData` | re-export from core | `ChartData` | ported |  |
 | `ChartFormat` | re-export from core | `ChartFormat` | ported |  |
 | `ChartFormatChange` | re-export from core | `ChartFormatChange` | ported |  |
-| `ChartInsert` | const |  | todo |  |
-| `ChartInsertPartComponent` | interface |  | todo |  |
-| `ChartInsertProps` | interface |  | todo |  |
+| `ChartInsert` | const | `DocxToolbarChartInsertComponent` | ported | `div[docxToolbarChartInsert]`. The menu lists `CHART_INSERT_CHOICES`. Content replaces the trigger icon in the toolbar. In the "⋯" panel, the part is a whole labeled row. Without a chart renderer (`chartsRenderable`), the part renders nothing. |
+| `ChartInsertPartComponent` | interface |  | dropped | Dropped: the `docxSlot` static marker is a Vue mechanism. Angular reads the slot from the `docxSlot` template directive and the part selector. |
+| `ChartInsertProps` | interface | `DocxToolbarChartInsertComponent` | ported | Input `className`. |
 | `ChartPaneChange` | re-export from core | `ChartPaneChange` | ported |  |
 | `ChartPartProps` | type | `ChartPartProps` | ported |  |
 | `ChartSeriesColorsProps` | interface | `ChartSeriesColorsProps` | ported |  |
 | `ChartTogglePartProps` | type | `ChartTogglePartProps` | ported | `icon` takes SVG path data; no `asChild`. |
 | `ChartType` | re-export from core | `ChartType` | ported |  |
-| `chartTypeLabelKey` | re-export from core |  | todo |  |
+| `chartTypeLabelKey` | re-export from core | `chartTypeLabelKey` | ported |  |
 | `CHROME_GROUPS` | re-export from core |  | todo |  |
 | `CHROME_MENUS` | re-export from core |  | todo |  |
 | `ChromeExportFormat` | re-export from core | `ChromeExportFormat` | ported |  |
@@ -323,7 +323,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `HyperLinkProps` | interface | `DocxEditorHyperlinkComponent` | ported | `className`, `preset`, and `hidden` are inputs. Dropped: `asChild` on the panel, because the panel's class carries its position. |
 | `ImageAltText` | const | `DocxToolbarImageAltTextComponent` | ported | `div[docxToolbarImageAltText]`. |
 | `ImageInsertProvider` | const | `DocxImageInsert` | ported | The root provides the service. The content renders its file input and its refusal, and handles a pasted or dropped picture file. Vue `useImageInsert` and `useImageInsertOptional` are `inject(DocxImageInsert)` and `injectImageInsert()`. |
-| `ImageInsertTrigger` | const | `DocxToolbarImageInsertComponent` | ported | `button[docxToolbarImageInsert]`. Insert › Image (`docx-menu-item` with `image.insert`) opens the same picker. |
+| `ImageInsertTrigger` | const | `DocxToolbarImageInsertComponent` | ported | `button[docxToolbarImageInsert]`. Insert > Image (`docx-menu-item` with `image.insert`) opens the same picker. |
 | `ImagePropertiesTrigger` | const | `DocxToolbarImagePropertiesComponent` | ported | `button[docxToolbarImageProperties]`. |
 | `ImagePropertiesTriggerProps` | interface | `DocxToolbarImagePropertiesComponent` | ported | Your content in the button replaces the icon. Vue `asChild` is a `docxSlot` template, and `hidden` is `docxSlotHidden`. |
 | `ImageWrap` | const | `DocxToolbarImageWrapComponent` | ported | `div[docxToolbarImageWrap]`. |
@@ -409,11 +409,11 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `PaginatedDocxEditorHandle` | interface |  | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same save, load, and command methods. |
 | `PaginatedDocxEditorProps` | interface |  | todo |  |
 | `PaginatedDocxEditorShellProps` | interface |  | todo |  |
-| `PANE_SECTIONS` | re-export from core |  | todo |  |
+| `PANE_SECTIONS` | re-export from core |  | dropped | Deferred: composition API, see task 12.1. |
 | `PaneSection` | re-export from core | `PaneSection` | ported |  |
 | `PaneSectionId` | re-export from core | `PaneSectionId` | ported |  |
 | `PaneSectionIds` | re-export from core | `PaneSectionIds` | ported |  |
-| `paneSections` | re-export from core |  | todo |  |
+| `paneSections` | re-export from core |  | dropped | Deferred: composition API, see task 12.1. |
 | `ParagraphAlignment` | type |  | todo |  |
 | `ParagraphFlagState` | re-export from core | `ParagraphFlagState` | ported |  |
 | `ParagraphFormatRead` | re-export from core | `ParagraphFormatRead` | ported |  |
@@ -489,8 +489,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `SelectedChartCommand` | re-export from core | `SelectedChartCommand` | ported |  |
 | `SelectedChartState` | re-export from core | `SelectedChartState` | ported |  |
 | `SelectedShapeCommand` | re-export from core | `SelectedShapeCommand` | ported |  |
-| `SHAPE_OUTLINE_DASHES` | re-export from core |  | todo |  |
-| `SHAPE_OUTLINE_WIDTHS` | re-export from core |  | todo |  |
+| `SHAPE_OUTLINE_DASHES` | re-export from core |  | dropped | Deferred: composition API, see task 12.1. |
+| `SHAPE_OUTLINE_WIDTHS` | re-export from core |  | dropped | Deferred: composition API, see task 12.1. |
 | `ShapeColorPartProps` | type | `ShapeColorPartProps` | ported | `icon` takes SVG path data; no `asChild`. |
 | `ShapeFillState` | re-export from core | `ShapeFillState` | ported |  |
 | `ShapeFormatState` | re-export from core | `ShapeFormatState` | ported |  |
@@ -516,7 +516,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ToolbarActionProps` | interface | `DocxToolbarActionComponent` | ported | The `select` emit is the `select` output. |
 | `ToolbarAlignmentComponent` | interface | `DocxToolbarAlignmentComponent` | ported | `div[docxToolbarAlignment]`. |
 | `ToolbarButtonProps` | interface | `DocxToolbarButtonComponent` | ported | The slot id is the `docxToolbarButton` input. The deprecated `slot` prop has no Angular counterpart. Content in the button replaces the registry icon. |
-| `ToolbarChartInsert` | const |  | todo |  |
+| `ToolbarChartInsert` | const | `DocxToolbarChartInsertComponent` | ported | The same part. A toolbar arrangement with `insert.chart` renders it. |
 | `toolbarCommandState` | re-export from core | `injectEditorCommand` | ported | Angular does not re-export engine functions, so the engine stays one peer copy. `injectEditorCommand` reads `toolbarCommandState`; a host can import it from `@docx-editor.dev/core/editor`. |
 | `ToolbarCommandState` | re-export from core | `EditorCommandState` | ported | See `toolbarCommandState`. |
 | `ToolbarContext` | const | `DOCX_TOOLBAR_PLACEMENT`, `injectToolbarLabel` | ported | The toolbar provides its label function and the panel placement through Angular DI. The context object itself is internal (`DocxToolbarState`). |
@@ -673,7 +673,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/editor-composition.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/engine-popup-renderers.test.ts` | `packages/angular/src/lib/popups/engine-popups.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | todo | Ported (task 6.1), with a spec widget renderer: value widget ownership for the native, custom, and manual cases; checkbox presses reach a renderer only through `contentControlCheckbox`; picture presses reach a renderer only through `contentControlPicture`. Added: a live `false` entry cancels the next session, and a removed entry gives the presses back to the engine. The claims about the packaged widget's own UI (date normalization, focus cleanup, the dropdown list, the gallery) port with task 9.3. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the invalid-field acknowledgement closes the modal before the engine restores the focus. |
 | `packages/vue/test/equation-popup.test.ts` | `packages/angular/src/lib/equation/equation.spec.ts` | ported | Focus return counts `editor.focus` calls, because jsdom cannot focus the pages. |
-| `packages/vue/test/export-popup.test.ts` | `packages/angular/src/lib/export/export-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>`. Changed: the Vue callback popup is a registry entry with static inputs (`{ component, inputs }`). Added: File › Export without a converter in the packaged dialog. |
+| `packages/vue/test/export-popup.test.ts` | `packages/angular/src/lib/export/export-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>`. Changed: the Vue callback popup is a registry entry with static inputs (`{ component, inputs }`). Added: File > Export without a converter in the packaged dialog. |
 | `packages/vue/test/field-results-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass `fieldResults`; `'editable'` types inside the saved result, the default types after it. A later change is ignored and warns once. |
 | `packages/vue/test/font-origins.test.ts` | `packages/angular/src/lib/fonts.spec.ts` | ported | Keeps: an eager loader holds the document until it settles; a failing loader releases it and warns; eager origins compose first-wins and one rejection keeps the others; an on-demand resolver releases the document at once behind one stable identity that reads the latest origins; one resolver makes a list on demand, and a loader in it gets no argument; `injectFonts` gives the request to marked and unmarked resolvers of every arity, composes resolvers, returns a marked resolver, reports a function that returns an origin, reads `computed` and signal origins again on each resolve. |
 | `packages/vue/test/font-shaping-lifecycle.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: an equal new `fontShaping` keeps edits, selection, and undo; a changed `maxFontBytes` creates a new engine, and later equal values keep that one. |
@@ -686,7 +686,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/hyperlink-as-child.test.ts` | `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` | ported | Keeps, over a stub popup: `asChild` keeps the packaged class off the host element and the wiring on it, and `className` reaches it; `asChild` with no `className` leaves only the host's class; without `asChild` the packaged part keeps its class beside `className`. Added: `keepContent` keeps the packaged icon. |
 | `packages/vue/test/image-authoring.test.ts` | `packages/angular/src/lib/images/image-insert.spec.ts` | ported | Keeps: a PNG gets the size of its physical resolution. Adds: a chosen PNG becomes a picture at the caret, and one undo removes it. |
 | `packages/vue/test/image-decode-port-prop.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` decode the picture with the port and keep its bytes on save; a new port creates a new engine that uses it; destroying the editor aborts a running decode. |
-| `packages/vue/test/image-insert-refusal.test.ts` | `packages/angular/src/lib/images/image-insert.spec.ts` | ported | Keeps: a refused file shows an editor `alertdialog`, never a browser alert, and Close closes it; an unreadable file shows a refusal and changes nothing; `imageInsertError` replaces the dialog, and `false` shows nothing. Adds: Insert › Image opens the file picker. |
+| `packages/vue/test/image-insert-refusal.test.ts` | `packages/angular/src/lib/images/image-insert.spec.ts` | ported | Keeps: a refused file shows an editor `alertdialog`, never a browser alert, and Close closes it; an unreadable file shows a refusal and changes nothing; `imageInsertError` replaces the dialog, and `false` shows nothing. Adds: Insert > Image opens the file picker. |
 | `packages/vue/test/image-overlay-history.test.ts` | `packages/angular/src/lib/images/image-parts.spec.ts` | ported | Keeps: Mod+Z on the focused overlay undoes an Alt+arrow resize and prevents the browser undo, and Mod+Shift+Z redoes it. Adds: the overlay names the picture and has eight handles. |
 | `packages/vue/test/image-panel-rows.test.ts` | `packages/angular/src/lib/images/image-parts.spec.ts` | ported | Keeps: in the "⋯" panel, each picture part is a whole labeled row, insert is disabled while a picture is selected, and a click opens the wrap menu, the alt text popup, or the properties dialog; in the bar, the parts stay icon buttons; a selected picture collapsed into More shows enabled rows, and the wrap menu keeps More open. Adds: a wrap choice, an alt text, and a new size each commit through the engine in one undo step; an `imageProperties` entry of `false` opens nothing. |
 | `packages/vue/test/lifecycle-regression.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts`, `packages/angular/src/lib/fonts.spec.ts`, `packages/angular/src/lib/root.directive.spec.ts` | todo | Ported: `ready` fires after pages paint; the `'blank'` source opens without warnings; a new inline `translate` keeps the engine and undo; an unrelated render keeps the engine; `ready`, `change`, and `fontError` emit once; destroy releases the engine; `injectDocxSource` follows a byte signal and aborts a stale fetch; `injectFonts` reads the current origin. Dropped: the `provideDocxEditor` claims (Vue-only mechanism). The hyperlink popup state claim is in `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` (task 6.2). The search debounce and navigation observer claims with task 7.1. |
@@ -695,7 +695,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/loading-continued.test.ts` |  | todo | Task 9.5 |
 | `packages/vue/test/loading-indicator.test.ts` |  | todo | Task 9.5 |
 | `packages/vue/test/locked-control-navigation-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass the mode; `'atomic'` steps over the control, the default steps into it. A later change is ignored and warns once, only for a real change. |
-| `packages/vue/test/menu-composition.test.ts` | `packages/angular/src/lib/menu/menu-bar.spec.ts` | ported | Keeps: the default bar renders every registry menu in order; a cancelled press on the pages closes the open menu; a host save handler runs from File › Save; a row override reaches the export submenu without a duplicate row; direct bar actions stay tabbable and follow command state; right-to-left bar arrows follow the visual order and the direction change. Changed: the Page Setup popup claims are in `packages/angular/src/lib/page-setup/page-setup-dialog.spec.ts` (task 6.3): File › Page setup opens the packaged dialog, a `pageSetup` registry component replaces it, and `false` opens nothing. Moved: the export dialog claims (missing converters, Markdown export dialog) are in `packages/angular/src/lib/export/export-dialog.spec.ts` (task 6.5). Added: keyboard open and Escape, engine state on rows, Insert › Table, Review › Markup options, host menus, and the "⋯" menu. |
+| `packages/vue/test/menu-composition.test.ts` | `packages/angular/src/lib/menu/menu-bar.spec.ts` | ported | Keeps: the default bar renders every registry menu in order; a cancelled press on the pages closes the open menu; a host save handler runs from File > Save; a row override reaches the export submenu without a duplicate row; direct bar actions stay tabbable and follow command state; right-to-left bar arrows follow the visual order and the direction change. Changed: the Page Setup popup claims are in `packages/angular/src/lib/page-setup/page-setup-dialog.spec.ts` (task 6.3): File > Page setup opens the packaged dialog, a `pageSetup` registry component replaces it, and `false` opens nothing. Moved: the export dialog claims (missing converters, Markdown export dialog) are in `packages/angular/src/lib/export/export-dialog.spec.ts` (task 6.5). Added: keyboard open and Escape, engine state on rows, Insert > Table, Review > Markup options, host menus, and the "⋯" menu. |
 | `packages/vue/test/menu-download-name.test.ts` | `packages/angular/src/lib/menu/download.spec.ts` | ported | Keeps: a long run of dots and spaces stays linear; device names with an extension and a padded suffix; truncation leaves no trailing dot or space. |
 | `packages/vue/test/menu-opening.test.ts` | `packages/angular/src/lib/menu/menu-bar.spec.ts` | ported | Keeps: the bar closes and its triggers are disabled while the next document opens, and they come back after the open. |
 | `packages/vue/test/merge-arrangement.test.ts` |  | todo | Task 10.5 |
@@ -737,4 +737,4 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/use-comment-draft-request.test.ts` |  | todo | Task 10.1 |
 | `packages/vue/test/use-editor-command.test.ts` | `packages/angular/src/lib/editor-command.spec.ts` | ported | Keeps: state follows a payload change with the same type; `execute` returns false on a refusal; many commands share the root listeners; custom equality stops slice updates; a burst collapses through the deferred notifier; outside a root the command is disabled; range binding groups keyboard repeats and cleans up; a held stepper starts before its own keydown handler. |
 | `packages/vue/test/viewport-rail.test.ts` |  | todo | Task 10.1 |
-| `packages/vue/test/watermark-dialog.test.ts` | `packages/angular/src/lib/watermark/watermark-dialog.spec.ts` | ported | Keeps: Insert › Watermark opens the dialog, and Apply sets a text watermark in one undo step; it seeds from the existing watermark, and No watermark removes it; Cancel writes nothing; a chosen picture applies as a picture watermark, and the preview follows Auto and a scale; custom presets fill the preset select, and typed text shows Custom; the preview draws the draft and follows every field; Select picture works for any kind and switches to Picture; the first focus lands on the checked kind; an unchanged Apply writes nothing; No watermark on a document without one is no change; a custom layout places the preview part, which follows the draft. Changed: the spec stubs object URLs and `File.arrayBuffer`, which jsdom lacks. Dropped: the `Body` part with children, because an Angular host writes its own layout element. |
+| `packages/vue/test/watermark-dialog.test.ts` | `packages/angular/src/lib/watermark/watermark-dialog.spec.ts` | ported | Keeps: Insert > Watermark opens the dialog, and Apply sets a text watermark in one undo step; it seeds from the existing watermark, and No watermark removes it; Cancel writes nothing; a chosen picture applies as a picture watermark, and the preview follows Auto and a scale; custom presets fill the preset select, and typed text shows Custom; the preview draws the draft and follows every field; Select picture works for any kind and switches to Picture; the first focus lands on the checked kind; an unchanged Apply writes nothing; No watermark on a document without one is no change; a custom layout places the preview part, which follows the draft. Changed: the spec stubs object URLs and `File.arrayBuffer`, which jsdom lacks. Dropped: the `Body` part with children, because an Angular host writes its own layout element. |

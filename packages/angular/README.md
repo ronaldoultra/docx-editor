@@ -301,6 +301,9 @@ Each part is a standalone component that you can also place yourself, for exampl
 | `span[docxToolbarLineSpacing]` | `list.lineSpacing` |
 | `div[docxToolbarEditingMode]` | `review.editingMode` |
 | `span[docxToolbarTableInsert]` | `table.insert` |
+| `button[docxToolbarImageInsert]` | `image.insert` |
+| `button[docxToolbarImageProperties]`, `div[docxToolbarImageWrap]`, `div[docxToolbarImageAltText]` | `image.properties`, `image.wrap`, `image.altText`. They act on the selected picture. |
+| `div[docxToolbarChartInsert]` | `insert.chart` |
 | `div[docxToolbarTableBorderTarget]`, `div[docxToolbarTableBorderStyle]`, `div[docxToolbarTableBorderWidth]`, `div[docxToolbarTableBorderColor]`, `div[docxToolbarTableCellFill]` | The table border and fill slots. They render only while the selection is in a table. |
 
 To build a picker of your own, read its state with `injectFontFamily`, `injectParagraphStyle`, or `injectZoom`, and replace the slot with `docxSlot`.
@@ -324,7 +327,7 @@ The following template adds both menus:
 </ng-container>
 ```
 
-File › Open and Ctrl+O open a file picker. File › Save and Ctrl+S download the document. Set `openHandler` or `saveHandler` to replace them.
+File > Open and Ctrl+O open a file picker. File > Save and Ctrl+S download the document. Set `openHandler` or `saveHandler` to replace them.
 
 ### Change the default menus
 
@@ -410,6 +413,36 @@ Content replaces the packaged parts: `div[docxNavigationHeader]`, `div[docxNavig
 
 `<docx-editor-document-outline>` is a smaller headings list without tabs. Put it inside an editor root.
 
+## Add pictures, charts, and shapes
+
+The toolbar parts for pictures insert a picture, set its wrap and alt text, and open its properties dialog. Insert > Picture and Insert > Chart in the menu bar do the same work. `div[docxToolbarChartInsert]` is the Insert chart part for a toolbar of your own. It opens a menu of chart types. A pick inserts the chart at the caret and selects it.
+
+`aside[docxEditorSidePanel]` is the panel beside the pages for the selected object. It shows the Chart pane for a chart and the Format shape pane for a shape. Each change in a pane is one undo step. Insert > Chart opens the panel without the focus. Edit chart and Format shape move the focus into the pane.
+
+The panel is not in `<docx-editor>`. Put it inside an editor root and show it when the editor asks for a pane. The following component opens the panel on a request:
+
+```ts
+readonly panelOpen = signal(false);
+
+constructor() {
+  injectPaneRequest(() => this.panelOpen.set(true), { panes: ['chart', 'shape'] });
+}
+```
+
+The following template shows the panel next to the pages:
+
+```html
+@if (panelOpen()) {
+<aside docxEditorSidePanel closable (closeRequest)="panelOpen.set(false)"></aside>
+}
+```
+
+Without a pane listener or a mounted panel, the editor hides Edit chart and Format shape, because the request has nowhere to go.
+
+The pages draw a chart only when a chart renderer is installed. This package has none yet, so each chart shows as a placeholder. Until then, the editor hides Insert > Chart, the Insert chart part, and Edit chart. `chartsRenderable()` tells you if a renderer is installed.
+
+Content of the panel replaces the packaged panes. Use `div[docxEditorChartPane]`, `div[docxEditorShapePane]`, `docx-editor-pane-sections`, or single parts, such as `<docx-chart-type>` and `<docx-shape-fill>`. `injectSelectedChart` and `injectSelectedShape` give the selected object and its commands.
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:
@@ -458,7 +491,7 @@ A change to one of these inputs applies to the open document without a reload. T
 | --- | --- |
 | `document` | `ArrayBuffer` or `Uint8Array` with the DOCX bytes. A new value opens the new document in the same engine. `null` destroys the engine and its document. |
 | `chrome` | `true` (default) shows the title bar, the menu bar, and the formatting toolbar above the pages. `false` shows only the pages. |
-| `title` | The document title in the title bar. The reader can edit it, so bind it with `[(title)]`. File › Save uses it as the file name, unless `menu` gives a `fileName`. |
+| `title` | The document title in the title bar. The reader can edit it, so bind it with `[(title)]`. File > Save uses it as the file name, unless `menu` gives a `fileName`. |
 | `menu` | `true` (default) shows the menu bar when `chrome` is on. `false` removes it. A `DocxEditorMenuOptions` object sets its options. |
 | `contextMenu` | `true` (default) opens the context menu on a right-click, with or without `chrome`. `false` removes it. A `DocxEditorContextMenuOptions` object sets its options. |
 | `navigation` | `true` (default) shows the navigation pane beside the pages when `chrome` is on. Ctrl+F opens its Find tab. `false` removes it, and the browser keeps Ctrl+F. A `DocxEditorNavigationOptions` object sets its options, such as `{ findShortcut: false }`. |
