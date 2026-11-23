@@ -131,7 +131,26 @@ export {
   DocxNavigationToggleComponent,
 } from './lib/navigation/navigation-parts.component';
 export { DocxNavigationGoToComponent } from './lib/navigation/navigation-goto.component';
-export type { NavigationPaneState, NavigationTab } from './lib/navigation/navigation-pane';
+export {
+  injectNavigationPane,
+  type NavigationPaneInjectOptions,
+  type NavigationPaneState,
+  type NavigationTab,
+} from './lib/navigation/navigation-pane';
+export {
+  DocxDocumentOutlineComponent,
+  DocxEditorDocumentOutlineComponent,
+  OUTLINE_BUTTON_LEFT_OFFSET,
+  OUTLINE_BUTTON_RESERVED_SPACE,
+  OUTLINE_LEFT_OFFSET,
+  OUTLINE_RESERVED_SPACE,
+} from './lib/navigation/document-outline.component';
+export {
+  injectHighlights,
+  type HighlightsSource,
+  type HighlightsState,
+} from './lib/highlights/highlights';
+export { injectHighlightAt } from './lib/highlights/highlight-at';
 export {
   NAVIGATION_PANE_GAP,
   NAVIGATION_PANE_INSET,
@@ -267,6 +286,26 @@ export type {
   ToolbarValueMap,
 } from '@docx-editor.dev/core/editor';
 export type { LocaleStrings, TFunction, Translations } from '@docx-editor.dev/core/i18n';
+// Highlight and search values of the engine, for `injectHighlights` and `injectDocumentSearch`.
+export { HIGHLIGHT_REFRESH_MS, SEARCH_DEBOUNCE_MS } from '@docx-editor.dev/core/editor';
+export type {
+  AnchorHighlightAnimation,
+  AnchorHighlightOptions,
+  ClearAnchorHighlightOptions,
+  DocumentSearchFindOptions,
+  DocumentSearchHighlight,
+  DocumentSearchNavigateOptions,
+  DocumentSearchOptions,
+  HighlightHit,
+  HighlightKind,
+  HighlightOptions,
+  HighlightRange,
+  HighlightRect,
+  HighlightResult,
+  HighlightSource,
+  NavigateHighlightCommand,
+  TextMatch,
+} from '@docx-editor.dev/core/editor';
 export {
   DOCX_EDITOR_POPUPS,
   injectDocxEditorPopups,

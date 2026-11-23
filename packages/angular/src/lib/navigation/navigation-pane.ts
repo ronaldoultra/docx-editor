@@ -229,3 +229,46 @@ export function createNavigationPane(
 
   return { open, setOpen, toggle, tab, setTab, paneWidth, shift, overlay };
 }
+
+/** How {@link injectNavigationPane} behaves. @public */
+export interface NavigationPaneInjectOptions {
+  /** The first open state of a pane that keeps its own state. Default: `false`. */
+  readonly defaultOpen?: boolean;
+  /** The open state. When set, the pane is controlled: `setOpen` only calls `onOpenChange`. */
+  readonly open?: boolean;
+  /** Called when the pane asks to open or close. */
+  readonly onOpenChange?: (open: boolean) => void;
+  /** The first tab of a pane that keeps its own state. Default: `'headings'`. */
+  readonly defaultTab?: NavigationTab;
+  /** The tab. When set, the tab is controlled: `setTab` only calls `onTabChange`. */
+  readonly tab?: NavigationTab;
+  /** Called when the pane asks for another tab. */
+  readonly onTabChange?: (tab: NavigationTab) => void;
+  /** The width of the panel, in px. Default: `NAVIGATION_PANE_WIDTH`. */
+  readonly paneWidth?: number;
+}
+
+/**
+ * The state of a navigation pane with no UI: the open state, the tab, and the shift that moves
+ * the page clear of the open pane. Use it to build your own pane. The viewport of the root
+ * applies the shift. Call it in an injection context. `options` can read signals.
+ *
+ * @public
+ */
+export function injectNavigationPane(
+  options: () => NavigationPaneInjectOptions = () => ({})
+): NavigationPaneState {
+  const live = computed(options);
+  const layout = injectNavigationLayout();
+  return createNavigationPane(
+    computed(() => {
+      const { defaultOpen, open, defaultTab, tab, paneWidth } = live();
+      return { defaultOpen, open, defaultTab, tab, paneWidth };
+    }),
+    {
+      openChange: (open) => untracked(live).onOpenChange?.(open),
+      tabChange: (tab) => untracked(live).onTabChange?.(tab),
+    },
+    () => untracked(() => layout?.viewport() ?? null)
+  );
+}

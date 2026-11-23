@@ -18,73 +18,73 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 
 | Vue export | Kind | Angular counterpart | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `acceptedOffsetFromText` | re-export from core | | todo | |
-| `AcceptedTextRange` | re-export from core | | todo | |
-| `acceptedTextRanges` | re-export from core | | todo | |
-| `AnchorHighlightAnimation` | re-export from core | | todo | |
-| `AnchorHighlightOptions` | re-export from core | | todo | |
+| `acceptedOffsetFromText` | re-export from core |  | todo |  |
+| `AcceptedTextRange` | re-export from core |  | todo |  |
+| `acceptedTextRanges` | re-export from core |  | todo |  |
+| `AnchorHighlightAnimation` | re-export from core | `AnchorHighlightAnimation` | ported |  |
+| `AnchorHighlightOptions` | re-export from core | `AnchorHighlightOptions` | ported |  |
 | `BookmarkDialogFields` | interface | `BookmarkDialogFields` | ported |  |
-| `CHART_TYPE_CHOICES` | re-export from core | | todo | |
-| `ChartColor` | re-export from core | | todo | |
-| `ChartData` | re-export from core | | todo | |
-| `ChartFormat` | re-export from core | | todo | |
-| `ChartFormatChange` | re-export from core | | todo | |
-| `ChartInsert` | const | | todo | |
-| `ChartInsertPartComponent` | interface | | todo | |
-| `ChartInsertProps` | interface | | todo | |
-| `ChartPaneChange` | re-export from core | | todo | |
-| `ChartPartProps` | type | | todo | |
-| `ChartSeriesColorsProps` | interface | | todo | |
-| `ChartTogglePartProps` | type | | todo | |
-| `ChartType` | re-export from core | | todo | |
-| `chartTypeLabelKey` | re-export from core | | todo | |
-| `CHROME_GROUPS` | re-export from core | | todo | |
-| `CHROME_MENUS` | re-export from core | | todo | |
+| `CHART_TYPE_CHOICES` | re-export from core |  | todo |  |
+| `ChartColor` | re-export from core |  | todo |  |
+| `ChartData` | re-export from core |  | todo |  |
+| `ChartFormat` | re-export from core |  | todo |  |
+| `ChartFormatChange` | re-export from core |  | todo |  |
+| `ChartInsert` | const |  | todo |  |
+| `ChartInsertPartComponent` | interface |  | todo |  |
+| `ChartInsertProps` | interface |  | todo |  |
+| `ChartPaneChange` | re-export from core |  | todo |  |
+| `ChartPartProps` | type |  | todo |  |
+| `ChartSeriesColorsProps` | interface |  | todo |  |
+| `ChartTogglePartProps` | type |  | todo |  |
+| `ChartType` | re-export from core |  | todo |  |
+| `chartTypeLabelKey` | re-export from core |  | todo |  |
+| `CHROME_GROUPS` | re-export from core |  | todo |  |
+| `CHROME_MENUS` | re-export from core |  | todo |  |
 | `ChromeExportFormat` | re-export from core | `ChromeExportFormat` | ported |  |
 | `ChromeExportHandlers` | re-export from core | `ChromeExportHandlers` | ported |  |
-| `ChromeMenu` | re-export from core | | todo | |
-| `ChromeMenuEntry` | re-export from core | | todo | |
-| `ChromeMenuId` | re-export from core | | todo | |
-| `ChromeMenuItemEntry` | re-export from core | | todo | |
-| `ChromeMenuSeparatorEntry` | re-export from core | | todo | |
-| `chromeMenuSlots` | re-export from core | | todo | |
-| `ChromeMenuSubmenuEntry` | re-export from core | | todo | |
+| `ChromeMenu` | re-export from core |  | todo |  |
+| `ChromeMenuEntry` | re-export from core |  | todo |  |
+| `ChromeMenuId` | re-export from core |  | todo |  |
+| `ChromeMenuItemEntry` | re-export from core |  | todo |  |
+| `ChromeMenuSeparatorEntry` | re-export from core |  | todo |  |
+| `chromeMenuSlots` | re-export from core |  | todo |  |
+| `ChromeMenuSubmenuEntry` | re-export from core |  | todo |  |
 | `ChromeSlotId` | re-export from core | `ChromeSlotId` | ported |  |
-| `ChromeTranslate` | type | | todo | |
-| `ClearAnchorHighlightOptions` | re-export from core | | todo | |
-| `ClearRefreshHighlightsOptions` | re-export from core | | todo | |
-| `ColorPick` | re-export from core | | todo | |
-| `ColorPicker` | const | | todo | |
-| `ColorPickerCompound` | type | | todo | |
-| `ColorPickerContentProps` | interface | | todo | |
-| `ColorPickerHexInputProps` | interface | | todo | |
-| `ColorPickerNoColorProps` | interface | | todo | |
-| `ColorPickerRootProps` | interface | | todo | |
-| `ColorPickerSwatchProps` | interface | | todo | |
-| `ColorPickerTriggerProps` | interface | | todo | |
-| `ColorPickerValue` | type | | todo | |
-| `commandForSlot` | re-export from core | | todo | |
-| `CompareDocumentsChromeHandlers` | re-export from core | | todo | |
-| `CompareDocumentsDialogSession` | re-export from core | | todo | |
-| `CompareDocumentsDialogValues` | interface | | todo | |
-| `CompareDocumentsEngineErrorCode` | re-export from core | | todo | |
-| `CompareDocumentsErrorCode` | re-export from core | | todo | |
-| `CompareDocumentsOutcome` | re-export from core | | todo | |
-| `CompareDocumentsRefusalReason` | re-export from core | | todo | |
-| `CompareDocumentsRequest` | re-export from core | | todo | |
-| `composeFontConfiguration` | re-export from core | | todo | |
-| `composeFontOrigins` | re-export from core | | todo | |
-| `CONTENT_CONTROL_SLOTS` | const | | todo | |
-| `ContentControlActionProps` | interface | | todo | |
-| `ContentControlInspectorState` | interface | | todo | |
-| `ContentControlLock` | type | | todo | |
-| `ContentControlPartProps` | interface | | todo | |
-| `ContentControlProps` | interface | | todo | |
-| `ContentControlSlotId` | type | | todo | |
-| `ContentControlWidgetDayProps` | interface | | todo | |
-| `ContentControlWidgetEntry` | interface | | todo | |
-| `ContentControlWidgetItemProps` | interface | | todo | |
-| `ContentControlWidgetPictureProps` | interface | | todo | |
+| `ChromeTranslate` | type |  | todo |  |
+| `ClearAnchorHighlightOptions` | re-export from core | `ClearAnchorHighlightOptions` | ported |  |
+| `ClearRefreshHighlightsOptions` | re-export from core |  | todo |  |
+| `ColorPick` | re-export from core |  | todo |  |
+| `ColorPicker` | const |  | todo |  |
+| `ColorPickerCompound` | type |  | todo |  |
+| `ColorPickerContentProps` | interface |  | todo |  |
+| `ColorPickerHexInputProps` | interface |  | todo |  |
+| `ColorPickerNoColorProps` | interface |  | todo |  |
+| `ColorPickerRootProps` | interface |  | todo |  |
+| `ColorPickerSwatchProps` | interface |  | todo |  |
+| `ColorPickerTriggerProps` | interface |  | todo |  |
+| `ColorPickerValue` | type |  | todo |  |
+| `commandForSlot` | re-export from core |  | todo |  |
+| `CompareDocumentsChromeHandlers` | re-export from core |  | todo |  |
+| `CompareDocumentsDialogSession` | re-export from core |  | todo |  |
+| `CompareDocumentsDialogValues` | interface |  | todo |  |
+| `CompareDocumentsEngineErrorCode` | re-export from core |  | todo |  |
+| `CompareDocumentsErrorCode` | re-export from core |  | todo |  |
+| `CompareDocumentsOutcome` | re-export from core |  | todo |  |
+| `CompareDocumentsRefusalReason` | re-export from core |  | todo |  |
+| `CompareDocumentsRequest` | re-export from core |  | todo |  |
+| `composeFontConfiguration` | re-export from core |  | todo |  |
+| `composeFontOrigins` | re-export from core |  | todo |  |
+| `CONTENT_CONTROL_SLOTS` | const |  | todo |  |
+| `ContentControlActionProps` | interface |  | todo |  |
+| `ContentControlInspectorState` | interface |  | todo |  |
+| `ContentControlLock` | type |  | todo |  |
+| `ContentControlPartProps` | interface |  | todo |  |
+| `ContentControlProps` | interface |  | todo |  |
+| `ContentControlSlotId` | type |  | todo |  |
+| `ContentControlWidgetDayProps` | interface |  | todo |  |
+| `ContentControlWidgetEntry` | interface |  | todo |  |
+| `ContentControlWidgetItemProps` | interface |  | todo |  |
+| `ContentControlWidgetPictureProps` | interface |  | todo |  |
 | `ContextMenuAnchor` | interface | `ContextMenuAnchor` | ported |  |
 | `ContextMenuCellVerticalAlignment` | const | `DocxContextMenuCellAlignmentComponent` | ported | `docx-context-menu-cell-alignment`. |
 | `ContextMenuCommandProps` | interface | `DocxContextMenuRowComponent` | ported | The inputs `labelKey`, `shortcutKey`, `icon` (Material Symbols paths), `className`, and `hidden`. |
@@ -115,112 +115,112 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ContextMenuStart` | const | `DocxContextMenuStartComponent` | ported | `docx-context-menu-start`. The menu adds one separator below all starts, and only when a start has rows. |
 | `ContextMenuStartProps` | interface | `DocxContextMenuStartComponent` | ported | The rows are projected content. |
 | `ContextMenuTableRowProps` | interface | `DocxContextMenuRowComponent` | ported | The input `destructive` on a table row. |
-| `createDocumentRefresh` | re-export from core | | todo | |
-| `createFontSource` | re-export from core | | todo | |
-| `DEFAULT_FONT` | re-export from core | | todo | |
+| `createDocumentRefresh` | re-export from core |  | todo |  |
+| `createFontSource` | re-export from core |  | todo |  |
+| `DEFAULT_FONT` | re-export from core |  | todo |  |
 | `DEFAULT_WATERMARK_PRESETS` | const | `DEFAULT_WATERMARK_PRESETS` | ported |  |
-| `deferFonts` | re-export from core | | todo | |
-| `defineFontResolver` | re-export from core | | todo | |
-| `definePopup` | function | | dropped | Vue-only mechanism: an Angular registry entry is a component class, which needs no adapter. `DocxEditorPopup` takes the class. |
+| `deferFonts` | re-export from core |  | todo |  |
+| `defineFontResolver` | re-export from core |  | todo |  |
+| `definePopup` | function |  | dropped | Vue-only mechanism: an Angular registry entry is a component class, which needs no adapter. `DocxEditorPopup` takes the class. |
 | `DialogCustomizationProps` | interface | `DialogCustomizationProps`, `DocxEditorDialogBase` | ported | `style` is `styles`. Vue `children` is the dialog's content. The open-and-close dialogs (page setup, paragraph, watermark) take these inputs from `DocxEditorDialogBase`. Added: `docxDialogOutlet` renders a packaged part, such as `field:spaceBefore` or `preview`, in a host's layout. |
 | `DialogPartProps` | interface | `DialogPartProps`, `DocxDialogPartDirective` | ported | The props are the inputs of an `ng-template docxDialogPart` inside the dialog. `style` is `styles`, and `id`, `title`, `aria-*`, and `data-*` go in `attributes`. The template replaces the part's content; with `asChild` it replaces the element, and `docxDialogApply`, `docxDialogCancel`, `docxDialogReset`, and `docxDialogField` wire the host's element. Added: `keepContent`. |
 | `DocumentOpenFailure` | re-export from core | `DocumentOpenFailure` | ported |  |
-| `DocumentOpenFailureReason` | re-export from core | | todo | |
-| `DocumentOutline` | const | | todo | |
-| `DocumentRefresh` | re-export from core | | todo | |
-| `DocumentRefreshError` | re-export from core | | todo | |
-| `DocumentRefreshState` | re-export from core | | todo | |
-| `DocumentSearchFindOptions` | re-export from core | | todo | |
-| `DocumentSearchHighlight` | re-export from core | | todo | |
-| `DocumentSearchNavigateOptions` | re-export from core | | todo | |
-| `DocumentSearchOptions` | re-export from core | | todo | |
-| `DocumentStyleSummary` | type | | todo | |
-| `DocxDocument` | re-export from core | | todo | |
+| `DocumentOpenFailureReason` | re-export from core |  | todo |  |
+| `DocumentOutline` | const | `DocxDocumentOutlineComponent` | ported | `nav[docxDocumentOutline]`, with no engine. Inputs `headings`, `topOffset`, `scrollLeft`, and `leftOffset`. Vue `onHeadingClick` and `onClose` are the outputs `headingClick` and `closed`. |
+| `DocumentRefresh` | re-export from core |  | todo |  |
+| `DocumentRefreshError` | re-export from core |  | todo |  |
+| `DocumentRefreshState` | re-export from core |  | todo |  |
+| `DocumentSearchFindOptions` | re-export from core | `DocumentSearchFindOptions` | ported |  |
+| `DocumentSearchHighlight` | re-export from core | `DocumentSearchHighlight` | ported |  |
+| `DocumentSearchNavigateOptions` | re-export from core | `DocumentSearchNavigateOptions` | ported |  |
+| `DocumentSearchOptions` | re-export from core | `DocumentSearchOptions` | ported |  |
+| `DocumentStyleSummary` | type |  | todo |  |
+| `DocxDocument` | re-export from core |  | todo |  |
 | `DocxEditor` | const | `DocxEditorComponent` | todo | `<docx-editor>` composes the root, the viewport, and the content. The chrome parts (toolbar, menus, rulers, navigation, dialogs) and the compound members (`DocxEditor.Toolbar` and the rest) port with phases 4 to 10. |
-| `DocxEditorAuthorStyle` | const | | todo | |
-| `DocxEditorAuthorStyleProps` | interface | | todo | |
+| `DocxEditorAuthorStyle` | const |  | todo |  |
+| `DocxEditorAuthorStyleProps` | interface |  | todo |  |
 | `DocxEditorBookmarkDialog` | const | `DocxEditorBookmarkDialogComponent` | ported | `<docx-editor-bookmark-dialog>`. The Vue compound parts are `docxDialogPart` templates: `apply` (Add), `delete`, `goto`, `keepfirst`, and the fields `name`, `list`, `sortBy`, and `showHidden`. |
 | `DocxEditorBookmarkDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
-| `DocxEditorChartAxes` | const | | todo | |
-| `DocxEditorChartCategoryAxisTitle` | const | | todo | |
-| `DocxEditorChartData` | const | | todo | |
-| `DocxEditorChartDataLabels` | const | | todo | |
-| `DocxEditorChartGridlines` | const | | todo | |
-| `DocxEditorChartLegend` | const | | todo | |
-| `DocxEditorChartPane` | const | | todo | |
-| `DocxEditorChartPaneProps` | interface | | todo | |
-| `DocxEditorChartSeriesColors` | const | | todo | |
-| `DocxEditorChartTitle` | const | | todo | |
-| `DocxEditorChartType` | const | | todo | |
-| `DocxEditorChartValueAxisTitle` | const | | todo | |
-| `DocxEditorChildren` | type | | todo | |
-| `DocxEditorColorByChangeType` | const | | todo | |
-| `DocxEditorCompareDocumentsDialog` | const | | todo | |
-| `DocxEditorCompareDocumentsDialogProps` | interface | | todo | |
+| `DocxEditorChartAxes` | const |  | todo |  |
+| `DocxEditorChartCategoryAxisTitle` | const |  | todo |  |
+| `DocxEditorChartData` | const |  | todo |  |
+| `DocxEditorChartDataLabels` | const |  | todo |  |
+| `DocxEditorChartGridlines` | const |  | todo |  |
+| `DocxEditorChartLegend` | const |  | todo |  |
+| `DocxEditorChartPane` | const |  | todo |  |
+| `DocxEditorChartPaneProps` | interface |  | todo |  |
+| `DocxEditorChartSeriesColors` | const |  | todo |  |
+| `DocxEditorChartTitle` | const |  | todo |  |
+| `DocxEditorChartType` | const |  | todo |  |
+| `DocxEditorChartValueAxisTitle` | const |  | todo |  |
+| `DocxEditorChildren` | type |  | todo |  |
+| `DocxEditorColorByChangeType` | const |  | todo |  |
+| `DocxEditorCompareDocumentsDialog` | const |  | todo |  |
+| `DocxEditorCompareDocumentsDialogProps` | interface |  | todo |  |
 | `DocxEditorContent` | const | `DocxEditorContentComponent` | ported |  |
-| `DocxEditorContentControl` | const | | todo | |
-| `DocxEditorContentControlNamespace` | interface | | todo | |
-| `DocxEditorContentControlWidget` | const | | todo | |
-| `DocxEditorContentControlWidgetNamespace` | interface | | todo | |
-| `DocxEditorContentControlWidgetPartProps` | interface | | todo | |
-| `DocxEditorContentControlWidgetProps` | interface | | todo | |
+| `DocxEditorContentControl` | const |  | todo |  |
+| `DocxEditorContentControlNamespace` | interface |  | todo |  |
+| `DocxEditorContentControlWidget` | const |  | todo |  |
+| `DocxEditorContentControlWidgetNamespace` | interface |  | todo |  |
+| `DocxEditorContentControlWidgetPartProps` | interface |  | todo |  |
+| `DocxEditorContentControlWidgetProps` | interface |  | todo |  |
 | `DocxEditorContentProps` | interface | `DocxEditorContentComponent` | ported | Angular hosts set `class` on the host element. |
 | `DocxEditorContextMenu` | const | `DocxEditorContextMenuComponent` | ported | `div[docxEditorContextMenu]`. Overrides are `ng-template[docxContextMenuRow]` (`DocxContextMenuRowDirective`) and `ng-template[docxSlot]`. The Add comment row ports with the review rail in task 10.1. |
 | `DocxEditorContextMenuNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each part is a standalone component. The menu bar parts (`docx-menu-item`, `docx-menu-submenu`, `docxMenuRow`, `docxMenuSeparator`, `docxMenuGroup`) also work in the context menu. |
 | `DocxEditorContextMenuProps` | interface | `DocxEditorContextMenuComponent` | ported | Inputs `preset`, `disabled`, `t`, `className`, `splitCellHandler`, and the `openChange` output (Vue `onOpenChange`). The `contextMenu` input of `<docx-editor>` takes the same options as `DocxEditorContextMenuOptions`, with `onOpenChange` for the output. |
-| `DocxEditorDocumentOutline` | const | | todo | |
-| `DocxEditorDocumentOutlineProps` | interface | | todo | |
+| `DocxEditorDocumentOutline` | const | `DocxEditorDocumentOutlineComponent` | ported | `<docx-editor-document-outline>`, fed by the enclosing root. It renders nothing while no document is open. |
+| `DocxEditorDocumentOutlineProps` | interface | `DocxEditorDocumentOutlineComponent` | ported | Inputs `topOffset` and `leftOffset`. Vue `onClose` is the `closed` output. |
 | `DocxEditorEquation` | const | `DocxEditorEquationComponent` | ported | `<docx-editor-equation>`; the packaged `<docx-editor>` shows it unless its `popups` input or a provided `DOCX_EDITOR_POPUPS` sets `equation`. |
 | `DocxEditorExportDialog` | const | `DocxEditorExportDialogComponent` | ported | `<docx-editor-export-dialog>`. `[preset]="false"` and projected content replace the Vue `children` and default slot. `DocxEditor.ExportDialog` has no Angular counterpart: import the component. |
 | `DocxEditorExportDialogProps` | interface | `DocxEditorExportDialogComponent` | ported | Inputs `open`, `format`, `pending`, `error`, `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output. `onClose` is `closeHandler`, and `style` is `styles`. |
-| `DocxEditorFontNotice` | const | | todo | |
-| `DocxEditorFontNoticeProps` | interface | | todo | |
-| `DocxEditorHeaderFooterChrome` | const | | todo | |
-| `DocxEditorHeaderFooterChromeProps` | interface | | todo | |
-| `DocxEditorHorizontalRuler` | const | | todo | |
+| `DocxEditorFontNotice` | const |  | todo |  |
+| `DocxEditorFontNoticeProps` | interface |  | todo |  |
+| `DocxEditorHeaderFooterChrome` | const |  | todo |  |
+| `DocxEditorHeaderFooterChromeProps` | interface |  | todo |  |
+| `DocxEditorHorizontalRuler` | const |  | todo |  |
 | `DocxEditorHyperLink` | const | `DocxEditorHyperlinkComponent` | ported | `<docx-editor-hyperlink>`. Put it inside the viewport, or name it as the `hyperlink` entry of the popup registry. The parts are `docxHyperlinkPart` templates. The packaged `<docx-editor>` shows it unless `hyperlinkPopup` is `false` or a registry sets `hyperlink`. |
 | `DocxEditorHyperLinkNamespace` | interface | `DocxHyperlinkPartDirective`, `DocxHyperlinkUrlDirective`, `DocxHyperlinkCopyDirective`, `DocxHyperlinkEditDirective`, `DocxHyperlinkUnlinkDirective`, `DocxHyperlinkApplyDirective`, `DocxHyperlinkCancelDirective` | ported | Vue `Url`, `Copy`, `Edit`, `Unlink`, `Fields`, `Error`, `Apply`, and `Cancel` are part names of a `docxHyperlinkPart` template. The wiring directives wire a host's `asChild` element. `Fields` and `Error` have no wiring directive. |
-| `DocxEditorImageAltTextPopup` | const | | todo | |
-| `DocxEditorImageAltTextPopupProps` | interface | | todo | |
-| `DocxEditorImageInsertErrorDialog` | const | | todo | |
-| `DocxEditorImageInsertErrorDialogProps` | interface | | todo | |
-| `DocxEditorImagePropertiesDialog` | const | | todo | |
-| `DocxEditorImagePropertiesDialogProps` | interface | | todo | |
+| `DocxEditorImageAltTextPopup` | const |  | todo |  |
+| `DocxEditorImageAltTextPopupProps` | interface |  | todo |  |
+| `DocxEditorImageInsertErrorDialog` | const |  | todo |  |
+| `DocxEditorImageInsertErrorDialogProps` | interface |  | todo |  |
+| `DocxEditorImagePropertiesDialog` | const |  | todo |  |
+| `DocxEditorImagePropertiesDialogProps` | interface |  | todo |  |
 | `DocxEditorInvalidTextFormFieldDialog` | const | `DocxEditorInvalidTextFormFieldDialogComponent` | ported | `<docx-editor-invalid-text-form-field-dialog>`. Give it as the `invalidTextFormField` popup entry. |
 | `DocxEditorInvalidTextFormFieldDialogProps` | interface | `DocxEditorInvalidTextFormFieldDialogComponent` | ported | Inputs `session`, `className`, `styles`, and `preset`. With `preset` set to `false`, the projected content replaces the packaged message, as the Vue `children` do. |
-| `DocxEditorLoading` | const | | todo | |
-| `DocxEditorLoadingComponent` | interface | | todo | |
-| `DocxEditorLoadingProps` | interface | | todo | |
-| `DocxEditorLoadingSpinner` | const | | todo | |
-| `DocxEditorLoadingSpinnerProps` | interface | | todo | |
+| `DocxEditorLoading` | const |  | todo |  |
+| `DocxEditorLoadingComponent` | interface |  | todo |  |
+| `DocxEditorLoadingProps` | interface |  | todo |  |
+| `DocxEditorLoadingSpinner` | const |  | todo |  |
+| `DocxEditorLoadingSpinnerProps` | interface |  | todo |  |
 | `DocxEditorMenu` | const | `DocxEditorMenuComponent` | ported | `div[docxEditorMenu]`. The compound members are standalone parts (`docx-menu`, `docx-menu-item`, `docx-menu-submenu`, `docxMenuRow`, `docxMenuSeparator`, `docxMenuGroup`, `docx-menu-reviewers`) and `docxSlot` row overrides, see D3. A host `docx-menu` with a registry id in a plain `menu` attribute replaces that menu in place. |
 | `DocxEditorMenuNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each menu part is a standalone component with its own selector, and the pinned parts (`Menu.File`, `Menu.Save`, `Menu.PageSetup`, and the rest) are `<docx-menu menu="file">` and `<docx-menu-item slotId="file.save">`. |
 | `DocxEditorMenuProps` | interface | `DocxEditorMenuComponent` | ported | Inputs `preset`, `overflow`, `t`, `fileName`, `openHandler`, `saveHandler`, `pageSetupHandler`, `paragraphDialogHandler`, `watermarkDialogHandler`, `reportIssueHandler`, `reportIssue`, and the `openFile` output. `className` is the host `class`. `exporters` and `printSettings` are inputs since task 6.5, and `DocxEditorMenuOptions` has the same fields. Without a handler, the page setup, paragraph, and watermark rows open the root's dialogs (task 6.3). The `menu` input of `<docx-editor>` takes the same options as `DocxEditorMenuOptions`, with `onOpenFile` for the output. |
-| `DocxEditorNamespace` | interface | | todo | |
+| `DocxEditorNamespace` | interface |  | todo |  |
 | `DocxEditorNavigation` | const | `DocxEditorNavigationComponent` | ported | `<docx-editor-navigation>`. Put it in the viewport. The default parts are the header, the tabs, and the Headings, Find, and Go to panels. Content replaces them. |
 | `DocxEditorNavigationNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each part is a standalone attribute component, such as `div[docxNavigationHeader]`. |
 | `DocxEditorNavigationProps` | interface | `DocxEditorNavigationComponent` | ported | Inputs `t`, `toggle` (a boolean: a custom disc is `button[docxNavigationToggle]` with content), `searchHighlight`, `findShortcut`, `goToShortcut`, `paneWidth`, `defaultOpen`, `defaultTab`, `open`, and `tab`, and the outputs `openChange` and `tabChange` (Vue `onOpenChange` and `onTabChange`), so `[(open)]` and `[(tab)]` work. Hosts set `class` and `style` on the element. |
-| `DocxEditorNotePreview` | const | | todo | |
-| `DocxEditorNotePreviewProps` | interface | | todo | |
-| `DocxEditorNotePropertiesDialog` | const | | todo | |
-| `DocxEditorNotePropertiesDialogProps` | interface | | todo | |
-| `DocxEditorNotesChrome` | const | | todo | |
-| `DocxEditorNotesChromeProps` | interface | | todo | |
-| `DocxEditorNotesContextMenu` | const | | todo | |
-| `DocxEditorNotesContextMenuProps` | interface | | todo | |
-| `DocxEditorOpenFailure` | const | | todo | |
-| `DocxEditorOpenFailureAction` | const | | todo | |
-| `DocxEditorOpenFailureActionProps` | interface | | todo | |
-| `DocxEditorOpenFailureComponent` | interface | | todo | |
-| `DocxEditorOpenFailureContext` | interface | | todo | |
-| `DocxEditorOpenFailureMessage` | type | | todo | |
-| `DocxEditorOpenFailureProps` | interface | | todo | |
-| `DocxEditorPageNumber` | const | | todo | |
-| `DocxEditorPageNumberProps` | interface | | todo | |
+| `DocxEditorNotePreview` | const |  | todo |  |
+| `DocxEditorNotePreviewProps` | interface |  | todo |  |
+| `DocxEditorNotePropertiesDialog` | const |  | todo |  |
+| `DocxEditorNotePropertiesDialogProps` | interface |  | todo |  |
+| `DocxEditorNotesChrome` | const |  | todo |  |
+| `DocxEditorNotesChromeProps` | interface |  | todo |  |
+| `DocxEditorNotesContextMenu` | const |  | todo |  |
+| `DocxEditorNotesContextMenuProps` | interface |  | todo |  |
+| `DocxEditorOpenFailure` | const |  | todo |  |
+| `DocxEditorOpenFailureAction` | const |  | todo |  |
+| `DocxEditorOpenFailureActionProps` | interface |  | todo |  |
+| `DocxEditorOpenFailureComponent` | interface |  | todo |  |
+| `DocxEditorOpenFailureContext` | interface |  | todo |  |
+| `DocxEditorOpenFailureMessage` | type |  | todo |  |
+| `DocxEditorOpenFailureProps` | interface |  | todo |  |
+| `DocxEditorPageNumber` | const |  | todo |  |
+| `DocxEditorPageNumberProps` | interface |  | todo |  |
 | `DocxEditorPageSetupDialog` | const | `DocxEditorPageSetupDialogComponent` | ported | `<docx-editor-page-setup-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
 | `DocxEditorPageSetupDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
-| `DocxEditorPaneSections` | const | | todo | |
-| `DocxEditorPaneSectionsProps` | interface | | todo | |
+| `DocxEditorPaneSections` | const |  | todo |  |
+| `DocxEditorPaneSectionsProps` | interface |  | todo |  |
 | `DocxEditorParagraphDialog` | const | `DocxEditorParagraphDialogComponent` | ported | `<docx-editor-paragraph-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. Changed: Clear all sets `clearedAllTabStops`, so a cleared list that equals the seed is still a decision. |
 | `DocxEditorParagraphDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorPopup` | type | `DocxEditorPopup` | ported | A component class, a `DocxEditorPopupEntry` (`{ component, inputs }`), or `false`, in the place of a render function. The editor renders the class and sets its inputs, such as `session`. |
@@ -229,24 +229,24 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorPrintDialogProps` | interface | `DocxEditorPrintDialogComponent` | ported | Inputs `open`, `pending`, `error`, `url`, `choosing`, `settings`, `closeHandler`, `settingsChangeHandler`, `printHandler`, `className`, `styles`, and `preset`, and the outputs `closed`, `settingsChange`, and `printRequest`. `onSettingsChange` is `settingsChangeHandler`, and `onPrint` is `printHandler`. |
 | `DocxEditorProps` | interface | `DocxEditorComponent` | todo | Has `document`, `chrome`, `title` (a `model`, so `[(title)]`; Vue `onTitleChange` is the `titleChange` output, and the title is always editable), `menu`, `contextMenu`, `mode`, `colorMode`, `i18n`, `translate` (Vue `t`), `locale`, `author`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `fonts`, `fontShaping`, `modules`, `imageDecodePort`, and the outputs `ready`, `change`, `selectionChange`, `error`, `openFailure`, `fontError`. Vue `onSave` and `onOpen` are `saveHandler` and `openHandler` in `[menu]`. Since task 6.7: `popups` (a `contextMenu` entry replaces the packaged context menu) and `hyperlinkPopup`. Missing: `navigation` (7.3), `rulers`, `openFailure` dialog (9.6), `revisionMarkup`, `reviewDisplayMode` (10.4), the `titleBarLeft` and `titleBarRight` slots, `class` (hosts set it on the element). |
 | `DocxEditorRef` | interface | `DocxEditorComponent` | ported | The methods `load`, `save`, `getDocumentHandle`, `getEditor`, `focus`, `exec`, and `snapshot` are on the component instance. `save` rejects without an engine. |
-| `DocxEditorRefCallback` | type | | todo | |
-| `DocxEditorRevisionMarkup` | const | | todo | |
-| `DocxEditorRevisionMarkupDialog` | const | | todo | |
-| `DocxEditorRevisionMarkupDialogProps` | interface | | todo | |
-| `DocxEditorRevisionMarkupProps` | interface | | todo | |
+| `DocxEditorRefCallback` | type |  | todo |  |
+| `DocxEditorRevisionMarkup` | const |  | todo |  |
+| `DocxEditorRevisionMarkupDialog` | const |  | todo |  |
+| `DocxEditorRevisionMarkupDialogProps` | interface |  | todo |  |
+| `DocxEditorRevisionMarkupProps` | interface |  | todo |  |
 | `DocxEditorRoot` | const | `DocxEditorRootDirective` | ported | Directive `docxEditorRoot`. The props and listeners rows track the inputs and outputs that are still missing. |
 | `DocxEditorRootListeners` | interface | `DocxEditorRootDirective` | todo | Has the `ready`, `change`, `fontError`, `selectionChange`, `error`, and `openFailure` outputs. Missing: `revisionMarkupChange` (10.4). |
 | `DocxEditorRootProps` | interface | `DocxEditorRootDirective` | todo | Has `document`, `mode`, `colorMode`, `locale`, `translate`, `author`, `fonts`, `fontShaping`, `imageDecodePort`, `modules`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `popups`. Missing: `revisionMarkup`, `reviewDisplayMode` (10.4), `tableInteractionLabel` (4.4). |
-| `DocxEditorRulerProps` | interface | | todo | |
-| `DocxEditorShapeFill` | const | | todo | |
-| `DocxEditorShapeFillTransparency` | const | | todo | |
-| `DocxEditorShapeOutlineColor` | const | | todo | |
-| `DocxEditorShapeOutlineDash` | const | | todo | |
-| `DocxEditorShapeOutlineWidth` | const | | todo | |
-| `DocxEditorShapePane` | const | | todo | |
-| `DocxEditorShapePaneProps` | interface | | todo | |
-| `DocxEditorSidePanel` | const | | todo | |
-| `DocxEditorSidePanelProps` | interface | | todo | |
+| `DocxEditorRulerProps` | interface |  | todo |  |
+| `DocxEditorShapeFill` | const |  | todo |  |
+| `DocxEditorShapeFillTransparency` | const |  | todo |  |
+| `DocxEditorShapeOutlineColor` | const |  | todo |  |
+| `DocxEditorShapeOutlineDash` | const |  | todo |  |
+| `DocxEditorShapeOutlineWidth` | const |  | todo |  |
+| `DocxEditorShapePane` | const |  | todo |  |
+| `DocxEditorShapePaneProps` | interface |  | todo |  |
+| `DocxEditorSidePanel` | const |  | todo |  |
+| `DocxEditorSidePanelProps` | interface |  | todo |  |
 | `DocxEditorSplitCellDialog` | const | `DocxEditorSplitCellDialogComponent` | ported | `<docx-editor-split-cell-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
 | `DocxEditorSplitCellDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorTextFormFieldDialog` | const | `DocxEditorTextFormFieldDialogComponent` | ported | `<docx-editor-text-form-field-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
@@ -256,9 +256,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorToolbarNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each toolbar part is a standalone component with its own selector (see the README table of toolbar parts), and `docxSlot` replaces a part in place. |
 | `DocxEditorToolbarProps` | interface | `DocxEditorToolbarComponent` | ported | The props are the component inputs `preset`, `overflow`, and `t`. `onSave` ports with the save part. |
 | `DocxEditorToolbarSlotProps` | interface | `DocxSlotDirective` | ported | `slotId`, `hidden`, and `overflowContent` are `docxSlot`, `docxSlotHidden`, and `docxSlotOverflow`. |
-| `DocxEditorUnsupportedElement` | const | | todo | |
-| `DocxEditorUnsupportedElementProps` | interface | | todo | |
-| `DocxEditorVerticalRuler` | const | | todo | |
+| `DocxEditorUnsupportedElement` | const |  | todo |  |
+| `DocxEditorUnsupportedElementProps` | interface |  | todo |  |
+| `DocxEditorVerticalRuler` | const |  | todo |  |
 | `DocxEditorViewport` | const | `DocxEditorViewportComponent` | ported |  |
 | `DocxEditorViewportProps` | interface | `DocxEditorViewportComponent` | ported | Angular hosts set `class` and `style` on the host element. Children are content projection. |
 | `DocxEditorWatermarkDialog` | const | `DocxEditorWatermarkDialogComponent`, `DocxEditorWatermarkPreviewComponent` | ported | `<docx-editor-watermark-dialog>`. `Preview` is the `preview` part and the `<docx-editor-watermark-preview>` component. The other compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
@@ -269,79 +269,79 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxFontsInput` | type | `DocxFontsInput` | ported |  |
 | `DocxFontsSource` | type | `DocxFontsSource` | ported |  |
 | `DocxSource` | type | `DocxSource` | ported |  |
-| `DrawingGraphicKind` | re-export from core | | todo | |
-| `DrawingSupport` | re-export from core | | todo | |
-| `DrawingSupportIssue` | re-export from core | | todo | |
+| `DrawingGraphicKind` | re-export from core |  | todo |  |
+| `DrawingSupport` | re-export from core |  | todo |  |
+| `DrawingSupportIssue` | re-export from core |  | todo |  |
 | `Editor` | re-export from core | `Editor` | ported |  |
-| `EditorCaret` | interface | | todo | |
+| `EditorCaret` | interface |  | todo |  |
 | `EditorCommand` | re-export from core | `EditorCommand` | ported |  |
 | `EditorCommandState` | interface | `EditorCommandState` | ported |  |
 | `EditorFontError` | re-export from core | `EditorFontError` | ported |  |
-| `EditorFontErrorCode` | re-export from core | | todo | |
-| `EditorMode` | type | | todo | |
-| `EditorQuery` | re-export from core | | todo | |
+| `EditorFontErrorCode` | re-export from core |  | todo |  |
+| `EditorMode` | type |  | todo |  |
+| `EditorQuery` | re-export from core |  | todo |  |
 | `EditorScope` | re-export from core | `EditorScope` | ported |  |
 | `EditorSnapshot` | re-export from core | `EditorSnapshot` | ported |  |
 | `EditorValueCommandState` | interface | `EditorValueCommandState` | ported |  |
 | `FontConfiguration` | re-export from core | `FontConfiguration` | ported |  |
-| `FontConfigurationBase` | re-export from core | | todo | |
+| `FontConfigurationBase` | re-export from core |  | todo |  |
 | `FontConfigurationFragment` | re-export from core | `FontConfigurationFragment` | ported |  |
-| `FontFaceRequest` | re-export from core | | todo | |
-| `FontFamilyItemProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
-| `FontFamilyNamespace` | interface | | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
-| `FontFamilyPartProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
+| `FontFaceRequest` | re-export from core |  | todo |  |
+| `FontFamilyItemProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
+| `FontFamilyNamespace` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
+| `FontFamilyPartProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
 | `FontFamilyProps` | interface | `DocxToolbarFontFamilyComponent` | ported | `div[docxToolbarFontFamily]`. `hidden` is a `docxSlotHidden` template in the toolbar. |
-| `FontLoadFailure` | re-export from core | | todo | |
-| `FontLoadFailureReason` | re-export from core | | todo | |
-| `FontOption` | interface | | todo | |
+| `FontLoadFailure` | re-export from core |  | todo |  |
+| `FontLoadFailureReason` | re-export from core |  | todo |  |
+| `FontOption` | interface |  | todo |  |
 | `FontOrigin` | re-export from core | `FontOrigin` | ported |  |
-| `FontResolutionRequest` | re-export from core | | todo | |
+| `FontResolutionRequest` | re-export from core |  | todo |  |
 | `FontResolver` | re-export from core | `FontResolver` | ported |  |
-| `FontResolverMark` | re-export from core | | todo | |
+| `FontResolverMark` | re-export from core |  | todo |  |
 | `FontsInput` | type | `FontOriginInput` | ported | Angular reads a signal origin with `isSignal`; every other function is a resolver. |
-| `FontSource` | re-export from core | | todo | |
-| `FontSourceSubstitution` | re-export from core | | todo | |
-| `FontUrlSource` | re-export from core | | todo | |
-| `generateRulerTicks` | re-export from core | | todo | |
-| `GoToBookmarkProblem` | type | `GoToBookmarkProblem` | ported | |
-| `HeaderFooterState` | type | | todo | |
-| `HIGHLIGHT_REFRESH_MS` | re-export from core | | todo | |
-| `HighlightHit` | re-export from core | | todo | |
-| `HighlightKind` | re-export from core | | todo | |
-| `HighlightOptions` | re-export from core | | todo | |
-| `HighlightRange` | re-export from core | | todo | |
-| `HighlightRect` | re-export from core | | todo | |
-| `HighlightResult` | re-export from core | | todo | |
-| `HighlightSource` | re-export from core | | todo | |
-| `HorizontalRuler` | const | | todo | |
-| `HorizontalRulerProps` | interface | | todo | |
+| `FontSource` | re-export from core |  | todo |  |
+| `FontSourceSubstitution` | re-export from core |  | todo |  |
+| `FontUrlSource` | re-export from core |  | todo |  |
+| `generateRulerTicks` | re-export from core |  | todo |  |
+| `GoToBookmarkProblem` | type | `GoToBookmarkProblem` | ported |  |
+| `HeaderFooterState` | type |  | todo |  |
+| `HIGHLIGHT_REFRESH_MS` | re-export from core | `HIGHLIGHT_REFRESH_MS` | ported |  |
+| `HighlightHit` | re-export from core | `HighlightHit` | ported |  |
+| `HighlightKind` | re-export from core | `HighlightKind` | ported |  |
+| `HighlightOptions` | re-export from core | `HighlightOptions` | ported |  |
+| `HighlightRange` | re-export from core | `HighlightRange` | ported |  |
+| `HighlightRect` | re-export from core | `HighlightRect` | ported |  |
+| `HighlightResult` | re-export from core | `HighlightResult` | ported |  |
+| `HighlightSource` | re-export from core | `HighlightSource` | ported |  |
+| `HorizontalRuler` | const |  | todo |  |
+| `HorizontalRulerProps` | interface |  | todo |  |
 | `HyperLinkActionProps` | interface | `DocxHyperlinkPartDirective` | ported | `icon` is the template content of the action part. |
 | `HyperLinkPartProps` | interface | `DocxHyperlinkPartDirective` | ported | `className`, `asChild`, and `hidden` are inputs of the part template, and `children` is its content. Added: `styles`, `attributes`, `keepContent`. |
-| `HyperlinkPopupAnchor` | interface | `HyperlinkPopupAnchor` | ported | |
-| `HyperlinkPopupMode` | type | `HyperlinkPopupMode` | ported | |
-| `HyperlinkPopupState` | interface | `HyperlinkPopupState` | ported | |
+| `HyperlinkPopupAnchor` | interface | `HyperlinkPopupAnchor` | ported |  |
+| `HyperlinkPopupMode` | type | `HyperlinkPopupMode` | ported |  |
+| `HyperlinkPopupState` | interface | `HyperlinkPopupState` | ported |  |
 | `HyperLinkProps` | interface | `DocxEditorHyperlinkComponent` | ported | `className`, `preset`, and `hidden` are inputs. Dropped: `asChild` on the panel, because the panel's class carries its position. |
-| `ImageAltText` | const | | todo | |
-| `ImageInsertProvider` | const | | todo | |
-| `ImageInsertTrigger` | const | | todo | |
-| `ImagePropertiesTrigger` | const | | todo | |
-| `ImagePropertiesTriggerProps` | interface | | todo | |
-| `ImageWrap` | const | | todo | |
-| `ImageWrapTarget` | re-export from core | | todo | |
-| `IndentUpdate` | interface | | todo | |
-| `isFieldLink` | function | `isFieldLink` | ported | |
-| `isFontResolver` | re-export from core | | todo | |
-| `ListState` | interface | | todo | |
-| `ListType` | type | | todo | |
-| `loadFonts` | re-export from core | | todo | |
-| `LoadFontsRequest` | re-export from core | | todo | |
-| `LoadFontsResult` | re-export from core | | todo | |
-| `LOADING_SNAPSHOT` | re-export from core | | todo | |
+| `ImageAltText` | const |  | todo |  |
+| `ImageInsertProvider` | const |  | todo |  |
+| `ImageInsertTrigger` | const |  | todo |  |
+| `ImagePropertiesTrigger` | const |  | todo |  |
+| `ImagePropertiesTriggerProps` | interface |  | todo |  |
+| `ImageWrap` | const |  | todo |  |
+| `ImageWrapTarget` | re-export from core |  | todo |  |
+| `IndentUpdate` | interface |  | todo |  |
+| `isFieldLink` | function | `isFieldLink` | ported |  |
+| `isFontResolver` | re-export from core |  | todo |  |
+| `ListState` | interface |  | todo |  |
+| `ListType` | type |  | todo |  |
+| `loadFonts` | re-export from core |  | todo |  |
+| `LoadFontsRequest` | re-export from core |  | todo |  |
+| `LoadFontsResult` | re-export from core |  | todo |  |
+| `LOADING_SNAPSHOT` | re-export from core |  | todo |  |
 | `LocaleProvider` | const | `DocxEditorI18nDirective`, `provideDocxEditorI18n` | ported |  |
 | `LocaleProviderProps` | interface | `DocxEditorI18nDirective`, `DocxEditorI18nOptions` | ported | `i18n` is the `docxEditorI18n` input, `dir` is the `docxEditorDir` input. |
 | `MarkedFontResolver` | re-export from core | `MarkedFontResolver` | ported |  |
-| `MAX_RESOLVER_FAMILIES` | re-export from core | | todo | |
-| `MaybeRefOrGetter` | type | | todo | |
+| `MAX_RESOLVER_FAMILIES` | re-export from core |  | todo |  |
+| `MaybeRefOrGetter` | type |  | todo |  |
 | `MenuActionProps` | interface | `DocxMenuItemComponent` | ported | `className` and `hidden` are inputs of `docx-menu-item`, which routes `file.open`, `file.save`, and the dialog slots to their handlers. |
 | `MenuGroupProps` | interface | `DocxMenuGroupComponent` | ported | `div[docxMenuGroup]` with `label` and `labelKey`. A host hides it with `@if`. |
 | `MenuId` | type | `DocxMenuComponent` | ported | The `menu` input is a string: a registry id or a host id. |
@@ -356,172 +356,172 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `MenuSubmenuBaseProps` | interface | `DocxMenuSubmenuComponent` | ported | Inputs `paths` and `className`; the content is the panel. |
 | `MenuSubmenuProps` | interface | `DocxMenuSubmenuComponent` | ported | Inputs `label` and `labelKey`. |
 | `MenuTableGridProps` | interface |  | dropped | Dropped: the registry `table.insert` row renders the size grid itself. A host grid is the toolbar's `docx-table-size-grid`, which ports as a public part with task 8.1 if a host needs it. |
-| `NavigateHighlightCommand` | re-export from core | | todo | |
-| `NavigateToChangeOptions` | re-export from core | | todo | |
-| `NAVIGATION_PANE_GAP` | const | `NAVIGATION_PANE_GAP` | ported | |
-| `NAVIGATION_PANE_INSET` | const | `NAVIGATION_PANE_INSET` | ported | |
-| `NAVIGATION_PANE_MIN_PAGE_ROOM` | const | `NAVIGATION_PANE_MIN_PAGE_ROOM` | ported | |
-| `NAVIGATION_PANE_WIDTH` | const | `NAVIGATION_PANE_WIDTH` | ported | |
+| `NavigateHighlightCommand` | re-export from core | `NavigateHighlightCommand` | ported |  |
+| `NavigateToChangeOptions` | re-export from core |  | todo |  |
+| `NAVIGATION_PANE_GAP` | const | `NAVIGATION_PANE_GAP` | ported |  |
+| `NAVIGATION_PANE_INSET` | const | `NAVIGATION_PANE_INSET` | ported |  |
+| `NAVIGATION_PANE_MIN_PAGE_ROOM` | const | `NAVIGATION_PANE_MIN_PAGE_ROOM` | ported |  |
+| `NAVIGATION_PANE_WIDTH` | const | `NAVIGATION_PANE_WIDTH` | ported |  |
 | `NavigationClose` | const | `DocxNavigationCloseComponent` | ported | `button[docxNavigationClose]`. Content replaces the arrow icon. |
 | `NavigationFind` | const | `DocxNavigationFindComponent` | ported | `[docxNavigationFind]`, the Find tab panel. |
 | `NavigationGoTo` | const | `DocxNavigationGoToComponent` | ported | `[docxNavigationGoTo]`, the Go to tab panel. |
 | `NavigationHeader` | const | `DocxNavigationHeaderComponent` | ported | `[docxNavigationHeader]`. Content replaces the close arrow and the title. |
 | `NavigationHeadings` | const | `DocxNavigationHeadingsComponent` | ported | `[docxNavigationHeadings]`, the Headings tab panel. |
-| `navigationPaneOverlays` | function | `navigationPaneOverlays` | ported | |
-| `navigationPaneReservation` | function | `navigationPaneReservation` | ported | |
+| `navigationPaneOverlays` | function | `navigationPaneOverlays` | ported |  |
+| `navigationPaneReservation` | function | `navigationPaneReservation` | ported |  |
 | `NavigationPartProps` | interface |  | dropped | Dropped: each part is an attribute component on the element that it renders, so hosts set `class`, `style`, and other attributes on the element. Content replaces the default content. |
-| `navigationShift` | function | `navigationShift` | ported | |
-| `NavigationShiftInput` | interface | `NavigationShiftInput` | ported | |
+| `navigationShift` | function | `navigationShift` | ported |  |
+| `NavigationShiftInput` | interface | `NavigationShiftInput` | ported |  |
 | `NavigationTab` | const | `DocxNavigationTabComponent` | ported | `button[docxNavigationTab]`, with the tab as the attribute value: `<button docxNavigationTab="find">`. |
 | `NavigationTabProps` | interface | `DocxNavigationTabComponent` | ported | `value` is the `docxNavigationTab` input. |
 | `NavigationTabs` | const | `DocxNavigationTabsComponent` | ported | `[docxNavigationTabs]`. Content replaces the three tabs. |
-| `NavigationTabValue` | type | `NavigationTab` | ported | |
+| `NavigationTabValue` | type | `NavigationTab` | ported |  |
 | `NavigationTitle` | const | `DocxNavigationTitleComponent` | ported | `[docxNavigationTitle]`. Content replaces the title. |
 | `NavigationToggle` | const | `DocxNavigationToggleComponent` | ported | `button[docxNavigationToggle]`, the disc. Content replaces the icon. |
-| `NormalizedImagePayload` | type | | todo | |
-| `normalizeImageBytes` | function | | todo | |
-| `NotePropertiesState` | type | | todo | |
-| `OBJECT_SLOT_PARTS` | const | | todo | |
-| `ObjectButtonPartProps` | interface | | todo | |
-| `ObjectControlProps` | interface | | todo | |
-| `ObjectControlState` | interface | | todo | |
-| `ObjectControlVariant` | type | | todo | |
-| `ObjectPartComponent` | type | | todo | |
-| `ObjectSlotId` | type | | todo | |
-| `ObjectSlotReadValueMap` | re-export from core | | todo | |
+| `NormalizedImagePayload` | type |  | todo |  |
+| `normalizeImageBytes` | function |  | todo |  |
+| `NotePropertiesState` | type |  | todo |  |
+| `OBJECT_SLOT_PARTS` | const |  | todo |  |
+| `ObjectButtonPartProps` | interface |  | todo |  |
+| `ObjectControlProps` | interface |  | todo |  |
+| `ObjectControlState` | interface |  | todo |  |
+| `ObjectControlVariant` | type |  | todo |  |
+| `ObjectPartComponent` | type |  | todo |  |
+| `ObjectSlotId` | type |  | todo |  |
+| `ObjectSlotReadValueMap` | re-export from core |  | todo |  |
 | `ObjectSlotValueMap` | re-export from core | `ObjectSlotValueMap` | ported |  |
-| `ObjectToggleControl` | interface | | todo | |
-| `ObjectToggleSlotId` | re-export from core | | todo | |
-| `OUTLINE_BUTTON_LEFT_OFFSET` | const | | todo | |
-| `OUTLINE_BUTTON_RESERVED_SPACE` | const | | todo | |
-| `OUTLINE_LEFT_OFFSET` | const | | todo | |
-| `OUTLINE_RESERVED_SPACE` | const | | todo | |
-| `OutlineHeading` | type | `OutlineHeading` | ported | |
-| `OutlineHeadingItem` | interface | `OutlineHeadingItem` | ported | |
-| `PageIndicator` | const | | todo | |
-| `PageIndicatorProps` | interface | | todo | |
-| `PageNumberTranslationContext` | const | | todo | |
+| `ObjectToggleControl` | interface |  | todo |  |
+| `ObjectToggleSlotId` | re-export from core |  | todo |  |
+| `OUTLINE_BUTTON_LEFT_OFFSET` | const | `OUTLINE_BUTTON_LEFT_OFFSET` | ported |  |
+| `OUTLINE_BUTTON_RESERVED_SPACE` | const | `OUTLINE_BUTTON_RESERVED_SPACE` | ported |  |
+| `OUTLINE_LEFT_OFFSET` | const | `OUTLINE_LEFT_OFFSET` | ported |  |
+| `OUTLINE_RESERVED_SPACE` | const | `OUTLINE_RESERVED_SPACE` | ported |  |
+| `OutlineHeading` | type | `OutlineHeading` | ported |  |
+| `OutlineHeadingItem` | interface | `OutlineHeadingItem` | ported |  |
+| `PageIndicator` | const |  | todo |  |
+| `PageIndicatorProps` | interface |  | todo |  |
+| `PageNumberTranslationContext` | const |  | todo |  |
 | `PageSetup` | re-export from core | `PageSetup` | ported |  |
 | `PageSetupDialogFields` | interface | `PageSetupDialogFields` | ported |  |
 | `PageSetupUpdate` | interface | `PageSetupUpdate` | ported |  |
-| `PaginatedDocxEditor` | const | | todo | The proposal lists it with the deprecated shell, but the snapshot has no `@deprecated` tag. |
-| `PaginatedDocxEditorExpose` | type | | todo | |
-| `PaginatedDocxEditorHandle` | interface | | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same save, load, and command methods. |
-| `PaginatedDocxEditorProps` | interface | | todo | |
-| `PaginatedDocxEditorShellProps` | interface | | todo | |
-| `PANE_SECTIONS` | re-export from core | | todo | |
-| `PaneSection` | re-export from core | | todo | |
-| `PaneSectionId` | re-export from core | | todo | |
-| `PaneSectionIds` | re-export from core | | todo | |
-| `paneSections` | re-export from core | | todo | |
-| `ParagraphAlignment` | type | | todo | |
+| `PaginatedDocxEditor` | const |  | todo | The proposal lists it with the deprecated shell, but the snapshot has no `@deprecated` tag. |
+| `PaginatedDocxEditorExpose` | type |  | todo |  |
+| `PaginatedDocxEditorHandle` | interface |  | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same save, load, and command methods. |
+| `PaginatedDocxEditorProps` | interface |  | todo |  |
+| `PaginatedDocxEditorShellProps` | interface |  | todo |  |
+| `PANE_SECTIONS` | re-export from core |  | todo |  |
+| `PaneSection` | re-export from core |  | todo |  |
+| `PaneSectionId` | re-export from core |  | todo |  |
+| `PaneSectionIds` | re-export from core |  | todo |  |
+| `paneSections` | re-export from core |  | todo |  |
+| `ParagraphAlignment` | type |  | todo |  |
 | `ParagraphFlagState` | re-export from core | `ParagraphFlagState` | ported |  |
 | `ParagraphFormatRead` | re-export from core | `ParagraphFormatRead` | ported |  |
 | `ParagraphFormatUpdate` | re-export from core | `ParagraphFormatUpdate` | ported |  |
-| `ParagraphsChangeEvent` | re-export from core | | todo | |
-| `ParagraphStyleItemProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
-| `ParagraphStyleNamespace` | interface | | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
+| `ParagraphsChangeEvent` | re-export from core |  | todo |  |
+| `ParagraphStyleItemProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
+| `ParagraphStyleNamespace` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
 | `ParagraphStyleOption` | interface | `ParagraphStyleOption` | ported |  |
-| `ParagraphStylePartProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
+| `ParagraphStylePartProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
 | `ParagraphStyleProps` | interface | `DocxToolbarParagraphStyleComponent` | ported | `div[docxToolbarParagraphStyle]`. |
 | `ParagraphTabStop` | re-export from core | `ParagraphTabStop` | ported |  |
-| `ParagraphText` | re-export from core | | todo | |
-| `ParagraphTextProofing` | re-export from core | | todo | |
-| `ParagraphTextReadOptions` | re-export from core | | todo | |
-| `ParagraphTextSpan` | re-export from core | | todo | |
-| `provideDocxEditor` | function | | dropped | Vue-only mechanism. In Angular, `docxEditorRoot` owns the engine, and a host reads it with `injectDocxEditor` or the directive's `context`. |
-| `ProvideDocxEditorResult` | interface | | dropped | Vue-only mechanism, see `provideDocxEditor`. |
-| `PX_PER_CM` | re-export from core | | todo | |
-| `PX_PER_INCH` | re-export from core | | todo | |
-| `RefreshChange` | re-export from core | | todo | |
-| `RefreshChangeInput` | re-export from core | | todo | |
-| `RefreshFailureCode` | re-export from core | | todo | |
-| `RefreshHighlightAnimation` | re-export from core | | todo | |
-| `RefreshHighlightOptions` | re-export from core | | todo | |
-| `RefreshLocation` | re-export from core | | todo | |
-| `RefreshRefusal` | re-export from core | | todo | |
-| `RefreshRefusalFields` | re-export from core | | todo | |
-| `RefreshRefusalReason` | re-export from core | | todo | |
-| `RefreshResult` | re-export from core | | todo | |
-| `RefreshSubmission` | re-export from core | | todo | |
-| `RefreshUpdate` | re-export from core | | todo | |
-| `RefreshUpdateMode` | re-export from core | | todo | |
-| `ReplaceAcceptedTextCommand` | re-export from core | | todo | |
-| `ReplaceDocumentErrorCode` | re-export from core | | todo | |
-| `ReplaceDocumentOutcome` | re-export from core | | todo | |
-| `ReplaceDocumentRefusal` | re-export from core | | todo | |
-| `ReplaceDocumentRefusalReason` | re-export from core | | todo | |
-| `ReplaceDocumentRequest` | re-export from core | | todo | |
+| `ParagraphText` | re-export from core |  | todo |  |
+| `ParagraphTextProofing` | re-export from core |  | todo |  |
+| `ParagraphTextReadOptions` | re-export from core |  | todo |  |
+| `ParagraphTextSpan` | re-export from core |  | todo |  |
+| `provideDocxEditor` | function |  | dropped | Vue-only mechanism. In Angular, `docxEditorRoot` owns the engine, and a host reads it with `injectDocxEditor` or the directive's `context`. |
+| `ProvideDocxEditorResult` | interface |  | dropped | Vue-only mechanism, see `provideDocxEditor`. |
+| `PX_PER_CM` | re-export from core |  | todo |  |
+| `PX_PER_INCH` | re-export from core |  | todo |  |
+| `RefreshChange` | re-export from core |  | todo |  |
+| `RefreshChangeInput` | re-export from core |  | todo |  |
+| `RefreshFailureCode` | re-export from core |  | todo |  |
+| `RefreshHighlightAnimation` | re-export from core |  | todo |  |
+| `RefreshHighlightOptions` | re-export from core |  | todo |  |
+| `RefreshLocation` | re-export from core |  | todo |  |
+| `RefreshRefusal` | re-export from core |  | todo |  |
+| `RefreshRefusalFields` | re-export from core |  | todo |  |
+| `RefreshRefusalReason` | re-export from core |  | todo |  |
+| `RefreshResult` | re-export from core |  | todo |  |
+| `RefreshSubmission` | re-export from core |  | todo |  |
+| `RefreshUpdate` | re-export from core |  | todo |  |
+| `RefreshUpdateMode` | re-export from core |  | todo |  |
+| `ReplaceAcceptedTextCommand` | re-export from core |  | todo |  |
+| `ReplaceDocumentErrorCode` | re-export from core |  | todo |  |
+| `ReplaceDocumentOutcome` | re-export from core |  | todo |  |
+| `ReplaceDocumentRefusal` | re-export from core |  | todo |  |
+| `ReplaceDocumentRefusalReason` | re-export from core |  | todo |  |
+| `ReplaceDocumentRequest` | re-export from core |  | todo |  |
 | `ResolvedColorMode` | type | `ResolvedColorMode` | ported |  |
-| `ResolvedRevisionMarkup` | re-export from core | | todo | |
-| `REVIEW_MARKERS_GUTTER` | const | | todo | |
-| `REVIEW_PANE_GUTTER` | const | | todo | |
-| `ReviewAuthorInfo` | re-export from core | | todo | |
-| `ReviewDisplayMode` | re-export from core | | todo | |
-| `reviewGutter` | function | | todo | |
-| `ReviewGutter` | interface | | todo | |
-| `ReviewGutterInput` | interface | | todo | |
-| `ReviewRailContext` | const | | todo | |
-| `ReviewRailRegistry` | interface | | todo | |
-| `RevisionAuthorAssignments` | re-export from core | | todo | |
-| `RevisionAuthorStyle` | re-export from core | | todo | |
-| `RevisionChangedLinesMark` | re-export from core | | todo | |
-| `RevisionDeletionMark` | re-export from core | | todo | |
-| `RevisionMarkupChromeHandlers` | re-export from core | | todo | |
-| `RevisionMarkupColor` | re-export from core | | todo | |
-| `RevisionMarkupDialogSession` | re-export from core | | todo | |
-| `RevisionMarkupMark` | re-export from core | | todo | |
-| `RevisionMarkupNamedColor` | re-export from core | | todo | |
-| `RevisionMarkupOptions` | re-export from core | | todo | |
-| `RevisionStyles` | re-export from core | | todo | |
-| `RULER_WIDTH` | const | | todo | |
-| `rulerPageBox` | re-export from core | | todo | |
-| `RulerTick` | re-export from core | | todo | |
-| `RulerUnit` | re-export from core | | todo | |
+| `ResolvedRevisionMarkup` | re-export from core |  | todo |  |
+| `REVIEW_MARKERS_GUTTER` | const |  | todo |  |
+| `REVIEW_PANE_GUTTER` | const |  | todo |  |
+| `ReviewAuthorInfo` | re-export from core |  | todo |  |
+| `ReviewDisplayMode` | re-export from core |  | todo |  |
+| `reviewGutter` | function |  | todo |  |
+| `ReviewGutter` | interface |  | todo |  |
+| `ReviewGutterInput` | interface |  | todo |  |
+| `ReviewRailContext` | const |  | todo |  |
+| `ReviewRailRegistry` | interface |  | todo |  |
+| `RevisionAuthorAssignments` | re-export from core |  | todo |  |
+| `RevisionAuthorStyle` | re-export from core |  | todo |  |
+| `RevisionChangedLinesMark` | re-export from core |  | todo |  |
+| `RevisionDeletionMark` | re-export from core |  | todo |  |
+| `RevisionMarkupChromeHandlers` | re-export from core |  | todo |  |
+| `RevisionMarkupColor` | re-export from core |  | todo |  |
+| `RevisionMarkupDialogSession` | re-export from core |  | todo |  |
+| `RevisionMarkupMark` | re-export from core |  | todo |  |
+| `RevisionMarkupNamedColor` | re-export from core |  | todo |  |
+| `RevisionMarkupOptions` | re-export from core |  | todo |  |
+| `RevisionStyles` | re-export from core |  | todo |  |
+| `RULER_WIDTH` | const |  | todo |  |
+| `rulerPageBox` | re-export from core |  | todo |  |
+| `RulerTick` | re-export from core |  | todo |  |
+| `RulerUnit` | re-export from core |  | todo |  |
 | `runToolbarCommand` | re-export from core | `injectEditorCommand` | ported | `execute` runs `runToolbarCommand`. See `toolbarCommandState`. |
-| `ScopedChromeAnchor` | interface | | todo | |
-| `ScopedChromeAnchorPlacement` | type | | todo | |
-| `ScrollToAnchorOptions` | re-export from core | | todo | |
-| `SEARCH_DEBOUNCE_MS` | re-export from core | | todo | |
-| `SEARCH_HIGHLIGHT_PRIORITY` | re-export from core | | todo | |
-| `SEARCH_HIGHLIGHT_SET` | re-export from core | | todo | |
-| `SEARCH_MATCH_LIMIT` | re-export from core | | todo | |
-| `SelectedChartCommand` | re-export from core | | todo | |
-| `SelectedChartState` | re-export from core | | todo | |
-| `SelectedShapeCommand` | re-export from core | | todo | |
-| `SHAPE_OUTLINE_DASHES` | re-export from core | | todo | |
-| `SHAPE_OUTLINE_WIDTHS` | re-export from core | | todo | |
-| `ShapeColorPartProps` | type | | todo | |
-| `ShapeFillState` | re-export from core | | todo | |
-| `ShapeFormatState` | re-export from core | | todo | |
-| `ShapeOutlineDash` | re-export from core | | todo | |
-| `ShapeOutlineState` | re-export from core | | todo | |
-| `ShapePaneChange` | re-export from core | | todo | |
-| `ShapePartProps` | type | | todo | |
-| `Slot` | const | | todo | |
-| `SlotProps` | interface | | todo | |
+| `ScopedChromeAnchor` | interface |  | todo |  |
+| `ScopedChromeAnchorPlacement` | type |  | todo |  |
+| `ScrollToAnchorOptions` | re-export from core |  | todo |  |
+| `SEARCH_DEBOUNCE_MS` | re-export from core | `SEARCH_DEBOUNCE_MS` | ported |  |
+| `SEARCH_HIGHLIGHT_PRIORITY` | re-export from core |  | todo |  |
+| `SEARCH_HIGHLIGHT_SET` | re-export from core |  | todo |  |
+| `SEARCH_MATCH_LIMIT` | re-export from core |  | todo |  |
+| `SelectedChartCommand` | re-export from core |  | todo |  |
+| `SelectedChartState` | re-export from core |  | todo |  |
+| `SelectedShapeCommand` | re-export from core |  | todo |  |
+| `SHAPE_OUTLINE_DASHES` | re-export from core |  | todo |  |
+| `SHAPE_OUTLINE_WIDTHS` | re-export from core |  | todo |  |
+| `ShapeColorPartProps` | type |  | todo |  |
+| `ShapeFillState` | re-export from core |  | todo |  |
+| `ShapeFormatState` | re-export from core |  | todo |  |
+| `ShapeOutlineDash` | re-export from core |  | todo |  |
+| `ShapeOutlineState` | re-export from core |  | todo |  |
+| `ShapePaneChange` | re-export from core |  | todo |  |
+| `ShapePartProps` | type |  | todo |  |
+| `Slot` | const |  | todo |  |
+| `SlotProps` | interface |  | todo |  |
 | `SplitCellDialogFields` | interface | `SplitCellDialogFields` | ported |  |
-| `TableAction` | type | | todo | |
+| `TableAction` | type |  | todo |  |
 | `TableBorderColorNamespace` | interface | `DocxToolbarTableBorderColorComponent` | ported | `div[docxToolbarTableBorderColor]`. The swatch body is the toolbar hex color picker; the shared color picker compound ports with phase 8. |
 | `TableBorderStyleNamespace` | interface | `DocxToolbarTableBorderStyleComponent` | ported | `div[docxToolbarTableBorderStyle]`. |
 | `TableBorderTargetNamespace` | interface | `DocxToolbarTableBorderTargetComponent` | ported | `div[docxToolbarTableBorderTarget]`. |
 | `TableBorderWidthNamespace` | interface | `DocxToolbarTableBorderWidthComponent` | ported | `div[docxToolbarTableBorderWidth]`. |
 | `TableCellFillNamespace` | interface | `DocxToolbarTableCellFillComponent` | ported | `div[docxToolbarTableCellFill]`. |
-| `TableChromeItemProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
-| `TableChromePartComponent` | interface | | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
-| `TableChromePartProps` | interface | | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
+| `TableChromeItemProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
+| `TableChromePartComponent` | interface |  | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
+| `TableChromePartProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
 | `TextFormFieldDialogFields` | interface | `TextFormFieldDialogFields` | ported |  |
-| `TextMatch` | re-export from core | | todo | |
-| `textOffsetFromAccepted` | re-export from core | | todo | |
+| `TextMatch` | re-export from core | `TextMatch` | ported |  |
+| `textOffsetFromAccepted` | re-export from core |  | todo |  |
 | `ToolbarActionProps` | interface | `DocxToolbarActionComponent` | ported | The `select` emit is the `select` output. |
 | `ToolbarAlignmentComponent` | interface | `DocxToolbarAlignmentComponent` | ported | `div[docxToolbarAlignment]`. |
 | `ToolbarButtonProps` | interface | `DocxToolbarButtonComponent` | ported | The slot id is the `docxToolbarButton` input. The deprecated `slot` prop has no Angular counterpart. Content in the button replaces the registry icon. |
-| `ToolbarChartInsert` | const | | todo | |
+| `ToolbarChartInsert` | const |  | todo |  |
 | `toolbarCommandState` | re-export from core | `injectEditorCommand` | ported | Angular does not re-export engine functions, so the engine stays one peer copy. `injectEditorCommand` reads `toolbarCommandState`; a host can import it from `@docx-editor.dev/core/editor`. |
 | `ToolbarCommandState` | re-export from core | `EditorCommandState` | ported | See `toolbarCommandState`. |
 | `ToolbarContext` | const | `DOCX_TOOLBAR_PLACEMENT`, `injectToolbarLabel` | ported | The toolbar provides its label function and the panel placement through Angular DI. The context object itself is internal (`DocxToolbarState`). |
 | `ToolbarContextValue` | interface |  | dropped | Dropped: the Vue context value has `t` and `onSave`. Angular reads `t` with `injectToolbarLabel`; the save part ports with its menu in phase 5. |
-| `ToolbarImageProperties` | const | | todo | |
+| `ToolbarImageProperties` | const |  | todo |  |
 | `ToolbarPartComponent` | interface |  | dropped | Dropped: the `docxSlot` static marker is a Vue mechanism. Angular reads the slot from the `docxSlot` template directive and the part selector. |
 | `ToolbarPartProps` | type | `DocxToolbarButtonComponent` | ported | The props of a named part are the inputs of `button[docxToolbarButton]`. `hidden` is a `docxSlotHidden` template, and `asChild` is the host's own element with the part selector. |
 | `ToolbarReviewersProps` | type | `DocxToolbarReviewersComponent` | ported | Inputs `className` and `hidden`. Content replaces the icon, in place of the `icon` prop. |
@@ -529,99 +529,99 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ToolbarSlotPartComponent` | interface |  | dropped | Dropped: the `docxSlot` static marker is a Vue mechanism. Angular reads the slot from the `docxSlot` template directive and the part selector. |
 | `ToolbarSlotPartProps` | interface | `DocxSlotDirective` | ported | `hidden` is `docxSlotHidden`. `class` is the class of the part element. |
 | `ToolbarTranslate` | type | `DocxToolbarTranslate` | ported |  |
-| `TranslationKey` | re-export from core | | todo | |
-| `UnsupportedElement` | re-export from core | | todo | |
-| `UnsupportedElementLayout` | re-export from core | | todo | |
-| `UnsupportedElementRule` | re-export from core | | todo | |
+| `TranslationKey` | re-export from core |  | todo |  |
+| `UnsupportedElement` | re-export from core |  | todo |  |
+| `UnsupportedElementLayout` | re-export from core |  | todo |  |
+| `UnsupportedElementRule` | re-export from core |  | todo |  |
 | `useBookmarkDialog` | function | `injectBookmarkDialog` | ported |  |
 | `UseBookmarkDialogReturn` | interface | `BookmarkDialogState` | ported | The Vue computed refs are signals. |
 | `useBookmarks` | function | `injectBookmarks` | ported |  |
 | `UseBookmarksReturn` | interface | `BookmarksState` | ported | The Vue shallow refs are signals. |
 | `useChromeDir` | function | `injectChromeDir` | ported |  |
-| `useChromeTranslate` | function | | todo | |
-| `useCommentDraftRequest` | function | | todo | |
-| `useCompareDocumentsDialog` | function | | todo | |
-| `UseCompareDocumentsDialogReturn` | interface | | todo | |
-| `useContentControl` | function | | todo | |
-| `useContentControlInstance` | function | | todo | |
-| `UseContentControlResult` | interface | | todo | |
-| `useContentControlWidget` | function | | todo | |
-| `UseContentControlWidgetResult` | interface | | todo | |
+| `useChromeTranslate` | function |  | todo |  |
+| `useCommentDraftRequest` | function |  | todo |  |
+| `useCompareDocumentsDialog` | function |  | todo |  |
+| `UseCompareDocumentsDialogReturn` | interface |  | todo |  |
+| `useContentControl` | function |  | todo |  |
+| `useContentControlInstance` | function |  | todo |  |
+| `UseContentControlResult` | interface |  | todo |  |
+| `useContentControlWidget` | function |  | todo |  |
+| `UseContentControlWidgetResult` | interface |  | todo |  |
 | `useContextMenuAnchor` | function | `injectContextMenuAnchor` | ported |  |
 | `useContextMenuHighlights` | function | `injectContextMenuHighlights` | ported |  |
 | `useContextMenuTarget` | function | `injectContextMenuTarget` | ported |  |
 | `UseDialogReturn` | interface | `DocxDialogState` | ported | Signals in the place of refs. `injectDialog()` reads it inside a dialog. |
 | `useDocumentOutline` | function | `injectDocumentOutline` | ported | Returns signals. |
-| `UseDocumentOutlineResult` | interface | `DocumentOutlineResult` | ported | |
+| `UseDocumentOutlineResult` | interface | `DocumentOutlineResult` | ported |  |
 | `useDocumentSearch` | function | `injectDocumentSearch` | ported | Returns signals. The options are a function that can read signals. |
-| `UseDocumentSearchOptions` | interface | `DocumentSearchInjectOptions` | ported | |
-| `UseDocumentSearchResult` | interface | `DocumentSearchResult` | ported | |
+| `UseDocumentSearchOptions` | interface | `DocumentSearchInjectOptions` | ported |  |
+| `UseDocumentSearchResult` | interface | `DocumentSearchResult` | ported |  |
 | `useDocxEditor` | function | `injectDocxEditor` | ported |  |
 | `useDocxSource` | function | `injectDocxSource` | ported |  |
 | `UseDocxSourceOptions` | interface | `DocxSourceOptions` | ported |  |
 | `UseDocxSourceResult` | interface | `DocxSourceState` | ported | The members are signals. |
-| `useEditorCaret` | function | | todo | |
+| `useEditorCaret` | function |  | todo |  |
 | `useEditorColorMode` | function | `injectEditorColorMode` | ported |  |
 | `UseEditorColorModeReturn` | interface | `EditorColorModeState` | ported |  |
 | `useEditorCommand` | function | `injectEditorCommand` | ported |  |
 | `useEditorEvent` | function | `injectEditorEvent` | ported |  |
 | `useEditorHostDocument` | function | `injectEditorHostDocument` | ported |  |
 | `UseEditorHostDocumentReturn` | type | `injectEditorHostDocument` | ported | The function returns `Signal<Document | null>`. |
-| `useEditorSnapshot` | function | | todo | |
+| `useEditorSnapshot` | function |  | todo |  |
 | `useEditorState` | function | `injectEditorState` | ported |  |
 | `useEditorValueCommand` | function | `injectEditorValueCommand` | ported |  |
 | `useFontFamily` | function | `injectFontFamily` | ported |  |
 | `UseFontFamilyResult` | interface | `FontFamilyState` | ported |  |
 | `useFonts` | function | `injectFonts` | ported | It needs no injection context. |
 | `useGoToBookmark` | function | `injectGoToBookmark` | ported | Returns signals. The options are a function that can read signals. |
-| `UseGoToBookmarkOptions` | interface | `GoToBookmarkOptions` | ported | |
-| `UseGoToBookmarkReturn` | interface | `GoToBookmarkState` | ported | |
-| `useHeaderFooterState` | function | | todo | |
-| `useHighlightAt` | function | | todo | |
-| `useHighlights` | function | | todo | |
-| `UseHighlightsReturn` | interface | | todo | |
+| `UseGoToBookmarkOptions` | interface | `GoToBookmarkOptions` | ported |  |
+| `UseGoToBookmarkReturn` | interface | `GoToBookmarkState` | ported |  |
+| `useHeaderFooterState` | function |  | todo |  |
+| `useHighlightAt` | function | `injectHighlightAt` | ported | Returns a signal. The set name can be a function that reads signals. |
+| `useHighlights` | function | `injectHighlights` | ported | Returns a signal. A signal source acts as a Vue ref: a signal that holds an array applies again only after a refresh, and a signal that holds an editor function runs again after document changes. The name and options can be functions that read signals. |
+| `UseHighlightsReturn` | interface | `HighlightsState` | ported |  |
 | `useHistoryGroup` | function | `injectHistoryGroup` | ported |  |
 | `UseHistoryGroupReturn` | interface | `HistoryGroupState` | ported |  |
 | `useHyperlinkPopup` | function | `injectHyperlinkPopup` | ported | Inside a root, the caller counts as a view of the shared popup until Angular destroys it. |
-| `useHyperlinkPopupInstance` | function | `injectHyperlinkPopupInstance` | ported | |
+| `useHyperlinkPopupInstance` | function | `injectHyperlinkPopupInstance` | ported |  |
 | `UseHyperlinkPopupResult` | interface | `HyperlinkPopup` | ported | `state` is a signal. |
-| `useNavigationPane` | function | | todo | |
-| `UseNavigationPaneOptions` | interface | | todo | |
-| `UseNavigationPaneResult` | interface | | todo | |
-| `useNavigationShift` | function | | todo | |
-| `useNotePropertiesState` | function | | todo | |
-| `useNoteScopeState` | function | | todo | |
-| `useObjectControl` | function | | todo | |
-| `UseObjectControlReturn` | type | | todo | |
-| `useOpenFailure` | function | | todo | |
-| `UseOpenFailureOptions` | interface | | todo | |
-| `UseOpenFailureReturn` | interface | | todo | |
+| `useNavigationPane` | function | `injectNavigationPane` | ported | The options are a function that can read signals. Vue `onOpenChange` and `onTabChange` are option callbacks with the same names. |
+| `UseNavigationPaneOptions` | interface | `NavigationPaneInjectOptions` | ported |  |
+| `UseNavigationPaneResult` | interface | `NavigationPaneState` | ported | The values are signals. |
+| `useNavigationShift` | function |  | todo |  |
+| `useNotePropertiesState` | function |  | todo |  |
+| `useNoteScopeState` | function |  | todo |  |
+| `useObjectControl` | function |  | todo |  |
+| `UseObjectControlReturn` | type |  | todo |  |
+| `useOpenFailure` | function |  | todo |  |
+| `UseOpenFailureOptions` | interface |  | todo |  |
+| `UseOpenFailureReturn` | interface |  | todo |  |
 | `usePageSetup` | function | `injectPageSetup` | ported |  |
 | `usePageSetupDialog` | function | `injectPageSetupDialog` | ported |  |
 | `UsePageSetupDialogReturn` | interface | `DocxDialogState` | ported | `DocxDialogState<PageSetupDialogFields>`. |
 | `UsePageSetupReturn` | interface | `PageSetupState` | ported | Signals in the place of computed refs. |
-| `usePaneRequest` | function | | todo | |
+| `usePaneRequest` | function |  | todo |  |
 | `useParagraphDialog` | function | `injectParagraphDialog` | ported |  |
 | `UseParagraphDialogReturn` | interface | `ParagraphDialogState` | ported | `mixed` is a signal. |
 | `useParagraphFormat` | function | `injectParagraphFormat` | ported |  |
 | `UseParagraphFormatReturn` | interface | `ParagraphFormatState` | ported | Signals in the place of computed refs. |
-| `useParagraphIndent` | function | | todo | |
-| `UseParagraphIndentReturn` | interface | | todo | |
+| `useParagraphIndent` | function |  | todo |  |
+| `UseParagraphIndentReturn` | interface |  | todo |  |
 | `useParagraphStyle` | function | `injectParagraphStyle` | ported |  |
 | `UseParagraphStyleResult` | interface | `ParagraphStyleState` | ported |  |
-| `useReviewAuthors` | function | | todo | |
-| `useReviewGutter` | function | | todo | |
-| `useRevisionMarkupDialog` | function | | todo | |
-| `UseRevisionMarkupDialogReturn` | interface | | todo | |
+| `useReviewAuthors` | function |  | todo |  |
+| `useReviewGutter` | function |  | todo |  |
+| `useRevisionMarkupDialog` | function |  | todo |  |
+| `UseRevisionMarkupDialogReturn` | interface |  | todo |  |
 | `useScopeClassName` | function | `injectScopeClassName` | ported |  |
-| `useScopedChromeAnchor` | function | | todo | |
-| `useSelectedChart` | function | | todo | |
-| `UseSelectedChartReturn` | interface | | todo | |
-| `useSelectedShape` | function | | todo | |
-| `UseSelectedShapeReturn` | interface | | todo | |
+| `useScopedChromeAnchor` | function |  | todo |  |
+| `useSelectedChart` | function |  | todo |  |
+| `UseSelectedChartReturn` | interface |  | todo |  |
+| `useSelectedShape` | function |  | todo |  |
+| `UseSelectedShapeReturn` | interface |  | todo |  |
 | `useSplitCellDialog` | function | `injectSplitCellDialog` | ported |  |
 | `UseSplitCellDialogReturn` | interface | `SplitCellDialogState` | ported | `limits` is a signal. |
-| `useTableBorderTargetLabel` | function | `injectTableBorderTargetLabel` | ported |   |
+| `useTableBorderTargetLabel` | function | `injectTableBorderTargetLabel` | ported |  |
 | `useTextFormFieldDialog` | function | `injectTextFormFieldDialog` | ported |  |
 | `UseTextFormFieldDialogReturn` | interface | `DocxDialogState` | ported | `DocxDialogState<TextFormFieldDialogFields>`. |
 | `useToolbarContext` | function | `injectToolbarLabel` | ported | The only public reading of the toolbar context is its label function. |
@@ -634,16 +634,16 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `UseWatermarkReturn` | interface | `WatermarkCommandState` | ported | The name avoids the core type `WatermarkState`. |
 | `useZoom` | function | `injectZoom` | ported |  |
 | `UseZoomResult` | interface | `ZoomState` | ported |  |
-| `VERSION` | const | | todo | |
-| `VerticalRuler` | const | | todo | |
-| `VerticalRulerProps` | interface | | todo | |
+| `VERSION` | const |  | todo |  |
+| `VerticalRuler` | const |  | todo |  |
+| `VerticalRulerProps` | interface |  | todo |  |
 | `Watermark` | re-export from core | `Watermark` | ported |  |
 | `WatermarkDialogFieldName` | type | `WatermarkDialogFieldName` | ported |  |
 | `WatermarkDialogFields` | interface | `WatermarkDialogFields` | ported |  |
 | `WatermarkDialogKind` | type | `WatermarkDialogKind` | ported |  |
 | `WatermarkDialogLayout` | type | `WatermarkDialogLayout` | ported |  |
 | `WatermarkState` | re-export from core | `WatermarkState` | ported |  |
-| `WORD_DEFAULT_FONT` | re-export from core | | todo | |
+| `WORD_DEFAULT_FONT` | re-export from core |  | todo |  |
 
 ## Tests
 
@@ -652,12 +652,12 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | Vue test | Angular spec | Status | Notes |
 | --- | --- | --- | --- |
 | `packages/vue/test/bookmark-dialog.test.ts` | `packages/angular/src/lib/bookmark/bookmark-dialog.spec.ts` | ported | Keeps: the Insert menu opens the dialog, and Add bookmarks the selection and closes; the list sorts by name or location and shows hidden bookmarks on request; invalid names disable Add and say why, and an existing name explains the move; Delete removes the picked bookmark, and Go To selects one and keeps the dialog; Ctrl+Shift+F5 opens the dialog in the content mount, named for the bookmark at the caret; a `bookmark` registry component replaces the dialog, `false` disables the command and the menu row, and the command opens it; a name with copies says so, and Keep first removes them. Added: the focus goes back to the menu trigger; Enter adds; Cancel writes nothing; an entry that turns back on registers the dialog again. |
-| `packages/vue/test/build-external.test.ts` | | todo | |
+| `packages/vue/test/build-external.test.ts` |  | todo |  |
 | `packages/vue/test/chrome-composition.test.ts` | `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-table.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts` | todo | Ported (task 4.1): the default bar follows the registry with slot ids; a hidden slot leaves the bar; a slot override keeps registry order and its class; `preset=false` renders only the composed content; Bold reflects live engine state; Escape closes the More panel before the header scope and the format painter; More closes when focus leaves. Ported (tasks 4.2 to 4.4): the contextual table chrome shows in a table only, collapses before the ordinary groups, leads the More panel, and its menu takes its own Escape; the line-spacing menu ticks the spacing in force, also one that no preset matches; a dropdown inside More takes the first Escape and the panel the second; Escape from a host input closes the editing-mode menu and keeps its default. Dropped: the deprecated `slot` prop of `Toolbar.Button`, which Angular never had. Ported (task 6.3): More stays open behind the paragraph dialog that it opened, and the focus comes back to the line spacing trigger. The reviewer-icon claim ports with task 10.1. Ported (task 6.7), in `packages/angular/src/lib/packaged-popups.spec.ts`: `hyperlinkPopup` false omits the popup. The menu, context menu, navigation, loading, image, content control, header and footer, and font notice claims port with phases 5 to 9. |
 | `packages/vue/test/chrome-popup-dismissal.test.ts` | `packages/angular/src/lib/chrome-popup-dismissal.spec.ts` | ported | Keeps: for the menu bar and the reviewers menu, an Escape from the pages closes the popup and stops there, and an Escape from a host input closes it and keeps its default; focus that moves to another control closes the menu bar and a picker, and the Escape then reaches that control; focus that moves into a host's modal dialog closes a picker. Added: the reviewers menu lists the authors, and the arrow keys and Home move between its rows. |
-| `packages/vue/test/content-control-widget-parts.test.ts` | | todo | Task 9.3 |
+| `packages/vue/test/content-control-widget-parts.test.ts` |  | todo | Task 9.3 |
 | `packages/vue/test/content-lock-policy-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass the policy, so bold over a locked control succeeds only with it and the text stays; an equal new object does not warn; a changed value is ignored and warns once. |
-| `packages/vue/test/context-menu-add-comment.test.ts` | | todo | |
+| `packages/vue/test/context-menu-add-comment.test.ts` |  | todo |  |
 | `packages/vue/test/context-menu-chart.test.ts` | `packages/angular/src/lib/context-menu/context-menu.spec.ts` | ported |  |
 | `packages/vue/test/context-menu-keyboard.test.ts` | `packages/angular/src/lib/context-menu/context-menu-keyboard.spec.ts` | ported | Keeps: a keyboard-opened menu opens below the caret and follows the caret; a right-click opens at the pointer and names its target; a row that stays mounted follows a keyboard reopen of an open menu; with no painted caret, the menu opens at the document corner. Changed: Angular creates the rows in `docx-context-menu-start` once with the menu, so the probe row reads each open from `injectContextMenuAnchor` and `injectContextMenuTarget`, and the spec counts its creations. |
 | `packages/vue/test/context-menu-link.test.ts` | `packages/angular/src/lib/context-menu/context-menu-link.spec.ts`, `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts` | ported | Keeps (task 5.2): the row is enabled and opens the registered link UI; in viewing mode it is disabled with the engine reason; a `text.link` slot template replaces the row; on a link the row says Edit link. Keeps (task 6.2): on a link the row opens the edit fields with the address; Escape, Enter, and Cancel close the popup and give the focus back to the document, and Escape keeps the selection. Changed: jsdom cannot focus the pages, so the specs count the engine's `focus` calls. Added: an empty address refuses Apply with an alert, and a press outside closes the popup. |
@@ -665,12 +665,12 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/context-menu-start.test.ts` | `packages/angular/src/lib/context-menu/context-menu-target.spec.ts` | ported | Angular has no fragments: the spec checks that each start moves up and that the host rows stay below. The menu adds one separator below all starts. |
 | `packages/vue/test/context-menu-target.test.ts` | `packages/angular/src/lib/context-menu/context-menu-target.spec.ts`, `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts`, `packages/angular/src/lib/bookmark/bookmark-dialog.spec.ts` | ported | Ported (task 5.2): the pages, the canvas, painted text, a painted drop-down field, and the content mount open the menu; a form control beside the pages keeps the browser menu, its focus, and its selection; a right-click on the open menu keeps it in place. Ported (task 6.2), in `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts`: the link popup renders inside the content mount; a right-click in its address field, on the panel, or on its buttons keeps the browser menu, the focus, the draft, and the selection. Ported (task 6.4), in `packages/angular/src/lib/bookmark/bookmark-dialog.spec.ts`: a dialog opens in the content mount, and a right-click on its label or on the dialog keeps the browser menu. |
 | `packages/vue/test/context-menu.test.ts` | `packages/angular/src/lib/context-menu/context-menu.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | todo | Ported (task 5.2): a right-click opens the panel at the pointer; engine changes keep the one listener; the default rows; Paste closes before the clipboard read settles; a refused read disables Paste with the reason; the form field row opens the field dialog; the table of contents rows and Remove. Added: the table rows, Insert row below, and Split cells. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the field row opens the packaged options dialog, and Apply saves the field. Changed: in a root, the Split cells row shows without a handler and opens the root's dialog. The Add comment claims port with the review rail (phase 10). |
-| `packages/vue/test/deferred-notifier.test.ts` | | todo | Task 10.5 |
+| `packages/vue/test/deferred-notifier.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/dialog-customization.test.ts` | `packages/angular/src/lib/dialog/dialog-parts.spec.ts` | ported | Keeps, on a spec dialog with the Field Options session contract: a custom Apply keeps the field wiring and closes only after an accepted write; a refused write stays open with an alert, and an abort closes the dialog; host classes merge with the packaged classes, and `asChild` keeps the packaged classes off the host element; a part forwards host attributes but keeps its own wiring; replacement content keeps its markup, a live label, the element, and the wiring. Changed: a host's own `(click)` on its element runs beside the part's handler, because Angular adds listeners and cannot drop them; the attribute `onclick` does not apply. Dropped: the SFC `children` forwarding claim (Vue-only mechanism). Added: a hidden part, `keepContent`, a component in a part template that reads `injectDialog()`, `preset` false, and the native dialog's focus, Escape, and scope class. |
-| `packages/vue/test/document-refresh-edit.test.ts` | | todo | Task 10.3 |
+| `packages/vue/test/document-refresh-edit.test.ts` |  | todo | Task 10.3 |
 | `packages/vue/test/editing-mode-author.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: `<docx-editor mode='suggesting'>` with the review module waits for an author, then records typing as tracked changes by that author; the open editing mode menu tracks author arrival and removal without a mode change; keyboard travel skips Suggesting without an author. |
-| `packages/vue/test/editor-accessibility.test.ts` | | todo | Task 10.5 |
-| `packages/vue/test/editor-composition.test.ts` | | todo | Task 10.5 |
+| `packages/vue/test/editor-accessibility.test.ts` |  | todo | Task 10.5 |
+| `packages/vue/test/editor-composition.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/engine-popup-renderers.test.ts` | `packages/angular/src/lib/popups/engine-popups.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | todo | Ported (task 6.1), with a spec widget renderer: value widget ownership for the native, custom, and manual cases; checkbox presses reach a renderer only through `contentControlCheckbox`; picture presses reach a renderer only through `contentControlPicture`. Added: a live `false` entry cancels the next session, and a removed entry gives the presses back to the engine. The claims about the packaged widget's own UI (date normalization, focus cleanup, the dropdown list, the gallery) port with task 9.3. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the invalid-field acknowledgement closes the modal before the engine restores the focus. |
 | `packages/vue/test/equation-popup.test.ts` | `packages/angular/src/lib/equation/equation.spec.ts` | ported | Focus return counts `editor.focus` calls, because jsdom cannot focus the pages. |
 | `packages/vue/test/export-popup.test.ts` | `packages/angular/src/lib/export/export-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>`. Changed: the Vue callback popup is a registry entry with static inputs (`{ component, inputs }`). Added: File › Export without a converter in the packaged dialog. |
@@ -679,62 +679,62 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/font-shaping-lifecycle.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: an equal new `fontShaping` keeps edits, selection, and undo; a changed `maxFontBytes` creates a new engine, and later equal values keep that one. |
 | `packages/vue/test/fonts-prop.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: a new `fonts` value on the root and on `<docx-editor>` reaches the same engine and session through `setFonts`. |
 | `packages/vue/test/form-field-i18n.test.ts` | `packages/angular/src/lib/i18n.spec.ts`, `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | ported | Ported: engine form labels follow the catalog and an explicit `translate` without a new engine, on the root and on `<docx-editor>`. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: on the root and on `<docx-editor>`, with the catalog and with an explicit `translate`, the open field options dialog follows the labels and keeps its element, its input, and its focus. |
-| `packages/vue/test/header-footer-chrome.test.ts` | | todo | Task 9.1 |
-| `packages/vue/test/highlights-background-layout.test.ts` | | todo | Task 7.2 |
+| `packages/vue/test/header-footer-chrome.test.ts` |  | todo | Task 9.1 |
+| `packages/vue/test/highlights-background-layout.test.ts` | `packages/angular/src/lib/highlights/highlights-background-layout.spec.ts` | ported | Keeps the claim: `injectHighlights` counts its ranges again as background layout adds pages. |
 | `packages/vue/test/host-window-chrome.test.ts` | `packages/angular/src/lib/host-window.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: the window panel renders in the pop-out while open and comes back on close; turning `open` off moves the panel back before the window closes; a picker in the pop-out closes on a press in its own window, not in the opener. |
-| `packages/vue/test/hydration-renderer-slots.test.ts` | | todo | Task 10.5 |
+| `packages/vue/test/hydration-renderer-slots.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/hyperlink-as-child.test.ts` | `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` | ported | Keeps, over a stub popup: `asChild` keeps the packaged class off the host element and the wiring on it, and `className` reaches it; `asChild` with no `className` leaves only the host's class; without `asChild` the packaged part keeps its class beside `className`. Added: `keepContent` keeps the packaged icon. |
-| `packages/vue/test/image-authoring.test.ts` | | todo | Task 8.1 |
+| `packages/vue/test/image-authoring.test.ts` |  | todo | Task 8.1 |
 | `packages/vue/test/image-decode-port-prop.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` decode the picture with the port and keep its bytes on save; a new port creates a new engine that uses it; destroying the editor aborts a running decode. |
-| `packages/vue/test/image-insert-refusal.test.ts` | | todo | Task 8.1 |
-| `packages/vue/test/image-overlay-history.test.ts` | | todo | Task 8.1 |
-| `packages/vue/test/image-panel-rows.test.ts` | | todo | Task 8.1 |
+| `packages/vue/test/image-insert-refusal.test.ts` |  | todo | Task 8.1 |
+| `packages/vue/test/image-overlay-history.test.ts` |  | todo | Task 8.1 |
+| `packages/vue/test/image-panel-rows.test.ts` |  | todo | Task 8.1 |
 | `packages/vue/test/lifecycle-regression.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts`, `packages/angular/src/lib/fonts.spec.ts`, `packages/angular/src/lib/root.directive.spec.ts` | todo | Ported: `ready` fires after pages paint; the `'blank'` source opens without warnings; a new inline `translate` keeps the engine and undo; an unrelated render keeps the engine; `ready`, `change`, and `fontError` emit once; destroy releases the engine; `injectDocxSource` follows a byte signal and aborts a stale fetch; `injectFonts` reads the current origin. Dropped: the `provideDocxEditor` claims (Vue-only mechanism). The hyperlink popup state claim is in `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` (task 6.2). The search debounce and navigation observer claims with task 7.1. |
 | `packages/vue/test/link-row-chrome.test.ts` | `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts` | ported | Keeps: with the popup, the toolbar button and the context menu row are enabled; without a link UI, both are disabled with the engine reason and open nothing; a host's own link UI enables both and they open it, and its removal disables them again; a host part that calls `injectHyperlinkPopup()` keeps the controls working; a caret inside a word opens the popup with that word, and Apply links it. Changed: most specs compose the root with `<docx-editor-hyperlink>`. Since task 6.7, `packages/angular/src/lib/packaged-popups.spec.ts` checks the packaged `hyperlinkPopup` flag: on, both controls are enabled and the popup opens; off, both are disabled with the engine reason. |
 | `packages/vue/test/live-props.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | todo | Ported: author, mode, translate, and locale apply to the same engine; another input change does not restore the host mode; a catalog change and then `translate` reach the engine; an equal new `translate` publishes no selection change; `colorMode` applies. The `title` claim is in `packages/angular/src/lib/packaged-menus.spec.ts`. The `rulers` and `navigation` claims port with tasks 9.6 and 7.3. |
-| `packages/vue/test/loading-continued.test.ts` | | todo | Task 9.5 |
-| `packages/vue/test/loading-indicator.test.ts` | | todo | Task 9.5 |
+| `packages/vue/test/loading-continued.test.ts` |  | todo | Task 9.5 |
+| `packages/vue/test/loading-indicator.test.ts` |  | todo | Task 9.5 |
 | `packages/vue/test/locked-control-navigation-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass the mode; `'atomic'` steps over the control, the default steps into it. A later change is ignored and warns once, only for a real change. |
 | `packages/vue/test/menu-composition.test.ts` | `packages/angular/src/lib/menu/menu-bar.spec.ts` | ported | Keeps: the default bar renders every registry menu in order; a cancelled press on the pages closes the open menu; a host save handler runs from File › Save; a row override reaches the export submenu without a duplicate row; direct bar actions stay tabbable and follow command state; right-to-left bar arrows follow the visual order and the direction change. Changed: the Page Setup popup claims are in `packages/angular/src/lib/page-setup/page-setup-dialog.spec.ts` (task 6.3): File › Page setup opens the packaged dialog, a `pageSetup` registry component replaces it, and `false` opens nothing. Moved: the export dialog claims (missing converters, Markdown export dialog) are in `packages/angular/src/lib/export/export-dialog.spec.ts` (task 6.5). Added: keyboard open and Escape, engine state on rows, Insert › Table, Review › Markup options, host menus, and the "⋯" menu. |
 | `packages/vue/test/menu-download-name.test.ts` | `packages/angular/src/lib/menu/download.spec.ts` | ported | Keeps: a long run of dots and spaces stays linear; device names with an extension and a padded suffix; truncation leaves no trailing dot or space. |
 | `packages/vue/test/menu-opening.test.ts` | `packages/angular/src/lib/menu/menu-bar.spec.ts` | ported | Keeps: the bar closes and its triggers are disabled while the next document opens, and they come back after the open. |
-| `packages/vue/test/merge-arrangement.test.ts` | | todo | Task 10.5 |
+| `packages/vue/test/merge-arrangement.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/navigation-goto.test.ts` | `packages/angular/src/lib/navigation/navigation-goto.spec.ts` | ported | Keeps all claims: Ctrl+G and `openGoTo` open the tab with the name box focused; `goToShortcut: false` leaves the chord; the list sorts by name with numbers in order and shows hidden bookmarks on request; typing filters, the arrows move, and Enter jumps and gives focus to the document; an unknown name shows a message and moves nothing; the list follows the document; a read-only document jumps; the highlight follows its bookmark, and Home and End jump; Enter with nothing typed asks for a name; Escape clears, then closes; the list count, the match marks, and the groups by place; a host Go To UI with its shortcut off keeps Ctrl+G; a document without bookmarks explains how to add one. jsdom cannot focus the pages, so the spec counts calls to `editor.focus`. |
-| `packages/vue/test/navigation-heading-page-break.test.ts` | `packages/angular/src/lib/navigation/navigation-heading-page-break.spec.ts` | todo | Ported (task 7.1): a heading click in the navigation pane puts the caret at the heading text, after a leading page break, and keeps offset 0 for a heading without a break. The document outline claim moves to task 7.2. |
+| `packages/vue/test/navigation-heading-page-break.test.ts` | `packages/angular/src/lib/navigation/navigation-heading-page-break.spec.ts` | ported | Keeps all claims: a heading click in the navigation pane or in the document outline puts the caret at the heading text, after a leading page break, and keeps offset 0 for a heading without a break. |
 | `packages/vue/test/navigation-pane-host.test.ts` | `packages/angular/src/lib/navigation/navigation-pane-host.spec.ts` | todo | Ported (task 7.1): the sticky pane in the scroll container; Ctrl/Cmd+F opens, refocuses, takes only the platform modifier, drops a declined request, drives a controlled pane, stays in its editor, and follows `findShortcut`; the disc label on macOS in Portuguese and at runtime; focus into Headings and back to the disc, Escape back to the opener, a removed pane, and the pages without scrolling (counted through `editor.focus`); narrow viewports, the review rail padding, inert page content, and a press on the page; the root `translate` and the pane `t`; the widest page; an open toolbar popup; and the inert focus target rules. The packaged editor claim moves to task 7.3. |
-| `packages/vue/test/notes-context-menu.test.ts` | | todo | Task 9.2 |
-| `packages/vue/test/open-failure-part.test.ts` | | todo | Task 9.5 |
-| `packages/vue/test/package-dependencies.test.ts` | | todo | |
-| `packages/vue/test/package-exports.test.ts` | | todo | |
-| `packages/vue/test/package-version.test.ts` | | todo | |
-| `packages/vue/test/page-number-opening.test.ts` | | todo | Task 9.4 |
-| `packages/vue/test/page-number.test.ts` | | todo | Task 9.4 |
+| `packages/vue/test/notes-context-menu.test.ts` |  | todo | Task 9.2 |
+| `packages/vue/test/open-failure-part.test.ts` |  | todo | Task 9.5 |
+| `packages/vue/test/package-dependencies.test.ts` |  | todo |  |
+| `packages/vue/test/package-exports.test.ts` |  | todo |  |
+| `packages/vue/test/package-version.test.ts` |  | todo |  |
+| `packages/vue/test/page-number-opening.test.ts` |  | todo | Task 9.4 |
+| `packages/vue/test/page-number.test.ts` |  | todo | Task 9.4 |
 | `packages/vue/test/paginated-form-save.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts` | ported | Keeps: `save()` refuses (`invalidArgs`) a form field value that its format does not accept, and saves the value again after undo. The Angular spec uses `<docx-editor>`, because `PaginatedDocxEditor` is not ported. |
 | `packages/vue/test/paragraph-dialog.test.ts` | `packages/angular/src/lib/paragraph/paragraph-dialog.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts` | ported | Keeps: the line spacing menu opens the dialog (a click test in the place of the source read); the dialog seeds every field from the selection; a mixed flag is indeterminate and survives OK; it opens focused, and Escape closes it; every mixed field can be resolved, and a mixed line spacing locks At until a rule is picked; only a changed field is written; an asChild Apply keeps the command and the packaged fields; a custom layout keeps Apply, places a packaged field (`docxDialogOutlet` for `Field`), and sets a value through `injectParagraphDialog`; a custom layout reads and sets the direction; a draft cannot apply to a replacement document; the direction field seeds and writes, opens blank when mixed, and stays mixed if untouched. |
 | `packages/vue/test/paragraph-hooks-lock-state.test.ts` | `packages/angular/src/lib/paragraph/paragraph-format.spec.ts` | todo | Ported (task 6.3): `injectParagraphFormat().isEnabled` follows the caret out of and back into a content lock, a data binding, and both, and viewing mode takes it away. The `useParagraphIndent` half ports with the rulers in task 9.4. |
 | `packages/vue/test/paragraph-style-labels.test.ts` | `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: built-in styles take the catalog label (also a localized style id such as `Ttulo1`), and the document's own styles keep their name. |
 | `packages/vue/test/popup-config.test.ts` | `packages/angular/src/lib/popups/popup-config.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts` | todo | Ported (task 6.1): the root hosts only configured popups, inside the content, and honors live `false` entries; components keep their state across new registry objects and stay with their editor; a new session resets a draft, and a new entry object with the same component keeps it. Added: static inputs of an entry, and `DOCX_EDITOR_POPUPS` under the root's entries. Ported (task 6.7), in `packages/angular/src/lib/packaged-popups.spec.ts`: explicit entries, also `false`, win over the `hyperlinkPopup` flag; the packaged editor mounts a configured hyperlink once, inside the content; a `contextMenu` entry replaces the packaged menu without its options and reads the editor catalog with `injectTranslation()`. The note popup claim ports with task 9.2. |
 | `packages/vue/test/print-popup.test.ts` | `packages/angular/src/lib/print/print-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>` where the Vue test runs both. Dropped: the server render of the menu, a Vue server renderer claim, and `DocxEditorMenu.Print.docxSlot`, a Vue static part. Changed: unmounting is `fixture.destroy()`. |
-| `packages/vue/test/props-primitives.test.ts` | | todo | Task 10.5 |
-| `packages/vue/test/review-gutter.test.ts` | | todo | Task 10.1 |
-| `packages/vue/test/review-overflow-navigation.test.ts` | | todo | Task 10.2 |
-| `packages/vue/test/revision-markup.test.ts` | | todo | Task 10.2 |
+| `packages/vue/test/props-primitives.test.ts` |  | todo | Task 10.5 |
+| `packages/vue/test/review-gutter.test.ts` |  | todo | Task 10.1 |
+| `packages/vue/test/review-overflow-navigation.test.ts` |  | todo | Task 10.2 |
+| `packages/vue/test/revision-markup.test.ts` |  | todo | Task 10.2 |
 | `packages/vue/test/root-color-mode.test.ts` | `packages/angular/src/lib/color-mode.spec.ts`, `packages/angular/src/lib/host-window.spec.ts` | ported | Keeps: 'dark' puts `.dark` beside `.docx-editor`; omitted and 'light' stay light; a change applies without new elements; 'system' follows the OS setting and stops when it leaves 'system'; the pop-out follows the root; `injectEditorColorMode` and `injectScopeClassName` report the theme. The toolbar and menu bar check their own scope classes in tasks 4.1 and 5.1. |
-| `packages/vue/test/runtime-audit.test.ts` | | todo | Task 10.5 |
+| `packages/vue/test/runtime-audit.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/scope-dispose.test.ts` | `packages/angular/src/lib/color-mode.spec.ts` | ported | Keeps: mounting the composed editor logs no warning and no error. |
-| `packages/vue/test/scoped-chrome-anchor.test.ts` | | todo | Task 10.5 |
+| `packages/vue/test/scoped-chrome-anchor.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/security.test.ts` | `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` | todo | Ported (task 6.2): `sanitizeHref` refuses `javascript:` targets; the popup shows a `javascript:` link as inert, with no Copy action, and following it opens nothing. Added: an `http` link is a button that opens its address. The `v-html` scan claim ports with task 11.1, with the lint fixtures. |
-| `packages/vue/test/selection-range-state.test.ts` | | todo | Task 10.5 |
-| `packages/vue/test/slot-ref.test.ts` | | todo | Task 10.5 |
+| `packages/vue/test/selection-range-state.test.ts` |  | todo | Task 10.5 |
+| `packages/vue/test/slot-ref.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/sugar-host.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts` | todo | Ported: `ready` emits once and the methods exist; `change` and `fontError` emit. Not kept: a new `document` value keeps the engine and calls `load()`, which the Angular browser test checks. The menu, title, save, open, context menu, and chrome band claims are in `packages/angular/src/lib/packaged-menus.spec.ts`. The loading, ruler, and navigation claims port with tasks 9.5, 9.6, and 7.3. |
-| `packages/vue/test/text-highlights.test.ts` | | todo | Task 7.2 |
+| `packages/vue/test/text-highlights.test.ts` | `packages/angular/src/lib/highlights/text-highlights.spec.ts` | ported | Keeps all claims: a search marks every match, follows navigation, and clears for each highlight mode; the navigation pane marks matches only while the Find tab is open; a search from code shows in the open pane, and the pane drives it back; `injectHighlights` applies a signal of ranges, reports the counts, passes the proofing kind, and clears with its injection context; a function source runs again after document changes, a fixed array does not, and a signal that holds an editor function does; stale matches are checked against their text; `injectHighlightAt` reports the mark under the pointer; `refresh` runs the source again with a stable identity, applies an array again, and does nothing after destroy; an edit and a refresh run the source once; context menu rows read the marks under a right-click and at the caret for a keyboard open. jsdom has no `PointerEvent`, so the spec sends a `MouseEvent` named `pointermove`. |
 | `packages/vue/test/toolbar-dev-warnings.test.ts` | `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: a development warning prints once. Dropped: the Vite and Node build signals. Angular decides development mode with `isDevMode()`, which the Angular build sets. |
 | `packages/vue/test/toolbar-direction.test.ts` | `packages/angular/src/lib/i18n.spec.ts`, `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-link-direction.spec.ts` | ported | Keeps: the provider `dir` wins over the catalog; a right-to-left catalog mirrors the composed parts; a left-to-right catalog leaves the host direction; the packaged editor mirrors for Arabic and Hebrew and not for Portuguese; Right-to-left writes `w:bidi` and reads back pressed; the pressed state follows the caret; the default toolbar omits the direction buttons for a left-to-right language and shows them after alignment for a right-to-left one. |
 | `packages/vue/test/toolbar-host-groups.test.ts` | `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-table.spec.ts` | todo | Ported (task 4.1): controls leave one at a time from the end of a group and More holds exactly those; a host group is measured, collapses, and shows its actions as panel rows; `after`, built-in ids, hidden groups, and all-hidden groups; label, labelKey, and id headings; `className` in the preset and alone; slot replacement in place with its panel content; a content-sized bar gets its groups back; the panel clamp, also right-to-left; `overflowContent` on a built-in group; the anchor, slot id, built-in setting, and reserved id warnings. Not kept: the template-style empty `hidden` attribute, which `booleanAttribute` covers. Ported (task 4.4): the table part opens a size grid and inserts the picked size; a second trigger click closes the grid and focuses the document; focus that leaves the grid closes it; the grid moves left to stay in the viewport; in More, Escape closes the grid and an insert closes the panel. The Add Comment claims port with task 10.1, the menu bar claims with task 5.1. |
 | `packages/vue/test/toolbar-link-platform.test.ts` | `packages/angular/src/lib/toolbar/toolbar-link-direction.spec.ts` | ported | Keeps: the link control names the Mac modifier like the other buttons, keeps Ctrl on Windows, and normalizes a host translation; it sends the link request to the registered link UI, and without one it is disabled with the engine reason. Dropped: the server-render hydration claim. Angular hydration applies attribute bindings again on the client, so a label that differs between the server and a Mac client cannot cause a mismatch. |
 | `packages/vue/test/toolbar-picker-accessibility.test.ts` | `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts` | ported | Keeps: the font family, style, and zoom pickers support arrows, Escape, and focus return; the font size input names its open list; the color popups are dialogs that give the focus back on Escape and to the pages after a pick; Escape closes a click-opened picker and stops there, and a host field keeps its Escape; Escape closes a picker before the header scope and the format painter; a canceled press on the pages closes each of the six popups, and a press inside keeps it. |
-| `packages/vue/test/unsupported-elements.test.ts` | | todo | Task 9.5 |
-| `packages/vue/test/use-comment-draft-request.test.ts` | | todo | Task 10.1 |
+| `packages/vue/test/unsupported-elements.test.ts` |  | todo | Task 9.5 |
+| `packages/vue/test/use-comment-draft-request.test.ts` |  | todo | Task 10.1 |
 | `packages/vue/test/use-editor-command.test.ts` | `packages/angular/src/lib/editor-command.spec.ts` | ported | Keeps: state follows a payload change with the same type; `execute` returns false on a refusal; many commands share the root listeners; custom equality stops slice updates; a burst collapses through the deferred notifier; outside a root the command is disabled; range binding groups keyboard repeats and cleans up; a held stepper starts before its own keydown handler. |
-| `packages/vue/test/viewport-rail.test.ts` | | todo | Task 10.1 |
+| `packages/vue/test/viewport-rail.test.ts` |  | todo | Task 10.1 |
 | `packages/vue/test/watermark-dialog.test.ts` | `packages/angular/src/lib/watermark/watermark-dialog.spec.ts` | ported | Keeps: Insert › Watermark opens the dialog, and Apply sets a text watermark in one undo step; it seeds from the existing watermark, and No watermark removes it; Cancel writes nothing; a chosen picture applies as a picture watermark, and the preview follows Auto and a scale; custom presets fill the preset select, and typed text shows Custom; the preview draws the draft and follows every field; Select picture works for any kind and switches to Picture; the first focus lands on the checked kind; an unchanged Apply writes nothing; No watermark on a document without one is no change; a custom layout places the preview part, which follows the draft. Changed: the spec stubs object URLs and `File.arrayBuffer`, which jsdom lacks. Dropped: the `Body` part with children, because an Angular host writes its own layout element. |

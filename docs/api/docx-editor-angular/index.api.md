@@ -4,6 +4,8 @@
 
 ```ts
 
+import { AnchorHighlightAnimation } from '@docx-editor.dev/core/editor';
+import { AnchorHighlightOptions } from '@docx-editor.dev/core/editor';
 import * as _angular_core from '@angular/core';
 import { BookmarkDialogNameState } from '@docx-editor.dev/core/editor';
 import { BookmarkPlace } from '@docx-editor.dev/core/contracts/editor';
@@ -15,6 +17,7 @@ import { ChromeGroupId } from '@docx-editor.dev/core/editor';
 import { ChromeMenuEntry } from '@docx-editor.dev/core/editor';
 import { ChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ChromeSlotId } from '@docx-editor.dev/core/editor';
+import { ClearAnchorHighlightOptions } from '@docx-editor.dev/core/editor';
 import { ContentControlWidgetSession } from '@docx-editor.dev/core/editor';
 import { ContentLockPolicy } from '@docx-editor.dev/core/editor';
 import { DocumentChange } from '@docx-editor.dev/core/contracts/editor';
@@ -23,6 +26,8 @@ import { DocumentHandle } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentOpenFailure } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentSearchFindOptions } from '@docx-editor.dev/core/editor';
 import { DocumentSearchHighlight } from '@docx-editor.dev/core/editor';
+import { DocumentSearchNavigateOptions } from '@docx-editor.dev/core/editor';
+import { DocumentSearchOptions } from '@docx-editor.dev/core/editor';
 import { DocumentSource } from '@docx-editor.dev/core/contracts/editor';
 import * as _docx_editor_dev_core_contracts_editor from '@docx-editor.dev/core/contracts/editor';
 import * as _docx_editor_dev_core_editor from '@docx-editor.dev/core/editor';
@@ -45,8 +50,18 @@ import { FontConfigurationFragment } from '@docx-editor.dev/core/editor';
 import { FontOrigin } from '@docx-editor.dev/core/editor';
 import { FontResolver } from '@docx-editor.dev/core/editor';
 import { FontShapingOptions } from '@docx-editor.dev/core/editor';
-import { HighlightHit } from '@docx-editor.dev/core/contracts/editor';
-import { HighlightRange } from '@docx-editor.dev/core/contracts/editor';
+import { HIGHLIGHT_REFRESH_MS } from '@docx-editor.dev/core/editor';
+import { HighlightHit } from '@docx-editor.dev/core/editor';
+import { HighlightHit as HighlightHit_2 } from '@docx-editor.dev/core/contracts/editor';
+import { HighlightKind } from '@docx-editor.dev/core/editor';
+import { HighlightOptions } from '@docx-editor.dev/core/editor';
+import { HighlightOptions as HighlightOptions_2 } from '@docx-editor.dev/core/contracts/editor';
+import { HighlightRange } from '@docx-editor.dev/core/editor';
+import { HighlightRange as HighlightRange_2 } from '@docx-editor.dev/core/contracts/editor';
+import { HighlightRect } from '@docx-editor.dev/core/editor';
+import { HighlightResult } from '@docx-editor.dev/core/editor';
+import { HighlightResult as HighlightResult_2 } from '@docx-editor.dev/core/contracts/editor';
+import { HighlightSource } from '@docx-editor.dev/core/editor';
 import { HistoryGroupBindingOptions } from '@docx-editor.dev/core/editor';
 import { ImageDecodePort } from '@docx-editor.dev/core/editor';
 import { InjectionToken } from '@angular/core';
@@ -58,6 +73,7 @@ import { LocaleStrings } from '@docx-editor.dev/core/i18n';
 import { LockedControlNavigation } from '@docx-editor.dev/core/editor';
 import { MarkedFontResolver } from '@docx-editor.dev/core/editor';
 import { ModelSignal } from '@angular/core';
+import { NavigateHighlightCommand } from '@docx-editor.dev/core/editor';
 import { ObjectSlotValueMap } from '@docx-editor.dev/core/editor';
 import { OnInit } from '@angular/core';
 import { PageSetup } from '@docx-editor.dev/core/contracts/editor';
@@ -71,6 +87,7 @@ import { ParagraphTabStop } from '@docx-editor.dev/core/editor';
 import { Provider } from '@angular/core';
 import { ResolvedChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
+import { SEARCH_DEBOUNCE_MS } from '@docx-editor.dev/core/editor';
 import { Signal } from '@angular/core';
 import { SplitCellLimits } from '@docx-editor.dev/core/editor';
 import { SurfaceHyperlink } from '@docx-editor.dev/core/editor';
@@ -81,7 +98,8 @@ import { TableChromeDraft } from '@docx-editor.dev/core/editor';
 import { TableChromeSlotId } from '@docx-editor.dev/core/editor';
 import { TemplateRef } from '@angular/core';
 import { TextFormFieldDialogSession } from '@docx-editor.dev/core/editor';
-import { TextMatch } from '@docx-editor.dev/core/contracts/editor';
+import { TextMatch } from '@docx-editor.dev/core/editor';
+import { TextMatch as TextMatch_2 } from '@docx-editor.dev/core/contracts/editor';
 import { TFunction } from '@docx-editor.dev/core/i18n';
 import { ToolbarValueMap } from '@docx-editor.dev/core/editor';
 import { Translations } from '@docx-editor.dev/core/i18n';
@@ -90,6 +108,10 @@ import { Watermark } from '@docx-editor.dev/core/contracts/editor';
 import { WatermarkState } from '@docx-editor.dev/core/contracts/editor';
 import { WritableSignal } from '@angular/core';
 import { ZoomMode } from '@docx-editor.dev/core/contracts/editor';
+
+export { AnchorHighlightAnimation }
+
+export { AnchorHighlightOptions }
 
 // @internal
 export interface BarGroup {
@@ -147,6 +169,8 @@ export { ChromeExportFormat }
 export { ChromeExportHandlers }
 
 export { ChromeSlotId }
+
+export { ClearAnchorHighlightOptions }
 
 // @internal
 export abstract class ColorSplitBase {
@@ -272,22 +296,30 @@ export interface DocumentOutlineResult {
     readonly selectedBlockId: Signal<string | null>;
 }
 
+export { DocumentSearchFindOptions }
+
+export { DocumentSearchHighlight }
+
 // @public
 export interface DocumentSearchInjectOptions {
     readonly highlight?: DocumentSearchHighlight;
 }
 
+export { DocumentSearchNavigateOptions }
+
+export { DocumentSearchOptions }
+
 // @public
 export interface DocumentSearchResult {
     readonly activeIndex: Signal<number>;
-    readonly activeMatch: Signal<TextMatch | null>;
+    readonly activeMatch: Signal<TextMatch_2 | null>;
     readonly clear: () => void;
-    readonly find: (query: string, options?: DocumentSearchFindOptions) => readonly TextMatch[];
+    readonly find: (query: string, options?: DocumentSearchFindOptions) => readonly TextMatch_2[];
     readonly goTo: (index: number) => boolean;
     readonly isPending: Signal<boolean>;
     // (undocumented)
     readonly matchCase: Signal<boolean>;
-    readonly matches: Signal<readonly TextMatch[]>;
+    readonly matches: Signal<readonly TextMatch_2[]>;
     readonly next: () => boolean;
     readonly previous: () => boolean;
     readonly query: Signal<string>;
@@ -513,6 +545,41 @@ export interface DocxDialogState<T extends object> {
     reset?(): void;
     setValue<K extends keyof T>(name: K, value: T[K]): void;
     readonly values: Signal<T>;
+}
+
+// @public
+export class DocxDocumentOutlineComponent {
+    constructor();
+    readonly closed: _angular_core.OutputEmitterRef<void>;
+    // @internal (undocumented)
+    protected readonly closeIcon: string;
+    // @internal (undocumented)
+    protected readonly fontFamily: string;
+    readonly headingClick: _angular_core.OutputEmitterRef<string>;
+    readonly headings: _angular_core.InputSignal<readonly {
+        readonly blockId: string;
+        readonly level: number;
+        readonly text: string;
+    }[]>;
+    readonly leftOffset: _angular_core.InputSignal<number>;
+    // @internal (undocumented)
+    protected readonly open: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly rows: Signal<readonly OutlineHeadingItem[]>;
+    readonly scrollLeft: _angular_core.InputSignal<number>;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    readonly topOffset: _angular_core.InputSignal<number>;
+    // @internal (undocumented)
+    protected readonly topPadding: number;
+    // @internal (undocumented)
+    protected readonly transform: Signal<string>;
+    // @internal (undocumented)
+    protected readonly width: number;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxDocumentOutlineComponent, "nav[docxDocumentOutline]", never, { "headings": { "alias": "headings"; "isSignal": true; "required": true; }; "leftOffset": { "alias": "leftOffset"; "isSignal": true; "required": false; }; "scrollLeft": { "alias": "scrollLeft"; "isSignal": true; "required": false; }; "topOffset": { "alias": "topOffset"; "isSignal": true; "required": false; }; }, { "closed": "closed"; "headingClick": "headingClick"; }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxDocumentOutlineComponent, never>;
 }
 
 // @public
@@ -748,6 +815,21 @@ export type DocxEditorDirection = 'ltr' | 'rtl';
 
 // @public
 export type DocxEditorDocument = ArrayBuffer | Uint8Array;
+
+// @public
+export class DocxEditorDocumentOutlineComponent {
+    // @internal (undocumented)
+    protected readonly absent: Signal<boolean>;
+    readonly closed: _angular_core.OutputEmitterRef<void>;
+    readonly leftOffset: _angular_core.InputSignal<number>;
+    // @internal (undocumented)
+    protected readonly outline: DocumentOutlineResult;
+    readonly topOffset: _angular_core.InputSignal<number>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorDocumentOutlineComponent, "docx-editor-document-outline", never, { "leftOffset": { "alias": "leftOffset"; "isSignal": true; "required": false; }; "topOffset": { "alias": "topOffset"; "isSignal": true; "required": false; }; }, { "closed": "closed"; }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorDocumentOutlineComponent, never>;
+}
 
 // @public
 export class DocxEditorEquationComponent {
@@ -2761,6 +2843,30 @@ export interface GoToRowView {
     readonly row: BookmarkSummary;
 }
 
+export { HIGHLIGHT_REFRESH_MS }
+
+export { HighlightHit }
+
+export { HighlightKind }
+
+export { HighlightOptions }
+
+export { HighlightRange }
+
+export { HighlightRect }
+
+export { HighlightResult }
+
+export { HighlightSource }
+
+// @public
+export type HighlightsSource = HighlightSource | Signal<HighlightSource>;
+
+// @public
+export interface HighlightsState extends HighlightResult_2 {
+    readonly refresh: () => void;
+}
+
 export { HistoryGroupBindingOptions }
 
 // @public
@@ -2834,7 +2940,7 @@ export function injectChromeDir(): Signal<DocxEditorDirection | undefined>;
 export function injectContextMenuAnchor(): Signal<ContextMenuAnchor | null>;
 
 // @public
-export function injectContextMenuHighlights<R extends HighlightRange = HighlightRange>(name?: string): Signal<readonly HighlightHit<R>[]>;
+export function injectContextMenuHighlights<R extends HighlightRange_2 = HighlightRange_2>(name?: string): Signal<readonly HighlightHit_2<R>[]>;
 
 // @public
 export function injectContextMenuTarget(): Signal<HTMLElement | null>;
@@ -2885,6 +2991,12 @@ export function injectFonts(...origins: readonly FontOriginInput[]): MarkedFontR
 export function injectGoToBookmark(options?: () => GoToBookmarkOptions): GoToBookmarkState;
 
 // @public
+export function injectHighlightAt<R extends HighlightRange_2 = HighlightRange_2>(name?: string | (() => string | undefined)): Signal<HighlightHit_2<R> | null>;
+
+// @public
+export function injectHighlights(name: string | (() => string), source: HighlightsSource, options?: HighlightOptions_2 | (() => HighlightOptions_2 | undefined)): Signal<HighlightsState>;
+
+// @public
 export function injectHistoryGroup(options: HistoryGroupOptions): HistoryGroupState;
 
 // @public
@@ -2892,6 +3004,9 @@ export function injectHyperlinkPopup(): HyperlinkPopup;
 
 // @public
 export function injectHyperlinkPopupInstance(active?: boolean): HyperlinkPopup;
+
+// @public
+export function injectNavigationPane(options?: () => NavigationPaneInjectOptions): NavigationPaneState;
 
 // @public
 export function injectPageSetup(): PageSetupState;
@@ -2990,6 +3105,8 @@ export interface ModeOption {
     readonly paths: readonly string[];
 }
 
+export { NavigateHighlightCommand }
+
 // @public
 export const NAVIGATION_PANE_GAP = 16;
 
@@ -3022,6 +3139,17 @@ export interface NavigationIntents {
     readonly openTab: (tab: NavigationTab) => void;
     readonly picked: () => void;
     readonly toggle: () => void;
+}
+
+// @public
+export interface NavigationPaneInjectOptions {
+    readonly defaultOpen?: boolean;
+    readonly defaultTab?: NavigationTab;
+    readonly onOpenChange?: (open: boolean) => void;
+    readonly onTabChange?: (tab: NavigationTab) => void;
+    readonly open?: boolean;
+    readonly paneWidth?: number;
+    readonly tab?: NavigationTab;
 }
 
 // @public
@@ -3059,6 +3187,18 @@ export interface NavigationShiftInput {
 export type NavigationTab = 'headings' | 'find' | 'goto';
 
 export { ObjectSlotValueMap }
+
+// @public
+export const OUTLINE_BUTTON_LEFT_OFFSET = 12;
+
+// @public
+export const OUTLINE_BUTTON_RESERVED_SPACE: number;
+
+// @public
+export const OUTLINE_LEFT_OFFSET = 12;
+
+// @public
+export const OUTLINE_RESERVED_SPACE: number;
 
 // @public
 export type OutlineHeading = ReturnType<Editor['getOutline']>[number];
@@ -3229,6 +3369,8 @@ export function provideDocxEditorPopups(popups: DocxEditorPopups): Provider;
 // @public
 export type ResolvedColorMode = 'light' | 'dark';
 
+export { SEARCH_DEBOUNCE_MS }
+
 // @internal
 export interface SlotOverrides {
     readonly appended: readonly DocxSlotDirective[];
@@ -3318,6 +3460,8 @@ export interface TextFormFieldDialogFields {
     maxLength: number;
     type: string;
 }
+
+export { TextMatch }
 
 export { TFunction }
 
