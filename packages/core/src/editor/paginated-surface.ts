@@ -1,62 +1,17 @@
-import { pointerStoryTransitions } from './surface-pointer-stories.ts';
-import { invalidatePointTargets } from './editor-point-target.ts';
-import { bindSurfaceDragControllers } from './surface-drag-controllers.ts';
+import { formsProtectionEnabled, sectionProtectsForms } from '@docx-editor.dev/core/store';
+import { bodyBlockCountOf, bodyBlockLimitAfter, bodyBlocksOf } from '../layout/body-block-limit.ts';
+import { snapshotLayoutSession } from '../layout/layout-session-snapshot.ts';
+import { drainLayoutSteps, type LayoutSteps } from '../layout/layout-steps.ts';
+import { resolveTocSources } from '../store/package/toc-sources.ts';
+import { CaretFormatHistory } from './caret-format-history.ts';
 import {
-  createUnsupportedElementProjection,
-  unsupportedElementPaintOptions,
-  validateUnsupportedElementRules,
-} from './unsupported-element-state.ts';
-import { DocumentSelectionHistory } from './document-selection-history.ts';
-import { timedLayout, timedPress } from './surface-timing.ts';
-import {
-  armedFormatAt,
   armCaretFormat,
+  armedFormatAt,
+  restoreCaretFormatSnapshot,
   type ArmedFormat,
   type CaretFormatSnapshot,
-  restoreCaretFormatSnapshot,
   type PendingFormat,
 } from './caret-format-state.ts';
-import { CaretFormatHistory } from './caret-format-history.ts';
-import { createTypedDirectionOps } from './surface-typed-direction.ts';
-import {
-  createSurfaceRevisionMarkup,
-  revisionFacingPages,
-  revisionParagraphMarkVisible,
-} from './surface-revision-markup.ts';
-import { createDrawingGestures } from './surface-drawing-gestures.ts';
-import { createTextboxEditing } from './surface-textbox-editing.ts';
-import { storyOutsideTextbox, textboxOwnerDeps } from './surface-textbox-owner.ts';
-import { createCaretComplexScriptResolver } from './surface-complex-script.ts';
-import { applySurfaceStrings } from './surface-accessibility.ts';
-import { refreshWriteBlocked, registerRefreshComposition } from './refresh-write-guard.ts';
-import { UNEXPLAINED_WRITE_REFUSAL, writeBlockReason } from './refresh-write-guard.ts';
-import { createLegacyDropdownInteraction } from './surface-legacy-dropdown.ts';
-import { listSeparatorEnter } from './list-separator-enter.ts';
-import { browserInputPending } from './surface-input-pending.ts';
-export { setPaginatedSurfaceScale } from './surface-scale.ts';
-import { REPLICABLE_REVIEW_WRITES } from './surface-review-writes.ts';
-import { listParagraphStyleId } from './surface-list-style.ts';
-import { ensureSeparatorStyle } from './list-separator-style.ts';
-import { armContentControlMenuDismiss } from './content-control-widget-dismiss.ts';
-import { contentControlMenuAnchor } from './content-control-widget-anchor.ts';
-import { createFormFieldShading } from './surface-form-field-shading.ts';
-import {
-  FIELD_CODE_INPUT_REFUSAL,
-  selectionTouchesFieldCodeInput,
-} from './surface-field-code-input.ts';
-import {
-  fullyProtectedTocParagraphs,
-  tocControlId,
-  tocForElement,
-  tocEscapePosition,
-  tocAtPosition,
-  selectionTouchesTocRange,
-  opTouchesTocRange,
-  paragraphInBodyToc,
-} from './surface-toc-ranges.ts';
-import { tocBoundaryForLayout } from './surface-toc-boundary.ts';
-import { resolveTocSources } from '../store/package/toc-sources.ts';
-import { createTocCommands } from './surface-toc-commands.ts';
 import {
   commandProtectionRefusal,
   createControlWriteRefusal,
@@ -65,51 +20,19 @@ import {
   writeRejectionReason,
 } from './command-protection.ts';
 import {
-  browserDefaultMeasurer,
-  createFontFaceUsage,
-  registerSurfaceMeasurement,
-  registerUsedFontFaces,
-} from './surface-measurement.ts';
-import {
-  PROGRESSIVE_OPEN_FIRST_BLOCKS,
-  completeProgressiveOpen,
-  openingReveals,
-  startOpeningSlices,
-} from './surface-progressive-open.ts';
-import { scrollBandIntoView, type ContentScrollOptions } from './surface-content-scroll.ts';
-import { createDeferredLayout } from './surface-deferred-layout.ts';
-import { createCanonicalLayout } from './surface-canonical-layout.ts';
-import { drainLayoutSteps, type LayoutSteps } from '../layout/layout-steps.ts';
-import { createReviewOrderIndex } from './surface-review-order.ts';
-import { litReviewKeys, reviewItemsByKey } from './review-replacement-pairs.ts';
-import { bodyBlockCountOf, bodyBlockLimitAfter, bodyBlocksOf } from '../layout/body-block-limit.ts';
-import { snapshotLayoutSession } from '../layout/layout-session-snapshot.ts';
-import { furnitureLaterSteps } from './surface-furniture-later.ts';
-import {
-  createContentControlWidgetSessions,
-  contentControlValueOps,
-  contentControlWidgetItems,
-  contentControlWidgetDate,
-  contentControlWidgetValue,
-} from './content-control-widget-session.ts';
+  contentControlAtSelection,
+  controlOutsidePrompt,
+  memoizedContentControlSelection,
+} from './content-control-at-selection.ts';
+import { createContentControlHover } from './content-control-hover.ts';
 import { createContentControlPictureWidget } from './content-control-picture-widget.ts';
 import {
   insertOwnerOf,
   promptInsertionLanding,
   typedInsertText,
 } from './content-control-prompt-landing.ts';
-import { createContentControlHover } from './content-control-hover.ts';
-import {
-  contentControlAtSelection,
-  controlOutsidePrompt,
-  memoizedContentControlSelection,
-} from './content-control-at-selection.ts';
-import { collapseHorizontalSelection as collapseSelection } from './surface-selection-collapse.ts';
-import { createParagraphMarkVisibility } from './surface-paragraph-mark-visibility.ts';
-import { saveSurfaceDocument, saveSurfaceDocumentSteps } from './docx-editor-save.ts';
-import { applyTextFormOperation, applyTextFormSave } from './surface-text-form-apply.ts';
-import { beginSurfaceCommit, withSplitSelection } from './surface-commit-state.ts';
-import { createSurfaceDateLocale } from './surface-date-locale.ts';
+import { contentControlMenuAnchor } from './content-control-widget-anchor.ts';
+import { armContentControlMenuDismiss } from './content-control-widget-dismiss.ts';
 import {
   buildContentControlCalendar,
   buildContentControlListMenu,
@@ -117,57 +40,111 @@ import {
   placeContentControlMenu,
   type ContentControlMenuHost,
 } from './content-control-widget-menu.ts';
+import {
+  contentControlValueOps,
+  contentControlWidgetDate,
+  contentControlWidgetItems,
+  contentControlWidgetValue,
+  createContentControlWidgetSessions,
+} from './content-control-widget-session.ts';
+import { DocumentSelectionHistory } from './document-selection-history.ts';
+import { saveSurfaceDocument, saveSurfaceDocumentSteps } from './docx-editor-save.ts';
+import { invalidatePointTargets } from './editor-point-target.ts';
+import { listSeparatorEnter } from './list-separator-enter.ts';
+import { ensureSeparatorStyle } from './list-separator-style.ts';
+import { refreshWriteBlocked, registerRefreshComposition } from './refresh-write-guard.ts';
+import { UNEXPLAINED_WRITE_REFUSAL, writeBlockReason } from './refresh-write-guard.ts';
+import { litReviewKeys, reviewItemsByKey } from './review-replacement-pairs.ts';
+import { applySurfaceStrings } from './surface-accessibility.ts';
+import { createCanonicalLayout } from './surface-canonical-layout.ts';
+import { beginSurfaceCommit, withSplitSelection } from './surface-commit-state.ts';
+import { createCaretComplexScriptResolver } from './surface-complex-script.ts';
+import { scrollBandIntoView, type ContentScrollOptions } from './surface-content-scroll.ts';
+import { createSurfaceDateLocale } from './surface-date-locale.ts';
+import { createDeferredLayout } from './surface-deferred-layout.ts';
+import { bindSurfaceDragControllers } from './surface-drag-controllers.ts';
+import { createDrawingGestures } from './surface-drawing-gestures.ts';
+import {
+  FIELD_CODE_INPUT_REFUSAL,
+  selectionTouchesFieldCodeInput,
+} from './surface-field-code-input.ts';
+import { createFormFieldShading } from './surface-form-field-shading.ts';
+import { furnitureLaterSteps } from './surface-furniture-later.ts';
+import { browserInputPending } from './surface-input-pending.ts';
 import { createLegacyCheckboxInteraction } from './surface-legacy-checkbox.ts';
+import { createLegacyDropdownInteraction } from './surface-legacy-dropdown.ts';
+import { listParagraphStyleId } from './surface-list-style.ts';
+import {
+  browserDefaultMeasurer,
+  createFontFaceUsage,
+  registerSurfaceMeasurement,
+  registerUsedFontFaces,
+} from './surface-measurement.ts';
+import { createParagraphMarkVisibility } from './surface-paragraph-mark-visibility.ts';
+import { pointerStoryTransitions } from './surface-pointer-stories.ts';
+import {
+  PROGRESSIVE_OPEN_FIRST_BLOCKS,
+  completeProgressiveOpen,
+  openingReveals,
+  startOpeningSlices,
+} from './surface-progressive-open.ts';
+import { createReviewOrderIndex } from './surface-review-order.ts';
+import { REPLICABLE_REVIEW_WRITES } from './surface-review-writes.ts';
+import {
+  createSurfaceRevisionMarkup,
+  revisionFacingPages,
+  revisionParagraphMarkVisible,
+} from './surface-revision-markup.ts';
+import { collapseHorizontalSelection as collapseSelection } from './surface-selection-collapse.ts';
+import { applyTextFormOperation, applyTextFormSave } from './surface-text-form-apply.ts';
 import { createTextFormFieldInteraction } from './surface-text-form-fields.ts';
-import { formsProtectionEnabled, sectionProtectsForms } from '@docx-editor.dev/core/store';
+import { createTextboxEditing } from './surface-textbox-editing.ts';
+import { storyOutsideTextbox, textboxOwnerDeps } from './surface-textbox-owner.ts';
+import { timedLayout, timedPress } from './surface-timing.ts';
+import { tocBoundaryForLayout } from './surface-toc-boundary.ts';
+import { createTocCommands } from './surface-toc-commands.ts';
+import {
+  fullyProtectedTocParagraphs,
+  opTouchesTocRange,
+  paragraphInBodyToc,
+  selectionTouchesTocRange,
+  tocAtPosition,
+  tocControlId,
+  tocEscapePosition,
+  tocForElement,
+} from './surface-toc-ranges.ts';
+import { createTypedDirectionOps } from './surface-typed-direction.ts';
+import {
+  createUnsupportedElementProjection,
+  unsupportedElementPaintOptions,
+  validateUnsupportedElementRules,
+} from './unsupported-element-state.ts';
+export { setPaginatedSurfaceScale } from './surface-scale.ts';
 // Engine-owned paginated paragraph surface (composition root).
 // Painted pages are the editable surface; seams live in sibling surface-*.ts modules.
 
 /* eslint-disable max-lines -- composition root; seams live in surface-*.ts */
 
-import { attributeTrackedOps, isDocumentEdit, isTrackedEdit } from './surface-tracked-ops.ts';
-import { isMissingAuthorRefusal } from './docx-editor-author.ts';
 import { openTreeSession, type TreeDocxSession } from '@docx-editor.dev/core/binding';
 import {
-  TOC_MAX_PAGE_PASSES,
-  detectBodyTocs,
-  findNode,
-  isContentControl,
-  parentNodeOf,
-  ORIGIN_IDS,
-  paragraphTextOf,
-  parseTocInstruction,
-  planTocEntries,
-  resolveTocRowHeadings,
-  validateTreeOp,
-  type DetectedToc,
-  type OoxmlElement,
-  type StoryScope,
-  type TreeDocOp,
-} from '@docx-editor.dev/core/store';
-import { resolveSelectedDrawingRecord } from './docx-editor-images.ts';
-import { selectPastedDrawing } from './surface-chart-clipboard.ts';
-import { createHiddenMarkEditing, type RevisionView } from './hidden-mark-joins.ts';
-import { drawingSelectionPosition } from './surface-drawing-selection.ts';
-import { syncActiveFieldShading } from './surface-field-shading.ts';
-import {
-  createLayoutScheduler,
-  createLayoutSession,
-  createParagraphLayoutCache,
-  cellSelectionRects,
-  formatPageNumber,
-  emptyTocPlaceholderParagraphIds,
-  paragraphFragmentsOf,
-  reviewItemKey,
-  reviewThreadRootOf,
-  selectionRects,
   caretAt,
+  cellSelectionRects,
   contentControlHoldingParagraph,
   contentControlRecordsInPart,
   contentControlsInLayout,
   createDocumentLinkProjectors,
-  resolveNumberingLevel,
+  createLayoutScheduler,
+  createLayoutSession,
+  createParagraphLayoutCache,
+  emptyTocPlaceholderParagraphIds,
+  formatPageNumber,
+  paragraphFragmentsOf,
+  paragraphTextFromLayout,
   positionPastDeletion,
+  resolveNumberingLevel,
+  reviewItemKey,
+  reviewThreadRootOf,
+  selectionRects,
   withNumberingStyleLinks,
   type CellSelection,
   type ContentControlBoundaryRecord,
@@ -179,29 +156,52 @@ import {
   type SemanticLayout,
   type SemanticPosition,
   type SemanticSelection,
-  paragraphTextFromLayout,
 } from '@docx-editor.dev/core/layout';
-import { attachListResolveChangeEvidence } from '../layout/list-resolve.ts';
-import { rangesOnPages } from '../layout/selection-rects.ts';
-import { paragraphStartPages, pastLeadingBreaks } from '../layout/paragraph-start-page.ts';
-import { keyedRangeRectsWithTextboxes } from './textbox-presence-layout.ts';
-import { refreshSurfaceRefFieldResults } from './surface-ref-field-refresh.ts';
-import { type RevisionAuthorFilter } from '../layout/revision-projection.ts';
-import { surfaceRevisionFilter } from './surface-unlisted-filter.ts';
-import { createFurnitureFilterMemo } from './surface-furniture-filter.ts';
-import { createRevisionAuthorVisibility } from './revision-author-visibility.ts';
-import type { PaginatedSurfaceRuntimeOptions } from './surface-runtime-options.ts';
-import { scopeSession, surfaceFieldResultsScope } from './field-results-scope.ts';
-import { withSavedFieldResults } from './surface-saved-field-results.ts';
-import { bindSurfaceViewport, type SurfaceViewportBinding } from './surface-viewport-binding.ts';
-import { createSurfaceHostListeners } from './surface-host-listeners.ts';
-import { hostTimers, hostWindowOf } from './host-realm.ts';
-import { afterNextPaint, landingGuard } from './surface-composition-commit.ts';
-import { createSurfaceHosting } from './surface-host-move.ts';
-import { reviewItemsAtSelection } from '../store/store/review-items.ts';
-import { mergedPredecessorsOf } from '../layout/line-segments.ts';
-import type { CaretGeometry } from '../layout/semantic-interaction.ts';
 import { paintSelectionOverlay, type OverlayRect } from '@docx-editor.dev/core/output';
+import {
+  ORIGIN_IDS,
+  TOC_MAX_PAGE_PASSES,
+  detectBodyTocs,
+  findNode,
+  isContentControl,
+  paragraphTextOf,
+  parentNodeOf,
+  parseTocInstruction,
+  planTocEntries,
+  resolveTocRowHeadings,
+  validateTreeOp,
+  type DetectedToc,
+  type OoxmlElement,
+  type StoryScope,
+  type TreeDocOp,
+} from '@docx-editor.dev/core/store';
+import { mergedPredecessorsOf } from '../layout/line-segments.ts';
+import { attachListResolveChangeEvidence } from '../layout/list-resolve.ts';
+import { paragraphStartPages, pastLeadingBreaks } from '../layout/paragraph-start-page.ts';
+import { type RevisionAuthorFilter } from '../layout/revision-projection.ts';
+import { rangesOnPages } from '../layout/selection-rects.ts';
+import type { CaretGeometry } from '../layout/semantic-interaction.ts';
+import { reviewItemsAtSelection } from '../store/store/review-items.ts';
+import { isMissingAuthorRefusal } from './docx-editor-author.ts';
+import { resolveSelectedDrawingRecord } from './docx-editor-images.ts';
+import { scopeSession, surfaceFieldResultsScope } from './field-results-scope.ts';
+import { createHiddenMarkEditing, type RevisionView } from './hidden-mark-joins.ts';
+import { hostTimers, hostWindowOf } from './host-realm.ts';
+import { createRevisionAuthorVisibility } from './revision-author-visibility.ts';
+import { selectPastedDrawing } from './surface-chart-clipboard.ts';
+import { afterNextPaint, landingGuard } from './surface-composition-commit.ts';
+import { drawingSelectionPosition } from './surface-drawing-selection.ts';
+import { syncActiveFieldShading } from './surface-field-shading.ts';
+import { createFurnitureFilterMemo } from './surface-furniture-filter.ts';
+import { createSurfaceHostListeners } from './surface-host-listeners.ts';
+import { createSurfaceHosting } from './surface-host-move.ts';
+import { refreshSurfaceRefFieldResults } from './surface-ref-field-refresh.ts';
+import type { PaginatedSurfaceRuntimeOptions } from './surface-runtime-options.ts';
+import { withSavedFieldResults } from './surface-saved-field-results.ts';
+import { attributeTrackedOps, isDocumentEdit, isTrackedEdit } from './surface-tracked-ops.ts';
+import { surfaceRevisionFilter } from './surface-unlisted-filter.ts';
+import { bindSurfaceViewport, type SurfaceViewportBinding } from './surface-viewport-binding.ts';
+import { keyedRangeRectsWithTextboxes } from './textbox-presence-layout.ts';
 // By module path, like the roster walk below: dropping a retained paint is an engine
 // internal for the IME lane, not something the output barrel should offer consumers.
 import {
@@ -211,27 +211,34 @@ import {
 import { createInputMethodLane } from './surface-ime-deletion.ts';
 // By module path: the roster walk is an engine internal, not part of the output barrel's
 // public surface. See the note there.
+import type { ExecResult, SelectionPin, ViewScope } from '../contracts/editor.ts';
+import {
+  layoutDocumentViewSteps,
+  type LayoutDocumentViewOptions,
+} from '../layout/document-layout-coordinator.ts';
+import { createInlineDrawingLayoutBundle } from '../layout/inline-drawing-source.ts';
 import {
   createStableReviewAuthorSlots,
   type ReviewAuthorInfo,
 } from '../output/revision-presentation.ts';
-import { createSurfaceReviewAuthors, reviewItemAuthor } from './surface-review-authors.ts';
-import { createPresenceColors } from './surface-presence-color.ts';
+import {
+  breakMarkStringsCacheToken,
+  breakMarkStringsFromTranslate,
+} from '../output/semantic-break-marks.ts';
 import {
   DEFAULT_DRAWING_PAINT_STRINGS,
   detachDrawingUrlRegistry,
   drawingPaintStringsCacheToken,
   type DrawingPaintStrings,
 } from '../output/semantic-paint-drawings.ts';
+import { mergedRunWrite } from '../store/store/direct-properties.ts';
 import {
-  breakMarkStringsCacheToken,
-  breakMarkStringsFromTranslate,
-} from '../output/semantic-break-marks.ts';
-import {
-  collaborationParagraphAt,
-  localCollaborationSelection,
-  paintRemoteSelections,
-} from './surface-remote-selection.ts';
+  createHeadlessImageDecodePort,
+  tryCreateBrowserImageDecodePort,
+} from './browser-image-decode-port.ts';
+import { createBrowserPaintImageUrlPort } from './browser-paint-image-url-port.ts';
+import { selectionsEqual } from './dom-selection.ts';
+import { listDefinitionReads } from './list-level-geometry.ts';
 import type {
   ContentControlOps,
   DrawingSelectionIntent,
@@ -242,138 +249,132 @@ import type {
   ScaleMutableSurface,
   SurfaceEditingMode,
 } from './paginated-surface-contract.ts';
-import type { ExecResult, SelectionPin, ViewScope } from '../contracts/editor.ts';
-import type { TableCommandPlan } from './table-command-plan.ts';
-import { suggestingRefusalIn } from './surface-suggesting-structure.ts';
-import { wholeTableDeletionPlan } from './table-select-plan.ts';
-import {
-  createSurfaceTableSelectHandle,
-  type SurfaceTableSelectHandle,
-} from './surface-table-select-handle.ts';
-import {
-  clampedToDocument,
-  collapsedAt,
-  cellsPlainText,
-  orderedRangeOf,
-  rangePlainText,
-  surfaceSelectionMarkRects,
-  type RangeDeletionPlan,
-} from './surface-selection-ops.ts';
+import { absorbAtomicControls, leaveAtomicControl } from './surface-atomic-controls.ts';
+import { createSurfaceBookmarks, storyContentBox } from './surface-bookmarks.ts';
+import { createSurfaceCaret } from './surface-caret.ts';
+import { createSurfaceClipboardOps } from './surface-clipboard-ops.ts';
+import { bindDirectionChord, createDirectionChordHandler } from './surface-direction-chord.ts';
+import { createSurfaceFormatPainter } from './surface-format-painter.ts';
+import { createSurfaceFormat } from './surface-format.ts';
+import { authoredRunPropertiesAt, type SurfaceProperty } from './surface-formatting.ts';
 import {
   createBeforeInputHandler,
   createClipboardHandlers,
   createKeyDownHandler,
 } from './surface-input.ts';
-import { createSurfaceClipboardOps } from './surface-clipboard-ops.ts';
+import { createNextStyleWrites } from './surface-next-style.ts';
+import {
+  crossNoteWriteRefusal,
+  followOpenNoteToHead,
+  withinOpenNote,
+} from './surface-note-story.ts';
+import {
+  applyPageOffsets,
+  centreViewportOn,
+  createFurnitureSource,
+  createSurfaceStyleDeps,
+  equalPageSets,
+  equalSurfaceExtents,
+  surfaceExtent,
+  surfaceScroller,
+  viewportCentreX,
+  viewportPage,
+  visiblePageSet,
+  type SurfaceExtent,
+} from './surface-pages.ts';
+import { createPointerController, type PointerController } from './surface-pointer.ts';
+import { createPresenceColors } from './surface-presence-color.ts';
 import { createSurfaceRangeEditOps } from './surface-range-edit.ts';
-import { createSurfaceWordDeletion } from './surface-word-deletion.ts';
 import {
   carriedSelectionOf,
   createRemoteCaret,
   historySelectionOf,
   mapSelectionAcrossText,
 } from './surface-remote-caret.ts';
-import { createNextStyleWrites } from './surface-next-style.ts';
 import {
-  createFurnitureSource,
-  createSurfaceStyleDeps,
-  applyPageOffsets,
-  equalPageSets,
-  equalSurfaceExtents,
-  centreViewportOn,
-  viewportCentreX,
-  surfaceExtent,
-  surfaceScroller,
-  visiblePageSet,
-  viewportPage,
-  type SurfaceExtent,
-} from './surface-pages.ts';
-import {
-  tryCreateBrowserImageDecodePort,
-  createHeadlessImageDecodePort,
-} from './browser-image-decode-port.ts';
-import { createBrowserPaintImageUrlPort } from './browser-paint-image-url-port.ts';
-import { createInlineDrawingLayoutBundle } from '../layout/inline-drawing-source.ts';
-import {
-  layoutDocumentViewSteps,
-  type LayoutDocumentViewOptions,
-} from '../layout/document-layout-coordinator.ts';
-import { applyPagesEditableChrome } from './surface-view-mode.ts';
-import { createSurfaceCaret } from './surface-caret.ts';
-import { createSurfaceBookmarks, storyContentBox } from './surface-bookmarks.ts';
-import { defaultTableLabel, type TableInteractionLabelKey } from './table-chrome.ts';
-import { createSurfaceTableInteraction } from './surface-table-interaction.ts';
-import { createSurfaceFormat } from './surface-format.ts';
-import { createSurfaceFormatPainter } from './surface-format-painter.ts';
-import { authoredRunPropertiesAt, type SurfaceProperty } from './surface-formatting.ts';
-import { mergedRunWrite } from '../store/store/direct-properties.ts';
-import { bindDirectionChord, createDirectionChordHandler } from './surface-direction-chord.ts';
-import { createPointerController, type PointerController } from './surface-pointer.ts';
-import {
-  crossNoteWriteRefusal,
-  followOpenNoteToHead,
-  withinOpenNote,
-} from './surface-note-story.ts';
-import { absorbAtomicControls, leaveAtomicControl } from './surface-atomic-controls.ts';
+  collaborationParagraphAt,
+  localCollaborationSelection,
+  paintRemoteSelections,
+} from './surface-remote-selection.ts';
+import { createSurfaceReviewAuthors, reviewItemAuthor } from './surface-review-authors.ts';
 import { createReviewViewState } from './surface-review-view.ts';
-import { selectionsEqual } from './dom-selection.ts';
+import {
+  cellsPlainText,
+  clampedToDocument,
+  collapsedAt,
+  orderedRangeOf,
+  rangePlainText,
+  surfaceSelectionMarkRects,
+  type RangeDeletionPlan,
+} from './surface-selection-ops.ts';
 import { createSurfaceSelectionSync } from './surface-selection-sync.ts';
 import { createSurfaceStructure } from './surface-structure.ts';
-import { listDefinitionReads } from './list-level-geometry.ts';
+import { suggestingRefusalIn } from './surface-suggesting-structure.ts';
+import { createSurfaceTableInteraction } from './surface-table-interaction.ts';
+import {
+  createSurfaceTableSelectHandle,
+  type SurfaceTableSelectHandle,
+} from './surface-table-select-handle.ts';
+import { applyPagesEditableChrome } from './surface-view-mode.ts';
+import { createSurfaceWordDeletion } from './surface-word-deletion.ts';
+import { defaultTableLabel, type TableInteractionLabelKey } from './table-chrome.ts';
+import type { TableCommandPlan } from './table-command-plan.ts';
+import { wholeTableDeletionPlan } from './table-select-plan.ts';
 // Deep import, not the store barrel: re-exporting a bound from there pulls the whole store
 // namespace into the published editor-api surface for one number.
-import { MIN_TABLE_COLUMN_WIDTH_TWIPS } from '../store/store/table-constraints.ts';
-import { createFieldLinkRegistry } from './surface-field-links.ts';
-import { createHyperlinkOps } from './surface-hyperlinks.ts';
-import { createJournaledApply } from './surface-journaled-apply.ts';
-import { createEquationInteraction, createEquationOps } from './surface-equations.ts';
-import { createSurfaceNavigation } from './surface-navigation.ts';
-import { drawingLinkByIdFromLayout } from './drawing-link-index.ts';
-import {
-  furnitureCaretHost,
-  navigateInActiveScope,
-  noteCaretHost,
-  pointerHeaderFooterState,
-  scopedDocumentOrder,
-  setEditingModeChrome,
-  setHeaderFooterEditingChrome,
-  storyScopeOf,
-  partOfNodeId,
-  storyScopeOfNodeId,
-  noteScopeIdInLayout,
-} from './surface-scope.ts';
-import { drawingSelectionIntentKey, memberIntent } from './group-member-selection.ts';
-import { RANGE_SUFFIX, bandClassFor } from './surface-review-band-class.ts';
-import { createCaretViewFollower, type CaretFollowMode } from './surface-caret-follow.ts';
-import { createInPlaceReplacement } from './surface-replace-in-place.ts';
-import {
-  contentChildrenOf,
-  contentControlSelectionRange,
-} from './surface-content-control-range.ts';
-import { createHeaderFooterOps } from './surface-hf-ops.ts';
-import { createImageOps } from './surface-image-ops.ts';
-import { createChartOps } from './surface-chart-ops.ts';
-import {
-  createHeaderFooterScopeController,
-  isDocumentProtectionBatch,
-} from './surface-hf-editing.ts';
-import { createNoteOps } from './surface-note-ops.ts';
-import { notePropertiesStateOf, notePreviewTextOf } from './surface-note-state.ts';
-import { createDerivationPrewarmSteps, scheduleDerivationPrewarm } from './derivation-prewarm.ts';
+import { revisionDateNow } from '../automation/revision-date.ts';
 import { runWithTransactionActor } from '../store/package/actor-scoped-ids.ts';
+import { fontTableSerifHangulFace } from '../store/package/font-table-alternates.ts';
+import { settingsPartOf } from '../store/package/note-properties.ts';
+import { resolveNotesPart } from '../store/package/note-references.ts';
+import type { OoxmlPart } from '../store/package/ooxml-tree.ts';
+import { MIN_TABLE_COLUMN_WIDTH_TWIPS } from '../store/store/table-constraints.ts';
+import { contentLockedOrBound, removalLocked, treeLockRefusal } from './content-control-locks.ts';
+import { createDerivationPrewarmSteps, scheduleDerivationPrewarm } from './derivation-prewarm.ts';
+import { drawingLinkByIdFromLayout } from './drawing-link-index.ts';
+import { drawingSelectionIntentKey, memberIntent } from './group-member-selection.ts';
 import {
   CommitHistoryGroup,
   runWithHistoryGroup,
   takeHistoryGroup,
 } from './history-group-scope.ts';
-import { TypingHistory } from './typing-history.ts';
-import { settingsPartOf } from '../store/package/note-properties.ts';
-import { fontTableSerifHangulFace } from '../store/package/font-table-alternates.ts';
-import { resolveNotesPart } from '../store/package/note-references.ts';
-import type { OoxmlPart } from '../store/package/ooxml-tree.ts';
-import { contentLockedOrBound, removalLocked, treeLockRefusal } from './content-control-locks.ts';
-import { overlaySheet, sizeOverlaySheets } from './surface-overlay-sheet.ts';
+import { createCaretViewFollower, type CaretFollowMode } from './surface-caret-follow.ts';
+import { createChartOps } from './surface-chart-ops.ts';
+import {
+  contentChildrenOf,
+  contentControlSelectionRange,
+} from './surface-content-control-range.ts';
+import { createEquationInteraction, createEquationOps } from './surface-equations.ts';
+import { createFieldLinkRegistry } from './surface-field-links.ts';
+import {
+  createHeaderFooterScopeController,
+  isDocumentProtectionBatch,
+} from './surface-hf-editing.ts';
+import { createHeaderFooterOps } from './surface-hf-ops.ts';
+import { createHyperlinkOps } from './surface-hyperlinks.ts';
+import { createImageOps } from './surface-image-ops.ts';
+import { createJournaledApply } from './surface-journaled-apply.ts';
+import { createSurfaceNavigation } from './surface-navigation.ts';
+import { createNoteOps } from './surface-note-ops.ts';
+import { notePreviewTextOf, notePropertiesStateOf } from './surface-note-state.ts';
 import type { SurfaceOverlayFrame, SurfaceOverlayPainter } from './surface-overlay-sheet.ts';
+import { overlaySheet, sizeOverlaySheets } from './surface-overlay-sheet.ts';
+import { createInPlaceReplacement } from './surface-replace-in-place.ts';
+import { RANGE_SUFFIX, bandClassFor } from './surface-review-band-class.ts';
+import {
+  furnitureCaretHost,
+  navigateInActiveScope,
+  noteCaretHost,
+  noteScopeIdInLayout,
+  partOfNodeId,
+  pointerHeaderFooterState,
+  scopedDocumentOrder,
+  setEditingModeChrome,
+  setHeaderFooterEditingChrome,
+  storyScopeOf,
+  storyScopeOfNodeId,
+} from './surface-scope.ts';
+import { TypingHistory } from './typing-history.ts';
 
 export type {
   ContentControlOps,
@@ -385,16 +386,15 @@ export type {
   PaginatedSurfacePerf,
   PaginatedSurfaceState,
   ParagraphFlags,
-  SurfaceParagraphFormat,
   ParagraphPropertyEdit,
   ParagraphTabStop,
   RemoteCaretLabelAnchor,
   RemoteCaretLabelHost,
-  SectionBreakInsertType,
   ReviewWriteIntent,
+  SectionBreakInsertType,
   SurfaceFormatting,
+  SurfaceParagraphFormat,
 } from './paginated-surface-contract.ts';
-import { revisionDateNow } from '../automation/revision-date.ts';
 
 /**
  * Mount a paginated surface over DOCX bytes.
@@ -4078,7 +4078,7 @@ export function mountPaginatedSurface(
   });
 
   /**
-   * The op behind Insert › Table, or null when the size is not one this engine authors.
+   * The op behind Insert > Table, or null when the size is not one this engine authors.
    *
    * Column width is the caret SECTION's content width divided evenly, not the document's:
    * in a mixed-orientation document the table is about to live on the caret's page, and a

@@ -1,9 +1,9 @@
-import type { EditorPointPosition } from './editor-drop.ts';
-export type { EditorPointPosition, EditorDropEvent, EditorHostDragEvent } from './editor-drop.ts';
-import type { ResolvedRevisionMarkup } from './revision-markup.ts';
 import type { CompareDocumentsRequest } from './compare-documents.ts';
+import type { EditorPointPosition } from './editor-drop.ts';
 import type { ReplaceDocumentRequest } from './replace-document.ts';
 import type { ResolvedReviewPane } from './review-pane.ts';
+import type { ResolvedRevisionMarkup } from './revision-markup.ts';
+export type { EditorDropEvent, EditorHostDragEvent, EditorPointPosition } from './editor-drop.ts';
 /**
  * `@docx-editor.dev/core/contracts/editor` — the `Editor` contract adapters are written against.
  *
@@ -14,48 +14,51 @@ import type { ResolvedReviewPane } from './review-pane.ts';
  * @public
  */
 
-import type { ZoomMode } from './editor-zoom.ts';
-
-/** Keys for the table furniture's accessible names, resolved by `tableInteractionLabel`. */
-export type TableInteractionLabelKey =
-  'table.insertRowBelow' | 'table.insertColumnRight' | 'table.selectTable';
-
-export type { ZoomFitTarget, ZoomMode } from './editor-zoom.ts';
-import type { TextMatch } from './editor-text-match.ts';
-export type { ReplaceAllMatchesOutcome, TextMatch } from './editor-text-match.ts';
-import type { EditorFontErrorCode, FontFaceRequest } from './editor-fonts.ts';
-export type * from './editor-fonts.ts';
-import type { EditorEvents } from './editor-events.ts';
+import type { ReviewDisplayMode } from '../layout/revision-projection.ts';
+import type { ContentControlSummary, DocEdits, DocQueries, DocQueryResults } from './document.ts';
 import type { EditorAnchorNavigation, ScrollToAnchorOptions } from './editor-anchor.ts';
-export type * from './editor-anchor.ts';
+import type { EditorEvents } from './editor-events.ts';
+import type { EditorFontErrorCode, FontFaceRequest } from './editor-fonts.ts';
 import type {
   EditorHighlights,
   HighlightRange,
   NavigateHighlightCommand,
 } from './editor-highlights.ts';
-import type { EditorSelectionRange, EditorSelectionReads } from './editor-selection-range.ts';
-export type * from './editor-selection-range.ts';
-export type * from './editor-highlights.ts';
-import type { EditorParagraphText, ReplaceAcceptedTextCommand } from './editor-paragraph-text.ts';
-export type * from './editor-paragraph-text.ts';
-import type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
-export type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
-import type { EditorReviewHits } from './editor-review-hits.ts';
-import type { ReviewItemQuery } from './editor-review-query.ts';
-export type { ReviewItemQuery } from './editor-review-query.ts';
-export type { DocumentOpenFailure, DocumentOpenFailureReason } from './editor-open-failure.ts';
 import type { DocumentOpenFailure } from './editor-open-failure.ts';
-import type { ReviewActivationOptions } from './review-activation.ts';
-export type { ReviewActivationOptions } from './review-activation.ts';
+import type { EditorParagraphText, ReplaceAcceptedTextCommand } from './editor-paragraph-text.ts';
+import type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
+import type { EditorReviewHits } from './editor-review-hits.ts';
 import type { ReviewItemPlacement } from './editor-review-placement.ts';
-export type {
-  ReviewCommentPlacement,
-  ReviewCustomPlacement,
-  ReviewItemPlacement,
-  ReviewItemPlacementBase,
-  ReviewRevisionPlacement,
-} from './editor-review-placement.ts';
-export type { EditorReviewHits, ReviewItemHit } from './editor-review-hits.ts';
+import type { ReviewItemQuery } from './editor-review-query.ts';
+import type {
+  DocumentEditingMode,
+  ResolveReviewChangesOptions,
+  SetReviewChangesAuthorOptions,
+} from './editor-review.ts';
+import type {
+  CommentTextOptions,
+  EditorExecOptions,
+  EditorScope,
+  HistoryGroup,
+  HistoryGroupOptions,
+  ViewScope,
+} from './editor-scope.ts';
+import type { EditorSelectionRange, EditorSelectionReads } from './editor-selection-range.ts';
+import type { TextMatch } from './editor-text-match.ts';
+import type { ZoomMode } from './editor-zoom.ts';
+import type { ReviewActivationOptions } from './review-activation.ts';
+
+/** Keys for the table furniture's accessible names, resolved by `tableInteractionLabel`. */
+export type TableInteractionLabelKey =
+  'table.insertRowBelow' | 'table.insertColumnRight' | 'table.selectTable';
+
+export type { ImageCropPercent } from '../store/package/image-crop-units.ts';
+export type { RevisionAuthorResult } from '../store/store/revision-author-change.ts';
+export type { RevisionBatchResult } from '../store/store/revision-batch.ts';
+export type * from './chart.ts';
+export type * from './diagnostics.ts';
+export type * from './editor-anchor.ts';
+export type * from './editor-bookmarks.ts';
 export type {
   DocumentChange,
   EditorEvents,
@@ -66,34 +69,42 @@ export type {
   ReviewItemRevealEvent,
   ReviewItemRevealSource,
 } from './editor-events.ts';
-import type {
-  DocumentEditingMode,
-  ResolveReviewChangesOptions,
-  SetReviewChangesAuthorOptions,
-} from './editor-review.ts';
-import type { ReviewDisplayMode } from '../layout/revision-projection.ts';
+export type * from './editor-fonts.ts';
+export type * from './editor-format-painter.ts';
+export type * from './editor-hf-notes.ts';
+export type * from './editor-highlights.ts';
+export type * from './editor-image-state.ts';
+export type { DocumentOpenFailure, DocumentOpenFailureReason } from './editor-open-failure.ts';
+export type * from './editor-paragraph-text.ts';
+export type { EditorPosition, EditorSelection } from './editor-position.ts';
+export type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
+export type { EditorReviewHits, ReviewItemHit } from './editor-review-hits.ts';
+export type {
+  ReviewCommentPlacement,
+  ReviewCustomPlacement,
+  ReviewItemPlacement,
+  ReviewItemPlacementBase,
+  ReviewRevisionPlacement,
+} from './editor-review-placement.ts';
+export type { ReviewItemQuery } from './editor-review-query.ts';
 export type * from './editor-review.ts';
-export type { RevisionBatchResult } from '../store/store/revision-batch.ts';
-export type { RevisionAuthorResult } from '../store/store/revision-author-change.ts';
-import type { ContentControlSummary, DocEdits, DocQueries, DocQueryResults } from './document.ts';
-import type {
-  CommentTextOptions,
-  EditorExecOptions,
-  EditorScope,
-  HistoryGroup,
-  HistoryGroupOptions,
-  ViewScope,
-} from './editor-scope.ts';
 export type {
   CommentTextOptions,
   EditorExecOptions,
   EditorScope,
+  HistoryDiagnostic,
   HistoryGroup,
   HistoryGroupOptions,
-  HistoryDiagnostic,
   HistoryGroupOutcome,
   ViewScope,
 } from './editor-scope.ts';
+export type * from './editor-selection-range.ts';
+export type * from './editor-shape-format.ts';
+export type { ReplaceAllMatchesOutcome, TextMatch } from './editor-text-match.ts';
+export type { ZoomFitTarget, ZoomMode } from './editor-zoom.ts';
+export type * from './interaction';
+export type { ReviewActivationOptions } from './review-activation.ts';
+export type * from './types';
 // Type-only, so the adapters reach the review vocabulary through THIS contract rather than
 // naming the store lane, which they are not allowed to import.
 import type {
@@ -105,42 +116,11 @@ import type { InteractionOutcome } from './interaction';
 // The selection vocabulary the painted surface actually speaks. Type-only, and re-exported
 // below for the same reason the review types are: an adapter is not allowed to import the
 // layout lane, so a form it must construct has to be nameable from this contract.
-import type { EditorSelection } from './editor-position.ts';
-export type { EditorPosition, EditorSelection } from './editor-position.ts';
 import type { CollaborationStatus } from '../collaboration/index.ts';
-import type {
-  ColorValue,
-  ContentControlFilter,
-  DocAnchor,
-  DocRange,
-  ParagraphFormatCommand,
-  Rect,
-  Revision,
-  RunFormatting,
-  SelectionPin,
-  ExecErrorCode,
-  ExecResult,
-  Unsubscribe,
-  Watermark,
-  WatermarkState,
-} from './types';
-import type {
-  EditorHeaderFooterCommands,
-  EditorNoteCommands,
-  HeaderFooterState,
-  NotePropertiesState,
-} from './editor-hf-notes.ts';
-import type {
-  EditorFormatPainterCommands,
-  FormatPainterSurfaceState,
-} from './editor-format-painter.ts';
-import type { ImageWrapTarget } from '../store/package/drawing-projection.ts';
 import type { DocumentProtectionState } from '../store/package/document-protection.ts';
-import type { SupportedImageMime } from '../store/package/image-resources.ts';
+import type { ImageWrapTarget } from '../store/package/drawing-projection.ts';
 import type { ImageCropPercent } from '../store/package/image-crop-units.ts';
-import type { ImageContext, SelectedImageState } from './editor-image-state.ts';
-import type { SetShapeFillCommand, SetShapeOutlineCommand } from './editor-shape-format.ts';
-export type * from './editor-shape-format.ts';
+import type { SupportedImageMime } from '../store/package/image-resources.ts';
 import type {
   EditorChartCommands,
   EditorChartQueries,
@@ -148,29 +128,41 @@ import type {
   SelectedChartState,
 } from './chart.ts';
 import type { BookmarkSummary, EditorBookmarkCommands } from './editor-bookmarks.ts';
-export type * from './types';
-export type * from './interaction';
-export type * from './editor-hf-notes.ts';
-export type * from './editor-format-painter.ts';
-export type * from './editor-bookmarks.ts';
-export type * from './editor-image-state.ts';
-export type * from './diagnostics.ts';
-export type * from './chart.ts';
-export type { ImageCropPercent } from '../store/package/image-crop-units.ts';
+import type {
+  EditorFormatPainterCommands,
+  FormatPainterSurfaceState,
+} from './editor-format-painter.ts';
+import type {
+  EditorHeaderFooterCommands,
+  EditorNoteCommands,
+  HeaderFooterState,
+  NotePropertiesState,
+} from './editor-hf-notes.ts';
+import type { ImageContext, SelectedImageState } from './editor-image-state.ts';
+import type { EditorSelection } from './editor-position.ts';
+import type { SetShapeFillCommand, SetShapeOutlineCommand } from './editor-shape-format.ts';
+import type {
+  ColorValue,
+  ContentControlFilter,
+  DocAnchor,
+  DocRange,
+  ExecErrorCode,
+  ExecResult,
+  ParagraphFormatCommand,
+  Rect,
+  Revision,
+  RunFormatting,
+  SelectionPin,
+  Unsubscribe,
+  Watermark,
+  WatermarkState,
+} from './types';
 
 // Everything below is named by a signature IN this file, so it has to be nameable FROM this
 // file. An adapter is not allowed to import the layout or store lanes — that is the whole
 // reason the review and drawing vocabulary is re-exported here rather than left where it is
 // declared — so a type that leaks out through a return value but not through the export list
 // is a member the adapter can call and cannot write down.
-export type { CommentRecord } from '../store/store/comment-reads.ts';
-export type {
-  ReviewCommentItem,
-  ReviewCustomItem,
-  ReviewPosition,
-  ReviewRange,
-  ReviewRevisionItem,
-} from '../store/store/review-items.ts';
 export type { RevisionAddress } from '@docx-editor.dev/core/store';
 export type { SemanticPosition, SemanticSelection } from '../layout/semantic-interaction.ts';
 export type {
@@ -189,6 +181,14 @@ export type {
   ValidatedImageBytesHandle,
   VectorImageMime,
 } from '../store/package/image-resources.ts';
+export type { CommentRecord } from '../store/store/comment-reads.ts';
+export type {
+  ReviewCommentItem,
+  ReviewCustomItem,
+  ReviewPosition,
+  ReviewRange,
+  ReviewRevisionItem,
+} from '../store/store/review-items.ts';
 export type {
   ContentControlSummary,
   DocEdits,
@@ -226,7 +226,7 @@ export interface DocumentHandle {
  * The two spellings serve different gestures. `'blank'` is a CONSTANT, so an adapter that
  * remounts on document identity holds one document — right for MOUNTING.
  * `blankDocumentBytes()` allocates, so it starts a fresh document every call — right for
- * File › New. Call the function into `load()` or host state, never inline in a prop,
+ * File > New. Call the function into `load()` or host state, never inline in a prop,
  * where a new array per render rebuilds the editor per render.
  */
 export type DocumentSource = ArrayBuffer | Uint8Array | DocumentHandle | 'blank';
