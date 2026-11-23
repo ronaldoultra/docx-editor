@@ -51,6 +51,10 @@ import {
   type AppliedZoom,
   type CreationOption,
 } from './root-options';
+import {
+  PACKAGED_UNSUPPORTED_REGISTRY,
+  UnsupportedElementRegistry,
+} from './unsupported/unsupported-element-registry';
 
 /**
  * The host editing mode. `'edit'` allows edits. `'view'` shows the pages read-only.
@@ -97,6 +101,13 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
     DocxNavigationLayout,
     DocxImageInsert,
     DocxContentControlChrome,
+    {
+      // Inside `<docx-editor>`, the declarations in its content register with its registry.
+      provide: UnsupportedElementRegistry,
+      useFactory: (): UnsupportedElementRegistry =>
+        inject(PACKAGED_UNSUPPORTED_REGISTRY, { optional: true, skipSelf: true }) ??
+        new UnsupportedElementRegistry(),
+    },
   ],
 })
 export class DocxEditorRootDirective implements OnInit {
@@ -211,6 +222,7 @@ export class DocxEditorRootDirective implements OnInit {
   private readonly translation = injectTranslation();
   private readonly systemDark = signal(false);
   private readonly releases: Array<() => void> = [];
+  private readonly unsupported = inject(UnsupportedElementRegistry, { self: true });
   private loaded: DocumentSource | null | undefined;
   private appliedMode: DocxEditorRootMode | undefined;
   private readonly appliedZoom: AppliedZoom = { zoom: undefined, mode: undefined };
@@ -332,6 +344,7 @@ export class DocxEditorRootDirective implements OnInit {
     const contentLockPolicy = untracked(this.contentLockPolicy);
     const lockedControlNavigation = untracked(this.lockedControlNavigation);
     const editor = createDocxEditor({
+      unsupportedElementRules: this.unsupported.current(),
       ...(source !== undefined && source !== null ? { document: source } : {}),
       ...(mode !== undefined ? { mode } : {}),
       ...(locale !== undefined ? { locale } : {}),
@@ -363,6 +376,7 @@ export class DocxEditorRootDirective implements OnInit {
       editor.on('error', (error) => this.zone.run(() => this.error.emit(error)))
     );
     this.releases.push(this.context.connect(editor));
+    this.unsupported.connect(editor);
     this.emitReadyWhenOpen(editor);
   }
 
@@ -386,6 +400,7 @@ export class DocxEditorRootDirective implements OnInit {
     for (const off of this.releases.splice(0)) off();
     const editor = untracked(this.context.editor);
     this.context.connect(null);
+    this.unsupported.connect(null);
     if (editor) this.zone.runOutsideAngular(() => editor.destroy());
   }
 }

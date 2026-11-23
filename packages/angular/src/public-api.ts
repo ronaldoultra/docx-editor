@@ -640,3 +640,10 @@ export {
   type OpenFailureOptions,
   type OpenFailureState,
 } from './lib/open-failure/open-failure';
+export { DocxEditorUnsupportedElementDirective } from './lib/unsupported/unsupported-element.directive';
+export type { DocxUnsupportedElementContext } from './lib/unsupported/unsupported-element-registry';
+export type {
+  UnsupportedElement,
+  UnsupportedElementLayout,
+  UnsupportedElementRule,
+} from '@docx-editor.dev/core/editor';

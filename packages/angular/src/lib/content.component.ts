@@ -27,6 +27,7 @@ import { DocxImageSelectionOverlayComponent } from './images/image-selection-ove
 import { injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxConfiguredDialogsComponent } from './dialog/configured-dialogs.component';
 import { DocxConfiguredPopupsComponent } from './popups/configured-popups.component';
+import { UnsupportedElementRegistry } from './unsupported/unsupported-element-registry';
 
 /**
  * The element that the engine paints the pages into. The painted pages are the editable
@@ -78,6 +79,7 @@ export class DocxEditorContentComponent {
   /** The overlay's containing block. @internal */
   protected readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private attached: DocxEditorInstance | null = null;
+  private readonly unsupported = inject(UnsupportedElementRegistry, { optional: true });
 
   /** @internal */
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();
@@ -89,7 +91,14 @@ export class DocxEditorContentComponent {
       if (!this.isBrowser) return;
       untracked(() => this.zone.runOutsideAngular(() => this.attach(editor, element)));
     });
-    inject(DestroyRef).onDestroy(() => this.zone.runOutsideAngular(() => this.detach()));
+    effect(() => {
+      const element = this.surface().nativeElement;
+      untracked(() => this.unsupported?.setContainer(element));
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.unsupported?.setContainer(null);
+      this.zone.runOutsideAngular(() => this.detach());
+    });
   }
 
   /** A pasted picture file goes through the picture insert. @internal */

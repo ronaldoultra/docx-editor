@@ -56,6 +56,10 @@ import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorFontNoticeComponent } from './loading/font-notice.component';
 import { DocxEditorOpenFailureComponent } from './open-failure/open-failure.component';
 import {
+  PACKAGED_UNSUPPORTED_REGISTRY,
+  UnsupportedElementRegistry,
+} from './unsupported/unsupported-element-registry';
+import {
   DocxEditorLoadingComponent,
   DocxLoadingIndicatorDirective,
   warnLoadingIndicatorWithoutChrome,
@@ -199,7 +203,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
  * While a document opens, a loading screen covers the workspace. Put an
  * `<ng-template docxLoadingIndicator>` inside the element to replace its spinner. A notice above
  * the workspace lists the fonts that the pages show with substitutes. A dialog explains a file
- * that the engine refused to open.
+ * that the engine refused to open. Put an `<ng-template docxEditorUnsupportedElement>` inside the
+ * element to show your own content over content that the editor cannot show.
  *
  * The engine runs outside the Angular zone when zone.js is present. Only the outputs and the
  * state that templates read enter the zone again.
@@ -230,7 +235,11 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorFontNoticeComponent,
     DocxEditorOpenFailureComponent,
   ],
-  providers: [DocxEditorI18n],
+  providers: [
+    DocxEditorI18n,
+    UnsupportedElementRegistry,
+    { provide: PACKAGED_UNSUPPORTED_REGISTRY, useExisting: UnsupportedElementRegistry },
+  ],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],
   styles: `
