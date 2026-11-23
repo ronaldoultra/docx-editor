@@ -40,6 +40,7 @@ import { resolveIsDark, subscribeSystemDark, type DocxEditorColorMode } from './
 import { DocxEditorContext } from './context';
 import { DocxDialogHost } from './dialog/dialog-host';
 import { DocxHyperlinkPopupRegistry } from './hyperlink/hyperlink-state';
+import { DocxImageInsert } from './images/image-insert';
 import { injectTranslation } from './i18n';
 import { DocxNavigationLayout } from './navigation/navigation-layout';
 import { DocxEditorPopupRegistry, type DocxEditorPopups } from './popups/popup-config';
@@ -93,6 +94,7 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
     DocxHyperlinkPopupRegistry,
     DocxDialogHost,
     DocxNavigationLayout,
+    DocxImageInsert,
   ],
 })
 export class DocxEditorRootDirective implements OnInit {

@@ -232,8 +232,8 @@ const sameOrder = (a: readonly string[], b: readonly string[]) =>
                   }
                   @case ('row') {
                     <ng-container
-                      [ngTemplateOutlet]="entryTpl"
-                      [ngTemplateOutletContext]="{ $implicit: $any(row).entry }"
+                      [ngComponentOutlet]="$any(row).entry.part"
+                      [ngComponentOutletInjector]="panelInjector"
                     />
                   }
                   @case ('host') {

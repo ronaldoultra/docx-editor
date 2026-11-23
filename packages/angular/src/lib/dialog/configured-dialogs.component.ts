@@ -15,6 +15,7 @@ import {
   type TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
 import { DocxEditorBookmarkDialogComponent } from '../bookmark/bookmark-dialog.component';
+import { DocxEditorImagePropertiesDialogComponent } from '../images/image-properties-dialog.component';
 import { injectDocxEditor } from '../context';
 import { injectEditorState } from '../editor-state';
 import { DocxEditorPageSetupDialogComponent } from '../page-setup/page-setup-dialog.component';
@@ -51,6 +52,7 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
     DocxEditorBookmarkDialogComponent,
     DocxEditorSplitCellDialogComponent,
     DocxEditorTextFormFieldDialogComponent,
+    DocxEditorImagePropertiesDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
@@ -89,6 +91,13 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
           <docx-popup-outlet [entry]="popup" [inputs]="inputs" />
         } @else {
           <docx-editor-split-cell-dialog (closed)="close()" />
+        }
+      }
+      @case ('imageProperties') {
+        @if (entry(); as popup) {
+          <docx-popup-outlet [entry]="popup" [inputs]="inputs" />
+        } @else {
+          <docx-editor-image-properties-dialog (closed)="close()" />
         }
       }
     }

@@ -143,6 +143,32 @@ export interface DocxEditorPopups {
     settingsChangeHandler: (change: ChromePrintSettings) => void;
     printHandler: () => void;
   }>;
+  /**
+   * The message for a picture that the insert refuses. Inputs: `message` and `closeHandler`.
+   * Omitted, the editor renders `<docx-editor-image-insert-error-dialog>`. `false` shows
+   * nothing.
+   */
+  imageInsertError?: DocxEditorPopup<{ message: string; closeHandler: () => void }>;
+  /**
+   * The properties dialog of the selected picture, which the `image.properties` toolbar button
+   * opens. Inputs: `closeHandler`. Omitted, the editor renders
+   * `<docx-editor-image-properties-dialog>`. `false` opens nothing.
+   */
+  imageProperties?: DocxEditorPopup<{ closeHandler: () => void }>;
+  /**
+   * The description popup of the selected picture, which the `image.altText` toolbar button
+   * opens. Inputs: `panelId`, `value`, `valueChangeHandler`, `applyHandler`, `closeHandler`,
+   * and `enabled`. Omitted, the button renders `<docx-editor-image-alt-text-popup>`. `false`
+   * opens nothing.
+   */
+  imageAltText?: DocxEditorPopup<{
+    panelId: string;
+    value: string;
+    valueChangeHandler: (value: string) => void;
+    applyHandler: () => void;
+    closeHandler: () => void;
+    enabled: boolean;
+  }>;
 }
 
 /**

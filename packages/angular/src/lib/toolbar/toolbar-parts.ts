@@ -7,6 +7,12 @@ import {
   DocxToolbarFontColorComponent,
   DocxToolbarHighlightComponent,
 } from './toolbar-colors.component';
+import {
+  DocxToolbarImageInsertComponent,
+  DocxToolbarImagePropertiesComponent,
+} from '../images/toolbar-image-buttons.component';
+import { DocxToolbarImageAltTextComponent } from '../images/toolbar-image-alt-text.component';
+import { DocxToolbarImageWrapComponent } from '../images/toolbar-image-wrap.component';
 import { DocxToolbarEditingModeComponent } from './toolbar-editing-mode.component';
 import { DocxToolbarReviewersComponent } from './toolbar-reviewers.component';
 import { DocxToolbarTableInsertComponent } from './toolbar-table-insert.component';
@@ -39,6 +45,10 @@ export const SHAPED_PARTS: Partial<Record<ToolbarArrangementKey, Type<unknown>>>
   'list.lineSpacing': DocxToolbarLineSpacingComponent,
   alignment: DocxToolbarAlignmentComponent,
   'table.insert': DocxToolbarTableInsertComponent,
+  'image.insert': DocxToolbarImageInsertComponent,
+  'image.properties': DocxToolbarImagePropertiesComponent,
+  'image.wrap': DocxToolbarImageWrapComponent,
+  'image.altText': DocxToolbarImageAltTextComponent,
 };
 
 /**
@@ -75,6 +85,7 @@ export const VALUE_SLOTS: ReadonlySet<ToolbarArrangementKey> = new Set<ToolbarAr
  */
 export const PANEL_ROW_SLOTS: ReadonlySet<ToolbarArrangementKey> = new Set<ToolbarArrangementKey>([
   'image.insert',
+  'image.properties',
   'image.wrap',
   'image.altText',
 ]);

@@ -20,6 +20,7 @@ import { isApplePlatform } from '@docx-editor.dev/core/i18n';
 import { injectDocxEditor } from '../context';
 import { injectEditorCommand } from '../editor-command';
 import { injectEditorState } from '../editor-state';
+import { injectImageInsert } from '../images/image-insert';
 import { chromeControlForSlot, toolbarDevWarning } from '../toolbar/toolbar-registry';
 import { DocxMenuRowComponent } from './menu-row.component';
 import { DocxMenuBarState, injectMenuLabel, type MenuHandlers } from './menu-state';
@@ -63,11 +64,8 @@ const DIALOG_ROWS: Partial<
   'insert.watermark': { labelKey: 'toolbar.watermark', handler: 'watermarkDialog' },
 };
 
-/**
- * The rows that the Angular adapter cannot run yet: the image row comes with the image insert
- * control. They render disabled.
- */
-const PENDING_ROWS: ReadonlySet<ChromeSlotId> = new Set<ChromeSlotId>(['image.insert']);
+/** The row that opens the file picker of the root's picture insert. */
+const IMAGE_INSERT_ROW: ChromeSlotId = 'image.insert';
 
 /** The default shortcut keys of the rows that have one. */
 const DEFAULT_SHORTCUTS: Partial<Record<ChromeSlotId, string>> = {
@@ -81,8 +79,8 @@ const DEFAULT_SHORTCUTS: Partial<Record<ChromeSlotId, string>> = {
  *
  * Some slots run something else: `file.open`, `file.save`, `file.exportMarkdown`,
  * `file.exportPdf`, and `file.print` run the bar's handlers,
- * `file.pageSetup`, `paragraph.dialog`, and `insert.watermark` open their dialog, and
- * `text.link` opens the link popup.
+ * `file.pageSetup`, `paragraph.dialog`, and `insert.watermark` open their dialog,
+ * `text.link` opens the link popup, and `image.insert` opens the file picker.
  *
  * @example
  * ```html
@@ -136,6 +134,7 @@ export class DocxMenuItemComponent implements OnInit {
     return DIALOG_ROWS[slot] ? (chromeProbeForSlot(slot) ?? slot) : slot;
   });
   private readonly chord = injectEditorCommand(GO_TO_CHORD);
+  private readonly imageInsert = injectImageInsert();
   // The link row says Edit link when the caret is in a link.
   private readonly onLink = injectEditorState(() => {
     const editor = this.editor();
@@ -153,7 +152,7 @@ export class DocxMenuItemComponent implements OnInit {
     if (!slot) return 'none';
     if (ACTION_ROWS[slot]) return 'action';
     if (DIALOG_ROWS[slot]) return 'dialog';
-    if (PENDING_ROWS.has(slot)) return 'pending';
+    if (slot === IMAGE_INSERT_ROW) return 'image';
     return 'command';
   });
 
@@ -206,8 +205,9 @@ export class DocxMenuItemComponent implements OnInit {
         return !!this.handlers()[ACTION_ROWS[slot]!.handler];
       case 'dialog':
         return this.command.isEnabled() && !!this.handlers()[DIALOG_ROWS[slot]!.handler];
-      case 'pending':
-        return false;
+      case 'image':
+        // Outside a root, the row renders disabled.
+        return !!this.imageInsert?.isEnabled();
       default:
         return this.command.isEnabled();
     }
@@ -216,6 +216,7 @@ export class DocxMenuItemComponent implements OnInit {
   /** @internal */
   protected readonly reason = computed(() => {
     const kind = this.kind();
+    if (kind === 'image') return this.imageInsert?.disabledReason() ?? null;
     return kind === 'command' || kind === 'dialog' ? this.command.disabledReason() : null;
   });
 
@@ -255,6 +256,11 @@ export class DocxMenuItemComponent implements OnInit {
       const trigger = this.menuTrigger();
       this.close();
       handler?.(trigger);
+      return;
+    }
+    if (kind === 'image') {
+      this.close();
+      this.imageInsert?.openFilePicker();
       return;
     }
     if (slot === 'text.link') {

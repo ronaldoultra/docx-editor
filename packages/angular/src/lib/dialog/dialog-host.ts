@@ -21,7 +21,7 @@ import { DocxEditorPopupRegistry } from '../popups/popup-config';
  * @public
  */
 export type DocxEditorDialogKind =
-  'pageSetup' | 'paragraph' | 'watermark' | 'bookmark' | 'splitCell';
+  'pageSetup' | 'paragraph' | 'watermark' | 'bookmark' | 'splitCell' | 'imageProperties';
 
 /**
  * The dialogs of one editor root. The menu bar, the toolbar, and host code open a dialog with

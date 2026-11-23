@@ -7,6 +7,7 @@ import {
   NgZone,
   PLATFORM_ID,
   ViewEncapsulation,
+  computed,
   effect,
   inject,
   untracked,
@@ -14,11 +15,15 @@ import {
   type Signal,
 } from '@angular/core';
 import {
+  clipboardPasteLandsContent,
   editorDropHandled,
   openChartPaneAt,
   type DocxEditorInstance,
 } from '@docx-editor.dev/core/editor';
 import { injectDocxEditorContext } from './context';
+import { injectImageInsert } from './images/image-insert';
+import { DocxImageInsertOutletComponent } from './images/image-insert-outlet.component';
+import { DocxImageSelectionOverlayComponent } from './images/image-selection-overlay.component';
 import { injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxConfiguredDialogsComponent } from './dialog/configured-dialogs.component';
 import { DocxConfiguredPopupsComponent } from './popups/configured-popups.component';
@@ -34,7 +39,12 @@ import { DocxConfiguredPopupsComponent } from './popups/configured-popups.compon
  */
 @Component({
   selector: 'docx-editor-content',
-  imports: [DocxConfiguredPopupsComponent, DocxConfiguredDialogsComponent],
+  imports: [
+    DocxConfiguredPopupsComponent,
+    DocxConfiguredDialogsComponent,
+    DocxImageInsertOutletComponent,
+    DocxImageSelectionOverlayComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'docx-content-mount' },
@@ -42,19 +52,31 @@ import { DocxConfiguredPopupsComponent } from './popups/configured-popups.compon
     <div
       #surface
       class="docx-paginated-surface"
+      (paste)="onPaste($event)"
       (drop)="onDrop($event)"
       (dblclick)="onDoubleClick($event)"
     ></div>
     <div class="docx-dialog-mount" [attr.dir]="chromeDir()"></div>
     <docx-configured-popups />
     <docx-configured-dialogs />
+    <docx-image-insert-outlet />
+    @if (editor()) {
+      <docx-image-selection-overlay [container]="surface" [portal]="host" />
+    }
   `,
 })
 export class DocxEditorContentComponent {
-  private readonly context = injectDocxEditorContext();
   private readonly zone = inject(NgZone);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly imageInsert = injectImageInsert();
+  private readonly context = injectDocxEditorContext();
+  /** @internal */
+  protected readonly editor: Signal<DocxEditorInstance | null> = computed(
+    () => this.context?.editor() ?? null
+  );
   private readonly surface = viewChild.required<ElementRef<HTMLDivElement>>('surface');
+  /** The overlay's containing block. @internal */
+  protected readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private attached: DocxEditorInstance | null = null;
 
   /** @internal */
@@ -70,11 +92,34 @@ export class DocxEditorContentComponent {
     inject(DestroyRef).onDestroy(() => this.zone.runOutsideAngular(() => this.detach()));
   }
 
+  /** A pasted picture file goes through the picture insert. @internal */
+  protected onPaste(event: ClipboardEvent): void {
+    const insert = this.imageInsert;
+    const items = event.clipboardData;
+    if (!insert || !items || !untracked(insert.isEnabled) || !hasImageFile(items)) return;
+    // The engine lands the content of a paste that has more than a picture: Word on macOS puts
+    // a rendered PNG beside copied text.
+    if (clipboardPasteLandsContent(items)) return;
+    event.preventDefault();
+    void insert.insertFromDataTransfer(items);
+  }
+
   /** @internal */
   protected onDrop(event: DragEvent): void {
     // A file dropped on the pages must not make the browser open it in place of the app.
     event.preventDefault();
-    editorDropHandled(event);
+    if (editorDropHandled(event) || !this.imageInsert) return;
+    const transfer = event.dataTransfer;
+    const editor = this.context?.editor();
+    if (!transfer || !editor || !hasImageFile(transfer)) return;
+    const at = editor.positionAtPoint(event.clientX, event.clientY);
+    if (!at) return;
+    const insert = this.imageInsert;
+    this.zone.runOutsideAngular(() => {
+      if (!editor.exec({ type: 'setSelection', range: { anchor: at, head: at } }).ok) return;
+      editor.focus();
+      void insert.insertFromDataTransfer(transfer, at);
+    });
   }
 
   /** @internal */
@@ -110,4 +155,8 @@ export class DocxEditorContentComponent {
       this.context?.setContentElement(null);
     }
   }
+}
+
+function hasImageFile(transfer: DataTransfer): boolean {
+  return [...transfer.items].some((item) => item.kind === 'file' && item.type.startsWith('image/'));
 }

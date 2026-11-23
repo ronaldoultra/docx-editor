@@ -400,3 +400,23 @@ export {
 } from './lib/hyperlink/hyperlink-parts';
 export { DocxEditorHyperlinkComponent } from './lib/hyperlink/hyperlink.component';
 export { DocxEditorEquationComponent } from './lib/equation/equation.component';
+export {
+  emuToPoints,
+  normalizeImageBytes,
+  pointsToEmu,
+  type NormalizedImagePayload,
+} from './lib/images/normalize-image';
+export { DocxImageInsert, injectImageInsert } from './lib/images/image-insert';
+export { DocxEditorImageInsertErrorDialogComponent } from './lib/images/image-insert-error-dialog.component';
+export {
+  DocxToolbarImageInsertComponent,
+  DocxToolbarImagePropertiesComponent,
+} from './lib/images/toolbar-image-buttons.component';
+export { DocxToolbarImageWrapComponent } from './lib/images/toolbar-image-wrap.component';
+export {
+  DocxEditorImageAltTextPopupComponent,
+  DocxToolbarImageAltTextComponent,
+} from './lib/images/toolbar-image-alt-text.component';
+export { DocxEditorImagePropertiesDialogComponent } from './lib/images/image-properties-dialog.component';
+export type { ImagePropertiesDialogFields } from './lib/images/image-properties-model';
+export type { ImageWrapTarget } from '@docx-editor.dev/core/editor';
