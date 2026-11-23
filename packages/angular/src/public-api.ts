@@ -313,3 +313,4 @@ export {
   DocxHyperlinkUrlDirective,
 } from './lib/hyperlink/hyperlink-parts';
 export { DocxEditorHyperlinkComponent } from './lib/hyperlink/hyperlink.component';
+export { DocxEditorEquationComponent } from './lib/equation/equation.component';

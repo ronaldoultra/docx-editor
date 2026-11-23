@@ -46,9 +46,11 @@ import type { DocxEditorColorMode } from './color-mode';
 import { DocxEditorContentComponent } from './content.component';
 import { DOCX_EDITOR_SCOPED } from './context';
 import { DocxEditorContextMenuComponent } from './context-menu/context-menu.component';
+import { DocxEditorEquationComponent } from './equation/equation.component';
 import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
+import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
 import {
   DocxEditorRootDirective,
   type DocxEditorFonts,
@@ -200,6 +202,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           [fontShaping]="fontShaping()"
           [modules]="modules()"
           [imageDecodePort]="imageDecodePort()"
+          [popups]="packagedPopups"
           (ready)="ready.emit($event)"
           (change)="change.emit($event)"
           (selectionChange)="selectionChange.emit($event)"
@@ -314,6 +317,17 @@ export class DocxEditorComponent {
   > = input(partOption<DocxEditorContextMenuOptions>(true), {
     transform: partOption<DocxEditorContextMenuOptions>,
   });
+
+  /**
+   * The packaged default popups: the equation popup, unless a provided `DOCX_EDITOR_POPUPS`
+   * sets its own `equation` entry.
+   *
+   * @internal
+   */
+  protected readonly packagedPopups: DocxEditorPopups | undefined =
+    inject(DOCX_EDITOR_POPUPS, { optional: true })?.equation !== undefined
+      ? undefined
+      : { equation: DocxEditorEquationComponent };
 
   /** The host editing mode. A change applies to the open document without a reload. */
   readonly mode = input<DocxEditorMode>('edit');
