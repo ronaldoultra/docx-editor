@@ -62,6 +62,7 @@ import {
   chromeControlForSlot,
   guardToolbarMousedown,
 } from './toolbar-registry';
+import { DOCX_OBJECT_CONTROL_VARIANT } from '../objects/object-control';
 import { DocxTableChromeState } from './table-chrome-state';
 import { DocxToolbarTableChromeComponent, TABLE_GROUP_SLOTS } from './toolbar-table.component';
 
@@ -121,6 +122,7 @@ const sameOrder = (a: readonly string[], b: readonly string[]) =>
     DocxToolbarState,
     DocxTableChromeState,
     { provide: DOCX_EDITOR_SCOPED, useValue: true },
+    { provide: DOCX_OBJECT_CONTROL_VARIANT, useValue: 'compact' },
   ],
   host: {
     class: 'docx-toolbar',

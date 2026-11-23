@@ -68,8 +68,8 @@
 ## 8. Images, objects, shapes, and charts
 
 - [x] 8.1 Add image insert, wrap, alt text, and properties controls; port the claims of `image-authoring.test.ts`, `image-insert-refusal.test.ts`, `image-overlay-history.test.ts`, and `image-panel-rows.test.ts`
-- [ ] 8.2 Add object controls and the side panel; port the claims of the object control types in `object-control-types.ts` as compile-time specs
-- [ ] 8.3 Add the shape pane and the chart pane and chart insert; verify specs that a chart type change and a shape fill change commit through the engine
+- [x] 8.2 Add object controls and the side panel; port the claims of the object control types in `object-control-types.ts` as compile-time specs (the side panel needs its packaged panes, so the Chart pane, the Format shape pane, `injectSelectedChart`, and `injectSelectedShape` also landed here)
+- [ ] 8.3 Add the chart insert (the shape pane and the chart pane landed with 8.2); verify specs that a chart type change and a shape fill change commit through the engine
 - [ ] 8.4 Update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass
 
 ## 9. Header, footer, notes, content controls, and page furniture

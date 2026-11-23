@@ -1,0 +1,140 @@
+@if (!hidden() && selected.chart()) {
+  @if (selected.data(); as data) {
+    <div
+      #root
+      data-slot="chart.data"
+      [class]="
+        'docx-object-control docx-object-control--field docx-chart-data' +
+        (className() ? ' ' + className() : '')
+      "
+    >
+      <p class="docx-chart-pane__alert" role="alert">{{ refusal() ?? '' }}</p>
+      @if (disabled() && control.disabledReason()) {
+        <p class="docx-chart-pane__note">{{ control.disabledReason() }}</p>
+      }
+      <section class="docx-chart-pane__section">
+        <h3 class="docx-chart-pane__title">
+          {{ translate()(data.kind === 'xy' ? 'chart.data.xValues' : 'chart.data.categories') }}
+        </h3>
+        <p class="docx-chart-pane__note">{{ translate()('chart.data.help') }}</p>
+        @if (workbookNote(); as note) {
+          <p class="docx-chart-pane__note">{{ note }}</p>
+        }
+        <ul class="docx-chart-pane__list">
+          @for (category of data.categories; track $index; let i = $index) {
+            <li class="docx-chart-pane__row">
+              <label
+                docxChartField
+                [draftKey]="draftKey()"
+                [label]="
+                  translate()(
+                    data.kind === 'xy' ? 'chart.data.xValueLabel' : 'chart.data.categoryLabel',
+                    { number: i + 1 }
+                  )
+                "
+                [value]="category.label"
+                [numeric]="data.kind === 'xy'"
+                [row]="i"
+                [disabled]="disabled()"
+                [commit]="labelCommit(i)"
+              ></label>
+              <button
+                type="button"
+                class="docx-chart-pane__icon-button"
+                [attr.aria-label]="
+                  translate()('chart.data.removeCategoryNamed', { name: category.label })
+                "
+                [attr.title]="
+                  translate()('chart.data.removeCategoryNamed', { name: category.label })
+                "
+                [disabled]="disabled() || data.categories.length <= 1"
+                (click)="removeCategory(data, i)"
+              >
+                <svg [docxChromeIcon]="deletePaths"></svg>
+              </button>
+            </li>
+          }
+        </ul>
+        <button
+          type="button"
+          class="docx-dialog__button"
+          [disabled]="disabled()"
+          (click)="addCategory(data)"
+        >
+          {{ translate()('chart.data.addCategory') }}
+        </button>
+      </section>
+      <section class="docx-chart-pane__section">
+        <h3 class="docx-chart-pane__title">{{ translate()('chart.data.series') }}</h3>
+        @for (series of data.series; track $index; let j = $index) {
+          <details
+            #card
+            class="docx-chart-pane__card"
+            [open]="open().has(j)"
+            (toggle)="setOpen(j, card.open)"
+          >
+            <summary class="docx-chart-pane__summary" [attr.data-series]="j">
+              {{ series.name || translate()('chart.data.unnamed') }}
+            </summary>
+            <div class="docx-chart-pane__card-body">
+              <label
+                docxChartField
+                [draftKey]="draftKey()"
+                [label]="translate()('chart.data.seriesName', { number: j + 1 })"
+                [visibleLabel]="translate()('chart.data.name')"
+                [value]="series.name"
+                [disabled]="disabled()"
+                [commit]="seriesNameCommit(j)"
+              ></label>
+              <div class="docx-chart-pane__pair">
+                @for (category of data.categories; track $index; let i = $index) {
+                  <label
+                    docxChartField
+                    [draftKey]="draftKey()"
+                    [label]="
+                      translate()('chart.data.cellLabel', {
+                        series: series.name || translate()('chart.data.unnamed'),
+                        category: category.label,
+                      })
+                    "
+                    [visibleLabel]="category.label"
+                    [value]="valueText(series.values[i])"
+                    numeric
+                    [disabled]="disabled()"
+                    [commit]="valueCommit(j, i)"
+                  ></label>
+                }
+              </div>
+              <button
+                type="button"
+                class="docx-dialog__button"
+                [disabled]="disabled() || data.series.length <= 1"
+                [attr.aria-label]="
+                  translate()('chart.data.removeSeriesNamed', {
+                    name: series.name || translate()('chart.data.unnamed'),
+                  })
+                "
+                (click)="removeSeries(data, j)"
+              >
+                {{ translate()('chart.data.removeSeries') }}
+              </button>
+            </div>
+          </details>
+        }
+        <button
+          type="button"
+          class="docx-dialog__button"
+          [disabled]="disabled()"
+          (click)="addSeries(data)"
+        >
+          {{ translate()('chart.data.addSeries') }}
+        </button>
+      </section>
+    </div>
+  } @else {
+    <div class="docx-chart-pane__empty">
+      <p class="docx-chart-pane__empty-title">{{ translate()('chart.pane.notEditableTitle') }}</p>
+      <p class="docx-chart-pane__empty-body">{{ selected.readReason() ?? '' }}</p>
+    </div>
+  }
+}

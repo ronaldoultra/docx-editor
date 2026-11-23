@@ -25,18 +25,18 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `AnchorHighlightOptions` | re-export from core | `AnchorHighlightOptions` | ported |  |
 | `BookmarkDialogFields` | interface | `BookmarkDialogFields` | ported |  |
 | `CHART_TYPE_CHOICES` | re-export from core |  | todo |  |
-| `ChartColor` | re-export from core |  | todo |  |
-| `ChartData` | re-export from core |  | todo |  |
-| `ChartFormat` | re-export from core |  | todo |  |
-| `ChartFormatChange` | re-export from core |  | todo |  |
+| `ChartColor` | re-export from core | `ChartColor` | ported |  |
+| `ChartData` | re-export from core | `ChartData` | ported |  |
+| `ChartFormat` | re-export from core | `ChartFormat` | ported |  |
+| `ChartFormatChange` | re-export from core | `ChartFormatChange` | ported |  |
 | `ChartInsert` | const |  | todo |  |
 | `ChartInsertPartComponent` | interface |  | todo |  |
 | `ChartInsertProps` | interface |  | todo |  |
-| `ChartPaneChange` | re-export from core |  | todo |  |
-| `ChartPartProps` | type |  | todo |  |
-| `ChartSeriesColorsProps` | interface |  | todo |  |
-| `ChartTogglePartProps` | type |  | todo |  |
-| `ChartType` | re-export from core |  | todo |  |
+| `ChartPaneChange` | re-export from core | `ChartPaneChange` | ported |  |
+| `ChartPartProps` | type | `ChartPartProps` | ported |  |
+| `ChartSeriesColorsProps` | interface | `ChartSeriesColorsProps` | ported |  |
+| `ChartTogglePartProps` | type | `ChartTogglePartProps` | ported | `icon` takes SVG path data; no `asChild`. |
+| `ChartType` | re-export from core | `ChartType` | ported |  |
 | `chartTypeLabelKey` | re-export from core |  | todo |  |
 | `CHROME_GROUPS` | re-export from core |  | todo |  |
 | `CHROME_MENUS` | re-export from core |  | todo |  |
@@ -53,16 +53,16 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ChromeTranslate` | type |  | todo |  |
 | `ClearAnchorHighlightOptions` | re-export from core | `ClearAnchorHighlightOptions` | ported |  |
 | `ClearRefreshHighlightsOptions` | re-export from core |  | todo |  |
-| `ColorPick` | re-export from core |  | todo |  |
-| `ColorPicker` | const |  | todo |  |
-| `ColorPickerCompound` | type |  | todo |  |
-| `ColorPickerContentProps` | interface |  | todo |  |
-| `ColorPickerHexInputProps` | interface |  | todo |  |
-| `ColorPickerNoColorProps` | interface |  | todo |  |
-| `ColorPickerRootProps` | interface |  | todo |  |
-| `ColorPickerSwatchProps` | interface |  | todo |  |
-| `ColorPickerTriggerProps` | interface |  | todo |  |
-| `ColorPickerValue` | type |  | todo |  |
+| `ColorPick` | re-export from core | `ColorPick` | ported |  |
+| `ColorPicker` | const | `DOCX_COLOR_PICKER`, `DocxColorPickerComponent` | ported | The parts are `div[docxColorPicker]`, `button[docxColorPickerTrigger]`, `<docx-color-picker-content>`, `<docx-color-picker-grid>`, `button[docxColorPickerSwatch]`, `<docx-color-picker-no-color>`, and `label[docxColorPickerHexInput]`. `DOCX_COLOR_PICKER` lists them for `imports`. |
+| `ColorPickerCompound` | type |  | dropped | Dropped: Angular has no compound namespace object. `DOCX_COLOR_PICKER` lists the parts. |
+| `ColorPickerContentProps` | interface | `DocxColorPickerContentComponent` | ported | Inputs `hexInput`, `inline`, and `ariaLabel`. Dropped: `container`, because an Angular host places the grid with its own overlay. |
+| `ColorPickerHexInputProps` | interface | `DocxColorPickerHexInputComponent` | ported | Hosts set `class` on the label. |
+| `ColorPickerNoColorProps` | interface | `DocxColorPickerNoColorComponent` | ported | Content replaces the button text. |
+| `ColorPickerRootProps` | interface | `DocxColorPickerComponent` | ported | Inputs `value`, `noColor`, `automaticHex`, `themeHexes`, `disabled`, and `open`; outputs `pick` and `openChange`. Dropped: `asChild`, because the host element is the root, and `className`, because hosts set `class`. |
+| `ColorPickerSwatchProps` | interface | `DocxColorPickerSwatchComponent` | ported | The `docxColorPickerSwatch` input is the pick; `hex` is the paint. |
+| `ColorPickerTriggerProps` | interface | `DocxColorPickerTriggerComponent` | ported | The host button is the trigger, so `asChild` is dropped. Hosts set `aria-label`, `title`, and `class` on it. |
+| `ColorPickerValue` | type | `ColorPickerValue` | ported |  |
 | `commandForSlot` | re-export from core |  | todo |  |
 | `CompareDocumentsChromeHandlers` | re-export from core |  | todo |  |
 | `CompareDocumentsDialogSession` | re-export from core |  | todo |  |
@@ -141,18 +141,18 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorAuthorStyleProps` | interface |  | todo |  |
 | `DocxEditorBookmarkDialog` | const | `DocxEditorBookmarkDialogComponent` | ported | `<docx-editor-bookmark-dialog>`. The Vue compound parts are `docxDialogPart` templates: `apply` (Add), `delete`, `goto`, `keepfirst`, and the fields `name`, `list`, `sortBy`, and `showHidden`. |
 | `DocxEditorBookmarkDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
-| `DocxEditorChartAxes` | const |  | todo |  |
-| `DocxEditorChartCategoryAxisTitle` | const |  | todo |  |
-| `DocxEditorChartData` | const |  | todo |  |
-| `DocxEditorChartDataLabels` | const |  | todo |  |
-| `DocxEditorChartGridlines` | const |  | todo |  |
-| `DocxEditorChartLegend` | const |  | todo |  |
-| `DocxEditorChartPane` | const |  | todo |  |
-| `DocxEditorChartPaneProps` | interface |  | todo |  |
-| `DocxEditorChartSeriesColors` | const |  | todo |  |
-| `DocxEditorChartTitle` | const |  | todo |  |
-| `DocxEditorChartType` | const |  | todo |  |
-| `DocxEditorChartValueAxisTitle` | const |  | todo |  |
+| `DocxEditorChartAxes` | const | `DocxEditorChartAxesComponent` | ported | Element `<docx-chart-axes>`. |
+| `DocxEditorChartCategoryAxisTitle` | const | `DocxEditorChartCategoryAxisTitleComponent` | ported | Element `<docx-chart-category-axis-title>`. |
+| `DocxEditorChartData` | const | `DocxEditorChartDataComponent` | ported | Element `<docx-chart-data>`. |
+| `DocxEditorChartDataLabels` | const | `DocxEditorChartDataLabelsComponent` | ported | Element `<docx-chart-data-labels>`. |
+| `DocxEditorChartGridlines` | const | `DocxEditorChartGridlinesComponent` | ported | Element `<docx-chart-gridlines>`. |
+| `DocxEditorChartLegend` | const | `DocxEditorChartLegendComponent` | ported | Element `<docx-chart-legend>`. |
+| `DocxEditorChartPane` | const | `DocxEditorChartPaneComponent` | ported | `div[docxEditorChartPane]`. |
+| `DocxEditorChartPaneProps` | interface | `DocxEditorChartPaneProps` | ported |  |
+| `DocxEditorChartSeriesColors` | const | `DocxEditorChartSeriesColorsComponent` | ported | Element `<docx-chart-series-colors>`. |
+| `DocxEditorChartTitle` | const | `DocxEditorChartTitleComponent` | ported | Element `<docx-chart-title>`. |
+| `DocxEditorChartType` | const | `DocxEditorChartTypeComponent` | ported | Element `<docx-chart-type>`. |
+| `DocxEditorChartValueAxisTitle` | const | `DocxEditorChartValueAxisTitleComponent` | ported | Element `<docx-chart-value-axis-title>`. |
 | `DocxEditorChildren` | type |  | todo |  |
 | `DocxEditorColorByChangeType` | const |  | todo |  |
 | `DocxEditorCompareDocumentsDialog` | const |  | todo |  |
@@ -219,8 +219,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorPageNumberProps` | interface |  | todo |  |
 | `DocxEditorPageSetupDialog` | const | `DocxEditorPageSetupDialogComponent` | ported | `<docx-editor-page-setup-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
 | `DocxEditorPageSetupDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
-| `DocxEditorPaneSections` | const |  | todo |  |
-| `DocxEditorPaneSectionsProps` | interface |  | todo |  |
+| `DocxEditorPaneSections` | const | `DocxEditorPaneSectionsComponent` | ported | Element `<docx-editor-pane-sections>` with the inputs `pane`, `sections`, and `filter`. |
+| `DocxEditorPaneSectionsProps` | interface | `DocxEditorPaneSectionsProps` | ported |  |
 | `DocxEditorParagraphDialog` | const | `DocxEditorParagraphDialogComponent` | ported | `<docx-editor-paragraph-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. Changed: Clear all sets `clearedAllTabStops`, so a cleared list that equals the seed is still a decision. |
 | `DocxEditorParagraphDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorPopup` | type | `DocxEditorPopup` | ported | A component class, a `DocxEditorPopupEntry` (`{ component, inputs }`), or `false`, in the place of a render function. The editor renders the class and sets its inputs, such as `session`. |
@@ -238,15 +238,15 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorRootListeners` | interface | `DocxEditorRootDirective` | todo | Has the `ready`, `change`, `fontError`, `selectionChange`, `error`, and `openFailure` outputs. Missing: `revisionMarkupChange` (10.4). |
 | `DocxEditorRootProps` | interface | `DocxEditorRootDirective` | todo | Has `document`, `mode`, `colorMode`, `locale`, `translate`, `author`, `fonts`, `fontShaping`, `imageDecodePort`, `modules`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `popups`. Missing: `revisionMarkup`, `reviewDisplayMode` (10.4), `tableInteractionLabel` (4.4). |
 | `DocxEditorRulerProps` | interface |  | todo |  |
-| `DocxEditorShapeFill` | const |  | todo |  |
-| `DocxEditorShapeFillTransparency` | const |  | todo |  |
-| `DocxEditorShapeOutlineColor` | const |  | todo |  |
-| `DocxEditorShapeOutlineDash` | const |  | todo |  |
-| `DocxEditorShapeOutlineWidth` | const |  | todo |  |
-| `DocxEditorShapePane` | const |  | todo |  |
-| `DocxEditorShapePaneProps` | interface |  | todo |  |
-| `DocxEditorSidePanel` | const |  | todo |  |
-| `DocxEditorSidePanelProps` | interface |  | todo |  |
+| `DocxEditorShapeFill` | const | `DocxEditorShapeFillComponent` | ported | Element `<docx-shape-fill>`. |
+| `DocxEditorShapeFillTransparency` | const | `DocxEditorShapeFillTransparencyComponent` | ported | Element `<docx-shape-fill-transparency>`. |
+| `DocxEditorShapeOutlineColor` | const | `DocxEditorShapeOutlineColorComponent` | ported | Element `<docx-shape-outline-color>`. |
+| `DocxEditorShapeOutlineDash` | const | `DocxEditorShapeOutlineDashComponent` | ported | Element `<docx-shape-outline-dash>`. |
+| `DocxEditorShapeOutlineWidth` | const | `DocxEditorShapeOutlineWidthComponent` | ported | Element `<docx-shape-outline-width>`. |
+| `DocxEditorShapePane` | const | `DocxEditorShapePaneComponent` | ported | `div[docxEditorShapePane]`. |
+| `DocxEditorShapePaneProps` | interface | `DocxEditorShapePaneProps` | ported |  |
+| `DocxEditorSidePanel` | const | `DocxEditorSidePanelComponent` | ported | `aside[docxEditorSidePanel]`. Content replaces the packaged panes. |
+| `DocxEditorSidePanelProps` | interface | `DocxEditorSidePanelProps` | ported | Changed: Vue `onClose` is the `closable` input and the `closeRequest` output. Hosts set `class` on the element. |
 | `DocxEditorSplitCellDialog` | const | `DocxEditorSplitCellDialogComponent` | ported | `<docx-editor-split-cell-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
 | `DocxEditorSplitCellDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorTextFormFieldDialog` | const | `DocxEditorTextFormFieldDialogComponent` | ported | `<docx-editor-text-form-field-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
@@ -381,17 +381,17 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `NormalizedImagePayload` | type | `NormalizedImagePayload` | ported |  |
 | `normalizeImageBytes` | function | `normalizeImageBytes` | ported | `emuToPoints` and `pointsToEmu` are exported beside it. |
 | `NotePropertiesState` | type |  | todo |  |
-| `OBJECT_SLOT_PARTS` | const |  | todo |  |
-| `ObjectButtonPartProps` | interface |  | todo |  |
-| `ObjectControlProps` | interface |  | todo |  |
-| `ObjectControlState` | interface |  | todo |  |
-| `ObjectControlVariant` | type |  | todo |  |
-| `ObjectPartComponent` | type |  | todo |  |
-| `ObjectSlotId` | type |  | todo |  |
-| `ObjectSlotReadValueMap` | re-export from core |  | todo |  |
+| `OBJECT_SLOT_PARTS` | const | `OBJECT_SLOT_PARTS` | ported |  |
+| `ObjectButtonPartProps` | interface | `ObjectButtonPartProps` | ported | Changed: `icon` takes SVG path data. Dropped: `asChild` and `children`, because an Angular host places its own control with `injectObjectControl`. |
+| `ObjectControlProps` | interface | `ObjectControlProps` | ported | The inputs of every part. Hosts set `class` on the part element, which renders no box; `className` puts classes on the control. |
+| `ObjectControlState` | interface | `ObjectControlState` | ported | Signals in place of computed refs. |
+| `ObjectControlVariant` | type | `ObjectControlVariant` | ported |  |
+| `ObjectPartComponent` | type | `ObjectPartComponent` | ported | A part class with a static `docxSlot`. |
+| `ObjectSlotId` | type | `ObjectSlotId` | ported |  |
+| `ObjectSlotReadValueMap` | re-export from core | `ObjectSlotReadValueMap` | ported |  |
 | `ObjectSlotValueMap` | re-export from core | `ObjectSlotValueMap` | ported |  |
-| `ObjectToggleControl` | interface |  | todo |  |
-| `ObjectToggleSlotId` | re-export from core |  | todo |  |
+| `ObjectToggleControl` | interface | `ObjectToggleControl` | ported |  |
+| `ObjectToggleSlotId` | re-export from core | `ObjectToggleSlotId` | ported |  |
 | `OUTLINE_BUTTON_LEFT_OFFSET` | const | `OUTLINE_BUTTON_LEFT_OFFSET` | ported |  |
 | `OUTLINE_BUTTON_RESERVED_SPACE` | const | `OUTLINE_BUTTON_RESERVED_SPACE` | ported |  |
 | `OUTLINE_LEFT_OFFSET` | const | `OUTLINE_LEFT_OFFSET` | ported |  |
@@ -410,9 +410,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `PaginatedDocxEditorProps` | interface |  | todo |  |
 | `PaginatedDocxEditorShellProps` | interface |  | todo |  |
 | `PANE_SECTIONS` | re-export from core |  | todo |  |
-| `PaneSection` | re-export from core |  | todo |  |
-| `PaneSectionId` | re-export from core |  | todo |  |
-| `PaneSectionIds` | re-export from core |  | todo |  |
+| `PaneSection` | re-export from core | `PaneSection` | ported |  |
+| `PaneSectionId` | re-export from core | `PaneSectionId` | ported |  |
+| `PaneSectionIds` | re-export from core | `PaneSectionIds` | ported |  |
 | `paneSections` | re-export from core |  | todo |  |
 | `ParagraphAlignment` | type |  | todo |  |
 | `ParagraphFlagState` | re-export from core | `ParagraphFlagState` | ported |  |
@@ -486,18 +486,18 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `SEARCH_HIGHLIGHT_PRIORITY` | re-export from core |  | todo |  |
 | `SEARCH_HIGHLIGHT_SET` | re-export from core |  | todo |  |
 | `SEARCH_MATCH_LIMIT` | re-export from core |  | todo |  |
-| `SelectedChartCommand` | re-export from core |  | todo |  |
-| `SelectedChartState` | re-export from core |  | todo |  |
-| `SelectedShapeCommand` | re-export from core |  | todo |  |
+| `SelectedChartCommand` | re-export from core | `SelectedChartCommand` | ported |  |
+| `SelectedChartState` | re-export from core | `SelectedChartState` | ported |  |
+| `SelectedShapeCommand` | re-export from core | `SelectedShapeCommand` | ported |  |
 | `SHAPE_OUTLINE_DASHES` | re-export from core |  | todo |  |
 | `SHAPE_OUTLINE_WIDTHS` | re-export from core |  | todo |  |
-| `ShapeColorPartProps` | type |  | todo |  |
-| `ShapeFillState` | re-export from core |  | todo |  |
-| `ShapeFormatState` | re-export from core |  | todo |  |
-| `ShapeOutlineDash` | re-export from core |  | todo |  |
-| `ShapeOutlineState` | re-export from core |  | todo |  |
-| `ShapePaneChange` | re-export from core |  | todo |  |
-| `ShapePartProps` | type |  | todo |  |
+| `ShapeColorPartProps` | type | `ShapeColorPartProps` | ported | `icon` takes SVG path data; no `asChild`. |
+| `ShapeFillState` | re-export from core | `ShapeFillState` | ported |  |
+| `ShapeFormatState` | re-export from core | `ShapeFormatState` | ported |  |
+| `ShapeOutlineDash` | re-export from core | `ShapeOutlineDash` | ported |  |
+| `ShapeOutlineState` | re-export from core | `ShapeOutlineState` | ported |  |
+| `ShapePaneChange` | re-export from core | `ShapePaneChange` | ported |  |
+| `ShapePartProps` | type | `ShapePartProps` | ported |  |
 | `Slot` | const |  | todo |  |
 | `SlotProps` | interface |  | todo |  |
 | `SplitCellDialogFields` | interface | `SplitCellDialogFields` | ported |  |
@@ -591,8 +591,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useNavigationShift` | function |  | todo |  |
 | `useNotePropertiesState` | function |  | todo |  |
 | `useNoteScopeState` | function |  | todo |  |
-| `useObjectControl` | function |  | todo |  |
-| `UseObjectControlReturn` | type |  | todo |  |
+| `useObjectControl` | function | `injectObjectControl` | ported | Toggle slots also get `toggle`. |
+| `UseObjectControlReturn` | type | `UseObjectControlReturn` | ported |  |
 | `useOpenFailure` | function |  | todo |  |
 | `UseOpenFailureOptions` | interface |  | todo |  |
 | `UseOpenFailureReturn` | interface |  | todo |  |
@@ -600,7 +600,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `usePageSetupDialog` | function | `injectPageSetupDialog` | ported |  |
 | `UsePageSetupDialogReturn` | interface | `DocxDialogState` | ported | `DocxDialogState<PageSetupDialogFields>`. |
 | `UsePageSetupReturn` | interface | `PageSetupState` | ported | Signals in the place of computed refs. |
-| `usePaneRequest` | function |  | todo |  |
+| `usePaneRequest` | function | `injectPaneRequest` | ported | The listener runs in the Angular zone. |
 | `useParagraphDialog` | function | `injectParagraphDialog` | ported |  |
 | `UseParagraphDialogReturn` | interface | `ParagraphDialogState` | ported | `mixed` is a signal. |
 | `useParagraphFormat` | function | `injectParagraphFormat` | ported |  |
@@ -615,10 +615,10 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `UseRevisionMarkupDialogReturn` | interface |  | todo |  |
 | `useScopeClassName` | function | `injectScopeClassName` | ported |  |
 | `useScopedChromeAnchor` | function |  | todo |  |
-| `useSelectedChart` | function |  | todo |  |
-| `UseSelectedChartReturn` | interface |  | todo |  |
-| `useSelectedShape` | function |  | todo |  |
-| `UseSelectedShapeReturn` | interface |  | todo |  |
+| `useSelectedChart` | function | `injectSelectedChart` | ported |  |
+| `UseSelectedChartReturn` | interface | `SelectedChartSignals` | ported | Signals in place of computed refs. |
+| `useSelectedShape` | function | `injectSelectedShape` | ported |  |
+| `UseSelectedShapeReturn` | interface | `SelectedShapeSignals` | ported | Signals in place of computed refs. |
 | `useSplitCellDialog` | function | `injectSplitCellDialog` | ported |  |
 | `UseSplitCellDialogReturn` | interface | `SplitCellDialogState` | ported | `limits` is a signal. |
 | `useTableBorderTargetLabel` | function | `injectTableBorderTargetLabel` | ported |  |

@@ -11,6 +11,12 @@ import { BookmarkDialogNameState } from '@docx-editor.dev/core/editor';
 import { BookmarkPlace } from '@docx-editor.dev/core/contracts/editor';
 import { BookmarkSortOrder } from '@docx-editor.dev/core/editor';
 import { BookmarkSummary } from '@docx-editor.dev/core/contracts/editor';
+import { ChartColor } from '@docx-editor.dev/core/editor';
+import { ChartData } from '@docx-editor.dev/core/editor';
+import { ChartFormat } from '@docx-editor.dev/core/editor';
+import { ChartFormatChange } from '@docx-editor.dev/core/editor';
+import { ChartPaneChange } from '@docx-editor.dev/core/editor';
+import { ChartType } from '@docx-editor.dev/core/editor';
 import { ChromeExportFormat } from '@docx-editor.dev/core/editor';
 import { ChromeExportHandlers } from '@docx-editor.dev/core/editor';
 import { ChromeGroupId } from '@docx-editor.dev/core/editor';
@@ -18,6 +24,7 @@ import { ChromeMenuEntry } from '@docx-editor.dev/core/editor';
 import { ChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ChromeSlotId } from '@docx-editor.dev/core/editor';
 import { ClearAnchorHighlightOptions } from '@docx-editor.dev/core/editor';
+import { ColorPick } from '@docx-editor.dev/core/editor';
 import { ContentControlWidgetSession } from '@docx-editor.dev/core/editor';
 import { ContentLockPolicy } from '@docx-editor.dev/core/editor';
 import { DocumentChange } from '@docx-editor.dev/core/contracts/editor';
@@ -41,6 +48,7 @@ import { EditorEvents } from '@docx-editor.dev/core/contracts/editor';
 import { EditorExecOptions } from '@docx-editor.dev/core/contracts/editor';
 import { EditorFontError } from '@docx-editor.dev/core/contracts/editor';
 import { EditorModule } from '@docx-editor.dev/core/editor';
+import { EditorPaneId } from '@docx-editor.dev/core/editor';
 import { EditorPointPosition } from '@docx-editor.dev/core/editor';
 import { EditorScope } from '@docx-editor.dev/core/contracts/editor';
 import { EditorSnapshot } from '@docx-editor.dev/core/contracts/editor';
@@ -77,9 +85,16 @@ import { LockedControlNavigation } from '@docx-editor.dev/core/editor';
 import { MarkedFontResolver } from '@docx-editor.dev/core/editor';
 import { ModelSignal } from '@angular/core';
 import { NavigateHighlightCommand } from '@docx-editor.dev/core/editor';
+import { ObjectSlotReadValueMap } from '@docx-editor.dev/core/editor';
 import { ObjectSlotValueMap } from '@docx-editor.dev/core/editor';
+import { ObjectToggleSlotId } from '@docx-editor.dev/core/editor';
 import { OnInit } from '@angular/core';
 import { PageSetup } from '@docx-editor.dev/core/contracts/editor';
+import { PaneRequest } from '@docx-editor.dev/core/editor';
+import { PaneRequestListenerOptions } from '@docx-editor.dev/core/editor';
+import { PaneSection } from '@docx-editor.dev/core/editor';
+import { PaneSectionId } from '@docx-editor.dev/core/editor';
+import { PaneSectionIds } from '@docx-editor.dev/core/editor';
 import { ParagraphDialogFields } from '@docx-editor.dev/core/editor';
 import { ParagraphDialogMixed } from '@docx-editor.dev/core/editor';
 import { ParagraphFlagKey } from '@docx-editor.dev/core/editor';
@@ -91,7 +106,15 @@ import { Provider } from '@angular/core';
 import { ResolvedChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
 import { SEARCH_DEBOUNCE_MS } from '@docx-editor.dev/core/editor';
+import { SelectedChartCommand } from '@docx-editor.dev/core/editor';
+import { SelectedChartState } from '@docx-editor.dev/core/editor';
 import { SelectedImageState } from '@docx-editor.dev/core/contracts/editor';
+import { SelectedShapeCommand } from '@docx-editor.dev/core/editor';
+import { ShapeFillState } from '@docx-editor.dev/core/editor';
+import { ShapeFormatState } from '@docx-editor.dev/core/editor';
+import { ShapeOutlineDash } from '@docx-editor.dev/core/editor';
+import { ShapeOutlineState } from '@docx-editor.dev/core/editor';
+import { ShapePaneChange } from '@docx-editor.dev/core/editor';
 import { Signal } from '@angular/core';
 import { SplitCellLimits } from '@docx-editor.dev/core/editor';
 import { SupportedImageMime } from '@docx-editor.dev/core/editor';
@@ -170,6 +193,29 @@ export interface BookmarksState {
     remove(name: string): ExecResult;
 }
 
+export { ChartColor }
+
+export { ChartData }
+
+export { ChartFormat }
+
+export { ChartFormatChange }
+
+export { ChartPaneChange }
+
+// @public
+export type ChartPartProps = ObjectControlProps;
+
+// @public
+export interface ChartSeriesColorsProps extends ChartPartProps {
+    index?: number;
+}
+
+// @public
+export type ChartTogglePartProps = ObjectButtonPartProps;
+
+export { ChartType }
+
 export { ChromeExportFormat }
 
 export { ChromeExportHandlers }
@@ -177,6 +223,14 @@ export { ChromeExportHandlers }
 export { ChromeSlotId }
 
 export { ClearAnchorHighlightOptions }
+
+export { ColorPick }
+
+// @public
+export type ColorPickerNoColorKind = 'none' | 'auto' | false;
+
+// @public
+export type ColorPickerValue = ColorPick | 'none' | null;
 
 // @internal
 export abstract class ColorSplitBase {
@@ -342,7 +396,13 @@ export interface DocumentSearchResult {
 export { DocumentSource }
 
 // @public
+export const DOCX_COLOR_PICKER: readonly [typeof DocxColorPickerComponent, typeof DocxColorPickerTriggerComponent, typeof DocxColorPickerContentComponent, typeof DocxColorPickerGridComponent, typeof DocxColorPickerSwatchComponent, typeof DocxColorPickerNoColorComponent, typeof DocxColorPickerHexInputComponent];
+
+// @public
 export const DOCX_EDITOR_POPUPS: InjectionToken<DocxEditorPopups>;
+
+// @public
+export const DOCX_OBJECT_CONTROL_VARIANT: InjectionToken<ObjectControlVariant>;
 
 // @public
 export const DOCX_PARAGRAPH_DIALOG: InjectionToken<{
@@ -357,6 +417,24 @@ export const DOCX_TOOLBAR_DIALOGS: InjectionToken<{
 // @public
 export const DOCX_TOOLBAR_PLACEMENT: InjectionToken<DocxToolbarPlacement>;
 
+// @internal
+export abstract class DocxChartAxisTitlePart extends DocxObjectPart {
+    // (undocumented)
+    protected abstract readonly axis: 'category' | 'value';
+    // (undocumented)
+    protected readonly axisLabel: Signal<string | undefined>;
+    // (undocumented)
+    protected readonly draftKey: Signal<string>;
+    // (undocumented)
+    protected readonly hasAxes: Signal<boolean>;
+    // (undocumented)
+    protected readonly helpId: string;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxChartAxisTitlePart, never, never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxChartAxisTitlePart, never>;
+}
+
 // @public
 export class DocxChromeIconComponent {
     readonly docxChromeIcon: _angular_core.InputSignal<readonly string[]>;
@@ -364,6 +442,139 @@ export class DocxChromeIconComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxChromeIconComponent, "svg[docxChromeIcon]", never, { "docxChromeIcon": { "alias": "docxChromeIcon"; "isSignal": true; "required": true; }; }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxChromeIconComponent, never>;
+}
+
+// @public
+export class DocxColorPickerComponent {
+    readonly automaticHex: _angular_core.InputSignal<string | undefined>;
+    // @internal
+    choose(next: ColorPick | 'none'): void;
+    // @internal
+    readonly contentId: string;
+    // (undocumented)
+    readonly disabled: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal
+    readonly hexes: Signal<readonly string[]>;
+    // @internal (undocumented)
+    protected readonly hostClass: Signal<string>;
+    // @internal (undocumented)
+    readonly isOpen: Signal<boolean>;
+    // @internal
+    label(pick: ColorPick): string;
+    readonly noColor: _angular_core.InputSignal<ColorPickerNoColorKind>;
+    readonly open: _angular_core.InputSignal<boolean | undefined>;
+    readonly openChange: _angular_core.OutputEmitterRef<boolean>;
+    readonly pick: _angular_core.OutputEmitterRef<"none" | ColorPick>;
+    // @internal
+    setOpen(next: boolean): void;
+    readonly themeHexes: _angular_core.InputSignal<readonly string[] | undefined>;
+    // @internal
+    readonly trigger: _angular_core.WritableSignal<HTMLButtonElement | null>;
+    readonly value: _angular_core.InputSignal<ColorPickerValue>;
+    // @internal
+    valueHex(): string | null;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxColorPickerComponent, "div[docxColorPicker]", never, { "automaticHex": { "alias": "automaticHex"; "isSignal": true; "required": false; }; "disabled": { "alias": "disabled"; "isSignal": true; "required": false; }; "noColor": { "alias": "noColor"; "isSignal": true; "required": false; }; "open": { "alias": "open"; "isSignal": true; "required": false; }; "themeHexes": { "alias": "themeHexes"; "isSignal": true; "required": false; }; "value": { "alias": "value"; "isSignal": true; "required": false; }; }, { "openChange": "openChange"; "pick": "pick"; }, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxColorPickerComponent, never>;
+}
+
+// @public
+export class DocxColorPickerContentComponent {
+    constructor();
+    readonly ariaLabel: _angular_core.InputSignal<string | undefined>;
+    readonly hexInput: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly inline: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected readonly panelClass: Signal<string>;
+    // @internal (undocumented)
+    protected readonly picker: DocxColorPickerComponent;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxColorPickerContentComponent, "docx-color-picker-content", never, { "ariaLabel": { "alias": "ariaLabel"; "isSignal": true; "required": false; }; "hexInput": { "alias": "hexInput"; "isSignal": true; "required": false; }; "inline": { "alias": "inline"; "isSignal": true; "required": false; }; }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxColorPickerContentComponent, never>;
+}
+
+// @public
+export class DocxColorPickerGridComponent {
+    // @internal (undocumented)
+    protected readonly grid: Signal<{
+        standard: readonly _docx_editor_dev_core_editor.ColorSwatch[];
+        theme: _docx_editor_dev_core_editor.ColorSwatch[];
+    }>;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxColorPickerGridComponent, "docx-color-picker-grid", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxColorPickerGridComponent, never>;
+}
+
+// @public
+export class DocxColorPickerHexInputComponent {
+    // @internal (undocumented)
+    protected readonly draft: _angular_core.WritableSignal<string>;
+    // @internal (undocumented)
+    protected readonly error: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly errorId: string;
+    // @internal (undocumented)
+    protected onInput(text: string): void;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxColorPickerHexInputComponent, "label[docxColorPickerHexInput]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxColorPickerHexInputComponent, never>;
+}
+
+// @public
+export class DocxColorPickerNoColorComponent {
+    // @internal (undocumented)
+    protected readonly picker: DocxColorPickerComponent;
+    // @internal (undocumented)
+    protected readonly pressed: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly text: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxColorPickerNoColorComponent, "docx-color-picker-no-color", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxColorPickerNoColorComponent, never>;
+}
+
+// @public
+export class DocxColorPickerSwatchComponent {
+    // @internal (undocumented)
+    protected readonly current: Signal<boolean>;
+    readonly docxColorPickerSwatch: _angular_core.InputSignal<ColorPick>;
+    readonly hex: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly name: Signal<string>;
+    // @internal (undocumented)
+    protected readonly paint: Signal<string>;
+    // @internal (undocumented)
+    protected readonly picker: DocxColorPickerComponent;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxColorPickerSwatchComponent, "button[docxColorPickerSwatch]", never, { "docxColorPickerSwatch": { "alias": "docxColorPickerSwatch"; "isSignal": true; "required": true; }; "hex": { "alias": "hex"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxColorPickerSwatchComponent, never>;
+}
+
+// @public
+export class DocxColorPickerTriggerComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly picker: DocxColorPickerComponent;
+    // @internal (undocumented)
+    protected toggle(event: MouseEvent): void;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxColorPickerTriggerComponent, "button[docxColorPickerTrigger]", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxColorPickerTriggerComponent, never>;
 }
 
 // @public
@@ -640,6 +851,196 @@ export class DocxEditorBookmarkDialogComponent extends DocxEditorDialogBase {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorBookmarkDialogComponent, "docx-editor-bookmark-dialog", never, {}, {}, ["parts"], ["*"], true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorBookmarkDialogComponent, never>;
+}
+
+// @public
+export class DocxEditorChartAxesComponent extends DocxObjectButtonPart {
+    // (undocumented)
+    static readonly docxSlot = "chart.axes";
+    // @internal (undocumented)
+    protected readonly shown: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly slot: "chart.axes";
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartAxesComponent, "docx-chart-axes", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartAxesComponent, never>;
+}
+
+// @public
+export class DocxEditorChartCategoryAxisTitleComponent extends DocxChartAxisTitlePart {
+    // @internal (undocumented)
+    protected readonly axis = "category";
+    // (undocumented)
+    static readonly docxSlot = "chart.categoryAxisTitle";
+    // @internal (undocumented)
+    protected readonly slot: "chart.categoryAxisTitle";
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartCategoryAxisTitleComponent, "docx-chart-category-axis-title", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartCategoryAxisTitleComponent, never>;
+}
+
+// @public
+export class DocxEditorChartDataComponent extends DocxObjectPart {
+    // @internal (undocumented)
+    protected addCategory(data: ChartData): void;
+    // @internal (undocumented)
+    protected addSeries(data: ChartData): void;
+    // @internal
+    protected readonly apply: (change: ChartPaneChange) => string | null;
+    // @internal (undocumented)
+    protected readonly control: UseObjectControlReturn<'chart.data'>;
+    // @internal (undocumented)
+    protected readonly deletePaths: readonly string[];
+    // @internal (undocumented)
+    protected readonly disabled: _angular_core.Signal<boolean>;
+    // (undocumented)
+    static readonly docxSlot = "chart.data";
+    // @internal (undocumented)
+    protected readonly draftKey: _angular_core.Signal<string>;
+    // @internal (undocumented)
+    protected labelCommit(category: number): (text: string) => string | null;
+    // @internal (undocumented)
+    protected readonly open: _angular_core.WritableSignal<ReadonlySet<number>>;
+    // @internal (undocumented)
+    protected readonly refusal: _angular_core.WritableSignal<string | null>;
+    // @internal (undocumented)
+    protected removeCategory(data: ChartData, index: number): void;
+    // @internal (undocumented)
+    protected removeSeries(data: ChartData, index: number): void;
+    // @internal (undocumented)
+    protected readonly selected: SelectedChartSignals;
+    // @internal (undocumented)
+    protected seriesNameCommit(series: number): (text: string) => string | null;
+    // @internal (undocumented)
+    protected setOpen(index: number, isOpen: boolean): void;
+    // @internal (undocumented)
+    protected valueCommit(series: number, category: number): (text: string) => string | null;
+    // @internal (undocumented)
+    protected readonly valueText: (value: number | null | undefined) => string;
+    // @internal (undocumented)
+    protected readonly workbookNote: _angular_core.Signal<string | null>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartDataComponent, "docx-chart-data", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartDataComponent, never>;
+}
+
+// @public
+export class DocxEditorChartDataLabelsComponent extends DocxObjectButtonPart {
+    // (undocumented)
+    static readonly docxSlot = "chart.dataLabels";
+    // @internal (undocumented)
+    protected readonly shown: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly slot: "chart.dataLabels";
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartDataLabelsComponent, "docx-chart-data-labels", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartDataLabelsComponent, never>;
+}
+
+// @public
+export class DocxEditorChartGridlinesComponent extends DocxObjectButtonPart {
+    // (undocumented)
+    static readonly docxSlot = "chart.gridlines";
+    // @internal (undocumented)
+    protected readonly shown: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly slot: "chart.gridlines";
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartGridlinesComponent, "docx-chart-gridlines", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartGridlinesComponent, never>;
+}
+
+// @public
+export class DocxEditorChartLegendComponent extends DocxObjectPart {
+    // (undocumented)
+    static readonly docxSlot = "chart.legend";
+    // @internal (undocumented)
+    protected readonly options: Signal<readonly (readonly [string, string])[]>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartLegendComponent, "docx-chart-legend", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartLegendComponent, never>;
+}
+
+// @public
+export class DocxEditorChartPaneComponent {
+    constructor();
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal
+    protected readonly filter: (section: PaneSection) => boolean;
+    // @internal (undocumented)
+    protected readonly hostClass: Signal<string>;
+    // @internal (undocumented)
+    protected readonly selected: SelectedChartSignals;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartPaneComponent, "div[docxEditorChartPane]", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartPaneComponent, never>;
+}
+
+// @public
+export interface DocxEditorChartPaneProps {
+    className?: string;
+}
+
+// @public
+export class DocxEditorChartSeriesColorsComponent extends DocxObjectPart {
+    // (undocumented)
+    static readonly docxSlot = "chart.seriesColor";
+    readonly index: _angular_core.InputSignal<number | undefined>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartSeriesColorsComponent, "docx-chart-series-colors", never, { "index": { "alias": "index"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartSeriesColorsComponent, never>;
+}
+
+// @public
+export class DocxEditorChartTitleComponent extends DocxObjectPart {
+    // (undocumented)
+    static readonly docxSlot = "chart.title";
+    // @internal (undocumented)
+    protected readonly draftKey: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartTitleComponent, "docx-chart-title", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartTitleComponent, never>;
+}
+
+// @public
+export class DocxEditorChartTypeComponent extends DocxObjectPart {
+    // (undocumented)
+    static readonly docxSlot = "chart.type";
+    // @internal (undocumented)
+    protected readonly notes: Signal<NonNullable<"chart.format.typeChangeRemoved" | "chart.format.typeChangeHint" | "chart.format.pieFirstSeries" | null>[]>;
+    // @internal (undocumented)
+    protected onApplied(refusal: string | null): void;
+    // @internal (undocumented)
+    protected readonly options: Signal<readonly (readonly [string, string])[]>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartTypeComponent, "docx-chart-type", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartTypeComponent, never>;
+}
+
+// @public
+export class DocxEditorChartValueAxisTitleComponent extends DocxChartAxisTitlePart {
+    // @internal (undocumented)
+    protected readonly axis = "value";
+    // (undocumented)
+    static readonly docxSlot = "chart.valueAxisTitle";
+    // @internal (undocumented)
+    protected readonly slot: "chart.valueAxisTitle";
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartValueAxisTitleComponent, "docx-chart-value-axis-title", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartValueAxisTitleComponent, never>;
 }
 
 // @public
@@ -1243,6 +1644,26 @@ export class DocxEditorPageSetupDialogComponent extends DocxEditorDialogBase {
 }
 
 // @public
+export class DocxEditorPaneSectionsComponent {
+    readonly filter: _angular_core.InputSignal<((section: PaneSection) => boolean) | undefined>;
+    readonly pane: _angular_core.InputSignal<EditorPaneId>;
+    readonly sections: _angular_core.InputSignal<readonly PaneSectionId[] | undefined>;
+    // @internal (undocumented)
+    protected readonly view: Signal<readonly PaneSectionView[]>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorPaneSectionsComponent, "docx-editor-pane-sections", never, { "filter": { "alias": "filter"; "isSignal": true; "required": false; }; "pane": { "alias": "pane"; "isSignal": true; "required": true; }; "sections": { "alias": "sections"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorPaneSectionsComponent, never>;
+}
+
+// @public
+export interface DocxEditorPaneSectionsProps<P extends EditorPaneId = EditorPaneId> {
+    filter?: (section: PaneSection<P>) => boolean;
+    pane: P;
+    sections?: readonly PaneSectionId<P>[];
+}
+
+// @public
 export class DocxEditorParagraphDialogComponent extends DocxEditorDialogBase {
     constructor();
     // @internal (undocumented)
@@ -1471,6 +1892,132 @@ export class DocxEditorRootDirective implements OnInit {
 
 // @public
 export type DocxEditorRootMode = 'edit' | 'view' | 'suggesting';
+
+// @public
+export class DocxEditorShapeFillComponent extends DocxObjectButtonPart {
+    // (undocumented)
+    static readonly docxSlot = "shape.fill";
+    // @internal
+    protected readonly readOnlyFill: Signal<{
+        text: string;
+        type: "picture" | "pattern" | "none" | "mixed" | "solid" | "gradient";
+    } | null>;
+    // @internal (undocumented)
+    protected readonly summary: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorShapeFillComponent, "docx-shape-fill", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorShapeFillComponent, never>;
+}
+
+// @public
+export class DocxEditorShapeFillTransparencyComponent extends DocxObjectPart {
+    // (undocumented)
+    static readonly docxSlot = "shape.fillTransparency";
+    // @internal (undocumented)
+    protected readonly draftKey: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorShapeFillTransparencyComponent, "docx-shape-fill-transparency", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorShapeFillTransparencyComponent, never>;
+}
+
+// @public
+export class DocxEditorShapeOutlineColorComponent extends DocxObjectButtonPart {
+    // (undocumented)
+    static readonly docxSlot = "shape.outlineColor";
+    // @internal (undocumented)
+    protected readonly summary: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorShapeOutlineColorComponent, "docx-shape-outline-color", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorShapeOutlineColorComponent, never>;
+}
+
+// @public
+export class DocxEditorShapeOutlineDashComponent extends DocxObjectPart {
+    // (undocumented)
+    static readonly docxSlot = "shape.outlineDash";
+    // @internal (undocumented)
+    protected readonly options: Signal<readonly (readonly [string, string])[]>;
+    // @internal (undocumented)
+    protected readonly other: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorShapeOutlineDashComponent, "docx-shape-outline-dash", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorShapeOutlineDashComponent, never>;
+}
+
+// @public
+export class DocxEditorShapeOutlineWidthComponent extends DocxObjectPart {
+    // (undocumented)
+    static readonly docxSlot = "shape.outlineWidth";
+    // @internal (undocumented)
+    protected readonly draftKey: Signal<string>;
+    // @internal (undocumented)
+    protected readonly options: Signal<readonly (readonly [string, string])[]>;
+    // @internal (undocumented)
+    protected readonly other: Signal<string>;
+    // @internal (undocumented)
+    protected readonly parse: (text: string) => unknown;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorShapeOutlineWidthComponent, "docx-shape-outline-width", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorShapeOutlineWidthComponent, never>;
+}
+
+// @public
+export class DocxEditorShapePaneComponent {
+    constructor();
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal
+    protected readonly draftKey: Signal<string>;
+    // @internal (undocumented)
+    protected readonly hostClass: Signal<string>;
+    // @internal (undocumented)
+    protected readonly shape: SelectedShapeSignals;
+    // @internal (undocumented)
+    protected readonly shown: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorShapePaneComponent, "div[docxEditorShapePane]", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorShapePaneComponent, never>;
+}
+
+// @public
+export interface DocxEditorShapePaneProps {
+    className?: string;
+}
+
+// @public
+export class DocxEditorSidePanelComponent {
+    constructor();
+    readonly closable: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected readonly closeLabel: Signal<string>;
+    // @internal
+    protected closePanel(): void;
+    // @internal (undocumented)
+    protected readonly closePaths: readonly string[];
+    readonly closeRequest: _angular_core.OutputEmitterRef<void>;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected readonly pane: Signal<EditorPaneId>;
+    // @internal (undocumented)
+    protected readonly title: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorSidePanelComponent, "aside[docxEditorSidePanel]", never, { "closable": { "alias": "closable"; "isSignal": true; "required": false; }; }, { "closeRequest": "closeRequest"; }, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorSidePanelComponent, never>;
+}
+
+// @public
+export interface DocxEditorSidePanelProps {
+    closable?: boolean;
+}
 
 // @public
 export class DocxEditorSplitCellDialogComponent extends DocxEditorDialogBase {
@@ -2316,6 +2863,32 @@ export class DocxNavigationToggleComponent {
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxNavigationToggleComponent, never>;
 }
 
+// @internal
+export abstract class DocxObjectButtonPart extends DocxObjectPart {
+    readonly icon: _angular_core.InputSignal<readonly string[] | undefined>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxObjectButtonPart, never, never, { "icon": { "alias": "icon"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxObjectButtonPart, never>;
+}
+
+// @internal
+export abstract class DocxObjectPart {
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // (undocumented)
+    protected readonly compact: Signal<boolean>;
+    readonly hidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly label: _angular_core.InputSignal<string | undefined>;
+    protected readonly resolvedVariant: Signal<ObjectControlVariant>;
+    // (undocumented)
+    protected readonly translate: Signal<ObjectTranslate>;
+    readonly variant: _angular_core.InputSignal<ObjectControlVariant | undefined>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxObjectPart, never, never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "hidden": { "alias": "hidden"; "isSignal": true; "required": false; }; "label": { "alias": "label"; "isSignal": true; "required": false; }; "variant": { "alias": "variant"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxObjectPart, never>;
+}
+
 // @public
 export class DocxSlotDirective {
     readonly docxSlot: _angular_core.InputSignal<ChromeSlotId>;
@@ -3019,6 +3592,8 @@ export { EditorFontError }
 
 export { EditorModule }
 
+export { EditorPaneId }
+
 export { EditorScope }
 
 export { EditorSnapshot }
@@ -3303,10 +3878,16 @@ export function injectImageInsert(): DocxImageInsert | null;
 export function injectNavigationPane(options?: () => NavigationPaneInjectOptions): NavigationPaneState;
 
 // @public
+export function injectObjectControl<K extends ObjectSlotId>(slotId: K): UseObjectControlReturn<K>;
+
+// @public
 export function injectPageSetup(): PageSetupState;
 
 // @public
 export function injectPageSetupDialog(): DocxDialogState<PageSetupDialogFields>;
+
+// @public
+export function injectPaneRequest(listener: (request: PaneRequest) => void, options?: PaneRequestListenerOptions): void;
 
 // @public
 export function injectParagraphDialog(): ParagraphDialogState;
@@ -3319,6 +3900,12 @@ export function injectParagraphStyle(): ParagraphStyleState;
 
 // @public
 export function injectScopeClassName(): Signal<'' | 'docx-editor ' | 'docx-editor dark '>;
+
+// @public
+export function injectSelectedChart(): SelectedChartSignals;
+
+// @public
+export function injectSelectedShape(): SelectedShapeSignals;
 
 // @public
 export function injectSplitCellDialog(): SplitCellDialogState;
@@ -3495,7 +4082,61 @@ export type NormalizedImagePayload = {
 // @public
 export function normalizeImageBytes(bytes: Uint8Array): NormalizedImagePayload;
 
+// @public
+export const OBJECT_SLOT_PARTS: Readonly<Record<ObjectSlotId, Type<unknown>>>;
+
+// @public
+export interface ObjectButtonPartProps extends ObjectControlProps {
+    icon?: readonly string[];
+}
+
+// @public
+export interface ObjectControlProps {
+    className?: string;
+    hidden?: boolean;
+    label?: string;
+    variant?: ObjectControlVariant;
+}
+
+// @public
+export interface ObjectControlState<K extends ObjectSlotId> {
+    readonly disabledReason: Signal<string | null>;
+    readonly execute: (value: ObjectSlotValueMap[K], options?: EditorExecOptions) => ExecResult;
+    readonly isActive: Signal<boolean>;
+    // (undocumented)
+    readonly isEnabled: Signal<boolean>;
+    readonly label: Signal<string>;
+    readonly options: Signal<readonly ObjectSlotValueMap[K][]>;
+    // (undocumented)
+    readonly slotId: K;
+    readonly value: Signal<ObjectSlotReadValueMap[K] | null>;
+}
+
+// @public
+export type ObjectControlVariant = 'field' | 'compact';
+
+// @public
+export type ObjectPartComponent<C, S extends ObjectSlotId> = Type<C> & {
+    readonly docxSlot: S;
+};
+
+// @public
+export type ObjectSlotId = keyof ObjectSlotValueMap;
+
+export { ObjectSlotReadValueMap }
+
 export { ObjectSlotValueMap }
+
+// @public
+export interface ObjectToggleControl {
+    // (undocumented)
+    readonly toggle: (options?: EditorExecOptions) => ExecResult;
+}
+
+export { ObjectToggleSlotId }
+
+// @internal
+export type ObjectTranslate = (key: string, params?: Record<string, string | number>) => string;
 
 // @public
 export const OUTLINE_BUTTON_LEFT_OFFSET = 12;
@@ -3603,6 +4244,29 @@ export interface PanelSection {
     readonly rows: readonly PanelRow[];
 }
 
+export { PaneRequest }
+
+export { PaneRequestListenerOptions }
+
+export { PaneSection }
+
+export { PaneSectionId }
+
+export { PaneSectionIds }
+
+// @internal
+export interface PaneSectionView {
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    readonly parts: readonly {
+        readonly part: Type<unknown>;
+        readonly slot: string;
+    }[];
+    // (undocumented)
+    readonly title: string | null;
+}
+
 export { ParagraphDialogFields }
 
 export { ParagraphDialogMixed }
@@ -3682,6 +4346,57 @@ export function provideDocxEditorPopups(popups: DocxEditorPopups): Provider;
 export type ResolvedColorMode = 'light' | 'dark';
 
 export { SEARCH_DEBOUNCE_MS }
+
+export { SelectedChartCommand }
+
+// @public
+export interface SelectedChartSignals {
+    readonly canEditData: Signal<boolean>;
+    readonly canEditFormat: Signal<boolean>;
+    readonly chart: Signal<SelectedChartState | null>;
+    readonly data: Signal<ChartData | null>;
+    readonly dataDisabledReason: Signal<string | null>;
+    readonly editData: (change: ChartPaneChange) => ExecResult;
+    readonly execute: (command: SelectedChartCommand) => ExecResult;
+    readonly format: Signal<ChartFormat | null>;
+    readonly formatDisabledReason: Signal<string | null>;
+    readonly readReason: Signal<string | null>;
+}
+
+export { SelectedChartState }
+
+export { SelectedShapeCommand }
+
+// @public
+export interface SelectedShapeSignals {
+    readonly canEditFill: Signal<boolean>;
+    readonly canEditOutline: Signal<boolean>;
+    readonly canEditTransparency: Signal<boolean>;
+    readonly drawingNodeId: Signal<string | null>;
+    readonly edit: (change: ShapePaneChange) => ExecResult;
+    readonly execute: (command: SelectedShapeCommand) => ExecResult;
+    readonly fillDisabledReason: Signal<string | null>;
+    readonly format: Signal<ShapeFormatState | null>;
+    readonly memberId: Signal<string | null>;
+    readonly outlineDisabledReason: Signal<string | null>;
+    readonly transparencyDisabledReason: Signal<string | null>;
+}
+
+// @public
+export type ShapeColorPartProps = ObjectButtonPartProps;
+
+export { ShapeFillState }
+
+export { ShapeFormatState }
+
+export { ShapeOutlineDash }
+
+export { ShapeOutlineState }
+
+export { ShapePaneChange }
+
+// @public
+export type ShapePartProps = ObjectControlProps;
 
 // @internal
 export interface SlotOverrides {
@@ -3783,6 +4498,9 @@ export type ToolbarArrangementKey = ChromeSlotId | 'alignment';
 export { ToolbarValueMap }
 
 export { Translations }
+
+// @public
+export type UseObjectControlReturn<K extends ObjectSlotId> = ObjectControlState<K> & (K extends ObjectToggleSlotId ? ObjectToggleControl : unknown);
 
 export { Watermark }
 

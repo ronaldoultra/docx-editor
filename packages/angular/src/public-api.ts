@@ -420,3 +420,106 @@ export {
 export { DocxEditorImagePropertiesDialogComponent } from './lib/images/image-properties-dialog.component';
 export type { ImagePropertiesDialogFields } from './lib/images/image-properties-model';
 export type { ImageWrapTarget } from '@docx-editor.dev/core/editor';
+// Shape and chart controls, the color picker, the panes, and the side panel.
+export {
+  DOCX_OBJECT_CONTROL_VARIANT,
+  injectObjectControl,
+  type ObjectButtonPartProps,
+  type ObjectControlProps,
+  type ObjectControlState,
+  type ObjectControlVariant,
+  type ObjectSlotId,
+  type ObjectToggleControl,
+  type UseObjectControlReturn,
+} from './lib/objects/object-control';
+export {
+  DocxObjectButtonPart,
+  DocxObjectPart,
+  type ObjectPartComponent,
+  type ObjectTranslate,
+} from './lib/objects/object-part';
+export {
+  DOCX_COLOR_PICKER,
+  DocxColorPickerComponent,
+  DocxColorPickerContentComponent,
+  DocxColorPickerGridComponent,
+  DocxColorPickerHexInputComponent,
+  DocxColorPickerNoColorComponent,
+  DocxColorPickerSwatchComponent,
+  DocxColorPickerTriggerComponent,
+  type ColorPickerNoColorKind,
+  type ColorPickerValue,
+} from './lib/objects/color-picker.component';
+export {
+  DocxEditorShapeFillComponent,
+  DocxEditorShapeFillTransparencyComponent,
+  DocxEditorShapeOutlineColorComponent,
+  DocxEditorShapeOutlineDashComponent,
+  DocxEditorShapeOutlineWidthComponent,
+  type ShapeColorPartProps,
+  type ShapePartProps,
+} from './lib/objects/shape-parts.component';
+export {
+  DocxEditorChartAxesComponent,
+  DocxEditorChartCategoryAxisTitleComponent,
+  DocxEditorChartDataLabelsComponent,
+  DocxEditorChartGridlinesComponent,
+  DocxEditorChartLegendComponent,
+  DocxEditorChartSeriesColorsComponent,
+  DocxEditorChartTitleComponent,
+  DocxEditorChartTypeComponent,
+  DocxEditorChartValueAxisTitleComponent,
+  type ChartPartProps,
+  type ChartSeriesColorsProps,
+  type ChartTogglePartProps,
+  DocxChartAxisTitlePart,
+} from './lib/objects/chart-parts.component';
+export { DocxEditorChartDataComponent } from './lib/objects/chart-data.component';
+export {
+  DocxEditorPaneSectionsComponent,
+  OBJECT_SLOT_PARTS,
+  type DocxEditorPaneSectionsProps,
+  type PaneSectionView,
+} from './lib/objects/pane-sections.component';
+export {
+  DocxEditorChartPaneComponent,
+  DocxEditorShapePaneComponent,
+  type DocxEditorChartPaneProps,
+  type DocxEditorShapePaneProps,
+} from './lib/objects/object-panes.component';
+export {
+  injectSelectedChart,
+  injectSelectedShape,
+  type SelectedChartSignals,
+  type SelectedShapeSignals,
+} from './lib/objects/selected-object';
+export {
+  DocxEditorSidePanelComponent,
+  injectPaneRequest,
+  type DocxEditorSidePanelProps,
+} from './lib/objects/side-panel.component';
+export type {
+  ChartColor,
+  ChartData,
+  ChartFormat,
+  ChartFormatChange,
+  ChartPaneChange,
+  ChartType,
+  ColorPick,
+  EditorPaneId,
+  ObjectSlotReadValueMap,
+  ObjectToggleSlotId,
+  PaneRequest,
+  PaneRequestListenerOptions,
+  PaneSection,
+  PaneSectionId,
+  PaneSectionIds,
+  SelectedChartCommand,
+  SelectedChartState,
+  SelectedShapeCommand,
+  ShapeFillState,
+  ShapeFormatState,
+  ShapeOutlineDash,
+  ShapeOutlineState,
+  ShapePaneChange,
+} from '@docx-editor.dev/core/editor';
