@@ -47,6 +47,7 @@ import { DocxEditorContentComponent } from './content.component';
 import { DOCX_EDITOR_SCOPED } from './context';
 import { DocxEditorContextMenuComponent } from './context-menu/context-menu.component';
 import { DocxEditorEquationComponent } from './equation/equation.component';
+import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
@@ -142,7 +143,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
 /**
  * A complete paginated DOCX editor. It composes the public parts — `docxEditorRoot`,
  * `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`,
- * `<docx-editor-content>`, and `div[docxEditorContextMenu]` — so a
+ * `<docx-editor-content>`, `div[docxEditorContextMenu]`, and the popups of the registry — so a
  * host that composes its own editor reaches the same behavior. The engine in `@docx-editor.dev/core` reads, lays out,
  * paints, and edits the document.
  *
@@ -202,7 +203,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           [fontShaping]="fontShaping()"
           [modules]="modules()"
           [imageDecodePort]="imageDecodePort()"
-          [popups]="packagedPopups"
+          [popups]="packagedPopups()"
           (ready)="ready.emit($event)"
           (change)="change.emit($event)"
           (selectionChange)="selectionChange.emit($event)"
@@ -257,7 +258,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           }
           <docx-editor-viewport style="flex: 1; min-height: 0; min-width: 0; overflow-anchor: none">
             <docx-editor-content />
-            @if (contextMenu(); as panel) {
+            @if (packagedContextMenu(); as panel) {
               <div
                 docxEditorContextMenu
                 [preset]="panel.preset ?? true"
@@ -309,7 +310,7 @@ export class DocxEditorComponent {
   /**
    * The menu that a right-click on the pages opens, with or without `chrome`. `false` removes
    * it, and a right-click shows the browser's menu. An object sets the options of
-   * `div[docxEditorContextMenu]`.
+   * `div[docxEditorContextMenu]`. A `contextMenu` entry of the popup registry replaces this menu.
    */
   readonly contextMenu: InputSignalWithTransform<
     DocxEditorContextMenuOptions | null,
@@ -319,15 +320,55 @@ export class DocxEditorComponent {
   });
 
   /**
-   * The packaged default popups: the equation popup, unless a provided `DOCX_EDITOR_POPUPS`
-   * sets its own `equation` entry.
+   * The popups that the editor hosts, by id. Each entry replaces the same entry of a provided
+   * `DOCX_EDITOR_POPUPS` and of the packaged defaults: the hyperlink popup and the equation
+   * popup. `false` turns a popup off. A `contextMenu` entry replaces the packaged context menu,
+   * and the `contextMenu` input then has no effect.
+   */
+  readonly popups: InputSignal<DocxEditorPopups | undefined> = input<DocxEditorPopups | undefined>(
+    undefined
+  );
+
+  /**
+   * Show the packaged hyperlink popup. `false` removes it, and the link controls are disabled
+   * until a host registers its own link UI. A `hyperlink` entry of `popups` or of a provided
+   * `DOCX_EDITOR_POPUPS` wins over this input.
+   */
+  readonly hyperlinkPopup: InputSignalWithTransform<boolean, unknown> = input(true, {
+    transform: booleanAttribute,
+  });
+
+  private readonly providedPopups = inject(DOCX_EDITOR_POPUPS, { optional: true });
+
+  /**
+   * The registry of the root: the packaged defaults under the provided and the own entries.
    *
    * @internal
    */
-  protected readonly packagedPopups: DocxEditorPopups | undefined =
-    inject(DOCX_EDITOR_POPUPS, { optional: true })?.equation !== undefined
-      ? undefined
-      : { equation: DocxEditorEquationComponent };
+  protected readonly packagedPopups: Signal<DocxEditorPopups> = computed(() => {
+    const own = this.popups();
+    const isSet = (id: keyof DocxEditorPopups): boolean =>
+      own?.[id] !== undefined || this.providedPopups?.[id] !== undefined;
+    const defaults: DocxEditorPopups = {};
+    if (!isSet('hyperlink')) {
+      defaults.hyperlink = this.hyperlinkPopup() ? DocxEditorHyperlinkComponent : false;
+    }
+    if (!isSet('equation')) defaults.equation = DocxEditorEquationComponent;
+    return own ? { ...defaults, ...own } : defaults;
+  });
+
+  /**
+   * The options of the packaged context menu, or `null` when a `contextMenu` popup entry
+   * replaces it or the `contextMenu` input removes it.
+   *
+   * @internal
+   */
+  protected readonly packagedContextMenu: Signal<DocxEditorContextMenuOptions | null> = computed(
+    () =>
+      this.popups()?.contextMenu !== undefined || this.providedPopups?.contextMenu !== undefined
+        ? null
+        : this.contextMenu()
+  );
 
   /** The host editing mode. A change applies to the open document without a reload. */
   readonly mode = input<DocxEditorMode>('edit');

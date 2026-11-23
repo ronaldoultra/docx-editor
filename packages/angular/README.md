@@ -365,6 +365,26 @@ The following template adds a row at the end:
 
 With `[preset]="false"`, the menu holds only your content. With `disabled`, a right-click shows the browser's menu.
 
+## Add popups and dialogs
+
+The popup registry names the component that the editor renders for each popup and dialog, by id. Provide it with `provideDocxEditorPopups` for each editor below the provider, or set it on one root with the `popups` input. An entry of the `popups` input replaces the same provided entry. The following provider replaces the hyperlink popup and turns off the equation popup:
+
+```ts
+import { provideDocxEditorPopups } from '@docx-editor.dev/angular';
+
+providers: [provideDocxEditorPopups({ hyperlink: MyLinkPopupComponent, equation: false })];
+```
+
+Each entry is one of these values:
+
+- A standalone component. The editor renders it inside the content and sets the inputs that it declares, such as `session` or `closeHandler`.
+- An object with `component` and static `inputs`. The editor's own inputs win a collision.
+- `false`, which turns the popup off.
+
+An omitted entry keeps the default: a packaged dialog, such as `<docx-editor-paragraph-dialog>`, or the engine's own UI. A popup component reads the editor with `injectDocxEditor()`. A new registry object with the same component keeps the rendered instance. A new session renders a new instance, so no draft of the earlier session stays.
+
+In a composed editor, put a nonmodal popup, such as `<docx-editor-hyperlink>`, inside `<docx-editor-viewport>`, or name it in the registry.
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:
@@ -392,7 +412,7 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-content>`, and `div[docxEditorContextMenu]`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, and `<docx-editor-equation>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
 The `menu` and `contextMenu` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar and `onOpenChange` for the context menu. The following template saves with a host handler and logs each context menu opening:
 
@@ -416,6 +436,8 @@ A change to one of these inputs applies to the open document without a reload. T
 | `title` | The document title in the title bar. The reader can edit it, so bind it with `[(title)]`. File › Save uses it as the file name, unless `menu` gives a `fileName`. |
 | `menu` | `true` (default) shows the menu bar when `chrome` is on. `false` removes it. A `DocxEditorMenuOptions` object sets its options. |
 | `contextMenu` | `true` (default) opens the context menu on a right-click, with or without `chrome`. `false` removes it. A `DocxEditorContextMenuOptions` object sets its options. |
+| `hyperlinkPopup` | `true` (default) shows the hyperlink popup. `false` removes it, and the link controls are disabled until you register your own link UI. A `hyperlink` entry of the popup registry wins over this input. |
+| `popups` | The popup registry of this editor. Each entry replaces the same entry of a provided `DOCX_EDITOR_POPUPS` and of the packaged hyperlink and equation popups. A `contextMenu` entry replaces the packaged context menu, and the `contextMenu` input then has no effect. |
 | `mode` | `'edit'` (default), `'view'`, or `'suggesting'`. Suggesting needs a review module in `modules` and an `author`. Without an author, the editor stays in editing until `author` has a value. |
 | `author` | The author of later comments, replies, and tracked changes. |
 | `colorMode` | `'light'` (default), `'dark'`, or `'system'`, which follows the operating system. |
