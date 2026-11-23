@@ -403,6 +403,16 @@ export { DocxEditorHyperlinkComponent } from './lib/hyperlink/hyperlink.componen
 export { DocxEditorEquationComponent } from './lib/equation/equation.component';
 export { DocxEditorHeaderFooterChromeComponent } from './lib/header-footer/header-footer-chrome.component';
 export { injectHeaderFooterState } from './lib/header-footer/header-footer-state';
+export { DocxEditorNotesChromeComponent } from './lib/notes/notes-chrome.component';
+export { DocxEditorNotesContextMenuComponent } from './lib/notes/notes-context-menu.component';
+export { DocxEditorNotePreviewComponent } from './lib/notes/note-preview.component';
+export { DocxEditorNotePropertiesDialogComponent } from './lib/notes/note-properties-dialog.component';
+export {
+  injectNotePropertiesState,
+  injectNoteScopeState,
+  type NotePropertiesState,
+  type NoteScope,
+} from './lib/notes/note-scope-state';
 export {
   emuToPoints,
   normalizeImageBytes,

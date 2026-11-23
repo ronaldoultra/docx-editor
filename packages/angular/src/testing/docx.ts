@@ -139,3 +139,36 @@ export function largeDocx(): Uint8Array {
     'word/media/filler.bin': compressibleText(1024 * 1024),
   });
 }
+
+/** A body paragraph with two footnote references, and the footnotes part with both notes. */
+export function notesDocx(): Uint8Array {
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const WML = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+  const note = (id: number, text: string): string =>
+    `<w:footnote w:id="${id}"><w:p><w:r><w:footnoteRef/></w:r>${run(` ${text}`)}</w:p></w:footnote>`;
+  return zipSync({
+    '[Content_Types].xml': strToU8(
+      `<Types xmlns="${CT}">` +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        `<Override PartName="/word/document.xml" ContentType="${WML}.document.main+xml"/>` +
+        `<Override PartName="/word/footnotes.xml" ContentType="${WML}.footnotes+xml"/>` +
+        '</Types>'
+    ),
+    '_rels/.rels': strToU8(
+      `<Relationships xmlns="${REL}"><Relationship Id="rId1" Type="${OD}" Target="word/document.xml"/></Relationships>`
+    ),
+    'word/_rels/document.xml.rels': strToU8(
+      `<Relationships xmlns="${REL}"><Relationship Id="rIdFn" Type="${R}/footnotes" Target="footnotes.xml"/></Relationships>`
+    ),
+    'word/document.xml': strToU8(
+      `<w:document xmlns:w="${W}" xmlns:r="${R}"><w:body><w:p>${run('Body')}` +
+        '<w:r><w:footnoteReference w:id="1"/></w:r><w:r><w:footnoteReference w:id="2"/></w:r></w:p>' +
+        '<w:sectPr/></w:body></w:document>'
+    ),
+    'word/footnotes.xml': strToU8(
+      `<w:footnotes xmlns:w="${W}">` +
+        '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>' +
+        `${note(1, 'First note.')}${note(2, 'Second note.')}</w:footnotes>`
+    ),
+  });
+}

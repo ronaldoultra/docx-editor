@@ -136,6 +136,7 @@ import { ToolbarValueMap } from '@docx-editor.dev/core/editor';
 import { TranslationKey } from '@docx-editor.dev/core/i18n';
 import { Translations } from '@docx-editor.dev/core/i18n';
 import { Type } from '@angular/core';
+import { ViewScope } from '@docx-editor.dev/core/contracts/editor';
 import { Watermark } from '@docx-editor.dev/core/contracts/editor';
 import { WatermarkState } from '@docx-editor.dev/core/contracts/editor';
 import { WritableSignal } from '@angular/core';
@@ -671,7 +672,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -1673,6 +1674,169 @@ export interface DocxEditorNavigationOptions {
 }
 
 // @public
+export class DocxEditorNotePreviewComponent {
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly position: Signal<Readonly<Record<string, string>>>;
+    readonly scopeId: _angular_core.InputSignal<string>;
+    readonly text: _angular_core.InputSignal<string>;
+    readonly x: _angular_core.InputSignal<number>;
+    readonly y: _angular_core.InputSignal<number>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorNotePreviewComponent, "docx-editor-note-preview", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "scopeId": { "alias": "scopeId"; "isSignal": true; "required": true; }; "text": { "alias": "text"; "isSignal": true; "required": true; }; "x": { "alias": "x"; "isSignal": true; "required": true; }; "y": { "alias": "y"; "isSignal": true; "required": true; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorNotePreviewComponent, never>;
+}
+
+// @public
+export class DocxEditorNotePropertiesDialogComponent {
+    constructor();
+    // @internal
+    protected apply(): void;
+    readonly applyHandler: _angular_core.InputSignal<(command: EditorCommand) => void>;
+    readonly closeHandler: _angular_core.InputSignal<() => void>;
+    // @internal (undocumented)
+    protected readonly formats: readonly {
+        readonly key: string;
+        readonly value: string;
+    }[];
+    // @internal (undocumented)
+    protected label(key: string): string;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal (undocumented)
+    protected readonly restarts: readonly {
+        readonly key: string;
+        readonly value: string;
+    }[];
+    // @internal (undocumented)
+    protected readonly scope: WritableSignal<"section" | "document">;
+    // @internal (undocumented)
+    protected sectionOrDocument(event: Event): 'document' | 'section';
+    // @internal
+    protected readonly sides: Signal<readonly {
+        readonly format: WritableSignal<string>;
+        readonly inherited: boolean;
+        readonly legendKey: string;
+        readonly position: WritableSignal<string>;
+        readonly positionTestId: string | null;
+        readonly positions: readonly {
+            readonly key: string;
+            readonly value: string;
+        }[];
+        readonly restart: WritableSignal<string>;
+        readonly testId: string;
+    }[]>;
+    // @internal (undocumented)
+    protected valueOf(event: Event): string;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorNotePropertiesDialogComponent, "docx-editor-note-properties-dialog", never, { "applyHandler": { "alias": "applyHandler"; "isSignal": true; "required": true; }; "closeHandler": { "alias": "closeHandler"; "isSignal": true; "required": true; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorNotePropertiesDialogComponent, never>;
+}
+
+// @public
+export class DocxEditorNotesChromeComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly activeNote: Signal<NoteScope | null>;
+    // @internal (undocumented)
+    protected readonly anchor: Signal<Readonly<Record<string, string>>>;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected closeNote(): void;
+    // @internal
+    protected guard(event: Event): void;
+    // @internal (undocumented)
+    protected readonly idle: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly menuInputs: Signal<{
+        readonly closeHandler: () => void;
+        readonly convertAllDisabledReason: string | undefined;
+        readonly convertAllEnabled: boolean;
+        readonly convertAllHandler: () => void;
+        readonly convertDisabledReason: string | undefined;
+        readonly convertEnabled: boolean;
+        readonly convertHandler: () => void;
+        readonly deleteDisabledReason: string | undefined;
+        readonly deleteEnabled: boolean;
+        readonly deleteHandler: () => void;
+        readonly noteId: number;
+        readonly noteKind: 'footnote' | 'endnote';
+        readonly openPropertiesHandler: () => void;
+        readonly scopeId: string;
+        readonly x: number;
+        readonly y: number;
+    } | null>;
+    // @internal (undocumented)
+    protected openProperties(): void;
+    // @internal (undocumented)
+    protected readonly optionsOpen: WritableSignal<boolean>;
+    // @internal
+    protected popupEntry(id: 'notePreview' | 'notesContextMenu' | 'noteProperties'): DocxEditorPopup<object> | undefined;
+    // @internal (undocumented)
+    protected readonly popups: Signal<DocxEditorPopups>;
+    // @internal (undocumented)
+    protected readonly preview: WritableSignal<{
+        readonly scopeId: string;
+        readonly text: string;
+        readonly x: number;
+        readonly y: number;
+    } | null>;
+    // @internal (undocumented)
+    protected readonly propertiesInputs: {
+        readonly applyHandler: (command: EditorCommand) => void;
+        readonly closeHandler: () => void;
+    };
+    // @internal (undocumented)
+    protected readonly propertiesOpen: WritableSignal<boolean>;
+    // @internal
+    protected readonly regionLabel: Signal<string>;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorNotesChromeComponent, "docx-editor-notes-chrome", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorNotesChromeComponent, never>;
+}
+
+// @public
+export class DocxEditorNotesContextMenuComponent {
+    constructor();
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    readonly closeHandler: _angular_core.InputSignal<() => void>;
+    readonly convertAllDisabledReason: _angular_core.InputSignal<string | undefined>;
+    readonly convertAllEnabled: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly convertAllHandler: _angular_core.InputSignal<() => void>;
+    readonly convertDisabledReason: _angular_core.InputSignal<string | undefined>;
+    readonly convertEnabled: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly convertHandler: _angular_core.InputSignal<() => void>;
+    readonly deleteDisabledReason: _angular_core.InputSignal<string | undefined>;
+    readonly deleteEnabled: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly deleteHandler: _angular_core.InputSignal<() => void>;
+    // @internal (undocumented)
+    protected guard(event: Event): void;
+    readonly noteId: _angular_core.InputSignal<number>;
+    readonly noteKind: _angular_core.InputSignal<"footnote" | "endnote">;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    readonly openPropertiesHandler: _angular_core.InputSignal<() => void>;
+    // @internal (undocumented)
+    protected readonly panelClass: Signal<string>;
+    // @internal
+    protected readonly position: Signal<Readonly<Record<string, string>>>;
+    readonly scopeId: _angular_core.InputSignal<string>;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    readonly x: _angular_core.InputSignal<number>;
+    readonly y: _angular_core.InputSignal<number>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorNotesContextMenuComponent, "docx-editor-notes-context-menu", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "closeHandler": { "alias": "closeHandler"; "isSignal": true; "required": true; }; "convertAllDisabledReason": { "alias": "convertAllDisabledReason"; "isSignal": true; "required": false; }; "convertAllEnabled": { "alias": "convertAllEnabled"; "isSignal": true; "required": false; }; "convertAllHandler": { "alias": "convertAllHandler"; "isSignal": true; "required": true; }; "convertDisabledReason": { "alias": "convertDisabledReason"; "isSignal": true; "required": false; }; "convertEnabled": { "alias": "convertEnabled"; "isSignal": true; "required": false; }; "convertHandler": { "alias": "convertHandler"; "isSignal": true; "required": true; }; "deleteDisabledReason": { "alias": "deleteDisabledReason"; "isSignal": true; "required": false; }; "deleteEnabled": { "alias": "deleteEnabled"; "isSignal": true; "required": false; }; "deleteHandler": { "alias": "deleteHandler"; "isSignal": true; "required": true; }; "noteId": { "alias": "noteId"; "isSignal": true; "required": true; }; "noteKind": { "alias": "noteKind"; "isSignal": true; "required": true; }; "openPropertiesHandler": { "alias": "openPropertiesHandler"; "isSignal": true; "required": true; }; "scopeId": { "alias": "scopeId"; "isSignal": true; "required": true; }; "x": { "alias": "x"; "isSignal": true; "required": true; }; "y": { "alias": "y"; "isSignal": true; "required": true; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorNotesContextMenuComponent, never>;
+}
+
+// @public
 export class DocxEditorPageSetupDialogComponent extends DocxEditorDialogBase {
     constructor();
     // @internal (undocumented)
@@ -1858,6 +2022,34 @@ export interface DocxEditorPopups {
     invalidTextFormField?: DocxEditorPopup<{
         session: InvalidTextFormFieldSession;
     }>;
+    notePreview?: DocxEditorPopup<{
+        scopeId: string;
+        text: string;
+        x: number;
+        y: number;
+    }>;
+    noteProperties?: DocxEditorPopup<{
+        applyHandler: (command: EditorCommand) => void;
+        closeHandler: () => void;
+    }>;
+    notesContextMenu?: DocxEditorPopup<{
+        closeHandler: () => void;
+        convertAllDisabledReason: string | undefined;
+        convertAllEnabled: boolean;
+        convertAllHandler: () => void;
+        convertDisabledReason: string | undefined;
+        convertEnabled: boolean;
+        convertHandler: () => void;
+        deleteDisabledReason: string | undefined;
+        deleteEnabled: boolean;
+        deleteHandler: () => void;
+        noteId: number;
+        noteKind: 'footnote' | 'endnote';
+        openPropertiesHandler: () => void;
+        scopeId: string;
+        x: number;
+        y: number;
+    }>;
     pageSetup?: DocxEditorPopup<{
         closeHandler: () => void;
     }>;
@@ -1973,7 +2165,7 @@ export class DocxEditorShapeFillComponent extends DocxObjectButtonPart {
     // @internal
     protected readonly readOnlyFill: Signal<{
         text: string;
-        type: "picture" | "pattern" | "none" | "mixed" | "solid" | "gradient";
+        type: "picture" | "mixed" | "none" | "solid" | "gradient" | "pattern";
     } | null>;
     // @internal (undocumented)
     protected readonly summary: Signal<string>;
@@ -3994,6 +4186,12 @@ export function injectImageInsert(): DocxImageInsert | null;
 export function injectNavigationPane(options?: () => NavigationPaneInjectOptions): NavigationPaneState;
 
 // @public
+export function injectNotePropertiesState(): Signal<NotePropertiesState | null>;
+
+// @public
+export function injectNoteScopeState(): Signal<NoteScope | null>;
+
+// @public
 export function injectObjectControl<K extends ObjectSlotId>(slotId: K): UseObjectControlReturn<K>;
 
 // @public
@@ -4197,6 +4395,14 @@ export type NormalizedImagePayload = {
 
 // @public
 export function normalizeImageBytes(bytes: Uint8Array): NormalizedImagePayload;
+
+// @public
+export type NotePropertiesState = Exclude<ReturnType<Editor['getNotePropertiesState']>, null>;
+
+// @public
+export type NoteScope = Extract<ViewScope, {
+    kind: 'note';
+}>;
 
 // @public
 export const OBJECT_SLOT_PARTS: Readonly<Record<ObjectSlotId, Type<unknown>>>;

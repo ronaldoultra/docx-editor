@@ -8,6 +8,7 @@ import {
   type Signal,
   type Type,
 } from '@angular/core';
+import type { EditorCommand } from '@docx-editor.dev/core/contracts/editor';
 import type {
   ChromeExportFormat,
   ChromePrintSettings,
@@ -169,6 +170,44 @@ export interface DocxEditorPopups {
     closeHandler: () => void;
     enabled: boolean;
   }>;
+  /**
+   * The note properties dialog that the note menu and the note bar open. Inputs:
+   * `closeHandler` and `applyHandler`. Omitted, `<docx-editor-notes-chrome>` renders
+   * `<docx-editor-note-properties-dialog>`. `false` opens nothing.
+   */
+  noteProperties?: DocxEditorPopup<{
+    closeHandler: () => void;
+    applyHandler: (command: EditorCommand) => void;
+  }>;
+  /**
+   * The menu that a right-click on a note shows. Inputs: the inputs of
+   * `<docx-editor-notes-context-menu>`, which renders when the entry is omitted. `false` leaves
+   * the press to the document menu.
+   */
+  notesContextMenu?: DocxEditorPopup<{
+    scopeId: string;
+    noteKind: 'footnote' | 'endnote';
+    noteId: number;
+    x: number;
+    y: number;
+    deleteHandler: () => void;
+    convertHandler: () => void;
+    convertAllHandler: () => void;
+    openPropertiesHandler: () => void;
+    closeHandler: () => void;
+    deleteEnabled: boolean;
+    convertEnabled: boolean;
+    convertAllEnabled: boolean;
+    deleteDisabledReason: string | undefined;
+    convertDisabledReason: string | undefined;
+    convertAllDisabledReason: string | undefined;
+  }>;
+  /**
+   * The hover preview of a note reference mark. Inputs: `scopeId`, `text`, `x`, and `y`.
+   * Omitted, `<docx-editor-notes-chrome>` renders `<docx-editor-note-preview>`. `false` shows
+   * nothing.
+   */
+  notePreview?: DocxEditorPopup<{ scopeId: string; text: string; x: number; y: number }>;
 }
 
 /**

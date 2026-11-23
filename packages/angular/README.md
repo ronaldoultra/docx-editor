@@ -464,6 +464,26 @@ The bar shows only while a header or footer is open, and it follows the painted 
 
 To build a bar of your own, call `injectHeaderFooterState()` in an injection context. It gives the open region, its variant, and the section options. `editing` is `null` while the caret is in the body.
 
+## Edit footnotes and endnotes
+
+`<docx-editor-notes-chrome>` adds the note tools to the pages:
+
+- A click on a note reference mark opens its note. The bar on the open note shows its name, such as **Footnote 1**. Its **Options** menu opens the note properties and closes the note.
+- A hover on a reference mark shows the note text in `<docx-editor-note-preview>`.
+- A right-click on a reference mark, or on a note that is not open, shows `<docx-editor-notes-context-menu>`. It deletes the note, converts it, converts all notes of its kind, and opens the note properties. A right-click in the open note shows the document menu.
+- `<docx-editor-note-properties-dialog>` sets the number format, the restart rule, and the position of footnotes and endnotes, for the whole document or for the caret section.
+
+The packaged `<docx-editor>` shows the note chrome with its chrome. In a composed editor, put it inside `<docx-editor-viewport>`, as the following template shows:
+
+```html
+<docx-editor-viewport>
+  <docx-editor-notes-chrome />
+  <docx-editor-content />
+</docx-editor-viewport>
+```
+
+The popup registry entries `notePreview`, `notesContextMenu`, and `noteProperties` replace the packaged parts. Each entry gets the inputs of the part that it replaces. `false` turns a part off. `injectNoteScopeState()` gives the open note, and `injectNotePropertiesState()` gives the note numbering of the caret section.
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:
@@ -491,7 +511,7 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, and `<docx-editor-header-footer-chrome>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-header-footer-chrome>`, and `<docx-editor-notes-chrome>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
 The `menu`, `contextMenu`, and `navigation` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane. The following template saves with a host handler and logs each context menu opening:
 
