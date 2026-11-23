@@ -385,6 +385,31 @@ An omitted entry keeps the default: a packaged dialog, such as `<docx-editor-par
 
 In a composed editor, put a nonmodal popup, such as `<docx-editor-hyperlink>`, inside `<docx-editor-viewport>`, or name it in the registry.
 
+## Add the navigation pane
+
+`<docx-editor-navigation>` is the pane beside the pages. It has three tabs: Headings, Find, and Go to for bookmarks. Put it inside `<docx-editor-viewport>`, before or after the content. The pane opens beside the page and moves the page only when the left gutter is too narrow. On a narrow viewport, it covers the page.
+
+The following template adds the pane and controls its open state:
+
+```html
+<docx-editor-viewport>
+  <docx-editor-navigation [(open)]="navigationOpen" />
+  <docx-editor-content />
+</docx-editor-viewport>
+```
+
+While focus is in the editor, Ctrl+F (Cmd+F on macOS) opens the Find tab, and Ctrl+G (Cmd+Option+G on macOS) opens the Go to tab. Set `[findShortcut]="false"` or `[goToShortcut]="false"` to leave a shortcut to the browser. Without `[(open)]` and `[(tab)]`, the pane keeps its own state. Use `defaultOpen` and `defaultTab` to set the state at the start.
+
+Content replaces the packaged parts: `div[docxNavigationHeader]`, `div[docxNavigationTabs]`, `div[docxNavigationHeadings]`, `div[docxNavigationFind]`, and `div[docxNavigationGoTo]`. To build a pane of your own, use these functions in an injection context:
+
+- `injectNavigationPane` gives the open state, the tab, and the shift that moves the page clear of the pane.
+- `injectDocumentSearch` gives the search of the root. The Find tab uses the same search.
+- `injectGoToBookmark` filters the bookmarks by name and jumps to one.
+- `injectDocumentOutline` gives the headings and puts the caret at a heading.
+- `injectHighlights` marks text ranges as a named set, and `injectHighlightAt` gives the highlight under the pointer.
+
+`<docx-editor-document-outline>` is a smaller headings list without tabs. Put it inside an editor root.
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:
@@ -412,9 +437,9 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, and `<docx-editor-equation>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, and `<docx-editor-equation>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
-The `menu` and `contextMenu` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar and `onOpenChange` for the context menu. The following template saves with a host handler and logs each context menu opening:
+The `menu`, `contextMenu`, and `navigation` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane. The following template saves with a host handler and logs each context menu opening:
 
 ```html
 <docx-editor
@@ -436,6 +461,7 @@ A change to one of these inputs applies to the open document without a reload. T
 | `title` | The document title in the title bar. The reader can edit it, so bind it with `[(title)]`. File › Save uses it as the file name, unless `menu` gives a `fileName`. |
 | `menu` | `true` (default) shows the menu bar when `chrome` is on. `false` removes it. A `DocxEditorMenuOptions` object sets its options. |
 | `contextMenu` | `true` (default) opens the context menu on a right-click, with or without `chrome`. `false` removes it. A `DocxEditorContextMenuOptions` object sets its options. |
+| `navigation` | `true` (default) shows the navigation pane beside the pages when `chrome` is on. Ctrl+F opens its Find tab. `false` removes it, and the browser keeps Ctrl+F. A `DocxEditorNavigationOptions` object sets its options, such as `{ findShortcut: false }`. |
 | `hyperlinkPopup` | `true` (default) shows the hyperlink popup. `false` removes it, and the link controls are disabled until you register your own link UI. A `hyperlink` entry of the popup registry wins over this input. |
 | `popups` | The popup registry of this editor. Each entry replaces the same entry of a provided `DOCX_EDITOR_POPUPS` and of the packaged hyperlink and equation popups. A `contextMenu` entry replaces the packaged context menu, and the `contextMenu` input then has no effect. |
 | `mode` | `'edit'` (default), `'view'`, or `'suggesting'`. Suggesting needs a review module in `modules` and an `author`. Without an author, the editor stays in editing until `author` has a value. |

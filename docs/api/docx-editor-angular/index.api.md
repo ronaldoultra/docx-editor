@@ -671,6 +671,7 @@ export class DocxEditorComponent {
     readonly menu: InputSignalWithTransform<DocxEditorMenuOptions | null, boolean | string | DocxEditorMenuOptions | null | undefined>;
     readonly mode: InputSignal<DocxEditorRootMode>;
     readonly modules: InputSignal<readonly EditorModule[] | undefined>;
+    readonly navigation: InputSignalWithTransform<DocxEditorNavigationOptions | null, boolean | string | DocxEditorNavigationOptions | null | undefined>;
     // @internal (undocumented)
     protected onTitleInput(event: Event): void;
     readonly openFailure: _angular_core.OutputEmitterRef<DocumentOpenFailure>;
@@ -692,7 +693,7 @@ export class DocxEditorComponent {
     readonly zoom: InputSignal<number | undefined>;
     readonly zoomMode: InputSignal<ZoomMode | "auto" | undefined>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorComponent, "docx-editor", never, { "author": { "alias": "author"; "isSignal": true; "required": false; }; "chrome": { "alias": "chrome"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "contextMenu": { "alias": "contextMenu"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "hyperlinkPopup": { "alias": "hyperlinkPopup"; "isSignal": true; "required": false; }; "i18n": { "alias": "i18n"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "menu": { "alias": "menu"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "title": { "alias": "title"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; "title": "titleChange"; }, never, never, true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorComponent, "docx-editor", never, { "author": { "alias": "author"; "isSignal": true; "required": false; }; "chrome": { "alias": "chrome"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "contextMenu": { "alias": "contextMenu"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "hyperlinkPopup": { "alias": "hyperlinkPopup"; "isSignal": true; "required": false; }; "i18n": { "alias": "i18n"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "menu": { "alias": "menu"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "navigation": { "alias": "navigation"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "title": { "alias": "title"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; "title": "titleChange"; }, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorComponent, never>;
 }
@@ -1088,6 +1089,22 @@ export class DocxEditorNavigationComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorNavigationComponent, "docx-editor-navigation", never, { "defaultOpen": { "alias": "defaultOpen"; "isSignal": true; "required": false; }; "defaultTab": { "alias": "defaultTab"; "isSignal": true; "required": false; }; "findShortcut": { "alias": "findShortcut"; "isSignal": true; "required": false; }; "goToShortcut": { "alias": "goToShortcut"; "isSignal": true; "required": false; }; "open": { "alias": "open"; "isSignal": true; "required": false; }; "paneWidth": { "alias": "paneWidth"; "isSignal": true; "required": false; }; "searchHighlight": { "alias": "searchHighlight"; "isSignal": true; "required": false; }; "t": { "alias": "t"; "isSignal": true; "required": false; }; "tab": { "alias": "tab"; "isSignal": true; "required": false; }; "toggle": { "alias": "toggle"; "isSignal": true; "required": false; }; }, { "openChange": "openChange"; "tabChange": "tabChange"; }, never, ["*"], true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorNavigationComponent, never>;
+}
+
+// @public
+export interface DocxEditorNavigationOptions {
+    readonly defaultOpen?: boolean;
+    readonly defaultTab?: NavigationTab;
+    readonly findShortcut?: boolean;
+    readonly goToShortcut?: boolean;
+    readonly onOpenChange?: (open: boolean) => void;
+    readonly onTabChange?: (tab: NavigationTab) => void;
+    readonly open?: boolean;
+    readonly paneWidth?: number;
+    readonly searchHighlight?: DocumentSearchHighlight;
+    readonly t?: DocxEditorTranslate;
+    readonly tab?: NavigationTab;
+    readonly toggle?: boolean;
 }
 
 // @public
