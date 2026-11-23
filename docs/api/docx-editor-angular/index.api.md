@@ -37,6 +37,7 @@ import { DocumentChange } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentEditingMode } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentHandle } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentOpenFailure } from '@docx-editor.dev/core/contracts/editor';
+import { DocumentOpenFailureReason } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentSearchFindOptions } from '@docx-editor.dev/core/editor';
 import { DocumentSearchHighlight } from '@docx-editor.dev/core/editor';
 import { DocumentSearchNavigateOptions } from '@docx-editor.dev/core/editor';
@@ -85,6 +86,7 @@ import { ImageDecodePort } from '@docx-editor.dev/core/editor';
 import { ImageWrapTarget } from '@docx-editor.dev/core/editor';
 import { IndentFormatting } from '@docx-editor.dev/core/contracts/editor';
 import { InjectionToken } from '@angular/core';
+import { Injector } from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
 import { InvalidTextFormFieldSession } from '@docx-editor.dev/core/editor';
@@ -481,6 +483,8 @@ export { DocumentChange }
 export { DocumentHandle }
 
 export { DocumentOpenFailure }
+
+export { DocumentOpenFailureReason }
 
 // @public
 export interface DocumentOutlineResult {
@@ -1422,7 +1426,7 @@ export class DocxEditorComponent {
     readonly title: ModelSignal<string | undefined>;
     readonly translate: InputSignal<DocxEditorTranslate | undefined>;
     readonly zoom: InputSignal<number | undefined>;
-    readonly zoomMode: InputSignal<ZoomMode | "auto" | undefined>;
+    readonly zoomMode: InputSignal<"auto" | ZoomMode | undefined>;
     // (undocumented)
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorComponent, "docx-editor", never, { "author": { "alias": "author"; "isSignal": true; "required": false; }; "chrome": { "alias": "chrome"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "contextMenu": { "alias": "contextMenu"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "hyperlinkPopup": { "alias": "hyperlinkPopup"; "isSignal": true; "required": false; }; "i18n": { "alias": "i18n"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "menu": { "alias": "menu"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "navigation": { "alias": "navigation"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "title": { "alias": "title"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; "title": "titleChange"; }, ["loadingIndicator"], never, true, never>;
     // (undocumented)
@@ -2186,7 +2190,7 @@ export class DocxEditorNotePropertiesDialogComponent {
         readonly value: string;
     }[];
     // @internal (undocumented)
-    protected readonly scope: WritableSignal<"document" | "section">;
+    protected readonly scope: WritableSignal<"section" | "document">;
     // @internal (undocumented)
     protected sectionOrDocument(event: Event): 'document' | 'section';
     // @internal
@@ -2311,6 +2315,60 @@ export class DocxEditorNotesContextMenuComponent {
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorNotesContextMenuComponent, never>;
 }
+
+// @public
+export class DocxEditorOpenFailureComponent {
+    constructor();
+    readonly actions: InputSignal<TemplateRef<DocxOpenFailureTemplateContext> | undefined>;
+    // @internal (undocumented)
+    protected readonly actionsTemplate: Signal<TemplateRef<DocxOpenFailureTemplateContext> | undefined>;
+    readonly className: InputSignal<string | undefined>;
+    readonly closeLabel: InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly codeText: Signal<string>;
+    readonly content: InputSignal<TemplateRef<DocxOpenFailureTemplateContext> | undefined>;
+    // @internal (undocumented)
+    protected readonly contentTemplate: Signal<TemplateRef<DocxOpenFailureTemplateContext> | undefined>;
+    // @internal (undocumented)
+    protected readonly context: Signal<DocxEditorOpenFailureContext | null>;
+    readonly dismiss: OutputEmitterRef<DocumentOpenFailure>;
+    // @internal
+    protected readonly hasExtra: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly heading: Signal<string>;
+    // @internal (undocumented)
+    protected readonly injector: Injector;
+    // @internal (undocumented)
+    protected readonly label: Signal<TFunction>;
+    readonly message: InputSignal<DocxEditorOpenFailureMessage | undefined>;
+    // @internal (undocumented)
+    protected readonly messageId: string;
+    // @internal (undocumented)
+    protected readonly messageTemplate: Signal<TemplateRef<DocxOpenFailureTemplateContext> | undefined>;
+    // @internal (undocumented)
+    protected readonly messageText: Signal<string>;
+    readonly showClose: InputSignalWithTransform<boolean, unknown>;
+    readonly showCode: InputSignalWithTransform<boolean, unknown>;
+    readonly styles: InputSignal<Readonly<Record<string, string>> | undefined>;
+    readonly t: InputSignal<TFunction | undefined>;
+    // @internal (undocumented)
+    protected readonly templateContext: Signal<DocxOpenFailureTemplateContext | null>;
+    readonly title: InputSignal<string | undefined>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorOpenFailureComponent, "docx-editor-open-failure", never, { "actions": { "alias": "actions"; "isSignal": true; "required": false; }; "className": { "alias": "className"; "isSignal": true; "required": false; }; "closeLabel": { "alias": "closeLabel"; "isSignal": true; "required": false; }; "content": { "alias": "content"; "isSignal": true; "required": false; }; "message": { "alias": "message"; "isSignal": true; "required": false; }; "showClose": { "alias": "showClose"; "isSignal": true; "required": false; }; "showCode": { "alias": "showCode"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; "t": { "alias": "t"; "isSignal": true; "required": false; }; "title": { "alias": "title"; "isSignal": true; "required": false; }; }, { "dismiss": "dismiss"; }, ["actionsChild", "contentChildTemplate"], never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorOpenFailureComponent, never>;
+}
+
+// @public
+export interface DocxEditorOpenFailureContext {
+    dismiss(): void;
+    readonly failure: DocumentOpenFailure;
+    readonly message: string;
+}
+
+// @public
+export type DocxEditorOpenFailureMessage = string | ((failure: DocumentOpenFailure) => string) | TemplateRef<DocxOpenFailureTemplateContext>;
 
 // @public
 export class DocxEditorPageNumberComponent {
@@ -2645,7 +2703,7 @@ export class DocxEditorRootDirective implements OnInit {
     readonly selectionChange: _angular_core.OutputEmitterRef<EditorSnapshot>;
     readonly translate: _angular_core.InputSignal<DocxEditorTranslate | undefined>;
     readonly zoom: _angular_core.InputSignal<number | undefined>;
-    readonly zoomMode: _angular_core.InputSignal<ZoomMode | "auto" | undefined>;
+    readonly zoomMode: _angular_core.InputSignal<"auto" | ZoomMode | undefined>;
     // (undocumented)
     static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorRootDirective, "[docxEditorRoot]", ["docxEditorRoot"], { "author": { "alias": "author"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; }, never, never, true, never>;
     // (undocumented)
@@ -3743,6 +3801,44 @@ export abstract class DocxObjectPart {
     static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxObjectPart, never, never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "hidden": { "alias": "hidden"; "isSignal": true; "required": false; }; "label": { "alias": "label"; "isSignal": true; "required": false; }; "variant": { "alias": "variant"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxObjectPart, never>;
+}
+
+// @public
+export class DocxOpenFailureActionDirective {
+    constructor();
+    readonly dismiss: InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected onClick(event: MouseEvent): void;
+    readonly variant: InputSignal<'primary' | 'secondary'>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxOpenFailureActionDirective, "[docxOpenFailureAction]", never, { "dismiss": { "alias": "dismiss"; "isSignal": true; "required": false; }; "variant": { "alias": "variant"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxOpenFailureActionDirective, never>;
+}
+
+// @public
+export class DocxOpenFailureActionsDirective {
+    static ngTemplateContextGuard(_directive: DocxOpenFailureActionsDirective, context: unknown): context is DocxOpenFailureTemplateContext;
+    readonly template: TemplateRef<DocxOpenFailureTemplateContext>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxOpenFailureActionsDirective, "ng-template[docxOpenFailureActions]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxOpenFailureActionsDirective, never>;
+}
+
+// @public
+export class DocxOpenFailureContentDirective {
+    static ngTemplateContextGuard(_directive: DocxOpenFailureContentDirective, context: unknown): context is DocxOpenFailureTemplateContext;
+    readonly template: TemplateRef<DocxOpenFailureTemplateContext>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxOpenFailureContentDirective, "ng-template[docxOpenFailureContent]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxOpenFailureContentDirective, never>;
+}
+
+// @public
+export interface DocxOpenFailureTemplateContext extends DocxEditorOpenFailureContext {
+    readonly $implicit: DocxEditorOpenFailureContext;
 }
 
 // @internal
@@ -4927,6 +5023,9 @@ export function injectNoteScopeState(): Signal<NoteScope | null>;
 export function injectObjectControl<K extends ObjectSlotId>(slotId: K): UseObjectControlReturn<K>;
 
 // @public
+export function injectOpenFailure(options?: OpenFailureOptions): OpenFailureState;
+
+// @public
 export function injectPageSetup(): PageSetupState;
 
 // @public
@@ -5196,6 +5295,18 @@ export { ObjectToggleSlotId }
 
 // @internal
 export type ObjectTranslate = (key: string, params?: Record<string, string | number>) => string;
+
+// @public
+export interface OpenFailureOptions {
+    readonly t?: TFunction | Signal<TFunction | undefined>;
+}
+
+// @public
+export interface OpenFailureState {
+    dismiss(failure?: DocumentOpenFailure | Event): void;
+    readonly failure: Signal<DocumentOpenFailure | null>;
+    readonly message: Signal<string | null>;
+}
 
 // @public
 export const OUTLINE_BUTTON_LEFT_OFFSET = 12;

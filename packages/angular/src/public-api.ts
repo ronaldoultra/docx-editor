@@ -244,6 +244,7 @@ export type {
   DocumentChange,
   DocumentHandle,
   DocumentOpenFailure,
+  DocumentOpenFailureReason,
   DocumentSource,
   Editor,
   EditorCommand,
@@ -625,3 +626,17 @@ export {
 } from './lib/loading/loading.component';
 export { DocxEditorFontNoticeComponent } from './lib/loading/font-notice.component';
 export { LOADING_SNAPSHOT } from '@docx-editor.dev/core/editor';
+export {
+  DocxEditorOpenFailureComponent,
+  DocxOpenFailureActionDirective,
+  DocxOpenFailureActionsDirective,
+  DocxOpenFailureContentDirective,
+  type DocxEditorOpenFailureContext,
+  type DocxEditorOpenFailureMessage,
+  type DocxOpenFailureTemplateContext,
+} from './lib/open-failure/open-failure.component';
+export {
+  injectOpenFailure,
+  type OpenFailureOptions,
+  type OpenFailureState,
+} from './lib/open-failure/open-failure';

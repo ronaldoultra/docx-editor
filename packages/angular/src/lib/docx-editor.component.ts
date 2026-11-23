@@ -54,6 +54,7 @@ import { DocxEditorEquationComponent } from './equation/equation.component';
 import { DocxEditorContentControlComponent } from './content-control/content-control.component';
 import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorFontNoticeComponent } from './loading/font-notice.component';
+import { DocxEditorOpenFailureComponent } from './open-failure/open-failure.component';
 import {
   DocxEditorLoadingComponent,
   DocxLoadingIndicatorDirective,
@@ -197,7 +198,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
  *
  * While a document opens, a loading screen covers the workspace. Put an
  * `<ng-template docxLoadingIndicator>` inside the element to replace its spinner. A notice above
- * the workspace lists the fonts that the pages show with substitutes.
+ * the workspace lists the fonts that the pages show with substitutes. A dialog explains a file
+ * that the engine refused to open.
  *
  * The engine runs outside the Angular zone when zone.js is present. Only the outputs and the
  * state that templates read enter the zone again.
@@ -226,6 +228,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorPageNumberComponent,
     DocxEditorLoadingComponent,
     DocxEditorFontNoticeComponent,
+    DocxEditorOpenFailureComponent,
   ],
   providers: [DocxEditorI18n],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
@@ -360,6 +363,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               <docx-editor-loading overlay [indicator]="loadingIndicator()?.template" />
             }
           </div>
+          <!-- A modal, so it shows with or without chrome: a refused open leaves blank pages. -->
+          <docx-editor-open-failure />
         </ng-container>
       }
     </div>
