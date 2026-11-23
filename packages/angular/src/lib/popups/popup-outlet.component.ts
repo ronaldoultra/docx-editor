@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  reflectComponentType,
   untracked,
   type ComponentRef,
   type Type,
@@ -35,6 +36,8 @@ export function sessionKey(session: object): number {
  * Render one popup registry entry as a sibling of this element. An omitted or `false` entry
  * renders nothing. The same component type keeps its instance when the registry object or the
  * inputs change, and gets only the inputs that changed. A new `session` renders a new instance.
+ * The component gets only the inputs that it declares, so a popup can leave out an input that
+ * it does not use.
  *
  * @internal
  */
@@ -53,7 +56,12 @@ export class DocxPopupOutletComponent {
   readonly session = input<object | null>(null);
 
   private readonly container = inject(ViewContainerRef);
-  private current: { type: Type<unknown>; key: number; ref: ComponentRef<unknown> } | null = null;
+  private current: {
+    type: Type<unknown>;
+    key: number;
+    ref: ComponentRef<unknown>;
+    declared: ReadonlySet<string>;
+  } | null = null;
   private applied: Record<string, unknown> = {};
 
   constructor() {
@@ -79,10 +87,14 @@ export class DocxPopupOutletComponent {
     }
     if (this.current?.type !== type || this.current.key !== key) {
       this.clear();
-      this.current = { type, key, ref: this.container.createComponent(type) };
+      const declared = new Set(
+        (reflectComponentType(type)?.inputs ?? []).map((entry) => entry.templateName)
+      );
+      this.current = { type, key, ref: this.container.createComponent(type), declared };
     }
-    const ref = this.current.ref;
+    const { ref, declared } = this.current;
     for (const [name, value] of Object.entries(inputs)) {
+      if (!declared.has(name)) continue;
       if (!(name in this.applied) || this.applied[name] !== value) ref.setInput(name, value);
     }
     this.applied = inputs;

@@ -26,7 +26,10 @@ import {
   hostDocumentOf,
   hostWindowOf,
   isDomNode,
+  isChromePrintShortcut,
   isElementNode,
+  type ChromeExportFormat,
+  type ChromeExportHandlers,
   type ToolbarFitGroup,
 } from '@docx-editor.dev/core/editor';
 import { injectOwnScopeClassName } from '../color-mode';
@@ -39,7 +42,9 @@ import { injectToolbarOverflow } from '../toolbar/toolbar-overflow';
 import { injectPopupDismiss } from '../toolbar/toolbar-popup';
 import { MORE_PATHS, guardToolbarMousedown } from '../toolbar/toolbar-registry';
 import { download, downloadName } from './download';
-import { barTriggers, isPoppedOutEditorTarget } from './menu-keyboard';
+import { DocxMenuFileActions } from './menu-file-actions';
+import { DocxMenuFilePopupsComponent } from './menu-file-popups.component';
+import { barTriggers, isPoppedOutEditorTarget, restoreExportFocus } from './menu-keyboard';
 import { DocxMenuComponent } from './menu.component';
 import {
   DOCX_MENU_ROW_TABINDEX,
@@ -78,7 +83,10 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
  * the bar renders only your content.
  *
  * File › Open and Ctrl+O open a file picker, and File › Save and Ctrl+S download the document.
- * Give `openHandler` or `saveHandler` to replace them.
+ * Give `openHandler` or `saveHandler` to replace them. File › Export converts through
+ * `exporters` and downloads the result. File › Print, and Ctrl+P with a PDF handler, convert
+ * through `exporters.pdf` and open the browser print dialog. The `export` and `print` popup
+ * entries replace their dialogs.
  *
  * @example
  * ```html
@@ -94,9 +102,15 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
   selector: 'div[docxEditorMenu]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, DocxMenuComponent, DocxMenuSubmenuComponent],
+  imports: [
+    NgTemplateOutlet,
+    DocxMenuComponent,
+    DocxMenuSubmenuComponent,
+    DocxMenuFilePopupsComponent,
+  ],
   providers: [
     DocxMenuBarState,
+    DocxMenuFileActions,
     { provide: DOCX_MENU_ROW_TABINDEX, useValue: 0 },
     { provide: DOCX_EDITOR_SCOPED, useValue: true },
   ],
@@ -154,6 +168,7 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
         }
       </docx-menu>
     }
+    <docx-menu-file-popups />
     <input
       #fileInput
       type="file"
@@ -192,6 +207,18 @@ export class DocxEditorMenuComponent {
   readonly watermarkDialogHandler = input<((trigger: HTMLElement | null) => void) | undefined>(
     undefined
   );
+  /**
+   * The converters of File › Export. File › Print also uses the PDF handler. A missing handler
+   * shows an error.
+   */
+  readonly exporters = input<ChromeExportHandlers | undefined>(undefined);
+  /**
+   * Whether File › Print first asks which markup prints and whether comments print. Defaults
+   * to `true` with the packaged print dialog. A `print` popup component asks for it with
+   * `true` and renders the `choosing` state. With the `print` popup entry `false`, File › Print
+   * prints the current view without asking.
+   */
+  readonly printSettings = input<boolean | undefined>(undefined);
   /** Replaces Help › Report issue, which opens this project's issue form. */
   readonly reportIssueHandler = input<(() => void) | undefined>(undefined);
   /** Show Help › Report issue. With `false`, Help has no packaged row, and an empty Help leaves. */
@@ -210,6 +237,9 @@ export class DocxEditorMenuComponent {
   private readonly hostBlock = viewChild.required<ElementRef<HTMLElement>>('hostBlock');
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
   private readonly openedName = signal<string | null>(null);
+  private readonly files = inject(DocxMenuFileActions);
+  private readonly exportState = this.files.exportState;
+  private readonly printState = this.files.printState;
 
   /** @internal */
   protected readonly scope = injectOwnScopeClassName();
@@ -287,6 +317,12 @@ export class DocxEditorMenuComponent {
       close: () => state.setOpenMenu(null),
     });
     this.bindShortcuts();
+    this.files.use(() => ({
+      exporters: this.exporters(),
+      fileName: this.fileName() ?? this.openedName() ?? undefined,
+      printSettings: this.printSettings(),
+      owner: this.host,
+    }));
     this.watchHostContent();
     afterRenderEffect(() => {
       if (untracked(state.activeMenu) !== null) return;
@@ -297,11 +333,17 @@ export class DocxEditorMenuComponent {
 
   private readonly handlers = computed<MenuHandlers>(() => {
     const ready = this.editor() !== null;
+    const exporting = !ready || this.exportState.pending();
     const paragraph = this.paragraphDialogHandler();
     const dialog = this.paragraphDialog;
     return {
       open: ready ? (this.openHandler() ?? (() => this.packagedOpen())) : undefined,
       save: ready ? (this.saveHandler() ?? (() => this.packagedSave())) : undefined,
+      exportMarkdown: exporting ? undefined : () => this.runExport('markdown'),
+      exportPdf: exporting ? undefined : () => this.runExport('pdf'),
+      // Unavailable while a print session is open, so the row and Ctrl+P cannot start a second.
+      print: ready && !this.printState.active() ? () => this.runPrint() : undefined,
+      printShortcut: !!this.exporters()?.pdf,
       pageSetup: ready ? (this.pageSetupHandler() ?? this.rootDialog('pageSetup')) : undefined,
       paragraphDialog: ready
         ? (paragraph ?? (dialog ? (trigger) => dialog.open(trigger) : this.rootDialog('paragraph')))
@@ -313,6 +355,17 @@ export class DocxEditorMenuComponent {
       reportIssueRow: this.reportIssue(),
     };
   });
+
+  private runExport(format: ChromeExportFormat): void {
+    restoreExportFocus(this.host);
+    void this.exportState.execute(format);
+  }
+
+  private runPrint(): void {
+    restoreExportFocus(this.host);
+    // The frame goes inside the editor, so a host's modal dialog does not make it inert.
+    void this.printState.execute(editorInstanceScope(this.host) ?? this.host);
+  }
 
   /** The opener of the root's dialog `kind`, or `undefined` outside a root. */
   private rootDialog(
@@ -373,8 +426,9 @@ export class DocxEditorMenuComponent {
   }
 
   /**
-   * Ctrl+O and Ctrl+S, or Cmd on macOS, from this editor: its pages, its chrome, and its pages
-   * in a pop-out window. The keys listen in the bar's document and in the editor's document.
+   * Ctrl+O, Ctrl+S, and Ctrl+P, or Cmd on macOS, from this editor: its pages, its chrome, and
+   * its pages in a pop-out window. The keys listen in the bar's document and in the editor's
+   * document. Ctrl+P stays with the browser without a PDF handler.
    */
   private bindShortcuts(): void {
     afterRenderEffect((onCleanup) => {
@@ -384,9 +438,18 @@ export class DocxEditorMenuComponent {
       const keydown = (event: KeyboardEvent) => {
         if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
         const key = event.key.toLowerCase();
-        const run = key === 's' ? handlers.save : key === 'o' ? handlers.open : undefined;
+        // Checked first: on some layouts the P key types a character other than "p".
+        const print = isChromePrintShortcut(event);
+        const run = print
+          ? handlers.print
+          : key === 's'
+            ? handlers.save
+            : key === 'o'
+              ? handlers.open
+              : undefined;
         const target = event.target;
-        if (!run || !isDomNode(target)) return;
+        if (!isDomNode(target)) return;
+        if (print ? !this.claimsPrint(run) : !run) return;
         const editor = untracked(this.editor);
         const scope = editorInstanceScope(this.host) ?? this.host;
         const inScope =
@@ -395,7 +458,7 @@ export class DocxEditorMenuComponent {
           isPoppedOutEditorTarget(target, barDocument, editor ? editorHostElement(editor) : null);
         if (!inScope) return;
         event.preventDefault();
-        this.zone.run(run);
+        if (run) this.zone.run(run);
       };
       const docs =
         editorDocument && editorDocument !== barDocument
@@ -408,6 +471,17 @@ export class DocxEditorMenuComponent {
         for (const doc of docs) doc.removeEventListener('keydown', keydown);
       });
     });
+  }
+
+  /**
+   * Whether Ctrl+P is the editor's: only with a PDF handler. A busy session claims the key only
+   * while its popup shows, so the browser does not print the editor page under it.
+   */
+  private claimsPrint(run: (() => void) | undefined): boolean {
+    if (!untracked(this.exporters)?.pdf) return false;
+    return (
+      !!run || (untracked(this.printState.visible) && untracked(this.files.popups).print !== false)
+    );
   }
 
   /** The block after the menus shows only when your content renders something in it. */

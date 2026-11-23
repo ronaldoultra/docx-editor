@@ -54,3 +54,17 @@ export function isPoppedOutEditorTarget(
   if (!editorElement || editorElement.ownerDocument === barDocument) return false;
   return editorElement.contains(target);
 }
+
+/**
+ * Give the focus to the trigger of the menu that holds the focused row, or to the open
+ * trigger. A row that starts an export or a print leaves with its panel, so the trigger is the
+ * element that the popup gives the focus back to.
+ */
+export function restoreExportFocus(bar: HTMLElement): void {
+  const focused = bar.ownerDocument.activeElement;
+  const menu = focused && bar.contains(focused) ? focused.closest('[data-menu]') : null;
+  const trigger =
+    menu?.querySelector<HTMLElement>('.docx-menubar__trigger') ??
+    bar.querySelector<HTMLElement>('.docx-menubar__trigger[aria-expanded="true"]');
+  trigger?.focus({ preventScroll: true });
+}

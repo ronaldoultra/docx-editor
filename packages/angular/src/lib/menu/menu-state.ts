@@ -38,6 +38,11 @@ export const DOCX_MENU_ROW_TABINDEX = new InjectionToken<number>('DOCX_MENU_ROW_
 export interface MenuHandlers {
   readonly open?: () => void;
   readonly save?: () => void;
+  readonly exportMarkdown?: () => void;
+  readonly exportPdf?: () => void;
+  readonly print?: () => void;
+  /** True when File › Print shows its shortcut: the bar handles it only with a PDF handler. */
+  readonly printShortcut?: boolean;
   readonly pageSetup?: (trigger: HTMLElement | null) => void;
   readonly paragraphDialog?: (trigger: HTMLElement | null) => void;
   readonly watermarkDialog?: (trigger: HTMLElement | null) => void;

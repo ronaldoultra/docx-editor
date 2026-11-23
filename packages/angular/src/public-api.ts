@@ -195,6 +195,8 @@ export type {
   ZoomMode,
 } from '@docx-editor.dev/core/contracts/editor';
 export type {
+  ChromeExportFormat,
+  ChromeExportHandlers,
   ChromeSlotId,
   ContentLockPolicy,
   DocxEditorConfig,
@@ -290,6 +292,8 @@ export {
   type TextFormFieldDialogFields,
 } from './lib/text-form-field/text-form-field-dialog.component';
 export { DocxEditorInvalidTextFormFieldDialogComponent } from './lib/text-form-field/invalid-text-form-field-dialog.component';
+export { DocxEditorExportDialogComponent } from './lib/export/export-dialog.component';
+export { DocxEditorPrintDialogComponent } from './lib/print/print-dialog.component';
 export {
   injectHyperlinkPopup,
   injectHyperlinkPopupInstance,

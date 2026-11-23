@@ -8,8 +8,11 @@ import * as _angular_core from '@angular/core';
 import { BookmarkDialogNameState } from '@docx-editor.dev/core/editor';
 import { BookmarkSortOrder } from '@docx-editor.dev/core/editor';
 import { BookmarkSummary } from '@docx-editor.dev/core/contracts/editor';
+import { ChromeExportFormat } from '@docx-editor.dev/core/editor';
+import { ChromeExportHandlers } from '@docx-editor.dev/core/editor';
 import { ChromeGroupId } from '@docx-editor.dev/core/editor';
 import { ChromeMenuEntry } from '@docx-editor.dev/core/editor';
+import { ChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ChromeSlotId } from '@docx-editor.dev/core/editor';
 import { ContentControlWidgetSession } from '@docx-editor.dev/core/editor';
 import { ContentLockPolicy } from '@docx-editor.dev/core/editor';
@@ -63,6 +66,7 @@ import { ParagraphFormatRead } from '@docx-editor.dev/core/editor';
 import { ParagraphFormatUpdate } from '@docx-editor.dev/core/editor';
 import { ParagraphTabStop } from '@docx-editor.dev/core/editor';
 import { Provider } from '@angular/core';
+import { ResolvedChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
 import { Signal } from '@angular/core';
 import { SplitCellLimits } from '@docx-editor.dev/core/editor';
@@ -133,6 +137,10 @@ export interface BookmarksState {
     keepFirst(name: string): ExecResult;
     remove(name: string): ExecResult;
 }
+
+export { ChromeExportFormat }
+
+export { ChromeExportHandlers }
 
 export { ChromeSlotId }
 
@@ -365,7 +373,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.selectTable" | "table.mergeCells" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"table.splitCell" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -567,7 +575,7 @@ export class DocxEditorComponent {
     readonly title: ModelSignal<string | undefined>;
     readonly translate: InputSignal<DocxEditorTranslate | undefined>;
     readonly zoom: InputSignal<number | undefined>;
-    readonly zoomMode: InputSignal<"auto" | ZoomMode | undefined>;
+    readonly zoomMode: InputSignal<ZoomMode | "auto" | undefined>;
     // (undocumented)
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorComponent, "docx-editor", never, { "author": { "alias": "author"; "isSignal": true; "required": false; }; "chrome": { "alias": "chrome"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "contextMenu": { "alias": "contextMenu"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "i18n": { "alias": "i18n"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "menu": { "alias": "menu"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "title": { "alias": "title"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; "title": "titleChange"; }, never, never, true, never>;
     // (undocumented)
@@ -694,6 +702,21 @@ export type DocxEditorDirection = 'ltr' | 'rtl';
 export type DocxEditorDocument = ArrayBuffer | Uint8Array;
 
 // @public
+export class DocxEditorExportDialogComponent extends DocxEditorDialogBase {
+    // @internal (undocumented)
+    protected readonly classes: Signal<string>;
+    readonly error: _angular_core.InputSignal<string>;
+    readonly format: _angular_core.InputSignal<ChromeExportFormat>;
+    readonly pending: _angular_core.InputSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly title: Signal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorExportDialogComponent, "docx-editor-export-dialog", never, { "error": { "alias": "error"; "isSignal": true; "required": false; }; "format": { "alias": "format"; "isSignal": true; "required": false; }; "pending": { "alias": "pending"; "isSignal": true; "required": false; }; }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorExportDialogComponent, never>;
+}
+
+// @public
 export type DocxEditorFonts = NonNullable<DocxEditorConfig['fonts']>;
 
 // @public
@@ -794,6 +817,7 @@ export class DocxEditorMenuComponent {
     protected readonly chromeDir: Signal<DocxEditorDirection | undefined>;
     // @internal
     protected readonly collapsed: Signal<MenuRegistration[]>;
+    readonly exporters: _angular_core.InputSignal<ChromeExportHandlers | undefined>;
     readonly fileName: _angular_core.InputSignal<string | undefined>;
     // @internal (undocumented)
     protected readonly guard: (event: Event) => void;
@@ -821,6 +845,7 @@ export class DocxEditorMenuComponent {
     readonly pageSetupHandler: _angular_core.InputSignal<((trigger: HTMLElement | null) => void) | undefined>;
     readonly paragraphDialogHandler: _angular_core.InputSignal<((trigger: HTMLElement | null) => void) | undefined>;
     readonly preset: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly printSettings: _angular_core.InputSignal<boolean | undefined>;
     readonly reportIssue: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly reportIssueHandler: _angular_core.InputSignal<(() => void) | undefined>;
     readonly saveHandler: _angular_core.InputSignal<(() => void) | undefined>;
@@ -829,13 +854,14 @@ export class DocxEditorMenuComponent {
     readonly t: _angular_core.InputSignal<DocxMenuTranslate | undefined>;
     readonly watermarkDialogHandler: _angular_core.InputSignal<((trigger: HTMLElement | null) => void) | undefined>;
     // (undocumented)
-    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorMenuComponent, "div[docxEditorMenu]", never, { "fileName": { "alias": "fileName"; "isSignal": true; "required": false; }; "openHandler": { "alias": "openHandler"; "isSignal": true; "required": false; }; "overflow": { "alias": "overflow"; "isSignal": true; "required": false; }; "pageSetupHandler": { "alias": "pageSetupHandler"; "isSignal": true; "required": false; }; "paragraphDialogHandler": { "alias": "paragraphDialogHandler"; "isSignal": true; "required": false; }; "preset": { "alias": "preset"; "isSignal": true; "required": false; }; "reportIssue": { "alias": "reportIssue"; "isSignal": true; "required": false; }; "reportIssueHandler": { "alias": "reportIssueHandler"; "isSignal": true; "required": false; }; "saveHandler": { "alias": "saveHandler"; "isSignal": true; "required": false; }; "t": { "alias": "t"; "isSignal": true; "required": false; }; "watermarkDialogHandler": { "alias": "watermarkDialogHandler"; "isSignal": true; "required": false; }; }, { "openFile": "openFile"; }, ["ownMenus"], ["docx-menu[menu=file]", "docx-menu[menu=format]", "docx-menu[menu=insert]", "docx-menu[menu=review]", "docx-menu[menu=help]", "docx-menu", "*"], true, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorMenuComponent, "div[docxEditorMenu]", never, { "exporters": { "alias": "exporters"; "isSignal": true; "required": false; }; "fileName": { "alias": "fileName"; "isSignal": true; "required": false; }; "openHandler": { "alias": "openHandler"; "isSignal": true; "required": false; }; "overflow": { "alias": "overflow"; "isSignal": true; "required": false; }; "pageSetupHandler": { "alias": "pageSetupHandler"; "isSignal": true; "required": false; }; "paragraphDialogHandler": { "alias": "paragraphDialogHandler"; "isSignal": true; "required": false; }; "preset": { "alias": "preset"; "isSignal": true; "required": false; }; "printSettings": { "alias": "printSettings"; "isSignal": true; "required": false; }; "reportIssue": { "alias": "reportIssue"; "isSignal": true; "required": false; }; "reportIssueHandler": { "alias": "reportIssueHandler"; "isSignal": true; "required": false; }; "saveHandler": { "alias": "saveHandler"; "isSignal": true; "required": false; }; "t": { "alias": "t"; "isSignal": true; "required": false; }; "watermarkDialogHandler": { "alias": "watermarkDialogHandler"; "isSignal": true; "required": false; }; }, { "openFile": "openFile"; }, ["ownMenus"], ["docx-menu[menu=file]", "docx-menu[menu=format]", "docx-menu[menu=insert]", "docx-menu[menu=review]", "docx-menu[menu=help]", "docx-menu", "*"], true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorMenuComponent, never>;
 }
 
 // @public
 export interface DocxEditorMenuOptions {
+    readonly exporters?: ChromeExportHandlers;
     readonly fileName?: string;
     readonly onOpenFile?: (file: File) => void;
     readonly openHandler?: () => void;
@@ -843,6 +869,7 @@ export interface DocxEditorMenuOptions {
     readonly pageSetupHandler?: (trigger: HTMLElement | null) => void;
     readonly paragraphDialogHandler?: (trigger: HTMLElement | null) => void;
     readonly preset?: boolean;
+    readonly printSettings?: boolean;
     readonly reportIssue?: boolean;
     readonly reportIssueHandler?: () => void;
     readonly saveHandler?: () => void;
@@ -993,6 +1020,13 @@ export interface DocxEditorPopups {
     }>;
     contextMenu?: DocxEditorPopup;
     equation?: DocxEditorPopup;
+    export?: DocxEditorPopup<{
+        closeHandler: () => void;
+        error: string;
+        format: ChromeExportFormat;
+        open: boolean;
+        pending: boolean;
+    }>;
     hyperlink?: DocxEditorPopup;
     invalidTextFormField?: DocxEditorPopup<{
         session: InvalidTextFormFieldSession;
@@ -1003,6 +1037,17 @@ export interface DocxEditorPopups {
     paragraph?: DocxEditorPopup<{
         closeHandler: () => void;
     }>;
+    print?: DocxEditorPopup<{
+        choosing: boolean;
+        closeHandler: () => void;
+        error: string;
+        open: boolean;
+        pending: boolean;
+        printHandler: () => void;
+        settings: ResolvedChromePrintSettings;
+        settingsChangeHandler: (change: ChromePrintSettings) => void;
+        url: string;
+    }>;
     splitCell?: DocxEditorPopup<{
         closeHandler: () => void;
     }>;
@@ -1012,6 +1057,49 @@ export interface DocxEditorPopups {
     watermark?: DocxEditorPopup<{
         closeHandler: () => void;
     }>;
+}
+
+// @public
+export class DocxEditorPrintDialogComponent extends DocxEditorDialogBase {
+    constructor();
+    // @internal (undocumented)
+    protected change(change: ChromePrintSettings): void;
+    readonly choosing: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    // @internal (undocumented)
+    protected readonly classes: Signal<string>;
+    // @internal (undocumented)
+    protected readonly commentsInPane: Signal<boolean>;
+    readonly error: _angular_core.InputSignal<string>;
+    // @internal
+    protected readonly form: Signal<ResolvedChromePrintSettings | null>;
+    // @internal (undocumented)
+    protected readonly id: string;
+    // @internal (undocumented)
+    protected readonly modes: readonly {
+        readonly labelKey: "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original";
+        readonly mode: _docx_editor_dev_core_editor.ReviewDisplayMode;
+    }[];
+    // @internal (undocumented)
+    protected onComments(event: Event): void;
+    // @internal (undocumented)
+    protected onKeydown(event: KeyboardEvent): void;
+    // @internal
+    protected readonly openUrl: Signal<string | null>;
+    readonly pending: _angular_core.InputSignal<boolean>;
+    // @internal (undocumented)
+    protected print(): void;
+    readonly printHandler: _angular_core.InputSignal<(() => void) | undefined>;
+    readonly printRequest: _angular_core.OutputEmitterRef<void>;
+    readonly settings: _angular_core.InputSignal<Required<ChromePrintSettings> | undefined>;
+    readonly settingsChange: _angular_core.OutputEmitterRef<ChromePrintSettings>;
+    readonly settingsChangeHandler: _angular_core.InputSignal<((change: ChromePrintSettings) => void) | undefined>;
+    // @internal (undocumented)
+    protected readonly title: Signal<string>;
+    readonly url: _angular_core.InputSignal<string>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorPrintDialogComponent, "docx-editor-print-dialog", never, { "choosing": { "alias": "choosing"; "isSignal": true; "required": false; }; "error": { "alias": "error"; "isSignal": true; "required": false; }; "pending": { "alias": "pending"; "isSignal": true; "required": false; }; "printHandler": { "alias": "printHandler"; "isSignal": true; "required": false; }; "settings": { "alias": "settings"; "isSignal": true; "required": false; }; "settingsChangeHandler": { "alias": "settingsChangeHandler"; "isSignal": true; "required": false; }; "url": { "alias": "url"; "isSignal": true; "required": false; }; }, { "printRequest": "printRequest"; "settingsChange": "settingsChange"; }, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorPrintDialogComponent, never>;
 }
 
 // @public
@@ -1041,7 +1129,7 @@ export class DocxEditorRootDirective implements OnInit {
     readonly selectionChange: _angular_core.OutputEmitterRef<EditorSnapshot>;
     readonly translate: _angular_core.InputSignal<DocxEditorTranslate | undefined>;
     readonly zoom: _angular_core.InputSignal<number | undefined>;
-    readonly zoomMode: _angular_core.InputSignal<"auto" | ZoomMode | undefined>;
+    readonly zoomMode: _angular_core.InputSignal<ZoomMode | "auto" | undefined>;
     // (undocumented)
     static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorRootDirective, "[docxEditorRoot]", ["docxEditorRoot"], { "author": { "alias": "author"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; }, never, never, true, never>;
     // (undocumented)
@@ -2492,11 +2580,18 @@ export { MarkedFontResolver }
 // @internal
 export interface MenuHandlers {
     // (undocumented)
+    readonly exportMarkdown?: () => void;
+    // (undocumented)
+    readonly exportPdf?: () => void;
+    // (undocumented)
     readonly open?: () => void;
     // (undocumented)
     readonly pageSetup?: (trigger: HTMLElement | null) => void;
     // (undocumented)
     readonly paragraphDialog?: (trigger: HTMLElement | null) => void;
+    // (undocumented)
+    readonly print?: () => void;
+    readonly printShortcut?: boolean;
     // (undocumented)
     readonly reportIssue?: () => void;
     readonly reportIssueRow: boolean;

@@ -33,6 +33,7 @@ import type {
 import {
   LOADING_SNAPSHOT,
   type ContentLockPolicy,
+  type ChromeExportHandlers,
   type DocxEditorInstance,
   type EditorModule,
   type FieldResultsMode,
@@ -97,6 +98,10 @@ export interface DocxEditorMenuOptions {
   readonly paragraphDialogHandler?: (trigger: HTMLElement | null) => void;
   /** Opens the watermark dialog from Insert › Watermark. Without it, the row is disabled. */
   readonly watermarkDialogHandler?: (trigger: HTMLElement | null) => void;
+  /** The converters of File › Export. File › Print also uses the PDF handler. */
+  readonly exporters?: ChromeExportHandlers;
+  /** Whether File › Print first asks which markup prints and whether comments print. */
+  readonly printSettings?: boolean;
   /** Replaces Help › Report issue. */
   readonly reportIssueHandler?: () => void;
   /** Show Help › Report issue. Defaults to `true`. */
@@ -233,6 +238,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                       [pageSetupHandler]="bar.pageSetupHandler"
                       [paragraphDialogHandler]="bar.paragraphDialogHandler"
                       [watermarkDialogHandler]="bar.watermarkDialogHandler"
+                      [exporters]="bar.exporters"
+                      [printSettings]="bar.printSettings"
                       [reportIssueHandler]="bar.reportIssueHandler"
                       [reportIssue]="bar.reportIssue ?? true"
                       (openFile)="bar.onOpenFile?.($event)"

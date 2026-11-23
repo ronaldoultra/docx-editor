@@ -9,7 +9,10 @@ import {
   type Type,
 } from '@angular/core';
 import type {
+  ChromeExportFormat,
+  ChromePrintSettings,
   ContentControlWidgetSession,
+  ResolvedChromePrintSettings,
   InvalidTextFormFieldSession,
   TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
@@ -109,6 +112,37 @@ export interface DocxEditorPopups {
    * editor renders `<docx-editor-text-form-field-dialog>`. `false` cancels each session.
    */
   textFormField?: DocxEditorPopup<{ session: TextFormFieldDialogSession }>;
+  /**
+   * The progress and error popup of File › Export. Inputs: `open`, `format`, `pending`,
+   * `error`, and `closeHandler`. Omitted, the menu bar renders
+   * `<docx-editor-export-dialog>`. `false` shows nothing, and the export still runs.
+   */
+  export?: DocxEditorPopup<{
+    open: boolean;
+    format: ChromeExportFormat;
+    pending: boolean;
+    error: string;
+    closeHandler: () => void;
+  }>;
+  /**
+   * The popup of File › Print: the print settings, the progress, and the failure. Inputs:
+   * `open`, `pending`, `error`, `url`, `closeHandler`, `choosing`, `settings`,
+   * `settingsChangeHandler`, and `printHandler`. Omitted, the menu bar renders
+   * `<docx-editor-print-dialog>` with the settings step. A component asks for the settings
+   * step with the menu bar's `printSettings` input. `false` shows nothing and prints the
+   * current view.
+   */
+  print?: DocxEditorPopup<{
+    open: boolean;
+    pending: boolean;
+    error: string;
+    url: string;
+    closeHandler: () => void;
+    choosing: boolean;
+    settings: ResolvedChromePrintSettings;
+    settingsChangeHandler: (change: ChromePrintSettings) => void;
+    printHandler: () => void;
+  }>;
 }
 
 /**

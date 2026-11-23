@@ -35,10 +35,20 @@ const RADIO_COMMANDS = new Set(['setAlignment', 'setParagraphDirection', 'setRev
  * opening or saving a file is not a command, so a command row would stay disabled.
  */
 const ACTION_ROWS: Partial<
-  Record<ChromeSlotId, { labelKey?: string; shortcutKey?: string; handler: keyof MenuHandlers }>
+  Record<
+    ChromeSlotId,
+    {
+      labelKey?: string;
+      shortcutKey?: string;
+      handler: 'open' | 'save' | 'exportMarkdown' | 'exportPdf' | 'print';
+    }
+  >
 > = {
   'file.open': { labelKey: 'toolbar.open', shortcutKey: 'toolbar.openShortcut', handler: 'open' },
   'file.save': { labelKey: 'toolbar.save', shortcutKey: 'toolbar.saveShortcut', handler: 'save' },
+  'file.exportMarkdown': { handler: 'exportMarkdown' },
+  'file.exportPdf': { handler: 'exportPdf' },
+  'file.print': { shortcutKey: 'toolbar.printShortcut', handler: 'print' },
 };
 
 /**
@@ -54,15 +64,10 @@ const DIALOG_ROWS: Partial<
 };
 
 /**
- * The rows that the Angular adapter cannot run yet: export and print come with the export and
- * print dialogs, and the image row with the image insert control. They render disabled.
+ * The rows that the Angular adapter cannot run yet: the image row comes with the image insert
+ * control. They render disabled.
  */
-const PENDING_ROWS: ReadonlySet<ChromeSlotId> = new Set<ChromeSlotId>([
-  'file.exportMarkdown',
-  'file.exportPdf',
-  'file.print',
-  'image.insert',
-]);
+const PENDING_ROWS: ReadonlySet<ChromeSlotId> = new Set<ChromeSlotId>(['image.insert']);
 
 /** The default shortcut keys of the rows that have one. */
 const DEFAULT_SHORTCUTS: Partial<Record<ChromeSlotId, string>> = {
@@ -74,7 +79,8 @@ const DEFAULT_SHORTCUTS: Partial<Record<ChromeSlotId, string>> = {
  * registry gives its label and icon. Choosing the row runs the slot's command and closes the
  * menu bar.
  *
- * Some slots run something else: `file.open` and `file.save` run the bar's handlers,
+ * Some slots run something else: `file.open`, `file.save`, `file.exportMarkdown`,
+ * `file.exportPdf`, and `file.print` run the bar's handlers,
  * `file.pageSetup`, `paragraph.dialog`, and `insert.watermark` open their dialog, and
  * `text.link` opens the link popup.
  *
@@ -179,6 +185,8 @@ export class DocxMenuItemComponent implements OnInit {
   protected readonly shortcut = computed(() => {
     const slot = this.slotId();
     if (!slot) return undefined;
+    // File › Print shows its shortcut only while the bar handles the shortcut.
+    if (slot === 'file.print' && !this.handlers().printShortcut) return undefined;
     let key = this.shortcutKey() ?? ACTION_ROWS[slot]?.shortcutKey ?? DEFAULT_SHORTCUTS[slot];
     // Go To shows its chord only while the chord opens Go To.
     if (!key && slot === 'insert.goToBookmark' && this.chord.isEnabled()) {
