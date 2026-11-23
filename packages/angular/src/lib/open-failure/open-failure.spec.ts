@@ -208,6 +208,36 @@ class PackagedHost {
   readonly chrome = input(true);
 }
 
+@Component({
+  selector: 'spec-open-failure-packaged-options',
+  imports: [DocxEditorComponent, DocxOpenFailureActionsDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-editor [document]="bytes" [openFailure]="options()">
+    <ng-template docxOpenFailureActions><button type="button">Mine</button></ng-template>
+  </docx-editor>`,
+})
+class PackagedOptionsHost {
+  readonly bytes = BROKEN;
+  readonly options = input<{ title?: string; onDismiss?: (failure: DocumentOpenFailure) => void }>(
+    {}
+  );
+}
+
+@Component({
+  selector: 'spec-open-failure-packaged-off',
+  imports: [DocxEditorComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-editor
+    [document]="bytes"
+    [openFailure]="false"
+    (openFailure)="codes.push($event.code)"
+  />`,
+})
+class PackagedOffHost {
+  readonly bytes = BROKEN;
+  readonly codes: string[] = [];
+}
+
 describe('docx-editor-open-failure', () => {
   beforeEach(() => configureZoneless());
   afterEach(() => document.body.replaceChildren());
@@ -313,6 +343,37 @@ describe('<docx-editor> and the open-failure dialog', () => {
     await settle(fixture);
     expect(dialog()).not.toBeNull();
     fixture.destroy();
+  });
+
+  test('passes an object through, and the actions template adds buttons', async () => {
+    const dismissed: string[] = [];
+    const fixture = TestBed.createComponent(PackagedOptionsHost);
+    fixture.componentRef.setInput('options', {
+      title: 'Custom title',
+      onDismiss: (failure: DocumentOpenFailure) => dismissed.push(failure.code),
+    });
+    document.body.append(fixture.nativeElement as HTMLElement);
+    await settle(fixture);
+    expect(dialog()!.textContent).toContain('Custom title');
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Mine', 'Close']);
+
+    buttons()[1]!.click();
+    await settle(fixture);
+    expect(dialog()).toBeNull();
+    expect(dismissed).toHaveLength(1);
+    fixture.destroy();
+  });
+
+  test('openFailure false removes it, and the openFailure output still emits', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { fixture } = await mount(PackagedOffHost);
+      expect(dialog()).toBeNull();
+      expect(fixture.componentInstance.codes).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
 

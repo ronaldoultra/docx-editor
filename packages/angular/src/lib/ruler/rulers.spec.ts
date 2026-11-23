@@ -1,6 +1,7 @@
 // Task 9.4b: the ruler frame and the vertical ruler. Ports the ruler claims of the Vue
 // `viewport-rail.test.ts` and `editor-accessibility.test.ts`, and the vertical ruler claim of
 // `props-primitives.test.ts`. Task 9.4c: the horizontal ruler claim of `props-primitives.test.ts`.
+// Task 9.6: the `rulers` claims of `live-props.test.ts` and `sugar-host.test.ts`.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
@@ -9,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { docx, largeDocx, paragraph } from '../../testing/docx';
 import { configureZoneless, engineOf, render, settle } from '../../testing/harness';
 import { DocxEditorContentComponent } from '../content.component';
+import { DocxEditorComponent } from '../docx-editor.component';
 import { DocxEditorI18nDirective } from '../i18n';
 import { DocxEditorRootDirective } from '../root.directive';
 import { DocxEditorViewportComponent } from '../viewport.component';
@@ -106,6 +108,20 @@ class RulerFrameHost {
     return engineOf(this.root().context.editor());
   }
 }
+
+@Component({
+  selector: 'spec-packaged-rulers',
+  imports: [DocxEditorComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-editor [document]="bytes" [rulers]="rulers()" [chrome]="chrome()" />`,
+})
+class PackagedRulersHost {
+  readonly bytes = docx(paragraph('Rulers'));
+  readonly rulers = signal(true);
+  readonly chrome = signal(true);
+}
+
+const RULER_ROW = '[data-testid="docx-editor-ruler-row"]';
 
 describe('<docx-vertical-ruler>', () => {
   beforeEach(() => configureZoneless());
@@ -334,5 +350,54 @@ describe('<docx-ruler-frame>', () => {
     expect(container.querySelector('.docx-ruler-frame--opening')).toBeNull();
     expect(container.querySelector('.docx-ruler-frame')).not.toBeNull();
     fixture.destroy();
+  });
+});
+
+describe('<docx-editor> rulers', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  test('shows both rulers by default; rulers and chrome false remove them', async () => {
+    const fixture = await render(PackagedRulersHost);
+    const container = fixture.nativeElement as HTMLElement;
+    document.body.append(container);
+    await settle(fixture);
+    expect(container.querySelector(`${RULER_ROW} .docx-horizontal-ruler`)).not.toBeNull();
+    expect(container.querySelector('.docx-vertical-ruler')).not.toBeNull();
+
+    fixture.componentInstance.rulers.set(false);
+    await settle(fixture);
+    expect(container.querySelector(RULER_ROW)).toBeNull();
+    expect(container.querySelector('.docx-vertical-ruler')).toBeNull();
+
+    fixture.componentInstance.rulers.set(true);
+    fixture.componentInstance.chrome.set(false);
+    await settle(fixture);
+    expect(container.querySelector(RULER_ROW)).toBeNull();
+    expect(container.querySelector('.docx-vertical-ruler')).toBeNull();
+    fixture.destroy();
+  });
+
+  test('clamps the rulers with the page on a narrow viewport', async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get: () => 400,
+    });
+    try {
+      const fixture = await render(PackagedRulersHost);
+      const container = fixture.nativeElement as HTMLElement;
+      document.body.append(container);
+      await settle(fixture);
+      const row = container.querySelector<HTMLElement>(RULER_ROW);
+      const horizontal = container.querySelector<HTMLElement>('.docx-horizontal-ruler');
+      expect(row?.style.display).toBe('');
+      expect(horizontal?.style.marginInline).toBe('auto');
+      expect(container.querySelector('.docx-vertical-ruler')).toBeNull();
+      fixture.destroy();
+    } finally {
+      if (descriptor) Object.defineProperty(HTMLElement.prototype, 'clientWidth', descriptor);
+      else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
+    }
   });
 });

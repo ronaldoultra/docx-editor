@@ -83,7 +83,7 @@
 - [x] 9.5a Add the loading parts (`DocxEditorLoading`, `DocxEditorLoadingSpinner`) and the font notice (`DocxEditorFontNotice`); port the claims of `loading-indicator.test.ts` and `loading-continued.test.ts`, and the loading and font notice claims of `chrome-composition.test.ts`
 - [x] 9.5b Add the open-failure part (`DocxEditorOpenFailure`); port the claims of `open-failure-part.test.ts`
 - [x] 9.5c Add the unsupported-element registry and parts (`UnsupportedElements`, `UnsupportedElementPlaceholder`, `DocxEditorUnsupportedElement`); port the claims of `unsupported-elements.test.ts`
-- [ ] 9.6 Add the `rulers` and `openFailure` inputs to `<docx-editor>`, update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass
+- [x] 9.6 Add the `rulers` and `openFailure` inputs to `<docx-editor>`, update the README, ledger, and API snapshot, and verify `bun run api:check` and `bun run check:angular-parity` pass
 
 ## 10. Review
 

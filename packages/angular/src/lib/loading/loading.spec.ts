@@ -398,7 +398,7 @@ describe('the font notice', () => {
     fixture.destroy();
   });
 
-  test('the packaged editor renders it below the chrome band', async () => {
+  test('the packaged editor renders it below the chrome band and the ruler row', async () => {
     @Component({
       selector: 'spec-font-notice-packaged',
       imports: [DocxEditorComponent],
@@ -421,7 +421,9 @@ describe('the font notice', () => {
     const band = container.querySelector('[data-testid="docx-editor-chrome-band"]');
     const notice = container.querySelector('.docx-font-notice');
     expect(notice).not.toBeNull();
-    expect(band?.nextElementSibling?.contains(notice!)).toBe(true);
+    const rulerRow = band?.nextElementSibling;
+    expect(rulerRow?.getAttribute('data-testid')).toBe('docx-editor-ruler-row');
+    expect(rulerRow?.nextElementSibling?.contains(notice!)).toBe(true);
     fixture.destroy();
   });
 });

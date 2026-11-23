@@ -538,9 +538,9 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-content-control>`, `<docx-editor-header-footer-chrome>`, and `<docx-editor-notes-chrome>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-content-control>`, `<docx-editor-header-footer-chrome>`, `<docx-editor-notes-chrome>`, `<docx-editor-horizontal-ruler>`, `<docx-editor-vertical-ruler>`, and `<docx-editor-open-failure>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
-The `menu`, `contextMenu`, and `navigation` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane. The following template saves with a host handler and logs each context menu opening:
+The `menu`, `contextMenu`, `navigation`, and `openFailure` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane, and `onDismiss` for the open-failure dialog. The following template saves with a host handler and logs each context menu opening:
 
 ```html
 <docx-editor
@@ -550,6 +550,18 @@ The `menu`, `contextMenu`, and `navigation` inputs take `true`, `false`, or an o
   [contextMenu]="{ onOpenChange: log }"
 />
 ```
+
+To add your own buttons to the open-failure dialog, put an `<ng-template docxOpenFailureActions>` inside the element. The template replaces the `actions` option. Put `docxOpenFailureAction` on each button or link to give it the dialog style:
+
+```html
+<docx-editor [document]="bytes()">
+  <ng-template docxOpenFailureActions let-failure="failure">
+    <a docxOpenFailureAction [href]="'/support?code=' + failure.code">Get help</a>
+  </ng-template>
+</docx-editor>
+```
+
+The `openFailure` input and the `openFailure` output have the same name. Bind them separately: `[openFailure]` sets the dialog, and `(openFailure)` receives the refused open.
 
 ### Inputs that apply live
 
@@ -563,6 +575,8 @@ A change to one of these inputs applies to the open document without a reload. T
 | `menu` | `true` (default) shows the menu bar when `chrome` is on. `false` removes it. A `DocxEditorMenuOptions` object sets its options. |
 | `contextMenu` | `true` (default) opens the context menu on a right-click, with or without `chrome`. `false` removes it. A `DocxEditorContextMenuOptions` object sets its options. |
 | `navigation` | `true` (default) shows the navigation pane beside the pages when `chrome` is on. Ctrl+F opens its Find tab. `false` removes it, and the browser keeps Ctrl+F. A `DocxEditorNavigationOptions` object sets its options, such as `{ findShortcut: false }`. |
+| `rulers` | `true` (default) shows the horizontal ruler above the pages and the vertical ruler beside them when `chrome` is on. `false` removes them. |
+| `openFailure` | `true` (default) shows a dialog when the engine refuses to open a document, with or without `chrome`. `false` removes it, for a host that reports the failure itself with `injectOpenFailure`. A `DocxEditorOpenFailureOptions` object sets its options, such as `{ title: 'Cannot open' }`. |
 | `hyperlinkPopup` | `true` (default) shows the hyperlink popup. `false` removes it, and the link controls are disabled until you register your own link UI. A `hyperlink` entry of the popup registry wins over this input. |
 | `popups` | The popup registry of this editor. Each entry replaces the same entry of a provided `DOCX_EDITOR_POPUPS` and of the packaged hyperlink and equation popups. A `contextMenu` entry replaces the packaged context menu, and the `contextMenu` input then has no effect. |
 | `mode` | `'edit'` (default), `'view'`, or `'suggesting'`. Suggesting needs a review module in `modules` and an `author`. Without an author, the editor stays in editing until `author` has a value. |

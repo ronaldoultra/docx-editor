@@ -13,6 +13,7 @@ import {
   output,
   viewChild,
   type InputSignal,
+  type TemplateRef,
   type InputSignalWithTransform,
   type ModelSignal,
   type Signal,
@@ -54,7 +55,17 @@ import { DocxEditorEquationComponent } from './equation/equation.component';
 import { DocxEditorContentControlComponent } from './content-control/content-control.component';
 import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorFontNoticeComponent } from './loading/font-notice.component';
-import { DocxEditorOpenFailureComponent } from './open-failure/open-failure.component';
+import {
+  DocxEditorOpenFailureComponent,
+  DocxOpenFailureActionsDirective,
+  warnOpenFailureActions,
+  type DocxEditorOpenFailureMessage,
+  type DocxOpenFailureTemplateContext,
+} from './open-failure/open-failure.component';
+import {
+  DocxEditorHorizontalRulerComponent,
+  DocxEditorVerticalRulerComponent,
+} from './ruler/rulers.component';
 import {
   PACKAGED_UNSUPPORTED_REGISTRY,
   UnsupportedElementRegistry,
@@ -187,6 +198,37 @@ export interface DocxEditorNavigationOptions {
   readonly onTabChange?: (tab: NavigationTab) => void;
 }
 
+/**
+ * The options of the open-failure dialog in `<docx-editor>`. Each field sets the input or output
+ * of `<docx-editor-open-failure>` with the same name.
+ *
+ * @public
+ */
+export interface DocxEditorOpenFailureOptions {
+  /** The dialog title. Defaults to the translated `openFailure.title`. */
+  readonly title?: string;
+  /** Your own message in place of the packaged one. */
+  readonly message?: DocxEditorOpenFailureMessage;
+  /** Show the stable error code below the message. Defaults to `true`. */
+  readonly showCode?: boolean;
+  /** The label of the **Close** button. Defaults to the translated `common.close`. */
+  readonly closeLabel?: string;
+  /** Show the packaged **Close** button. Defaults to `true`. */
+  readonly showClose?: boolean;
+  /** Your own buttons before **Close**. A `docxOpenFailureActions` template wins. */
+  readonly actions?: TemplateRef<DocxOpenFailureTemplateContext>;
+  /** Your own dialog content in place of the packaged header, message, and buttons. */
+  readonly content?: TemplateRef<DocxOpenFailureTemplateContext>;
+  /** Classes for the dialog element, after the packaged `docx-dialog` class. */
+  readonly className?: string;
+  /** Inline styles for the dialog element. */
+  readonly styles?: Readonly<Record<string, string>>;
+  /** Your own labels. Defaults to the active translations. */
+  readonly t?: TFunction;
+  /** Receives the refused open when the user closes the dialog. */
+  readonly onDismiss?: (failure: DocumentOpenFailure) => void;
+}
+
 /** `true` or an attribute without a value shows the part with its defaults; `false` removes it. */
 function partOption<T extends object>(value: boolean | string | T | null | undefined): T | null {
   if (value !== null && typeof value === 'object') return value;
@@ -234,6 +276,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorLoadingComponent,
     DocxEditorFontNoticeComponent,
     DocxEditorOpenFailureComponent,
+    DocxEditorHorizontalRulerComponent,
+    DocxEditorVerticalRulerComponent,
   ],
   providers: [
     DocxEditorI18n,
@@ -325,6 +369,14 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                 <fieldset docxEditorToolbar></fieldset>
               </div>
             </div>
+            @if (rulers()) {
+              <div
+                data-testid="docx-editor-ruler-row"
+                style="flex: none; min-height: 34px; padding: 6px 0 2px; overflow: hidden; scrollbar-gutter: stable both-edges; background-color: var(--doc-bg)"
+              >
+                <docx-editor-horizontal-ruler />
+              </div>
+            }
             <docx-editor-font-notice />
           }
           <div
@@ -355,6 +407,16 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                 <docx-editor-notes-chrome />
               }
               <docx-editor-content />
+              @if (chrome() && rulers()) {
+                <!-- The inline start of the chrome direction: the right edge in a right-to-left
+                     interface. -->
+                <div
+                  style="position: absolute; top: 40px; inset-inline-start: 0; z-index: 10; pointer-events: none"
+                  [attr.dir]="chromeDir() ?? null"
+                >
+                  <docx-editor-vertical-ruler />
+                </div>
+              }
               @if (packagedContextMenu(); as panel) {
                 <div
                   docxEditorContextMenu
@@ -373,7 +435,21 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
             }
           </div>
           <!-- A modal, so it shows with or without chrome: a refused open leaves blank pages. -->
-          <docx-editor-open-failure />
+          @if (openFailureDialog(); as dialog) {
+            <docx-editor-open-failure
+              [title]="dialog.title"
+              [message]="dialog.message"
+              [showCode]="dialog.showCode ?? true"
+              [closeLabel]="dialog.closeLabel"
+              [showClose]="dialog.showClose ?? true"
+              [actions]="openFailureActions()?.template ?? dialog.actions"
+              [content]="dialog.content"
+              [className]="dialog.className"
+              [styles]="dialog.styles"
+              [t]="dialog.t"
+              (dismiss)="dialog.onDismiss?.($event)"
+            />
+          }
         </ng-container>
       }
     </div>
@@ -489,6 +565,30 @@ export class DocxEditorComponent {
         : this.contextMenu()
   );
 
+  /**
+   * The horizontal ruler above the pages and the vertical ruler beside them. They show only with
+   * `chrome`. `false` removes them. Compose `<docx-editor-horizontal-ruler>` and
+   * `<docx-editor-vertical-ruler>` yourself for another unit or arrangement.
+   */
+  readonly rulers: InputSignalWithTransform<boolean, unknown> = input(true, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * The dialog that explains a file the engine refused to open, with or without `chrome`. A
+   * refused open leaves the pages blank, so without it the reader sees nothing. `false` removes
+   * it, for a host that reports the failure itself through `injectOpenFailure`. An object sets
+   * the options of `<docx-editor-open-failure>`. For your own buttons, put an
+   * `<ng-template docxOpenFailureActions>` inside the element.
+   */
+  readonly openFailureDialog: InputSignalWithTransform<
+    DocxEditorOpenFailureOptions | null,
+    boolean | string | DocxEditorOpenFailureOptions | null | undefined
+  > = input(partOption<DocxEditorOpenFailureOptions>(true), {
+    alias: 'openFailure',
+    transform: partOption<DocxEditorOpenFailureOptions>,
+  });
+
   /** The host editing mode. A change applies to the open document without a reload. */
   readonly mode = input<DocxEditorMode>('edit');
 
@@ -570,6 +670,15 @@ export class DocxEditorComponent {
   protected readonly loadingIndicator: Signal<DocxLoadingIndicatorDirective | undefined> =
     contentChild(DocxLoadingIndicatorDirective);
 
+  /**
+   * A `docxOpenFailureActions` template inside `<docx-editor>`: your own buttons in the
+   * open-failure dialog. It replaces `actions` of the `openFailure` input.
+   *
+   * @internal
+   */
+  protected readonly openFailureActions: Signal<DocxOpenFailureActionsDirective | undefined> =
+    contentChild(DocxOpenFailureActionsDirective);
+
   /** @internal */
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();
   /** @internal */
@@ -583,6 +692,9 @@ export class DocxEditorComponent {
     this.t = i18n.t;
     effect(() => {
       if (!this.chrome() && this.loadingIndicator()) warnLoadingIndicatorWithoutChrome();
+    });
+    effect(() => {
+      if (this.openFailureActions()) warnOpenFailureActions(this.openFailureDialog());
     });
   }
 

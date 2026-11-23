@@ -10,6 +10,7 @@ import {
   afterEveryRender,
   booleanAttribute,
   computed,
+  isDevMode,
   contentChild,
   inject,
   input,
@@ -60,6 +61,29 @@ export interface DocxOpenFailureTemplateContext extends DocxEditorOpenFailureCon
  */
 export type DocxEditorOpenFailureMessage =
   string | ((failure: DocumentOpenFailure) => string) | TemplateRef<DocxOpenFailureTemplateContext>;
+
+const warnedActions = new Set<'both' | 'disabled'>();
+
+/**
+ * Warns once, in development, when a `docxOpenFailureActions` template inside `<docx-editor>`
+ * cannot do what it says: it replaces `actions` of the `openFailure` input, and
+ * `[openFailure]="false"` renders no dialog for it.
+ *
+ * @internal
+ */
+export function warnOpenFailureActions(options: { readonly actions?: unknown } | null): void {
+  if (!isDevMode()) return;
+  const kind = options === null ? 'disabled' : options.actions ? 'both' : null;
+  if (kind === null || warnedActions.has(kind)) return;
+  warnedActions.add(kind);
+  console.warn(
+    kind === 'both'
+      ? '[docx-editor] The docxOpenFailureActions template replaces openFailure.actions. ' +
+          'Pass only one.'
+      : '[docx-editor] The docxOpenFailureActions template is ignored with ' +
+          '[openFailure]="false", which renders no dialog.'
+  );
+}
 
 /** The dismiss of the dialog on screen, for `docxOpenFailureAction`. */
 @Injectable()
