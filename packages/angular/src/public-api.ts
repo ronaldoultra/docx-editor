@@ -343,6 +343,11 @@ export {
 } from './lib/page-setup/page-setup-dialog.component';
 export { injectParagraphFormat, type ParagraphFormatState } from './lib/paragraph/paragraph-format';
 export {
+  injectParagraphIndent,
+  type IndentUpdate,
+  type ParagraphIndentState,
+} from './lib/paragraph/paragraph-indent';
+export {
   DocxEditorParagraphDialogComponent,
   injectParagraphDialog,
   type ParagraphDialogState,
@@ -586,7 +591,24 @@ export type {
   PendingMargins,
   RulerMarginSide,
 } from './lib/ruler/ruler-margin-drag';
-export { DocxEditorVerticalRulerComponent } from './lib/ruler/rulers.component';
+export {
+  DocxEditorHorizontalRulerComponent,
+  DocxEditorVerticalRulerComponent,
+  DocxRulerFrameComponent,
+} from './lib/ruler/rulers.component';
+export {
+  DocxHorizontalRulerComponent,
+  type HorizontalRulerDragTip,
+  type HorizontalRulerMarker,
+} from './lib/ruler/horizontal-ruler.component';
+export type {
+  HorizontalRulerHandleView,
+  HorizontalRulerTabView,
+  HorizontalRulerTickView,
+  RulerStyle,
+  RulerTabStop,
+} from './lib/ruler/horizontal-ruler-view';
+export type { RulerIndentDrag } from './lib/ruler/ruler-indent-drag';
 export {
   generateRulerTicks,
   rulerPageBox,

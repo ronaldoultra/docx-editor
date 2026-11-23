@@ -177,7 +177,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorFontNoticeProps` | interface |  | todo |  |
 | `DocxEditorHeaderFooterChrome` | const | `DocxEditorHeaderFooterChromeComponent` | ported | `<docx-editor-header-footer-chrome>`. Put it in the viewport. The packaged `<docx-editor>` shows it with its chrome. |
 | `DocxEditorHeaderFooterChromeProps` | interface | `DocxEditorHeaderFooterChromeComponent` | ported | Input `className`. |
-| `DocxEditorHorizontalRuler` | const |  | todo |  |
+| `DocxEditorHorizontalRuler` | const | `DocxEditorHorizontalRulerComponent` | ported | `<docx-editor-horizontal-ruler>`. It applies a margin drag to the section at the caret and an indent drag or key to the paragraphs at the caret, each as one undo step. An indent drag applies nothing when the selection moved during the drag. It follows the horizontal scroll of the viewport. The review gutter does not narrow its frame yet (phase 10). |
 | `DocxEditorHyperLink` | const | `DocxEditorHyperlinkComponent` | ported | `<docx-editor-hyperlink>`. Put it inside the viewport, or name it as the `hyperlink` entry of the popup registry. The parts are `docxHyperlinkPart` templates. The packaged `<docx-editor>` shows it unless `hyperlinkPopup` is `false` or a registry sets `hyperlink`. |
 | `DocxEditorHyperLinkNamespace` | interface | `DocxHyperlinkPartDirective`, `DocxHyperlinkUrlDirective`, `DocxHyperlinkCopyDirective`, `DocxHyperlinkEditDirective`, `DocxHyperlinkUnlinkDirective`, `DocxHyperlinkApplyDirective`, `DocxHyperlinkCancelDirective` | ported | Vue `Url`, `Copy`, `Edit`, `Unlink`, `Fields`, `Error`, `Apply`, and `Cancel` are part names of a `docxHyperlinkPart` template. The wiring directives wire a host's `asChild` element. `Fields` and `Error` have no wiring directive. |
 | `DocxEditorImageAltTextPopup` | const | `DocxEditorImageAltTextPopupComponent` | ported | `<docx-editor-image-alt-text-popup>`; the `image.altText` button renders it, and the `imageAltText` registry entry replaces it. |
@@ -237,7 +237,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorRoot` | const | `DocxEditorRootDirective` | ported | Directive `docxEditorRoot`. The props and listeners rows track the inputs and outputs that are still missing. |
 | `DocxEditorRootListeners` | interface | `DocxEditorRootDirective` | todo | Has the `ready`, `change`, `fontError`, `selectionChange`, `error`, and `openFailure` outputs. Missing: `revisionMarkupChange` (10.4). |
 | `DocxEditorRootProps` | interface | `DocxEditorRootDirective` | todo | Has `document`, `mode`, `colorMode`, `locale`, `translate`, `author`, `fonts`, `fontShaping`, `imageDecodePort`, `modules`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `popups`. Missing: `revisionMarkup`, `reviewDisplayMode` (10.4), `tableInteractionLabel` (4.4). |
-| `DocxEditorRulerProps` | interface | `DocxEditorVerticalRulerComponent` | todo | Inputs `unit`, `className`, and `styles` (Vue `style`) on `<docx-editor-vertical-ruler>`. The horizontal ruler takes them in task 9.4c. |
+| `DocxEditorRulerProps` | interface | `DocxEditorHorizontalRulerComponent`, `DocxEditorVerticalRulerComponent` | ported | Inputs `unit`, `className`, and `styles` (Vue `style`) on both rulers. |
 | `DocxEditorShapeFill` | const | `DocxEditorShapeFillComponent` | ported | Element `<docx-shape-fill>`. |
 | `DocxEditorShapeFillTransparency` | const | `DocxEditorShapeFillTransparencyComponent` | ported | Element `<docx-shape-fill-transparency>`. |
 | `DocxEditorShapeOutlineColor` | const | `DocxEditorShapeOutlineColorComponent` | ported | Element `<docx-shape-outline-color>`. |
@@ -313,8 +313,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `HighlightRect` | re-export from core | `HighlightRect` | ported |  |
 | `HighlightResult` | re-export from core | `HighlightResult` | ported |  |
 | `HighlightSource` | re-export from core | `HighlightSource` | ported |  |
-| `HorizontalRuler` | const |  | todo |  |
-| `HorizontalRulerProps` | interface |  | todo |  |
+| `HorizontalRuler` | const | `DocxHorizontalRulerComponent` | ported | `<docx-horizontal-ruler>`, driven by its inputs alone. |
+| `HorizontalRulerProps` | interface | `DocxHorizontalRulerComponent` | ported | Inputs `pageSetup`, `zoom`, `editable`, `showIndentHandles`, `indent`, `indentEditable`, `unit`, `className`, `styles` (Vue `style`), and `tabMarks` (`RulerTabStop`). The Vue callbacks are the outputs `leftMarginChange`, `rightMarginChange`, `marginDragEnd`, `indentChange`, `indentDragEnd`, and `tabMarkRemove`. The handles move when `indentEditable` is set; Angular cannot see whether a host listens to `indentChange`. |
 | `HyperLinkActionProps` | interface | `DocxHyperlinkPartDirective` | ported | `icon` is the template content of the action part. |
 | `HyperLinkPartProps` | interface | `DocxHyperlinkPartDirective` | ported | `className`, `asChild`, and `hidden` are inputs of the part template, and `children` is its content. Added: `styles`, `attributes`, `keepContent`. |
 | `HyperlinkPopupAnchor` | interface | `HyperlinkPopupAnchor` | ported |  |
@@ -328,7 +328,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ImagePropertiesTriggerProps` | interface | `DocxToolbarImagePropertiesComponent` | ported | Your content in the button replaces the icon. Vue `asChild` is a `docxSlot` template, and `hidden` is `docxSlotHidden`. |
 | `ImageWrap` | const | `DocxToolbarImageWrapComponent` | ported | `div[docxToolbarImageWrap]`. |
 | `ImageWrapTarget` | re-export from core | `ImageWrapTarget` | ported |  |
-| `IndentUpdate` | interface |  | todo |  |
+| `IndentUpdate` | interface | `IndentUpdate` | ported |  |
 | `isFieldLink` | function | `isFieldLink` | ported |  |
 | `isFontResolver` | re-export from core |  | todo |  |
 | `ListState` | interface |  | todo |  |
@@ -605,8 +605,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `UseParagraphDialogReturn` | interface | `ParagraphDialogState` | ported | `mixed` is a signal. |
 | `useParagraphFormat` | function | `injectParagraphFormat` | ported |  |
 | `UseParagraphFormatReturn` | interface | `ParagraphFormatState` | ported | Signals in the place of computed refs. |
-| `useParagraphIndent` | function |  | todo |  |
-| `UseParagraphIndentReturn` | interface |  | todo |  |
+| `useParagraphIndent` | function | `injectParagraphIndent` | ported |  |
+| `UseParagraphIndentReturn` | interface | `ParagraphIndentState` | ported |  |
 | `useParagraphStyle` | function | `injectParagraphStyle` | ported |  |
 | `UseParagraphStyleResult` | interface | `ParagraphStyleState` | ported |  |
 | `useReviewAuthors` | function |  | todo |  |
@@ -711,11 +711,11 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/page-number.test.ts` | `packages/angular/src/lib/page-number/page-number.spec.ts` | ported | Ported (task 9.4a): beside or inside the viewport, the readout stays outside the scroll container, scopes itself, and shows the page on scroll; it does not scope itself again under a scoped wrapper; the packaged editor renders it in the workspace row under one scope. The claim about a viewport that is not mounted yet is covered: inside the viewport, nothing renders until the viewport's parent is known. Added: the readout fades after 600 ms, leaves with its part, and reads the root's `translate` input. |
 | `packages/vue/test/paginated-form-save.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts` | ported | Keeps: `save()` refuses (`invalidArgs`) a form field value that its format does not accept, and saves the value again after undo. The Angular spec uses `<docx-editor>`, because `PaginatedDocxEditor` is not ported. |
 | `packages/vue/test/paragraph-dialog.test.ts` | `packages/angular/src/lib/paragraph/paragraph-dialog.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts` | ported | Keeps: the line spacing menu opens the dialog (a click test in the place of the source read); the dialog seeds every field from the selection; a mixed flag is indeterminate and survives OK; it opens focused, and Escape closes it; every mixed field can be resolved, and a mixed line spacing locks At until a rule is picked; only a changed field is written; an asChild Apply keeps the command and the packaged fields; a custom layout keeps Apply, places a packaged field (`docxDialogOutlet` for `Field`), and sets a value through `injectParagraphDialog`; a custom layout reads and sets the direction; a draft cannot apply to a replacement document; the direction field seeds and writes, opens blank when mixed, and stays mixed if untouched. |
-| `packages/vue/test/paragraph-hooks-lock-state.test.ts` | `packages/angular/src/lib/paragraph/paragraph-format.spec.ts` | todo | Ported (task 6.3): `injectParagraphFormat().isEnabled` follows the caret out of and back into a content lock, a data binding, and both, and viewing mode takes it away. The `useParagraphIndent` half ports with the rulers in task 9.4. |
+| `packages/vue/test/paragraph-hooks-lock-state.test.ts` | `packages/angular/src/lib/paragraph/paragraph-format.spec.ts` | ported | Ported (tasks 6.3 and 9.4c): `injectParagraphIndent().isEnabled` and `injectParagraphFormat().isEnabled` follow the caret out of and back into a content lock, a data binding, and both, and viewing mode takes them away. |
 | `packages/vue/test/paragraph-style-labels.test.ts` | `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: built-in styles take the catalog label (also a localized style id such as `Ttulo1`), and the document's own styles keep their name. |
 | `packages/vue/test/popup-config.test.ts` | `packages/angular/src/lib/popups/popup-config.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts`, `packages/angular/src/lib/notes/notes-chrome.spec.ts` | ported | Ported (task 6.1): the root hosts only configured popups, inside the content, and honors live `false` entries; components keep their state across new registry objects and stay with their editor; a new session resets a draft, and a new entry object with the same component keeps it. Added: static inputs of an entry, and `DOCX_EDITOR_POPUPS` under the root's entries. Ported (task 6.7), in `packages/angular/src/lib/packaged-popups.spec.ts`: explicit entries, also `false`, win over the `hyperlinkPopup` flag; the packaged editor mounts a configured hyperlink once, inside the content; a `contextMenu` entry replaces the packaged menu without its options and reads the editor catalog with `injectTranslation()`. Ported (task 9.2), in `packages/angular/src/lib/notes/notes-chrome.spec.ts`: note popup callbacks stay within the editor that receives the gesture. |
 | `packages/vue/test/print-popup.test.ts` | `packages/angular/src/lib/print/print-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>` where the Vue test runs both. Dropped: the server render of the menu, a Vue server renderer claim, and `DocxEditorMenu.Print.docxSlot`, a Vue static part. Changed: unmounting is `fixture.destroy()`. |
-| `packages/vue/test/props-primitives.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported (task 9.4b): `RULER_WIDTH` and the vertical ruler from its inputs alone. The horizontal ruler claim ports in task 9.4c; the rest in task 10.5. |
+| `packages/vue/test/props-primitives.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported (tasks 9.4b and 9.4c): `RULER_WIDTH`, the vertical ruler, and the horizontal ruler from their inputs alone. Added: the horizontal indent keys snap and respect a read-only ruler; a margin drag emits bounded margins and ends once; a tab double click removes the stop; in a root, an indent key and a margin drag each apply one undo step. The rest ports in task 10.5. |
 | `packages/vue/test/review-gutter.test.ts` |  | todo | Task 10.1 |
 | `packages/vue/test/review-overflow-navigation.test.ts` |  | todo | Task 10.2 |
 | `packages/vue/test/revision-markup.test.ts` |  | todo | Task 10.2 |

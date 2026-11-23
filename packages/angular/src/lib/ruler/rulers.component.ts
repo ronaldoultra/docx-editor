@@ -1,9 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  NgZone,
   ViewEncapsulation,
   computed,
   effect,
+  inject,
   input,
   signal,
   untracked,
@@ -22,6 +24,8 @@ import {
   type RulerMarginDrag,
 } from './ruler-margin-drag';
 import { twipsToPixels } from './ruler-units';
+import { DocxHorizontalRulerComponent } from './horizontal-ruler.component';
+import { injectRulerIndentDrag, type RulerIndentDrag } from './ruler-indent-drag';
 import { DocxVerticalRulerComponent } from './vertical-ruler.component';
 
 const selectZoom = (snapshot: EditorSnapshot): number => snapshot.zoom;
@@ -52,6 +56,25 @@ function injectViewportClientWidth(): Signal<number | null> {
     onCleanup(() => observer.disconnect());
   });
   return width.asReadonly();
+}
+
+/** The `scrollLeft` of the root's scroll container, or `0` without a viewport. */
+function injectViewportScrollLeft(): Signal<number> {
+  const layout = injectNavigationLayout();
+  const zone = inject(NgZone);
+  const scrollLeft = signal(0);
+  effect((onCleanup) => {
+    const element = layout?.viewport() ?? null;
+    if (!element) {
+      scrollLeft.set(0);
+      return;
+    }
+    const sync = () => scrollLeft.set(element.scrollLeft);
+    untracked(sync);
+    zone.runOutsideAngular(() => element.addEventListener('scroll', sync, { passive: true }));
+    onCleanup(() => element.removeEventListener('scroll', sync));
+  });
+  return scrollLeft.asReadonly();
 }
 
 /**
@@ -180,5 +203,97 @@ export class DocxEditorVerticalRulerComponent {
     const pageWidth = twipsToPixels(pageSetup.pageWidthTwips) * this.zoom();
     const shift = this.layout?.shift() ?? 0;
     return pageWidth <= width - shift - NO_REVIEW_GUTTER.inlineStart - NO_REVIEW_GUTTER.inlineEnd;
+  });
+}
+
+/**
+ * The horizontal ruler of the enclosing editor root. It shows the page width and the margins of
+ * the section at the caret, the indents of the paragraph at the caret, and Word's four indent
+ * handles. A margin drag applies a new left or right margin to that section as one undo step.
+ * An indent drag, or an arrow key on a handle, applies new indents as one undo step. The ruler
+ * follows the horizontal scroll of the viewport, moves clear of an open navigation pane, and
+ * hides when no document is open.
+ *
+ * @example
+ * ```html
+ * <ng-container docxEditorRoot [document]="bytes">
+ *   <docx-editor-horizontal-ruler unit="cm" />
+ *   <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
+ * </ng-container>
+ * ```
+ *
+ * @public
+ */
+@Component({
+  selector: 'docx-editor-horizontal-ruler',
+  imports: [DocxRulerFrameComponent, DocxHorizontalRulerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: { style: 'display: contents' },
+  template: `
+    <docx-ruler-frame>
+      <docx-horizontal-ruler
+        [pageSetup]="previewed()"
+        [zoom]="zoom()"
+        [editable]="margins.isEnabled()"
+        [showIndentHandles]="indents.indent() !== null"
+        [indent]="indents.indent()"
+        [indentEditable]="indents.isEnabled()"
+        [unit]="unit() ?? 'inch'"
+        [className]="className()"
+        [styles]="rulerStyles()"
+        (leftMarginChange)="margins.preview('left', $event)"
+        (rightMarginChange)="margins.preview('right', $event)"
+        (marginDragEnd)="margins.commit()"
+        (indentChange)="indents.preview($event)"
+        (indentDragEnd)="indents.commit()"
+      />
+    </docx-ruler-frame>
+  `,
+})
+export class DocxEditorHorizontalRulerComponent {
+  /** The unit of the ticks and the snap grid. Defaults to `'inch'`. */
+  readonly unit: InputSignal<'inch' | 'cm' | undefined> = input<'inch' | 'cm' | undefined>(
+    undefined
+  );
+  /** Extra classes for the ruler. */
+  readonly className: InputSignal<string | undefined> = input<string | undefined>(undefined);
+  /** Inline styles for the ruler. */
+  readonly styles: InputSignal<Readonly<Record<string, string>> | undefined> = input<
+    Readonly<Record<string, string>> | undefined
+  >(undefined);
+
+  /** @internal */
+  protected readonly margins: RulerMarginDrag = injectRulerMarginDrag();
+  /** @internal */
+  protected readonly indents: RulerIndentDrag = injectRulerIndentDrag();
+  /** @internal */
+  protected readonly zoom: Signal<number> = injectEditorState(selectZoom);
+  private readonly layout = injectNavigationLayout();
+  private readonly scrollLeft = injectViewportScrollLeft();
+
+  /** @internal */
+  protected readonly previewed: Signal<PageSetup | null> = computed(() =>
+    previewedPageSetup(this.margins.pageSetup(), this.margins.pending())
+  );
+
+  /** The host styles, plus the shift that follows the horizontal scroll. @internal */
+  protected readonly rulerStyles: Signal<Readonly<Record<string, string>>> = computed(() => {
+    const styles = this.styles() ?? {};
+    const scrollLeft = this.scrollLeft();
+    const shift = this.layout?.shift() ?? 0;
+    const transform = styles['transform'];
+    // A right-to-left scroller counts below zero, and its pane is at the right.
+    const clip =
+      shift > 0 && scrollLeft !== 0
+        ? scrollLeft > 0
+          ? `inset(0 0 0 ${scrollLeft}px)`
+          : `inset(0 ${-scrollLeft}px 0 0)`
+        : styles['clip-path'];
+    return {
+      ...styles,
+      transform: `${transform ? `${transform} ` : ''}translateX(${-scrollLeft}px)`,
+      ...(clip ? { 'clip-path': clip } : {}),
+    };
   });
 }

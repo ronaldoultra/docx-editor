@@ -1,6 +1,6 @@
 // Task 9.4b: the ruler frame and the vertical ruler. Ports the ruler claims of the Vue
 // `viewport-rail.test.ts` and `editor-accessibility.test.ts`, and the vertical ruler claim of
-// `props-primitives.test.ts`.
+// `props-primitives.test.ts`. Task 9.4c: the horizontal ruler claim of `props-primitives.test.ts`.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
@@ -12,7 +12,12 @@ import { DocxEditorContentComponent } from '../content.component';
 import { DocxEditorI18nDirective } from '../i18n';
 import { DocxEditorRootDirective } from '../root.directive';
 import { DocxEditorViewportComponent } from '../viewport.component';
-import { DocxEditorVerticalRulerComponent, DocxRulerFrameComponent } from './rulers.component';
+import { DocxHorizontalRulerComponent } from './horizontal-ruler.component';
+import {
+  DocxEditorHorizontalRulerComponent,
+  DocxEditorVerticalRulerComponent,
+  DocxRulerFrameComponent,
+} from './rulers.component';
 import { DocxVerticalRulerComponent, RULER_WIDTH } from './vertical-ruler.component';
 
 const PAGE_SETUP = {
@@ -21,6 +26,10 @@ const PAGE_SETUP = {
   orientation: 'portrait' as const,
   marginsTwips: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
 };
+
+function pointer(target: EventTarget, type: string, clientX = 0): void {
+  target.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true, cancelable: true }));
+}
 
 function press(target: Element, key: string, shiftKey = false): void {
   target.dispatchEvent(
@@ -48,6 +57,28 @@ function press(target: Element, key: string, shiftKey = false): void {
 class VerticalRulerHost {
   readonly bytes = docx(paragraph('Margins'));
   readonly catalog = signal<Translations | undefined>(undefined);
+  readonly root = viewChild.required(DocxEditorRootDirective);
+  editor(): DocxEditorInstance {
+    return engineOf(this.root().context.editor());
+  }
+}
+
+@Component({
+  selector: 'spec-horizontal-ruler-root',
+  imports: [
+    DocxEditorRootDirective,
+    DocxEditorViewportComponent,
+    DocxEditorContentComponent,
+    DocxEditorHorizontalRulerComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes">
+    <docx-editor-horizontal-ruler [styles]="{ transform: 'scale(1)' }" />
+    <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
+  </ng-container>`,
+})
+class HorizontalRulerHost {
+  readonly bytes = docx(paragraph('Indents'));
   readonly root = viewChild.required(DocxEditorRootDirective);
   editor(): DocxEditorInstance {
     return engineOf(this.root().context.editor());
@@ -116,6 +147,140 @@ describe('<docx-vertical-ruler>', () => {
     expect(changes).toHaveLength(3);
     expect(top.tabIndex).toBe(-1);
     expect(top.getAttribute('aria-disabled')).toBe('true');
+    fixture.destroy();
+  });
+});
+
+describe('<docx-horizontal-ruler>', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  test('renders ticks from its inputs alone', async () => {
+    const fixture = TestBed.createComponent(DocxHorizontalRulerComponent);
+    fixture.componentRef.setInput('pageSetup', PAGE_SETUP);
+    fixture.componentRef.setInput('zoom', 1);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    await settle(fixture, 1);
+    const ruler = document.querySelector<HTMLElement>('.docx-horizontal-ruler');
+    expect(ruler).not.toBeNull();
+    expect(ruler?.style.marginInline).toBe('auto');
+    expect(ruler?.style.flexShrink).toBe('0');
+    expect(ruler?.style.width).toBe('816px');
+    expect(ruler?.getAttribute('aria-label')).toBe('Horizontal ruler');
+    // Without a paragraph, the ruler shows no handles.
+    expect(document.querySelector('.docx-ruler-indent')).toBeNull();
+    fixture.destroy();
+  });
+
+  test('indent keys emit snapped indents, and a read-only ruler keeps its handles inert', async () => {
+    const changes: { left: number; right: number; firstLine: number }[] = [];
+    let commits = 0;
+    const fixture = TestBed.createComponent(DocxHorizontalRulerComponent);
+    fixture.componentRef.setInput('pageSetup', PAGE_SETUP);
+    fixture.componentRef.setInput('showIndentHandles', true);
+    fixture.componentRef.setInput('indentEditable', true);
+    fixture.componentRef.setInput('indent', { left: 720, right: 0, firstLine: 0 });
+    fixture.componentInstance.indentChange.subscribe((value) => changes.push({ ...value }));
+    fixture.componentInstance.indentDragEnd.subscribe(() => (commits += 1));
+    document.body.append(fixture.nativeElement as HTMLElement);
+    await settle(fixture, 1);
+    const handles = [...document.querySelectorAll<HTMLElement>('[role="slider"]')];
+    expect(handles.map((handle) => handle.getAttribute('aria-label'))).toEqual([
+      'First line indent',
+      'Hanging indent',
+      'Left indent',
+      'Right indent',
+    ]);
+    const box = document.querySelector<HTMLElement>('.docx-ruler-indent--box')!;
+    expect(box.getAttribute('aria-valuenow')).toBe('720');
+    expect(box.getAttribute('aria-valuetext')).toBe('0.50"');
+    press(box, 'ArrowRight');
+    press(box, 'ArrowLeft', true);
+    expect(changes).toEqual([
+      { left: 900, right: 0, firstLine: 0 },
+      { left: 719, right: 0, firstLine: 0 },
+    ]);
+    expect(commits).toBe(2);
+    fixture.componentRef.setInput('indentEditable', false);
+    await settle(fixture, 1);
+    press(box, 'ArrowRight');
+    expect(changes).toHaveLength(2);
+    expect(box.tabIndex).toBe(-1);
+    expect(box.getAttribute('aria-disabled')).toBe('true');
+    fixture.destroy();
+  });
+
+  test('a margin drag emits bounded margins and ends once; a tab double click removes it', async () => {
+    const lefts: number[] = [];
+    const removed: number[] = [];
+    let ends = 0;
+    const fixture = TestBed.createComponent(DocxHorizontalRulerComponent);
+    fixture.componentRef.setInput('pageSetup', PAGE_SETUP);
+    fixture.componentRef.setInput('editable', true);
+    fixture.componentRef.setInput('tabMarks', [{ position: 2880, alignment: 'center' }]);
+    fixture.componentInstance.leftMarginChange.subscribe((value) => lefts.push(value));
+    fixture.componentInstance.marginDragEnd.subscribe(() => (ends += 1));
+    fixture.componentInstance.tabMarkRemove.subscribe((value) => removed.push(value));
+    document.body.append(fixture.nativeElement as HTMLElement);
+    await settle(fixture, 1);
+    pointer(document.querySelector('.docx-ruler-margin-left')!, 'pointerdown');
+    await settle(fixture, 1);
+    pointer(document, 'pointermove', 144);
+    pointer(document, 'pointermove', 9999);
+    pointer(document, 'pointerup');
+    await settle(fixture, 1);
+    pointer(document, 'pointermove', 96);
+    expect(lefts).toEqual([2160, 12240 - 1440 - 720]);
+    expect(ends).toBe(1);
+    const tab = document.querySelector<HTMLElement>('.docx-ruler-tab')!;
+    expect(tab.textContent?.trim()).toBe('C');
+    tab.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(removed).toEqual([2880]);
+    fixture.destroy();
+  });
+});
+
+describe('<docx-editor-horizontal-ruler>', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  test('an indent key and a margin drag each apply one undo step', async () => {
+    const fixture = await render(HorizontalRulerHost);
+    const container = fixture.nativeElement as HTMLElement;
+    document.body.append(container);
+    await settle(fixture);
+    const editor = fixture.componentInstance.editor();
+    const ids = editor.surface!.session.paragraphIds();
+    const at = { paragraphId: ids[0]!, offset: 1 };
+    editor.surface!.setSelection({ anchor: at, head: at });
+    await settle(fixture);
+    const ruler = container.querySelector<HTMLElement>('.docx-ruler-frame .docx-horizontal-ruler')!;
+    expect(ruler).not.toBeNull();
+    expect(ruler.style.transform).toBe('scale(1) translateX(0px)');
+    const box = container.querySelector<HTMLElement>('.docx-ruler-indent--box')!;
+    expect(box).not.toBeNull();
+    expect(box.getAttribute('aria-valuenow')).toBe('0');
+    press(box, 'ArrowRight');
+    await settle(fixture);
+    expect(box.getAttribute('aria-valuenow')).toBe('180');
+    editor.exec({ type: 'undo' });
+    await settle(fixture);
+    expect(box.getAttribute('aria-valuenow')).toBe('0');
+
+    const left = editor.snapshot().pageSetup!.marginsTwips.left;
+    pointer(container.querySelector('.docx-ruler-margin-left')!, 'pointerdown');
+    await settle(fixture, 1);
+    const origin = ruler.getBoundingClientRect().left;
+    pointer(document, 'pointermove', origin + 144);
+    await settle(fixture, 1);
+    // The drag shows its margin before it applies it.
+    expect(editor.snapshot().pageSetup!.marginsTwips.left).toBe(left);
+    pointer(document, 'pointerup');
+    await settle(fixture);
+    expect(editor.snapshot().pageSetup!.marginsTwips.left).toBe(2160);
+    editor.exec({ type: 'undo' });
+    await settle(fixture);
+    expect(editor.snapshot().pageSetup!.marginsTwips.left).toBe(left);
     fixture.destroy();
   });
 });

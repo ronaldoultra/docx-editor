@@ -83,6 +83,7 @@ import { HighlightSource } from '@docx-editor.dev/core/editor';
 import { HistoryGroupBindingOptions } from '@docx-editor.dev/core/editor';
 import { ImageDecodePort } from '@docx-editor.dev/core/editor';
 import { ImageWrapTarget } from '@docx-editor.dev/core/editor';
+import { IndentFormatting } from '@docx-editor.dev/core/contracts/editor';
 import { InjectionToken } from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
@@ -116,6 +117,8 @@ import { PX_PER_CM } from '@docx-editor.dev/core/editor';
 import { PX_PER_INCH } from '@docx-editor.dev/core/editor';
 import { ResolvedChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
+import { RulerIndent } from '@docx-editor.dev/core/editor';
+import { RulerIndentHandle } from '@docx-editor.dev/core/editor';
 import { rulerPageBox } from '@docx-editor.dev/core/editor';
 import { RulerTick } from '@docx-editor.dev/core/editor';
 import { RulerUnit } from '@docx-editor.dev/core/editor';
@@ -982,7 +985,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.selectTable" | "table.mergeCells" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.protectDocument" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.authors" | "review.editingMode" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "contentControl.remove" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderColor" | "table.borderStyle" | "table.borderWidth" | "table.cellFill" | "table.mergeCells" | "table.splitCell" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -1767,6 +1770,27 @@ export class DocxEditorHeaderFooterChromeComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorHeaderFooterChromeComponent, "docx-editor-header-footer-chrome", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorHeaderFooterChromeComponent, never>;
+}
+
+// @public
+export class DocxEditorHorizontalRulerComponent {
+    readonly className: InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly indents: RulerIndentDrag;
+    // @internal (undocumented)
+    protected readonly margins: RulerMarginDrag;
+    // @internal (undocumented)
+    protected readonly previewed: Signal<PageSetup | null>;
+    // @internal
+    protected readonly rulerStyles: Signal<Readonly<Record<string, string>>>;
+    readonly styles: InputSignal<Readonly<Record<string, string>> | undefined>;
+    readonly unit: InputSignal<'inch' | 'cm' | undefined>;
+    // @internal (undocumented)
+    protected readonly zoom: Signal<number>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorHorizontalRulerComponent, "docx-editor-horizontal-ruler", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; "unit": { "alias": "unit"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorHorizontalRulerComponent, never>;
 }
 
 // @public
@@ -3003,6 +3027,63 @@ export type DocxFontsInput = FontConfiguration | FontConfigurationFragment;
 export type DocxFontsSource = DocxFontOrigin | readonly DocxFontOrigin[];
 
 // @public
+export class DocxHorizontalRulerComponent {
+    constructor();
+    readonly className: InputSignal<string | undefined>;
+    readonly editable: InputSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly handles: Signal<HorizontalRulerHandleView[]>;
+    // @internal (undocumented)
+    protected readonly hovered: WritableSignal<HorizontalRulerMarker | null>;
+    readonly indent: InputSignal<RulerIndent | null | undefined>;
+    readonly indentChange: OutputEmitterRef<RulerIndent>;
+    readonly indentDragEnd: OutputEmitterRef<void>;
+    // @internal
+    protected readonly indentDraggable: Signal<boolean>;
+    readonly indentEditable: InputSignal<boolean>;
+    readonly leftMarginChange: OutputEmitterRef<number>;
+    // @internal (undocumented)
+    protected readonly leftZone: Signal<RulerStyle>;
+    readonly marginDragEnd: OutputEmitterRef<void>;
+    // @internal (undocumented)
+    protected onKey(event: KeyboardEvent, handle: RulerIndentHandle): void;
+    readonly pageSetup: InputSignal<PageSetup | null | undefined>;
+    // @internal (undocumented)
+    protected removeTab(event: MouseEvent, position: number): void;
+    readonly rightMarginChange: OutputEmitterRef<number>;
+    // @internal (undocumented)
+    protected readonly rightZone: Signal<RulerStyle>;
+    // @internal (undocumented)
+    protected readonly rulerClass: Signal<string>;
+    // @internal (undocumented)
+    protected readonly rulerStyle: Signal<RulerStyle>;
+    readonly showIndentHandles: InputSignal<boolean>;
+    // @internal (undocumented)
+    protected startIndentDrag(event: PointerEvent, handle: RulerIndentHandle): void;
+    // @internal (undocumented)
+    protected startMarginDrag(event: PointerEvent, marker: 'leftMargin' | 'rightMargin'): void;
+    readonly styles: InputSignal<Readonly<Record<string, string>> | undefined>;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    readonly tabMarkRemove: OutputEmitterRef<number>;
+    readonly tabMarks: InputSignal<readonly RulerTabStop[] | null | undefined>;
+    // @internal (undocumented)
+    protected readonly tabs: Signal<HorizontalRulerTabView[]>;
+    // @internal (undocumented)
+    protected readonly tickLayer: RulerStyle;
+    // @internal (undocumented)
+    protected readonly ticks: Signal<HorizontalRulerTickView[]>;
+    // @internal (undocumented)
+    protected readonly tip: Signal<HorizontalRulerDragTip | null>;
+    readonly unit: InputSignal<'inch' | 'cm' | undefined>;
+    readonly zoom: InputSignal<number | undefined>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxHorizontalRulerComponent, "docx-horizontal-ruler", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "editable": { "alias": "editable"; "isSignal": true; "required": false; }; "indent": { "alias": "indent"; "isSignal": true; "required": false; }; "indentEditable": { "alias": "indentEditable"; "isSignal": true; "required": false; }; "pageSetup": { "alias": "pageSetup"; "isSignal": true; "required": false; }; "showIndentHandles": { "alias": "showIndentHandles"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; "tabMarks": { "alias": "tabMarks"; "isSignal": true; "required": false; }; "unit": { "alias": "unit"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; }, { "indentChange": "indentChange"; "indentDragEnd": "indentDragEnd"; "leftMarginChange": "leftMarginChange"; "marginDragEnd": "marginDragEnd"; "rightMarginChange": "rightMarginChange"; "tabMarkRemove": "tabMarkRemove"; }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxHorizontalRulerComponent, never>;
+}
+
+// @public
 export class DocxHyperlinkApplyDirective {
     // @internal (undocumented)
     protected guard(event: MouseEvent): void;
@@ -3581,6 +3662,20 @@ export abstract class DocxObjectPart {
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxObjectPart, never>;
 }
 
+// @internal
+export class DocxRulerFrameComponent {
+    // (undocumented)
+    protected readonly absent: Signal<boolean>;
+    // (undocumented)
+    protected readonly frameClass: Signal<string>;
+    protected readonly frameStyle: Signal<Readonly<Record<string, string>>>;
+    protected readonly rtl: Signal<boolean>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxRulerFrameComponent, "docx-ruler-frame", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxRulerFrameComponent, never>;
+}
+
 // @public
 export class DocxSlotDirective {
     readonly docxSlot: _angular_core.InputSignal<ChromeSlotId>;
@@ -3653,7 +3748,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly current: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
+        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
         state: EditorCommandState;
         text: string;
     }>;
@@ -3666,7 +3761,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly options: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
+        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
         state: EditorCommandState;
         text: string;
     }[]>;
@@ -4512,6 +4607,61 @@ export interface HistoryGroupState {
     readonly ref: (element: HTMLElement | null) => void;
 }
 
+// @internal
+export interface HorizontalRulerDragTip {
+    // (undocumented)
+    readonly style: RulerStyle;
+    // (undocumented)
+    readonly text: string;
+}
+
+// @internal
+export interface HorizontalRulerHandleView {
+    // (undocumented)
+    readonly className: string;
+    // (undocumented)
+    readonly handle: RulerIndentHandle;
+    // (undocumented)
+    readonly label: string;
+    // (undocumented)
+    readonly maximum: number;
+    // (undocumented)
+    readonly minimum: number;
+    // (undocumented)
+    readonly shape: RulerStyle;
+    // (undocumented)
+    readonly style: RulerStyle;
+    // (undocumented)
+    readonly value: number;
+    // (undocumented)
+    readonly valueText: string;
+}
+
+// @internal
+export type HorizontalRulerMarker = 'leftMargin' | 'rightMargin' | RulerIndentHandle;
+
+// @internal
+export interface HorizontalRulerTabView {
+    // (undocumented)
+    readonly position: number;
+    // (undocumented)
+    readonly style: RulerStyle;
+    // (undocumented)
+    readonly symbol: string;
+    // (undocumented)
+    readonly title: string;
+}
+
+// @internal
+export interface HorizontalRulerTickView {
+    // (undocumented)
+    readonly label: string | null;
+    // (undocumented)
+    readonly labelStyle: RulerStyle;
+    // (undocumented)
+    readonly line: RulerStyle;
+}
+
 // @public
 export interface HyperlinkPopup {
     // (undocumented)
@@ -4580,6 +4730,16 @@ export interface ImagePropertiesDialogFields {
 }
 
 export { ImageWrapTarget }
+
+// @public
+export interface IndentUpdate {
+    // (undocumented)
+    readonly firstLine?: number | null;
+    // (undocumented)
+    readonly left?: number | null;
+    // (undocumented)
+    readonly right?: number | null;
+}
 
 // @public
 export function injectBookmarkDialog(): BookmarkDialogState;
@@ -4697,6 +4857,9 @@ export function injectParagraphDialog(): ParagraphDialogState;
 
 // @public
 export function injectParagraphFormat(): ParagraphFormatState;
+
+// @public
+export function injectParagraphIndent(): ParagraphIndentState;
 
 // @public
 export function injectParagraphStyle(): ParagraphStyleState;
@@ -5103,6 +5266,13 @@ export { ParagraphFormatUpdate }
 // @internal
 export type ParagraphInchField = 'indentLeft' | 'indentRight';
 
+// @public
+export interface ParagraphIndentState {
+    apply(update: IndentUpdate): boolean;
+    readonly indent: Signal<IndentFormatting | null>;
+    readonly isEnabled: Signal<boolean>;
+}
+
 // @internal
 export type ParagraphMixedKey = keyof ParagraphDialogMixed;
 
@@ -5167,6 +5337,14 @@ export type ResolvedColorMode = 'light' | 'dark';
 export const RULER_WIDTH = 20;
 
 // @internal
+export interface RulerIndentDrag {
+    commit(): void;
+    readonly indent: Signal<RulerIndent | null>;
+    readonly isEnabled: Signal<boolean>;
+    preview(next: RulerIndent): void;
+}
+
+// @internal
 export interface RulerMarginDrag {
     commit(): void;
     readonly isEnabled: Signal<boolean>;
@@ -5182,6 +5360,17 @@ export type RulerMarginSide = 'top' | 'right' | 'bottom' | 'left';
 export type RulerMarker = 'topMargin' | 'bottomMargin';
 
 export { rulerPageBox }
+
+// @internal
+export type RulerStyle = Readonly<Record<string, string>>;
+
+// @public
+export interface RulerTabStop {
+    // (undocumented)
+    readonly alignment: 'left' | 'center' | 'right' | 'decimal' | 'bar';
+    // (undocumented)
+    readonly position: number;
+}
 
 export { RulerTick }
 
