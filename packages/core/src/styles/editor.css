@@ -1529,7 +1529,7 @@ a.docx-hyperlink:focus-visible {
   /* An arrow over pictures, as Word shows. Inline drawings paint INSIDE the line, so
    * without this they inherit the content box's I-beam. */
   cursor: default;
-  background-color: red;
+  background-color: #808080a3;
 }
 
 /* Text boxes carry rendered text, so they keep the I-beam the arrow above would cover. */
