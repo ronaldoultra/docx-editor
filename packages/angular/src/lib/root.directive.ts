@@ -44,6 +44,7 @@ import { DocxHyperlinkPopupRegistry } from './hyperlink/hyperlink-state';
 import { DocxImageInsert } from './images/image-insert';
 import { injectTranslation } from './i18n';
 import { DocxNavigationLayout } from './navigation/navigation-layout';
+import { DocxReviewRail, ReviewRailContext } from './review/review-rail';
 import { DocxEditorPopupRegistry, type DocxEditorPopups } from './popups/popup-config';
 import {
   applyZoomInputs,
@@ -51,6 +52,10 @@ import {
   type AppliedZoom,
   type CreationOption,
 } from './root-options';
+import {
+  PACKAGED_REVISION_STYLE_REGISTRY,
+  RevisionStyleRegistry,
+} from './review/revision-style-registry';
 import {
   PACKAGED_UNSUPPORTED_REGISTRY,
   UnsupportedElementRegistry,
@@ -99,6 +104,11 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
     DocxHyperlinkPopupRegistry,
     DocxDialogHost,
     DocxNavigationLayout,
+    DocxReviewRail,
+    {
+      provide: ReviewRailContext,
+      useFactory: () => inject(DocxReviewRail).registry,
+    },
     DocxImageInsert,
     DocxContentControlChrome,
     {
@@ -107,6 +117,13 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
       useFactory: (): UnsupportedElementRegistry =>
         inject(PACKAGED_UNSUPPORTED_REGISTRY, { optional: true, skipSelf: true }) ??
         new UnsupportedElementRegistry(),
+    },
+    {
+      // Inside `<docx-editor>`, the style declarations in its content register here too.
+      provide: RevisionStyleRegistry,
+      useFactory: (): RevisionStyleRegistry =>
+        inject(PACKAGED_REVISION_STYLE_REGISTRY, { optional: true, skipSelf: true }) ??
+        new RevisionStyleRegistry(),
     },
   ],
 })
@@ -223,6 +240,7 @@ export class DocxEditorRootDirective implements OnInit {
   private readonly systemDark = signal(false);
   private readonly releases: Array<() => void> = [];
   private readonly unsupported = inject(UnsupportedElementRegistry, { self: true });
+  private readonly revisionStyles = inject(RevisionStyleRegistry, { self: true });
   private loaded: DocumentSource | null | undefined;
   private appliedMode: DocxEditorRootMode | undefined;
   private readonly appliedZoom: AppliedZoom = { zoom: undefined, mode: undefined };
@@ -343,8 +361,10 @@ export class DocxEditorRootDirective implements OnInit {
     const fieldResults = untracked(this.fieldResults);
     const contentLockPolicy = untracked(this.contentLockPolicy);
     const lockedControlNavigation = untracked(this.lockedControlNavigation);
+    const revisionStyles = this.revisionStyles.current();
     const editor = createDocxEditor({
       unsupportedElementRules: this.unsupported.current(),
+      ...(revisionStyles !== undefined ? { revisionStyles } : {}),
       ...(source !== undefined && source !== null ? { document: source } : {}),
       ...(mode !== undefined ? { mode } : {}),
       ...(locale !== undefined ? { locale } : {}),
@@ -376,6 +396,7 @@ export class DocxEditorRootDirective implements OnInit {
       editor.on('error', (error) => this.zone.run(() => this.error.emit(error)))
     );
     this.releases.push(this.context.connect(editor));
+    this.revisionStyles.connect(editor);
     this.unsupported.connect(editor);
     this.emitReadyWhenOpen(editor);
   }
@@ -400,6 +421,7 @@ export class DocxEditorRootDirective implements OnInit {
     for (const off of this.releases.splice(0)) off();
     const editor = untracked(this.context.editor);
     this.context.connect(null);
+    this.revisionStyles.connect(null);
     this.unsupported.connect(null);
     if (editor) this.zone.runOutsideAngular(() => editor.destroy());
   }

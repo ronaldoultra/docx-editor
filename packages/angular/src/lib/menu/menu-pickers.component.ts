@@ -11,6 +11,7 @@ import {
   inject,
   input,
   untracked,
+  type Signal,
 } from '@angular/core';
 import type { EditorSnapshot } from '@docx-editor.dev/core/contracts/editor';
 import {
@@ -35,6 +36,7 @@ import { DocxMenuItemComponent } from './menu-item.component';
 import { DocxMenuRowComponent, DocxMenuSeparatorComponent } from './menu-row.component';
 import { DocxMenuBarState, injectMenuLabel, reportIssueUrl } from './menu-state';
 import { DocxMenuSubmenuComponent } from './menu-submenu.component';
+import { injectReviewAuthors } from '../review/review-authors';
 
 /**
  * Insert > Table: the size grid behind a submenu when the engine can insert a table, and a
@@ -145,7 +147,6 @@ const selectHiddenAuthors = (snapshot: EditorSnapshot): readonly string[] =>
   snapshot.hiddenReviewAuthors ?? [];
 const sameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
-const EMPTY_AUTHORS: readonly ReviewAuthorInfo[] = [];
 
 /**
  * The Reviewers submenu: one checked row for each review author, and a row for all of them. It
@@ -217,10 +218,7 @@ export class DocxMenuReviewersComponent {
   /** @internal */
   protected readonly label = injectMenuLabel();
   /** @internal */
-  protected readonly authors = injectEditorState(() => {
-    const editor = this.editor();
-    return untracked(() => editor?.getReviewAuthors() ?? EMPTY_AUTHORS);
-  });
+  protected readonly authors: Signal<readonly ReviewAuthorInfo[]> = injectReviewAuthors();
   /** @internal */
   protected readonly hiddenSet = computed(() => new Set(this.hiddenAuthors()));
   /** @internal */

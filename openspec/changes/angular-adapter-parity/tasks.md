@@ -87,7 +87,10 @@
 
 ## 10. Review
 
-- [ ] 10.1 Add review author styles and the review gutter; port the claims of `review-gutter.test.ts`, `viewport-rail.test.ts`, and `use-comment-draft-request.test.ts`
+- [x] 10.1a Add the review author styles (`DocxEditorAuthorStyle`, `DocxEditorColorByChangeType`, the revision style registry, `injectReviewAuthors`); port the reviewer-icon claim of `chrome-composition.test.ts`
+- [x] 10.1b Add the review gutter geometry (`reviewGutter`, `ReviewGutter`, `ReviewGutterInput`); port the claims of `review-gutter.test.ts`
+- [x] 10.1c Add the review rail registry (`ReviewRailRegistry`, `ReviewRailContext`, `injectReviewGutter`), the viewport reservation, the navigation shift, and the ruler narrowing; port the review rail claims of `viewport-rail.test.ts`
+- [x] 10.1d Add the comment draft request (`injectCommentDraftRequest`) and the Add comment context menu row; port the claims of `use-comment-draft-request.test.ts` and the Add comment claims of `context-menu.test.ts` and `toolbar-host-groups.test.ts`
 - [ ] 10.2 Add revision markup display and its dialog; port the claims of `revision-markup.test.ts` and `review-overflow-navigation.test.ts`
 - [ ] 10.3 Add the compare documents dialog and document refresh; port the claims of `document-refresh-edit.test.ts`
 - [ ] 10.4 Add the `revisionMarkup` and `reviewDisplayMode` inputs to `<docx-editor>`, extend the browser test to type in suggesting mode, and verify `bun run test:e2e:angular` passes

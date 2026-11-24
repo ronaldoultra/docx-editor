@@ -67,6 +67,10 @@ import {
   DocxEditorVerticalRulerComponent,
 } from './ruler/rulers.component';
 import {
+  PACKAGED_REVISION_STYLE_REGISTRY,
+  RevisionStyleRegistry,
+} from './review/revision-style-registry';
+import {
   PACKAGED_UNSUPPORTED_REGISTRY,
   UnsupportedElementRegistry,
 } from './unsupported/unsupported-element-registry';
@@ -283,6 +287,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorI18n,
     UnsupportedElementRegistry,
     { provide: PACKAGED_UNSUPPORTED_REGISTRY, useExisting: UnsupportedElementRegistry },
+    RevisionStyleRegistry,
+    { provide: PACKAGED_REVISION_STYLE_REGISTRY, useExisting: RevisionStyleRegistry },
   ],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],

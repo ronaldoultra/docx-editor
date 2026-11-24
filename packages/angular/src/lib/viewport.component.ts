@@ -7,6 +7,7 @@ import {
   ViewEncapsulation,
   computed,
   inject,
+  type Signal,
 } from '@angular/core';
 import { isElementNode } from '@docx-editor.dev/core/editor';
 import { injectOwnScopeClassName } from './color-mode';
@@ -14,6 +15,9 @@ import { DOCX_EDITOR_SCOPED, injectDocxEditor } from './context';
 import { injectEditorState } from './editor-state';
 import { injectTranslation } from './i18n';
 import { injectNavigationLayout } from './navigation/navigation-layout';
+import { REVIEW_MARKERS_GUTTER, type ReviewGutter } from './review/review-gutter';
+import { injectReviewColumnSide, injectReviewGutter } from './review/review-gutter-live';
+import { claimsReviewGutter, injectReviewRailRegistry } from './review/review-rail';
 import { zoomLevelForShortcut } from './zoom-levels';
 
 /**
@@ -41,6 +45,12 @@ import { zoomLevelForShortcut } from './zoom-levels';
     '[attr.aria-label]': 'label()',
     '[attr.data-zoom-fit]': "fitting() ? '' : null",
     '[style.--docx-nav-shift]': 'navShift()',
+    '[style.--docx-review-gutter]': "reserve() ? gutter().inlineEnd + 'px' : null",
+    '[style.--docx-review-gutter-start]': "reserve() ? gutter().inlineStart + 'px' : null",
+    '[style.--docx-review-strip]': 'reserve() ? reviewStrip : null',
+    '[attr.data-review-pane]': "reserve() ? (paneOpen() ? 'open' : 'closed') : null",
+    '[attr.data-chrome-dir]': "columnSide() === 'left' ? 'rtl' : null",
+    '[attr.data-review-side]': "reserve() && columnSide() === 'left' ? 'left' : null",
   },
   template: '<ng-content />',
 })
@@ -60,6 +70,30 @@ export class DocxEditorViewportComponent {
   private readonly layout = injectNavigationLayout();
   /** The padding that keeps the page clear of an open navigation pane. @internal */
   protected readonly navShift = computed(() => `${this.layout?.shift() ?? 0}px`);
+  private readonly rail = injectReviewRailRegistry();
+  /** True while a review column claims the gutter. @internal */
+  protected readonly reserve: Signal<boolean> = computed(() => claimsReviewGutter(this.rail()));
+  /** The review rail reservation at each inline edge. @internal */
+  protected readonly gutter: Signal<ReviewGutter> = injectReviewGutter();
+  /** @internal */
+  protected readonly paneOpen: Signal<boolean> = injectEditorState(
+    (snapshot) => snapshot.reviewPaneOpen ?? true
+  );
+  /**
+   * The side of the review column. A right-to-left interface puts it, and the navigation pane
+   * shift, at the left. The custom properties stay logical: the stylesheet maps them under
+   * `data-chrome-dir`, which also turns this scroller right to left.
+   *
+   * @internal
+   */
+  protected readonly columnSide: Signal<'left' | 'right'> = injectReviewColumnSide();
+  /**
+   * What a closed pane reserves on both edges. Under `overflow: 'scroll'` the fit subtracts
+   * it in both pane states, so the page keeps one size.
+   *
+   * @internal
+   */
+  protected readonly reviewStrip: string = `${2 * REVIEW_MARKERS_GUTTER}px`;
 
   constructor() {
     const element: HTMLElement = inject(ElementRef).nativeElement;

@@ -54,6 +54,7 @@ import {
   isPackagedContextMenuRow,
   type ContextMenuPackagedRow,
 } from './context-menu-row.component';
+import { DocxContextMenuAddCommentComponent } from './context-menu-add-comment.component';
 import { DocxContextMenuBarState, DocxContextMenuState } from './context-menu-state';
 import {
   contextMenuAnchorOf,
@@ -87,6 +88,8 @@ const BASE_ROWS: readonly ContextMenuEntry[] = [
   row('edit.selectAll'),
   separator('sep.selection'),
   row('text.link'),
+  // Shows only while a review column is registered (see `ReviewRailContext`).
+  row('review.addComment'),
 ];
 
 const TABLE_ROWS: readonly ContextMenuEntry[] = [
@@ -175,6 +178,7 @@ const SCROLLER = '.docx-editor__scroll-container';
     DocxMenuSeparatorComponent,
     DocxContextMenuRowComponent,
     DocxContextMenuCellAlignmentComponent,
+    DocxContextMenuAddCommentComponent,
   ],
   providers: [
     DocxContextMenuState,
@@ -217,6 +221,8 @@ const SCROLLER = '.docx-editor__scroll-container';
               }
             } @else if (entry.id === 'text.link') {
               <docx-menu-item slotId="text.link" shortcutKey="contextMenu.insertLinkShortcut" />
+            } @else if (entry.id === 'review.addComment') {
+              <docx-context-menu-add-comment />
             } @else if (entry.id === 'table.cellVerticalAlignment') {
               <docx-context-menu-cell-alignment />
             } @else if (isRow(entry.id)) {

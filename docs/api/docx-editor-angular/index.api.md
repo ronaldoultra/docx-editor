@@ -120,6 +120,9 @@ import { PX_PER_CM } from '@docx-editor.dev/core/editor';
 import { PX_PER_INCH } from '@docx-editor.dev/core/editor';
 import { ResolvedChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
+import { RevisionAuthorAssignments } from '@docx-editor.dev/core/editor';
+import { RevisionAuthorStyle } from '@docx-editor.dev/core/editor';
+import { RevisionStyles } from '@docx-editor.dev/core/editor';
 import { RulerIndent } from '@docx-editor.dev/core/editor';
 import { RulerIndentHandle } from '@docx-editor.dev/core/editor';
 import { rulerPageBox } from '@docx-editor.dev/core/editor';
@@ -906,6 +909,25 @@ export class DocxContentControlWidgetTodayDirective {
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContentControlWidgetTodayDirective, never>;
 }
 
+// @internal
+export class DocxContextMenuAddCommentComponent {
+    // (undocumented)
+    protected readonly command: EditorCommandState;
+    // (undocumented)
+    protected readonly label: Signal<(key: string) => string>;
+    // (undocumented)
+    protected readonly paths: readonly string[] | null;
+    // (undocumented)
+    protected readonly reason: Signal<string | null>;
+    // (undocumented)
+    protected run(): void;
+    protected readonly shown: Signal<boolean>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxContextMenuAddCommentComponent, "docx-context-menu-add-comment", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxContextMenuAddCommentComponent, never>;
+}
+
 // @public
 export class DocxContextMenuCellAlignmentComponent {
     // @internal (undocumented)
@@ -993,7 +1015,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "contentControl.remove" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.protectDocument" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderColor" | "table.borderStyle" | "table.borderWidth" | "table.cellFill" | "table.mergeCells" | "table.splitCell" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "toc.remove" | "toc.refresh" | "toc.refreshPageNumbers" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"review.addComment" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.paragraphMarks" | "review.bookmarks" | "review.protectDocument" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.authors" | "review.editingMode" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "contentControl.remove" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderColor" | "table.borderStyle" | "table.borderWidth" | "table.cellFill" | "table.mergeCells" | "table.splitCell" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "field.edit" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "format.copyFormatting" | "format.pasteFormatting" | "edit.delete" | "edit.selectAll" | "table.selectTable" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.cellVerticalAlignment" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -1126,6 +1148,21 @@ export class DocxDocumentOutlineComponent {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxDocumentOutlineComponent, "nav[docxDocumentOutline]", never, { "headings": { "alias": "headings"; "isSignal": true; "required": true; }; "leftOffset": { "alias": "leftOffset"; "isSignal": true; "required": false; }; "scrollLeft": { "alias": "scrollLeft"; "isSignal": true; "required": false; }; "topOffset": { "alias": "topOffset"; "isSignal": true; "required": false; }; }, { "closed": "closed"; "headingClick": "headingClick"; }, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxDocumentOutlineComponent, never>;
+}
+
+// @public
+export class DocxEditorAuthorStyleDirective {
+    constructor();
+    readonly activeBackground: InputSignal<string | undefined>;
+    readonly author: InputSignal<string>;
+    readonly avatarUrl: InputSignal<string | undefined>;
+    readonly background: InputSignal<string | undefined>;
+    readonly color: InputSignal<string | undefined>;
+    readonly spanClassName: InputSignal<string | undefined>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorAuthorStyleDirective, "docx-editor-author-style", never, { "activeBackground": { "alias": "activeBackground"; "isSignal": true; "required": false; }; "author": { "alias": "author"; "isSignal": true; "required": true; }; "avatarUrl": { "alias": "avatarUrl"; "isSignal": true; "required": false; }; "background": { "alias": "background"; "isSignal": true; "required": false; }; "color": { "alias": "color"; "isSignal": true; "required": false; }; "spanClassName": { "alias": "spanClassName"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorAuthorStyleDirective, never>;
 }
 
 // @public
@@ -1370,6 +1407,15 @@ export class DocxEditorChartValueAxisTitleComponent extends DocxChartAxisTitlePa
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorChartValueAxisTitleComponent, "docx-chart-value-axis-title", never, {}, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorChartValueAxisTitleComponent, never>;
+}
+
+// @public
+export class DocxEditorColorByChangeTypeDirective {
+    constructor();
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorColorByChangeTypeDirective, "docx-editor-color-by-change-type", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorColorByChangeTypeDirective, never>;
 }
 
 // @public
@@ -2742,7 +2788,7 @@ export class DocxEditorShapeFillComponent extends DocxObjectButtonPart {
     // @internal
     protected readonly readOnlyFill: Signal<{
         text: string;
-        type: "picture" | "none" | "pattern" | "mixed" | "solid" | "gradient";
+        type: "picture" | "pattern" | "none" | "mixed" | "solid" | "gradient";
     } | null>;
     // @internal (undocumented)
     protected readonly summary: Signal<string>;
@@ -3035,16 +3081,26 @@ export class DocxEditorVerticalRulerComponent {
 // @public
 export class DocxEditorViewportComponent {
     constructor();
-    // @internal (undocumented)
-    protected readonly dark: _angular_core.Signal<boolean>;
-    // @internal (undocumented)
-    protected readonly fitting: _angular_core.Signal<boolean>;
-    // @internal (undocumented)
-    protected readonly label: _angular_core.Signal<string>;
     // @internal
-    protected readonly navShift: _angular_core.Signal<string>;
+    protected readonly columnSide: Signal<'left' | 'right'>;
     // @internal (undocumented)
-    protected readonly scoped: _angular_core.Signal<boolean>;
+    protected readonly dark: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly fitting: Signal<boolean>;
+    // @internal
+    protected readonly gutter: Signal<ReviewGutter>;
+    // @internal (undocumented)
+    protected readonly label: Signal<string>;
+    // @internal
+    protected readonly navShift: Signal<string>;
+    // @internal (undocumented)
+    protected readonly paneOpen: Signal<boolean>;
+    // @internal
+    protected readonly reserve: Signal<boolean>;
+    // @internal
+    protected readonly reviewStrip: string;
+    // @internal (undocumented)
+    protected readonly scoped: Signal<boolean>;
     // (undocumented)
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorViewportComponent, "docx-editor-viewport", never, {}, {}, never, ["*"], true, never>;
     // (undocumented)
@@ -3508,17 +3564,17 @@ export class DocxMenuItemComponent implements OnInit {
 // @public
 export class DocxMenuReviewersComponent {
     // @internal (undocumented)
-    protected readonly allVisible: _angular_core.Signal<boolean>;
+    protected readonly allVisible: Signal<boolean>;
     // @internal (undocumented)
-    protected readonly authors: _angular_core.Signal<readonly ReviewAuthorInfo[]>;
+    protected readonly authors: Signal<readonly ReviewAuthorInfo[]>;
     readonly className: _angular_core.InputSignal<string | undefined>;
     // @internal (undocumented)
     protected readonly command: EditorCommandState;
     readonly hidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     // @internal (undocumented)
-    protected readonly hiddenSet: _angular_core.Signal<Set<string>>;
+    protected readonly hiddenSet: Signal<Set<string>>;
     // @internal (undocumented)
-    protected readonly label: _angular_core.Signal<(key: string) => string>;
+    protected readonly label: Signal<(key: string) => string>;
     // @internal (undocumented)
     protected toggle(author: string): void;
     // @internal (undocumented)
@@ -4416,9 +4472,9 @@ export type DocxToolbarPlacement = 'bar' | 'panel';
 export class DocxToolbarReviewersComponent {
     constructor();
     // @internal (undocumented)
-    protected readonly allVisible: _angular_core.Signal<boolean>;
+    protected readonly allVisible: Signal<boolean>;
     // @internal (undocumented)
-    protected readonly authors: _angular_core.Signal<readonly ReviewAuthorInfo[]>;
+    protected readonly authors: Signal<readonly ReviewAuthorInfo[]>;
     readonly className: _angular_core.InputSignal<string | undefined>;
     // @internal (undocumented)
     protected readonly command: EditorCommandState;
@@ -4426,19 +4482,19 @@ export class DocxToolbarReviewersComponent {
     protected readonly guard: (event: Event) => void;
     readonly hidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     // @internal (undocumented)
-    protected readonly hiddenSet: _angular_core.Signal<Set<string>>;
+    protected readonly hiddenSet: Signal<Set<string>>;
     // @internal (undocumented)
-    protected readonly hostClass: _angular_core.Signal<string>;
+    protected readonly hostClass: Signal<string>;
     // @internal (undocumented)
     protected readonly iconPaths: readonly string[];
     // @internal (undocumented)
-    protected readonly label: _angular_core.Signal<(key: string) => string>;
+    protected readonly label: Signal<(key: string) => string>;
     // @internal (undocumented)
     protected onMenuKey(event: KeyboardEvent): void;
     // @internal (undocumented)
     protected readonly open: _angular_core.WritableSignal<boolean>;
     // @internal (undocumented)
-    protected readonly text: _angular_core.Signal<string>;
+    protected readonly text: Signal<string>;
     // @internal (undocumented)
     protected toggle(author: string): void;
     // @internal (undocumented)
@@ -4971,6 +5027,9 @@ export function injectBookmarks(): BookmarksState;
 export function injectChromeDir(): Signal<DocxEditorDirection | undefined>;
 
 // @public
+export function injectCommentDraftRequest(handler: (() => void) | null | undefined): void;
+
+// @public
 export function injectContentControl(): ContentControlChrome;
 
 // @public
@@ -5086,6 +5145,12 @@ export function injectParagraphIndent(): ParagraphIndentState;
 
 // @public
 export function injectParagraphStyle(): ParagraphStyleState;
+
+// @public
+export function injectReviewAuthors(): Signal<readonly ReviewAuthorInfo[]>;
+
+// @public
+export function injectReviewGutter(): Signal<ReviewGutter>;
 
 // @public
 export function injectScopeClassName(): Signal<'' | 'docx-editor ' | 'docx-editor dark '>;
@@ -5569,6 +5634,59 @@ export { PX_PER_INCH }
 
 // @public
 export type ResolvedColorMode = 'light' | 'dark';
+
+// @public
+export const REVIEW_MARKERS_GUTTER = 44;
+
+// @public
+export const REVIEW_PANE_GUTTER = 316;
+
+export { ReviewAuthorInfo }
+
+// @public
+export interface ReviewGutter {
+    // (undocumented)
+    readonly inlineEnd: number;
+    // (undocumented)
+    readonly inlineStart: number;
+}
+
+// @public
+export function reviewGutter(input: ReviewGutterInput): ReviewGutter;
+
+// @public
+export interface ReviewGutterInput {
+    // (undocumented)
+    readonly docked?: boolean;
+    // (undocumented)
+    readonly inlineStartReservation?: number;
+    // (undocumented)
+    readonly open: boolean;
+    // (undocumented)
+    readonly pageWidthPx: number;
+    readonly scroll?: boolean;
+    // (undocumented)
+    readonly viewportWidth: number;
+}
+
+// @public
+export const ReviewRailContext: InjectionToken<Signal<ReviewRailRegistry>>;
+
+// @public
+export interface ReviewRailRegistry {
+    readonly gutters?: number;
+    readonly mounted: number;
+    readonly register: () => () => void;
+    readonly registerCommentDraft: (handler: () => void) => () => void;
+    readonly requestCommentDraft: () => boolean;
+    readonly reserveGutter?: () => () => void;
+}
+
+export { RevisionAuthorAssignments }
+
+export { RevisionAuthorStyle }
+
+export { RevisionStyles }
 
 // @public
 export const RULER_WIDTH = 20;

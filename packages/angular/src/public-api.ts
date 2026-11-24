@@ -109,6 +109,7 @@ export {
   DocxContextMenuRowComponent,
   type ContextMenuPackagedRow,
 } from './lib/context-menu/context-menu-row.component';
+export { DocxContextMenuAddCommentComponent } from './lib/context-menu/context-menu-add-comment.component';
 export {
   DocxContextMenuItemComponent,
   DocxContextMenuRowDirective,
@@ -641,6 +642,27 @@ export {
   type OpenFailureOptions,
   type OpenFailureState,
 } from './lib/open-failure/open-failure';
+export {
+  DocxEditorAuthorStyleDirective,
+  DocxEditorColorByChangeTypeDirective,
+} from './lib/review/author-style.directive';
+export { injectReviewAuthors } from './lib/review/review-authors';
+export {
+  REVIEW_MARKERS_GUTTER,
+  REVIEW_PANE_GUTTER,
+  reviewGutter,
+  type ReviewGutter,
+  type ReviewGutterInput,
+} from './lib/review/review-gutter';
+export { injectReviewGutter } from './lib/review/review-gutter-live';
+export { injectCommentDraftRequest } from './lib/review/comment-draft-request';
+export { ReviewRailContext, type ReviewRailRegistry } from './lib/review/review-rail';
+export type {
+  ReviewAuthorInfo,
+  RevisionAuthorAssignments,
+  RevisionAuthorStyle,
+  RevisionStyles,
+} from '@docx-editor.dev/core/editor';
 export { DocxEditorUnsupportedElementDirective } from './lib/unsupported/unsupported-element.directive';
 export type { DocxUnsupportedElementContext } from './lib/unsupported/unsupported-element-registry';
 export type {

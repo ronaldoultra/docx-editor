@@ -11,6 +11,7 @@ import {
   signal,
   untracked,
   viewChild,
+  type Signal,
 } from '@angular/core';
 import type { EditorSnapshot } from '@docx-editor.dev/core/contracts/editor';
 import { hostDocumentOf, type ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
@@ -21,9 +22,9 @@ import { DocxChromeIconComponent } from './chrome-icon.component';
 import { injectToolbarLabel } from './toolbar-context';
 import { injectPopupDismiss } from './toolbar-popup';
 import { chromeControlForSlot, guardToolbarMousedown } from './toolbar-registry';
+import { injectReviewAuthors } from '../review/review-authors';
 
 const MENU_ITEMS = '[role="menuitemcheckbox"]';
-const EMPTY_AUTHORS: readonly ReviewAuthorInfo[] = [];
 const selectHiddenAuthors = (snapshot: EditorSnapshot): readonly string[] =>
   snapshot.hiddenReviewAuthors ?? [];
 const sameList = (a: readonly string[], b: readonly string[]) =>
@@ -149,10 +150,7 @@ export class DocxToolbarReviewersComponent {
     this.label()(chromeControlForSlot('review.authors')?.labelKey ?? 'reviewers.label')
   );
   /** @internal */
-  protected readonly authors = injectEditorState(() => {
-    const editor = this.editor();
-    return untracked(() => editor?.getReviewAuthors() ?? EMPTY_AUTHORS);
-  });
+  protected readonly authors: Signal<readonly ReviewAuthorInfo[]> = injectReviewAuthors();
   /** @internal */
   protected readonly hiddenSet = computed(() => new Set(this.hiddenAuthors()));
   /** @internal */

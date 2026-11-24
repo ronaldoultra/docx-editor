@@ -39,6 +39,7 @@ import {
   DocxToolbarSeparatorComponent,
 } from './toolbar-button.component';
 import { DocxToolbarGroupDirective } from './toolbar-group.directive';
+import { DocxToolbarReviewersComponent } from './toolbar-reviewers.component';
 import { DocxEditorToolbarComponent } from './toolbar.component';
 
 const SOURCE = docx(paragraph('hello world'));
@@ -58,6 +59,7 @@ const PARTS = [
   DocxToolbarActionComponent,
   DocxToolbarGroupDirective,
   DocxSlotDirective,
+  DocxToolbarReviewersComponent,
 ];
 
 /** The base of each host: the engine of its root, and the document it opens. */
@@ -274,6 +276,18 @@ class WarningHostComponent extends Host {
   readonly nope = 'ng.nope' as never;
 }
 
+@Component({
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template:
+    OPEN +
+    `<fieldset docxEditorToolbar [preset]="false">
+        <div docxToolbarReviewers><span data-testid="custom-reviewers-icon"></span></div>
+      </fieldset>` +
+    CLOSE,
+})
+class ReviewersIconHostComponent extends Host {}
+
 async function mount<T extends Host>(
   component: Type<T>,
   bytes?: Uint8Array
@@ -328,6 +342,14 @@ describe('default arrangement', () => {
       'separator',
       'history.undo',
     ]);
+  });
+
+  test('a host composes the reviewers menu with its own icon', async () => {
+    const { element } = await mount(ReviewersIconHostComponent);
+    const reviewers = element.querySelector('[data-slot="review.authors"]')!;
+    expect(reviewers).not.toBeNull();
+    expect(reviewers.querySelector('[data-testid="custom-reviewers-icon"]')).not.toBeNull();
+    expect(reviewers.querySelector('svg')).toBeNull();
   });
 
   test('Bold reflects live engine state after a click', async () => {

@@ -15,9 +15,10 @@ import {
 import type { EditorSnapshot, PageSetup } from '@docx-editor.dev/core/contracts/editor';
 import { hostWindowOf } from '@docx-editor.dev/core/editor';
 import { injectEditorState } from '../editor-state';
-import { injectChromeDir } from '../i18n';
 import { injectNavigationLayout } from '../navigation/navigation-layout';
 import { selectDocumentAbsent } from '../navigation/navigation-parts.component';
+import { physicalReviewGutter, type ReviewGutter } from '../review/review-gutter';
+import { injectReviewColumnSide, injectReviewGutter } from '../review/review-gutter-live';
 import {
   injectRulerMarginDrag,
   previewedPageSetup,
@@ -30,12 +31,6 @@ import { DocxVerticalRulerComponent } from './vertical-ruler.component';
 
 const selectZoom = (snapshot: EditorSnapshot): number => snapshot.zoom;
 const selectOpening = (snapshot: EditorSnapshot): boolean => snapshot.isOpening === true;
-
-/**
- * The space, in px, that a review rail keeps at each side of the page.
- * TODO(phase 10): read the review gutter of the root, as the Vue rulers do.
- */
-const NO_REVIEW_GUTTER = { inlineStart: 0, inlineEnd: 0 } as const;
 
 /** The `clientWidth` of the root's scroll container, or `null` without a viewport. */
 function injectViewportClientWidth(): Signal<number | null> {
@@ -104,14 +99,14 @@ function injectViewportScrollLeft(): Signal<number> {
 })
 export class DocxRulerFrameComponent {
   private readonly layout = injectNavigationLayout();
-  private readonly chromeDir = injectChromeDir();
+  private readonly reserved = injectReviewGutter();
+  private readonly columnSide = injectReviewColumnSide();
   /** @internal */
   protected readonly absent: Signal<boolean> = injectEditorState(selectDocumentAbsent);
   private readonly opening = injectEditorState(selectOpening);
 
   /** True when the review column, and with it the navigation pane, is at the left. @internal */
-  // TODO(phase 10): follow the `dir` of the host page too, as the Vue review column side does.
-  protected readonly rtl: Signal<boolean> = computed(() => this.chromeDir() === 'rtl');
+  protected readonly rtl: Signal<boolean> = computed(() => this.columnSide() === 'left');
 
   /** @internal */
   protected readonly frameClass: Signal<string> = computed(
@@ -122,11 +117,10 @@ export class DocxRulerFrameComponent {
   protected readonly frameStyle: Signal<Readonly<Record<string, string>>> = computed(() => {
     const shift = this.layout?.shift() ?? 0;
     const rtl = this.rtl();
-    const left = rtl ? NO_REVIEW_GUTTER.inlineEnd : NO_REVIEW_GUTTER.inlineStart;
-    const right = rtl ? NO_REVIEW_GUTTER.inlineStart : NO_REVIEW_GUTTER.inlineEnd;
+    const padding = physicalReviewGutter(this.reserved(), this.columnSide());
     return {
-      'padding-left': `${(rtl ? 0 : shift) + left}px`,
-      'padding-right': `${(rtl ? shift : 0) + right}px`,
+      'padding-left': `${(rtl ? 0 : shift) + padding.left}px`,
+      'padding-right': `${(rtl ? shift : 0) + padding.right}px`,
     };
   });
 }
@@ -188,6 +182,7 @@ export class DocxEditorVerticalRulerComponent {
   private readonly absent = injectEditorState(selectDocumentAbsent);
   private readonly layout = injectNavigationLayout();
   private readonly viewportWidth = injectViewportClientWidth();
+  private readonly reserved: Signal<ReviewGutter> = injectReviewGutter();
 
   /** @internal */
   protected readonly previewed: Signal<PageSetup | null> = computed(() =>
@@ -202,7 +197,8 @@ export class DocxEditorVerticalRulerComponent {
     if (width === null || width <= 0 || !pageSetup) return true;
     const pageWidth = twipsToPixels(pageSetup.pageWidthTwips) * this.zoom();
     const shift = this.layout?.shift() ?? 0;
-    return pageWidth <= width - shift - NO_REVIEW_GUTTER.inlineStart - NO_REVIEW_GUTTER.inlineEnd;
+    const reserved = this.reserved();
+    return pageWidth <= width - shift - reserved.inlineStart - reserved.inlineEnd;
   });
 }
 

@@ -4,7 +4,16 @@
 // The pane is controlled when the host binds `open` (or `tab`): a request then only emits, and
 // the host decides. Otherwise the pane keeps its own state.
 
-import { computed, effect, signal, untracked, type Signal } from '@angular/core';
+import {
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
 import type { EditorSnapshot, PageSetup } from '@docx-editor.dev/core/contracts/editor';
 import { TWIPS_PER_INCH, ZOOM_MAX, ZOOM_MIN, hostWindowOf } from '@docx-editor.dev/core/editor';
 import { injectDocxEditor } from '../context';
@@ -17,6 +26,8 @@ import {
 } from './navigation-geometry';
 import { injectNavigationLayout } from './navigation-layout';
 import { trackWidestPage, type WidestPageTracker } from './navigation-widest-page';
+import { visibleInlineEndReservation } from '../review/review-gutter';
+import { injectReviewGutter } from '../review/review-gutter-live';
 
 /** A tab of the navigation pane. @public */
 export type NavigationTab = 'headings' | 'find' | 'goto';
@@ -131,6 +142,7 @@ export function createNavigationPane(
   };
   const toggle = () => setOpen(!untracked(open));
 
+  const injector = inject(Injector);
   const layout = injectNavigationLayout();
   const editor = injectDocxEditor();
   const geometry = injectEditorState(selectPaneGeometry, samePageGeometry);
@@ -141,12 +153,17 @@ export function createNavigationPane(
   const widestPage = signal<number | null>(null);
   const lastPageWidthTwips = signal<number | null>(null);
 
-  // Measure the scroll container again when the pane opens or the review pane changes.
-  // TODO(phase 10): read the review gutter too, as the Vue pane does.
+  // The review gutter that the viewport pads by. The gutter settles AFTER the pane state that
+  // it follows, so a measurement keyed on the pane state alone reads the previous gutter.
+  const reviewGutter = injectReviewGutter();
+
+  // Measure the scroll container again when the pane opens or the review gutter changes. The
+  // viewport applies a new gutter in the next render, so measure again after it.
   effect((onCleanup) => {
     const element = layout?.viewport() ?? null;
     open();
     geometry().reviewPaneOpen;
+    reviewGutter();
     if (!element) {
       viewportWidth.set(0);
       inlineEndReservation.set(0);
@@ -165,6 +182,8 @@ export function createNavigationPane(
       inlineStartReservation.set(Number.isFinite(strip) ? strip : 0);
     };
     untracked(measure);
+    const rendered = afterNextRender(measure, { injector });
+    onCleanup(() => rendered.destroy());
     if (typeof view.ResizeObserver === 'undefined') return;
     const observer = new view.ResizeObserver(measure);
     observer.observe(element);
@@ -199,7 +218,13 @@ export function createNavigationPane(
 
   const reservation = computed(() => navigationPaneReservation(paneWidth()));
   const overlay = computed(
-    () => open() && navigationPaneOverlays(viewportWidth() - inlineEndReservation(), reservation())
+    () =>
+      open() &&
+      navigationPaneOverlays(
+        // A scrolling review column counts only its visible marker strip.
+        viewportWidth() - visibleInlineEndReservation(reviewGutter(), inlineEndReservation()),
+        reservation()
+      )
   );
   const shift = computed(() => {
     if (!open() || overlay()) return 0;
