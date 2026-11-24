@@ -13,10 +13,7 @@
     "/*.config.js",
     "/*.config.ts",
     // Generated font catalog data; `bun run google:check` and the catalog tests guard it.
-    "packages/core/src/fonts/google-catalog.generated.ts",
-    // The upstream Vue adapter is a read-only reference for the Angular port. It has no lint
-    // block of its own, and it leaves the repository in the next step.
-    "packages/vue/**"
+    "packages/core/src/fonts/google-catalog.generated.ts"
   ],
   "overrides": [
     {

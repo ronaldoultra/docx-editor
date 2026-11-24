@@ -65,8 +65,7 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "typescript7": "npm:typescript@^7.0.2",
-    "vite": "^8.3.7",
-    "vue": "^3.5.45"
+    "vite": "^8.3.7"
   },
   "keywords": [
     "docx",
@@ -94,8 +93,7 @@
     "prosemirror-model": "1.25.4",
     "prosemirror-transform": "1.12.0",
     "@happy-dom/global-registrator": "21.0.4",
-    "happy-dom": "21.0.4",
-    "vue": "3.5.45"
+    "happy-dom": "21.0.4"
   },
   "resolutions": {
     "prosemirror-view": "1.42.3",
@@ -103,8 +101,7 @@
     "prosemirror-model": "1.25.4",
     "prosemirror-transform": "1.12.0",
     "@happy-dom/global-registrator": "21.0.4",
-    "happy-dom": "21.0.4",
-    "vue": "3.5.45"
+    "happy-dom": "21.0.4"
   },
   "dependencies": {
     "@docx-editor.dev/core": "workspace:*"

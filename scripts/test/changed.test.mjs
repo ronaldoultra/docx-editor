@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { selectTests } from './changed.mjs';
 
 // A small graph: core/a.ts <- core/b.ts <- react/view.tsx <- react/view.test.tsx, plus an
-// unrelated vue test and a fixture that one test reads by name.
+// unrelated test in another package and a fixture that one test reads by name.
 const files = [
   'packages/core/src/a.ts',
   'packages/core/src/b.ts',
@@ -10,7 +10,7 @@ const files = [
   'packages/react/src/view.tsx',
   'packages/react/test/view.test.tsx',
   'packages/react/test/subpath.test.tsx',
-  'packages/vue/test/other.test.ts',
+  'packages/other/test/other.test.ts',
   'scripts/collaboration/policy.test.ts',
   'e2e/editor.spec.ts',
 ];
@@ -28,7 +28,7 @@ const reverse = new Map([
   ['package:packages/core', new Set(['packages/react/test/subpath.test.tsx'])],
 ]);
 const text = {
-  'packages/vue/test/other.test.ts': "readFileSync('fixtures/table.docx')",
+  'packages/other/test/other.test.ts': "readFileSync('fixtures/table.docx')",
   'scripts/collaboration/policy.test.ts': "join('.collaboration/changes')",
 };
 const read = (file) => text[file] ?? '';
@@ -46,8 +46,8 @@ test('a source change selects the tests that import it through any chain', () =>
 
 test('a data file selects whoever names it, by file name or by directory', () => {
   expect(
-    selectTests(['packages/vue/test/fixtures/table.docx'], files, reverse, read).tests
-  ).toEqual(['packages/vue/test/other.test.ts']);
+    selectTests(['packages/other/test/fixtures/table.docx'], files, reverse, read).tests
+  ).toEqual(['packages/other/test/other.test.ts']);
   expect(
     selectTests(['.collaboration/changes/new-decision.json'], files, reverse, read).tests
   ).toEqual(['scripts/collaboration/policy.test.ts']);

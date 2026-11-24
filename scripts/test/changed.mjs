@@ -48,7 +48,6 @@ const RUN_EVERYTHING = [
   /^bunfig\.toml$/,
   /(^|\/)tsconfig[^/]*\.json$/,
   /^scripts\/test\//,
-  /^packages\/vue\/test\/bun-plugin-jsx\.ts$/,
 ];
 /** Changes that cannot affect a unit test. */
 const IGNORED = [/\.mdx?$/, /^\.changeset\//, /^openspec\//, /^\.github\//, /^\.husky\//];
