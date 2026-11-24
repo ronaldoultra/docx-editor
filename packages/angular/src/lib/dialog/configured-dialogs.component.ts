@@ -12,6 +12,7 @@ import {
 import {
   editorHostDocument,
   isHTMLElementNode,
+  type RevisionMarkupDialogSession,
   type TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
 import { DocxEditorBookmarkDialogComponent } from '../bookmark/bookmark-dialog.component';
@@ -26,6 +27,7 @@ import {
   type DocxEditorPopups,
 } from '../popups/popup-config';
 import { DocxPopupOutletComponent } from '../popups/popup-outlet.component';
+import { DocxEditorRevisionMarkupDialogComponent } from '../review/revision-markup-dialog.component';
 import { DocxEditorSplitCellDialogComponent } from '../split-cell/split-cell-dialog.component';
 import { DocxEditorTextFormFieldDialogComponent } from '../text-form-field/text-form-field-dialog.component';
 import { DocxEditorWatermarkDialogComponent } from '../watermark/watermark-dialog.component';
@@ -36,9 +38,11 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
  * packaged dialog when the registry has no entry. The dialog closes when the engine mounts
  * another document, and when its entry turns to `false`.
  *
- * It also registers the bookmark dialog and the field options dialog with the engine. The
+ * It also registers the bookmark dialog, the field options dialog, and the Track changes
+ * options dialog with the engine. The
  * engine then opens the bookmark dialog for Insert > Bookmark, Ctrl+Shift+F5, and the
- * `openBookmarkDialog` command, and sends its field options sessions here.
+ * `openBookmarkDialog` command, and sends its field options sessions and its Track changes
+ * options sessions here.
  *
  * @internal
  */
@@ -53,6 +57,7 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
     DocxEditorSplitCellDialogComponent,
     DocxEditorTextFormFieldDialogComponent,
     DocxEditorImagePropertiesDialogComponent,
+    DocxEditorRevisionMarkupDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
@@ -108,6 +113,13 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
         <docx-editor-text-form-field-dialog [session]="session" />
       }
     }
+    @if (revisionSession(); as session) {
+      @if (popups().revisionMarkup; as popup) {
+        <docx-popup-outlet [entry]="popup" [inputs]="{ session }" [session]="session" />
+      } @else {
+        <docx-editor-revision-markup-dialog [session]="session" />
+      }
+    }
   `,
 })
 export class DocxConfiguredDialogsComponent {
@@ -118,6 +130,8 @@ export class DocxConfiguredDialogsComponent {
   protected readonly popups: Signal<DocxEditorPopups> = injectDocxEditorPopups();
   /** The open field options session. @internal */
   protected readonly fieldSession = signal<TextFormFieldDialogSession | null>(null);
+  /** The open Track changes options session. @internal */
+  protected readonly revisionSession = signal<RevisionMarkupDialogSession | null>(null);
 
   /** @internal */
   protected readonly active: Signal<DocxEditorDialogKind | null> = computed(
@@ -153,8 +167,13 @@ export class DocxConfiguredDialogsComponent {
       const session = this.fieldSession();
       if (session && this.popups().textFormField === false) untracked(() => session.cancel());
     });
+    effect(() => {
+      const session = this.revisionSession();
+      if (session && this.popups().revisionMarkup === false) untracked(() => session.cancel());
+    });
     this.registerBookmarkDialog();
     this.registerFieldOptions();
+    this.registerRevisionMarkup();
   }
 
   /**
@@ -219,6 +238,45 @@ export class DocxConfiguredDialogsComponent {
         dispose();
         untracked(this.fieldSession)?.cancel();
         this.fieldSession.set(null);
+      });
+    });
+  }
+
+  /** Render the engine's Track changes options sessions: the registry entry, or the dialog. */
+  private registerRevisionMarkup(): void {
+    const editor = injectDocxEditor();
+    effect((onCleanup) => {
+      const instance = editor();
+      if (!instance) return;
+      const dispose = untracked(() =>
+        instance.setRevisionMarkupChrome(
+          {
+            onRequest: (session) =>
+              this.zone.run(() => {
+                this.close();
+                if (untracked(this.popups).revisionMarkup === false) {
+                  session.cancel();
+                  return;
+                }
+                this.revisionSession.set(session);
+                session.signal.addEventListener(
+                  'abort',
+                  () => {
+                    if (untracked(this.revisionSession) === session) {
+                      this.zone.run(() => this.revisionSession.set(null));
+                    }
+                  },
+                  { once: true }
+                );
+              }),
+          },
+          { fallback: true }
+        )
+      );
+      onCleanup(() => {
+        dispose();
+        untracked(this.revisionSession)?.cancel();
+        this.revisionSession.set(null);
       });
     });
   }

@@ -511,6 +511,33 @@ The component renders the same arrangement as the engine, from the same styleshe
 
 With `[preset]="false"`, only your content renders. Compose it from `<docx-editor-content-control-widget-part name="…">`, the `docxContentControlWidget*` wiring directives, and `injectContentControlWidget()`. Name the same component as the `contentControlCheckbox` or `contentControlPicture` entry to handle checkbox and picture presses: without your content, it toggles a checkbox at once and opens the file dialog for a picture.
 
+## Set the revision markup
+
+The revision markup sets how insertions, deletions, moves, format changes, and changed table cells look. These settings belong to the viewer. They never go into the file.
+
+The **Track changes options** toolbar control and the `openRevisionMarkupDialog` command open `<docx-editor-revision-markup-dialog>`. The dialog edits a draft. **OK** applies the draft, **Cancel** drops it, and **Reset to defaults** resets only the draft. To render your own dialog, name it as the `revisionMarkup` popup entry. It gets the engine session as its `session` input.
+
+To control all the settings from your app, set the `revisionMarkup` input of the root. The root emits each change from the dialog as `revisionMarkupChange`, and then applies its input again. Write the value back to keep the change, as the following template shows:
+
+```html
+<ng-container
+  docxEditorRoot
+  [document]="bytes"
+  [revisionMarkup]="markup()"
+  (revisionMarkupChange)="markup.set($event)"
+>
+  …
+</ng-container>
+```
+
+To set only some of the settings, put `<docx-editor-revision-markup>` inside the editor. The settings that it omits stay with the viewer:
+
+```html
+<docx-editor [document]="bytes">
+  <docx-editor-revision-markup [movedTo]="{ mark: 'bold' }" />
+</docx-editor>
+```
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:

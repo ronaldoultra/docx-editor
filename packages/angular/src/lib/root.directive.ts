@@ -27,6 +27,7 @@ import type {
 import {
   createDocxEditor,
   hostWindowOf,
+  resolveRevisionMarkup,
   type ContentLockPolicy,
   type DocxEditorConfig,
   type DocxEditorInstance,
@@ -35,6 +36,8 @@ import {
   type FontShapingOptions,
   type ImageDecodePort,
   type LockedControlNavigation,
+  type ResolvedRevisionMarkup,
+  type RevisionMarkupOptions,
 } from '@docx-editor.dev/core/editor';
 import { resolveIsDark, subscribeSystemDark, type DocxEditorColorMode } from './color-mode';
 import { DocxContentControlChrome } from './content-control/content-control-state';
@@ -209,6 +212,15 @@ export class DocxEditorRootDirective implements OnInit {
    */
   readonly popups = input<DocxEditorPopups | undefined>(undefined);
 
+  /**
+   * The viewer's revision markup: how insertions, deletions, moves, and format changes look.
+   * These settings are local to the viewer and do not go into the file. With a value, the root
+   * controls the settings: a change from the Track changes options dialog emits
+   * `revisionMarkupChange`, and the root then applies this input again. Set the input from the
+   * output to keep the change. Omitted, the engine keeps the settings itself.
+   */
+  readonly revisionMarkup = input<RevisionMarkupOptions | undefined>(undefined);
+
   /** Emits once for each engine, when it finished opening its first document. */
   readonly ready = output<Editor>();
 
@@ -230,6 +242,12 @@ export class DocxEditorRootDirective implements OnInit {
    */
   readonly openFailure = output<DocumentOpenFailure>();
 
+  /**
+   * Emits the resolved revision markup when the engine's settings change, for example from the
+   * Track changes options dialog. The root's own `revisionMarkup` input does not emit it.
+   */
+  readonly revisionMarkupChange = output<ResolvedRevisionMarkup>();
+
   /** The context that this root provides. */
   readonly context = inject(DocxEditorContext, { self: true });
 
@@ -249,6 +267,10 @@ export class DocxEditorRootDirective implements OnInit {
   private createdWith: readonly unknown[] = [];
   /** The fonts that the current engine holds: created with, or last given to `setFonts`. */
   private appliedFonts: DocxEditorFonts | undefined;
+  /** Counts the engine's markup changes, so the `revisionMarkup` input applies again after one. */
+  private readonly markupRevision = signal(0);
+  /** True while the root gives the engine its `revisionMarkup` input. */
+  private applyingMarkup = false;
 
   /** The function that the engine uses for its labels. */
   private readonly translateResolver = computed<DocxEditorTranslate>(() => {
@@ -296,6 +318,19 @@ export class DocxEditorRootDirective implements OnInit {
         warnCreationOptionChanged(option, this.created[option], this[option]())
       );
     }
+    this.whenEditor((editor) => {
+      this.markupRevision();
+      const settings = this.revisionMarkup();
+      if (settings === undefined) return;
+      const resolved = resolveRevisionMarkup(settings);
+      if (JSON.stringify(resolved) === JSON.stringify(editor.snapshot().revisionMarkup)) return;
+      this.applyingMarkup = true;
+      try {
+        editor.setRevisionMarkup(resolved);
+      } finally {
+        this.applyingMarkup = false;
+      }
+    });
     this.whenEditor((editor) => {
       const fonts = this.fonts();
       if (fonts === this.appliedFonts) return;
@@ -362,9 +397,11 @@ export class DocxEditorRootDirective implements OnInit {
     const contentLockPolicy = untracked(this.contentLockPolicy);
     const lockedControlNavigation = untracked(this.lockedControlNavigation);
     const revisionStyles = this.revisionStyles.current();
+    const revisionMarkup = untracked(this.revisionMarkup);
     const editor = createDocxEditor({
       unsupportedElementRules: this.unsupported.current(),
       ...(revisionStyles !== undefined ? { revisionStyles } : {}),
+      ...(revisionMarkup !== undefined ? { revisionMarkup } : {}),
       ...(source !== undefined && source !== null ? { document: source } : {}),
       ...(mode !== undefined ? { mode } : {}),
       ...(locale !== undefined ? { locale } : {}),
@@ -393,7 +430,12 @@ export class DocxEditorRootDirective implements OnInit {
       editor.on('selectionChange', (snapshot) =>
         this.zone.run(() => this.selectionChange.emit(snapshot))
       ),
-      editor.on('error', (error) => this.zone.run(() => this.error.emit(error)))
+      editor.on('error', (error) => this.zone.run(() => this.error.emit(error))),
+      editor.on('revisionMarkupChange', (settings) => {
+        if (this.applyingMarkup) return;
+        this.zone.run(() => this.revisionMarkupChange.emit(settings));
+        this.markupRevision.update((count) => count + 1);
+      })
     );
     this.releases.push(this.context.connect(editor));
     this.revisionStyles.connect(editor);

@@ -657,6 +657,23 @@ export {
 export { injectReviewGutter } from './lib/review/review-gutter-live';
 export { injectCommentDraftRequest } from './lib/review/comment-draft-request';
 export { ReviewRailContext, type ReviewRailRegistry } from './lib/review/review-rail';
+export { DocxEditorRevisionMarkupDirective } from './lib/review/revision-markup.directive';
+export {
+  DocxEditorRevisionMarkupDialogComponent,
+  injectRevisionMarkupDialog,
+  type RevisionMarkupDialogState,
+} from './lib/review/revision-markup-dialog.component';
+export type {
+  RevisionChangedLinesMark,
+  RevisionDeletionMark,
+  RevisionMarkupChromeHandlers,
+  RevisionMarkupColor,
+  RevisionMarkupDialogSession,
+  RevisionMarkupMark,
+  RevisionMarkupNamedColor,
+  RevisionMarkupOptions,
+  ResolvedRevisionMarkup,
+} from '@docx-editor.dev/core/editor';
 export type {
   ReviewAuthorInfo,
   RevisionAuthorAssignments,

@@ -15,6 +15,7 @@ import type {
   ContentControlWidgetSession,
   InvalidTextFormFieldSession,
   ResolvedChromePrintSettings,
+  RevisionMarkupDialogSession,
   TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
 
@@ -117,6 +118,12 @@ export interface DocxEditorPopups {
    * editor renders `<docx-editor-text-form-field-dialog>`. `false` cancels each session.
    */
   textFormField?: DocxEditorPopup<{ session: TextFormFieldDialogSession }>;
+  /**
+   * The Track changes options dialog that the `review.revisionMarkup` toolbar control and the
+   * `openRevisionMarkupDialog` command open. Inputs: `session`. Omitted, the editor renders
+   * `<docx-editor-revision-markup-dialog>`. `false` cancels each session.
+   */
+  revisionMarkup?: DocxEditorPopup<{ session: RevisionMarkupDialogSession }>;
   /**
    * The progress and error popup of File > Export. Inputs: `open`, `format`, `pending`,
    * `error`, and `closeHandler`. Omitted, the menu bar renders

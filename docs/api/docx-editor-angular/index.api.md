@@ -119,9 +119,18 @@ import { Provider } from '@angular/core';
 import { PX_PER_CM } from '@docx-editor.dev/core/editor';
 import { PX_PER_INCH } from '@docx-editor.dev/core/editor';
 import { ResolvedChromePrintSettings } from '@docx-editor.dev/core/editor';
+import { ResolvedRevisionMarkup } from '@docx-editor.dev/core/editor';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
 import { RevisionAuthorAssignments } from '@docx-editor.dev/core/editor';
 import { RevisionAuthorStyle } from '@docx-editor.dev/core/editor';
+import { RevisionChangedLinesMark } from '@docx-editor.dev/core/editor';
+import { RevisionDeletionMark } from '@docx-editor.dev/core/editor';
+import { RevisionMarkupChromeHandlers } from '@docx-editor.dev/core/editor';
+import { RevisionMarkupColor } from '@docx-editor.dev/core/editor';
+import { RevisionMarkupDialogSession } from '@docx-editor.dev/core/editor';
+import { RevisionMarkupMark } from '@docx-editor.dev/core/editor';
+import { RevisionMarkupNamedColor } from '@docx-editor.dev/core/editor';
+import { RevisionMarkupOptions } from '@docx-editor.dev/core/editor';
 import { RevisionStyles } from '@docx-editor.dev/core/editor';
 import { RulerIndent } from '@docx-editor.dev/core/editor';
 import { RulerIndentHandle } from '@docx-editor.dev/core/editor';
@@ -1015,7 +1024,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"review.addComment" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.paragraphMarks" | "review.bookmarks" | "review.protectDocument" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.authors" | "review.editingMode" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "contentControl.remove" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderColor" | "table.borderStyle" | "table.borderWidth" | "table.cellFill" | "table.mergeCells" | "table.splitCell" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "field.edit" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "format.copyFormatting" | "format.pasteFormatting" | "edit.delete" | "edit.selectAll" | "table.selectTable" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.cellVerticalAlignment" | "toc.refresh" | "toc.refreshPageNumbers" | "toc.remove">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.selectTable" | "table.mergeCells" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -2690,6 +2699,9 @@ export interface DocxEditorPopups {
         settingsChangeHandler: (change: ChromePrintSettings) => void;
         url: string;
     }>;
+    revisionMarkup?: DocxEditorPopup<{
+        session: RevisionMarkupDialogSession;
+    }>;
     splitCell?: DocxEditorPopup<{
         closeHandler: () => void;
     }>;
@@ -2745,6 +2757,84 @@ export class DocxEditorPrintDialogComponent extends DocxEditorDialogBase {
 }
 
 // @public
+export class DocxEditorRevisionMarkupDialogComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly backgroundColors: readonly string[];
+    // @internal (undocumented)
+    protected cancel(): void;
+    // @internal (undocumented)
+    protected cellColor(key: string): string;
+    // @internal (undocumented)
+    protected readonly cellColors: readonly string[];
+    // @internal (undocumented)
+    protected readonly cellKeys: readonly string[];
+    // @internal (undocumented)
+    protected choices(key: string): readonly string[];
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly closed: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly dialogClass: Signal<string>;
+    // @internal (undocumented)
+    protected flag(key: 'trackMoves' | 'trackFormatting'): boolean;
+    // @internal (undocumented)
+    protected readonly id: string;
+    // @internal (undocumented)
+    protected label(key: string): string;
+    readonly preset: _angular_core.InputSignalWithTransform<boolean, unknown>;
+    readonly session: _angular_core.InputSignal<RevisionMarkupDialogSession | null>;
+    // @internal (undocumented)
+    protected set(key: string, patch: Record<string, string>): void;
+    // @internal (undocumented)
+    protected setCell(key: string, value: string): void;
+    // @internal (undocumented)
+    protected setChecked(key: 'trackMoves' | 'trackFormatting', event: Event): void;
+    // @internal (undocumented)
+    protected setMark(key: string, event: Event): void;
+    // @internal (undocumented)
+    protected readonly state: RevisionMarkupDialogState;
+    // @internal (undocumented)
+    protected styleDisabled(key: string): boolean;
+    // @internal (undocumented)
+    protected styleOf(key: string): {
+        background?: string;
+        color: string;
+        mark: string;
+    };
+    readonly styles: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    // @internal (undocumented)
+    protected readonly textColors: readonly string[];
+    // @internal (undocumented)
+    protected readonly valueLabel: Signal<(value: string) => string>;
+    // @internal (undocumented)
+    protected readonly values: _angular_core.WritableSignal<ResolvedRevisionMarkup>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorRevisionMarkupDialogComponent, "docx-editor-revision-markup-dialog", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "preset": { "alias": "preset"; "isSignal": true; "required": false; }; "session": { "alias": "session"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, {}, ["parts"], ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorRevisionMarkupDialogComponent, never>;
+}
+
+// @public
+export class DocxEditorRevisionMarkupDirective {
+    constructor();
+    readonly cells: InputSignal<RevisionMarkupOptions['cells']>;
+    readonly changedLines: InputSignal<RevisionMarkupOptions['changedLines']>;
+    readonly deletions: InputSignal<RevisionMarkupOptions['deletions']>;
+    readonly formatting: InputSignal<RevisionMarkupOptions['formatting']>;
+    readonly insertions: InputSignal<RevisionMarkupOptions['insertions']>;
+    readonly movedFrom: InputSignal<RevisionMarkupOptions['movedFrom']>;
+    readonly movedTo: InputSignal<RevisionMarkupOptions['movedTo']>;
+    readonly revisionMarkupChange: OutputEmitterRef<ResolvedRevisionMarkup>;
+    readonly trackFormatting: InputSignal<RevisionMarkupOptions['trackFormatting']>;
+    readonly trackMoves: InputSignal<RevisionMarkupOptions['trackMoves']>;
+    // (undocumented)
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorRevisionMarkupDirective, "docx-editor-revision-markup", never, { "cells": { "alias": "cells"; "isSignal": true; "required": false; }; "changedLines": { "alias": "changedLines"; "isSignal": true; "required": false; }; "deletions": { "alias": "deletions"; "isSignal": true; "required": false; }; "formatting": { "alias": "formatting"; "isSignal": true; "required": false; }; "insertions": { "alias": "insertions"; "isSignal": true; "required": false; }; "movedFrom": { "alias": "movedFrom"; "isSignal": true; "required": false; }; "movedTo": { "alias": "movedTo"; "isSignal": true; "required": false; }; "trackFormatting": { "alias": "trackFormatting"; "isSignal": true; "required": false; }; "trackMoves": { "alias": "trackMoves"; "isSignal": true; "required": false; }; }, { "revisionMarkupChange": "revisionMarkupChange"; }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorRevisionMarkupDirective, never>;
+}
+
+// @public
 export class DocxEditorRootDirective implements OnInit {
     constructor();
     readonly author: _angular_core.InputSignal<string | undefined>;
@@ -2768,12 +2858,14 @@ export class DocxEditorRootDirective implements OnInit {
     readonly openFailure: _angular_core.OutputEmitterRef<DocumentOpenFailure>;
     readonly popups: _angular_core.InputSignal<DocxEditorPopups | undefined>;
     readonly ready: _angular_core.OutputEmitterRef<Editor>;
+    readonly revisionMarkup: _angular_core.InputSignal<RevisionMarkupOptions | undefined>;
+    readonly revisionMarkupChange: _angular_core.OutputEmitterRef<ResolvedRevisionMarkup>;
     readonly selectionChange: _angular_core.OutputEmitterRef<EditorSnapshot>;
     readonly translate: _angular_core.InputSignal<DocxEditorTranslate | undefined>;
     readonly zoom: _angular_core.InputSignal<number | undefined>;
     readonly zoomMode: _angular_core.InputSignal<"auto" | ZoomMode | undefined>;
     // (undocumented)
-    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorRootDirective, "[docxEditorRoot]", ["docxEditorRoot"], { "author": { "alias": "author"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "selectionChange": "selectionChange"; }, never, never, true, never>;
+    static ɵdir: _angular_core.ɵɵDirectiveDeclaration<DocxEditorRootDirective, "[docxEditorRoot]", ["docxEditorRoot"], { "author": { "alias": "author"; "isSignal": true; "required": false; }; "colorMode": { "alias": "colorMode"; "isSignal": true; "required": false; }; "contentLockPolicy": { "alias": "contentLockPolicy"; "isSignal": true; "required": false; }; "document": { "alias": "document"; "isSignal": true; "required": false; }; "fieldResults": { "alias": "fieldResults"; "isSignal": true; "required": false; }; "fontShaping": { "alias": "fontShaping"; "isSignal": true; "required": false; }; "fonts": { "alias": "fonts"; "isSignal": true; "required": false; }; "imageDecodePort": { "alias": "imageDecodePort"; "isSignal": true; "required": false; }; "locale": { "alias": "locale"; "isSignal": true; "required": false; }; "lockedControlNavigation": { "alias": "lockedControlNavigation"; "isSignal": true; "required": false; }; "mode": { "alias": "mode"; "isSignal": true; "required": false; }; "modules": { "alias": "modules"; "isSignal": true; "required": false; }; "popups": { "alias": "popups"; "isSignal": true; "required": false; }; "revisionMarkup": { "alias": "revisionMarkup"; "isSignal": true; "required": false; }; "translate": { "alias": "translate"; "isSignal": true; "required": false; }; "zoom": { "alias": "zoom"; "isSignal": true; "required": false; }; "zoomMode": { "alias": "zoomMode"; "isSignal": true; "required": false; }; }, { "change": "change"; "error": "error"; "fontError": "fontError"; "openFailure": "openFailure"; "ready": "ready"; "revisionMarkupChange": "revisionMarkupChange"; "selectionChange": "selectionChange"; }, never, never, true, never>;
     // (undocumented)
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorRootDirective, never>;
 }
@@ -2788,7 +2880,7 @@ export class DocxEditorShapeFillComponent extends DocxObjectButtonPart {
     // @internal
     protected readonly readOnlyFill: Signal<{
         text: string;
-        type: "picture" | "pattern" | "none" | "mixed" | "solid" | "gradient";
+        type: "none" | "picture" | "mixed" | "solid" | "gradient" | "pattern";
     } | null>;
     // @internal (undocumented)
     protected readonly summary: Signal<string>;
@@ -4018,7 +4110,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly current: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
+        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
         state: EditorCommandState;
         text: string;
     }>;
@@ -4031,7 +4123,7 @@ export class DocxToolbarAlignmentComponent {
     // @internal (undocumented)
     protected readonly options: _angular_core.Signal<{
         paths: readonly string[] | null;
-        slot: "alignment.left" | "alignment.center" | "alignment.right" | "alignment.justify";
+        slot: "alignment.center" | "alignment.justify" | "alignment.left" | "alignment.right";
         state: EditorCommandState;
         text: string;
     }[]>;
@@ -5153,6 +5245,9 @@ export function injectReviewAuthors(): Signal<readonly ReviewAuthorInfo[]>;
 export function injectReviewGutter(): Signal<ReviewGutter>;
 
 // @public
+export function injectRevisionMarkupDialog(): RevisionMarkupDialogState;
+
+// @public
 export function injectScopeClassName(): Signal<'' | 'docx-editor ' | 'docx-editor dark '>;
 
 // @public
@@ -5635,6 +5730,8 @@ export { PX_PER_INCH }
 // @public
 export type ResolvedColorMode = 'light' | 'dark';
 
+export { ResolvedRevisionMarkup }
+
 // @public
 export const REVIEW_MARKERS_GUTTER = 44;
 
@@ -5685,6 +5782,27 @@ export interface ReviewRailRegistry {
 export { RevisionAuthorAssignments }
 
 export { RevisionAuthorStyle }
+
+export { RevisionChangedLinesMark }
+
+export { RevisionDeletionMark }
+
+export { RevisionMarkupChromeHandlers }
+
+export { RevisionMarkupColor }
+
+export { RevisionMarkupDialogSession }
+
+// @public
+export interface RevisionMarkupDialogState extends DocxDialogState<ResolvedRevisionMarkup> {
+    reset(): void;
+}
+
+export { RevisionMarkupMark }
+
+export { RevisionMarkupNamedColor }
+
+export { RevisionMarkupOptions }
 
 export { RevisionStyles }
 

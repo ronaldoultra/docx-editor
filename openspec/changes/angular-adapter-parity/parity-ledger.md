@@ -224,19 +224,19 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorParagraphDialog` | const | `DocxEditorParagraphDialogComponent` | ported | `<docx-editor-paragraph-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. Changed: Clear all sets `clearedAllTabStops`, so a cleared list that equals the seed is still a decision. |
 | `DocxEditorParagraphDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorPopup` | type | `DocxEditorPopup` | ported | A component class, a `DocxEditorPopupEntry` (`{ component, inputs }`), or `false`, in the place of a render function. The editor renders the class and sets its inputs, such as `session`. |
-| `DocxEditorPopups` | interface | `DocxEditorPopups` | todo | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Since task 6.4: `bookmark`, `splitCell`, and `textFormField`. Since task 6.5: `export` and `print`. Since task 8.1: `imageInsertError`, `imageProperties`, and `imageAltText`. Since task 9.2: `noteProperties`, `notesContextMenu`, and `notePreview`. Since task 9.3: the packaged `<docx-editor>` renders `<docx-editor-content-control>` for an omitted `contentControl` entry, and `DocxEditorContentControlWidgetComponent` is the packaged component for the three widget entries. Missing: `revisionMarkup` (10.2), `compareDocuments` (10.3). Since task 6.7: the `popups` input of `<docx-editor>`, over the packaged hyperlink and equation popups. |
+| `DocxEditorPopups` | interface | `DocxEditorPopups` | todo | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Since task 6.4: `bookmark`, `splitCell`, and `textFormField`. Since task 6.5: `export` and `print`. Since task 8.1: `imageInsertError`, `imageProperties`, and `imageAltText`. Since task 9.2: `noteProperties`, `notesContextMenu`, and `notePreview`. Since task 9.3: the packaged `<docx-editor>` renders `<docx-editor-content-control>` for an omitted `contentControl` entry, and `DocxEditorContentControlWidgetComponent` is the packaged component for the three widget entries. Since task 10.2: `revisionMarkup`, with the input `session`. Missing: `compareDocuments` (10.3). Since task 6.7: the `popups` input of `<docx-editor>`, over the packaged hyperlink and equation popups. |
 | `DocxEditorPrintDialog` | const | `DocxEditorPrintDialogComponent` | ported | `<docx-editor-print-dialog>`. `[preset]="false"` and projected content replace the Vue `children` and default slot. `DocxEditor.PrintDialog` has no Angular counterpart: import the component. |
 | `DocxEditorPrintDialogProps` | interface | `DocxEditorPrintDialogComponent` | ported | Inputs `open`, `pending`, `error`, `url`, `choosing`, `settings`, `closeHandler`, `settingsChangeHandler`, `printHandler`, `className`, `styles`, and `preset`, and the outputs `closed`, `settingsChange`, and `printRequest`. `onSettingsChange` is `settingsChangeHandler`, and `onPrint` is `printHandler`. |
 | `DocxEditorProps` | interface | `DocxEditorComponent` | todo | Has `document`, `chrome`, `title` (a `model`, so `[(title)]`; Vue `onTitleChange` is the `titleChange` output, and the title is always editable), `menu`, `contextMenu`, `mode`, `colorMode`, `i18n`, `translate` (Vue `t`), `locale`, `author`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `fonts`, `fontShaping`, `modules`, `imageDecodePort`, and the outputs `ready`, `change`, `selectionChange`, `error`, `openFailure`, `fontError`. Vue `onSave` and `onOpen` are `saveHandler` and `openHandler` in `[menu]`. Since task 6.7: `popups` (a `contextMenu` entry replaces the packaged context menu) and `hyperlinkPopup`. Since task 7.3: `navigation` (`true`, `false`, or a `DocxEditorNavigationOptions` object; the pane shows only with `chrome`). Since task 9.5b: the open-failure dialog renders by default. Since task 9.6: `rulers` (shown only with `chrome`) and the `openFailure` input (`true`, `false`, or a `DocxEditorOpenFailureOptions` object; the `openFailure` output keeps its name), and the Vue `openFailureActions` slot is a `docxOpenFailureActions` template inside the element. Missing: `revisionMarkup`, `reviewDisplayMode` (10.4), the `titleBarLeft` and `titleBarRight` slots, `class` (hosts set it on the element). |
 | `DocxEditorRef` | interface | `DocxEditorComponent` | ported | The methods `load`, `save`, `getDocumentHandle`, `getEditor`, `focus`, `exec`, and `snapshot` are on the component instance. `save` rejects without an engine. |
 | `DocxEditorRefCallback` | type |  | todo |  |
-| `DocxEditorRevisionMarkup` | const |  | todo |  |
-| `DocxEditorRevisionMarkupDialog` | const |  | todo |  |
-| `DocxEditorRevisionMarkupDialogProps` | interface |  | todo |  |
-| `DocxEditorRevisionMarkupProps` | interface |  | todo |  |
+| `DocxEditorRevisionMarkup` | const | `DocxEditorRevisionMarkupDirective` | ported | `<docx-editor-revision-markup>`, inside `<docx-editor>` or a `docxEditorRoot`. The settings that it omits stay uncontrolled. Outside a root it applies nothing. |
+| `DocxEditorRevisionMarkupDialog` | const | `DocxEditorRevisionMarkupDialogComponent` | ported | `<docx-editor-revision-markup-dialog>`. The root renders it for each engine session, unless the `revisionMarkup` popup entry replaces it. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
+| `DocxEditorRevisionMarkupDialogProps` | interface | `DocxEditorRevisionMarkupDialogComponent` | ported | Inputs `session`, `className`, `styles`, and `preset`. |
+| `DocxEditorRevisionMarkupProps` | interface | `DocxEditorRevisionMarkupDirective` | ported | Inputs `insertions`, `deletions`, `movedFrom`, `movedTo`, `formatting`, `changedLines`, `cells`, `trackMoves`, and `trackFormatting`; Vue `onRevisionMarkupChange` is the `revisionMarkupChange` output. |
 | `DocxEditorRoot` | const | `DocxEditorRootDirective` | ported | Directive `docxEditorRoot`. The props and listeners rows track the inputs and outputs that are still missing. |
-| `DocxEditorRootListeners` | interface | `DocxEditorRootDirective` | todo | Has the `ready`, `change`, `fontError`, `selectionChange`, `error`, and `openFailure` outputs. Missing: `revisionMarkupChange` (10.4). |
-| `DocxEditorRootProps` | interface | `DocxEditorRootDirective` | todo | Has `document`, `mode`, `colorMode`, `locale`, `translate`, `author`, `fonts`, `fontShaping`, `imageDecodePort`, `modules`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `popups`. Missing: `revisionMarkup`, `reviewDisplayMode` (10.4), `tableInteractionLabel` (4.4). |
+| `DocxEditorRootListeners` | interface | `DocxEditorRootDirective` | ported | The `ready`, `change`, `fontError`, `selectionChange`, `error`, and `openFailure` outputs. Since task 10.2: `revisionMarkupChange`. |
+| `DocxEditorRootProps` | interface | `DocxEditorRootDirective` | todo | Has `document`, `mode`, `colorMode`, `locale`, `translate`, `author`, `fonts`, `fontShaping`, `imageDecodePort`, `modules`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `popups`. Since task 10.2: `revisionMarkup`. Missing: `reviewDisplayMode` (10.4), `tableInteractionLabel` (4.4). |
 | `DocxEditorRulerProps` | interface | `DocxEditorHorizontalRulerComponent`, `DocxEditorVerticalRulerComponent` | ported | Inputs `unit`, `className`, and `styles` (Vue `style`) on both rulers. |
 | `DocxEditorShapeFill` | const | `DocxEditorShapeFillComponent` | ported | Element `<docx-shape-fill>`. |
 | `DocxEditorShapeFillTransparency` | const | `DocxEditorShapeFillTransparencyComponent` | ported | Element `<docx-shape-fill-transparency>`. |
@@ -453,7 +453,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ReplaceDocumentRefusalReason` | re-export from core |  | todo |  |
 | `ReplaceDocumentRequest` | re-export from core |  | todo |  |
 | `ResolvedColorMode` | type | `ResolvedColorMode` | ported |  |
-| `ResolvedRevisionMarkup` | re-export from core |  | todo |  |
+| `ResolvedRevisionMarkup` | re-export from core | `ResolvedRevisionMarkup` | ported |  |
 | `REVIEW_MARKERS_GUTTER` | const | `REVIEW_MARKERS_GUTTER` | ported | The reservation for the markers and the add-comment button, from core's `REVIEW_MARKERS_GUTTER_PX`. |
 | `REVIEW_PANE_GUTTER` | const | `REVIEW_PANE_GUTTER` | ported | The full reservation for the card column and the page-edge gap. |
 | `ReviewAuthorInfo` | re-export from core | `ReviewAuthorInfo` | ported |  |
@@ -465,14 +465,14 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ReviewRailRegistry` | interface | `ReviewRailRegistry` | ported | The same members. A release runs once. |
 | `RevisionAuthorAssignments` | re-export from core | `RevisionAuthorAssignments` | ported |  |
 | `RevisionAuthorStyle` | re-export from core | `RevisionAuthorStyle` | ported |  |
-| `RevisionChangedLinesMark` | re-export from core |  | todo |  |
-| `RevisionDeletionMark` | re-export from core |  | todo |  |
-| `RevisionMarkupChromeHandlers` | re-export from core |  | todo |  |
-| `RevisionMarkupColor` | re-export from core |  | todo |  |
-| `RevisionMarkupDialogSession` | re-export from core |  | todo |  |
-| `RevisionMarkupMark` | re-export from core |  | todo |  |
-| `RevisionMarkupNamedColor` | re-export from core |  | todo |  |
-| `RevisionMarkupOptions` | re-export from core |  | todo |  |
+| `RevisionChangedLinesMark` | re-export from core | `RevisionChangedLinesMark` | ported |  |
+| `RevisionDeletionMark` | re-export from core | `RevisionDeletionMark` | ported |  |
+| `RevisionMarkupChromeHandlers` | re-export from core | `RevisionMarkupChromeHandlers` | ported |  |
+| `RevisionMarkupColor` | re-export from core | `RevisionMarkupColor` | ported |  |
+| `RevisionMarkupDialogSession` | re-export from core | `RevisionMarkupDialogSession` | ported |  |
+| `RevisionMarkupMark` | re-export from core | `RevisionMarkupMark` | ported |  |
+| `RevisionMarkupNamedColor` | re-export from core | `RevisionMarkupNamedColor` | ported |  |
+| `RevisionMarkupOptions` | re-export from core | `RevisionMarkupOptions` | ported |  |
 | `RevisionStyles` | re-export from core | `RevisionStyles` | ported |  |
 | `RULER_WIDTH` | const | `RULER_WIDTH` | ported |  |
 | `rulerPageBox` | re-export from core | `rulerPageBox` | ported |  |
@@ -611,8 +611,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `UseParagraphStyleResult` | interface | `ParagraphStyleState` | ported |  |
 | `useReviewAuthors` | function | `injectReviewAuthors` | ported | Returns `Signal<readonly ReviewAuthorInfo[]>`. The toolbar and menu reviewers menus read it. |
 | `useReviewGutter` | function | `injectReviewGutter` | ported | A `Signal<ReviewGutter>`. The viewport, the navigation pane, and the rulers read it. |
-| `useRevisionMarkupDialog` | function |  | todo |  |
-| `UseRevisionMarkupDialogReturn` | interface |  | todo |  |
+| `useRevisionMarkupDialog` | function | `injectRevisionMarkupDialog` | ported |  |
+| `UseRevisionMarkupDialogReturn` | interface | `RevisionMarkupDialogState` | ported | `DocxDialogState<ResolvedRevisionMarkup>` with a required `reset`. |
 | `useScopeClassName` | function | `injectScopeClassName` | ported |  |
 | `useScopedChromeAnchor` | function |  | todo |  |
 | `useSelectedChart` | function | `injectSelectedChart` | ported |  |
@@ -717,8 +717,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/print-popup.test.ts` | `packages/angular/src/lib/print/print-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>` where the Vue test runs both. Dropped: the server render of the menu, a Vue server renderer claim, and `DocxEditorMenu.Print.docxSlot`, a Vue static part. Changed: unmounting is `fixture.destroy()`. |
 | `packages/vue/test/props-primitives.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported (tasks 9.4b and 9.4c): `RULER_WIDTH`, the vertical ruler, and the horizontal ruler from their inputs alone. Added: the horizontal indent keys snap and respect a read-only ruler; a margin drag emits bounded margins and ends once; a tab double click removes the stop; in a root, an indent key and a margin drag each apply one undo step. The rest ports in task 10.5. |
 | `packages/vue/test/review-gutter.test.ts` | `packages/angular/src/lib/review/review-gutter.spec.ts` | ported | All claims. |
-| `packages/vue/test/review-overflow-navigation.test.ts` |  | todo | Task 10.2 |
-| `packages/vue/test/revision-markup.test.ts` |  | todo | Task 10.2 |
+| `packages/vue/test/review-overflow-navigation.test.ts` | `packages/angular/src/lib/review/review-overflow-navigation.spec.ts` | ported | All claims. |
+| `packages/vue/test/revision-markup.test.ts` | `packages/angular/src/lib/review/revision-markup.spec.ts` | ported | All claims. Added: without the input the engine keeps its own settings; a declaration outside a root applies nothing; the root renders the packaged Track changes options dialog, OK applies the draft, Cancel drops it, Reset restores the defaults in the draft only, and a color picker sets a draft color. |
 | `packages/vue/test/root-color-mode.test.ts` | `packages/angular/src/lib/color-mode.spec.ts`, `packages/angular/src/lib/host-window.spec.ts` | ported | Keeps: 'dark' puts `.dark` beside `.docx-editor`; omitted and 'light' stay light; a change applies without new elements; 'system' follows the OS setting and stops when it leaves 'system'; the pop-out follows the root; `injectEditorColorMode` and `injectScopeClassName` report the theme. The toolbar and menu bar check their own scope classes in tasks 4.1 and 5.1. |
 | `packages/vue/test/runtime-audit.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/scope-dispose.test.ts` | `packages/angular/src/lib/color-mode.spec.ts` | ported | Keeps: mounting the composed editor logs no warning and no error. |
