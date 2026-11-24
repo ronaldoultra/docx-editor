@@ -93,32 +93,20 @@ const FILES: Record<string, string> = {
     "export * from 'vue/server-renderer';",
     '',
   ].join('\n'),
-  'packages/vue/src/sample.ts': [
-    "import { useState } from 'react';",
-    "import { createRoot } from 'react-dom/client';",
-    "export const load = () => import('react-dom/client');",
-    'export { useState, createRoot };',
-    "export { jsx } from 'react/jsx-runtime';",
-    '',
-  ].join('\n'),
   // The Angular adapter imports neither React nor Vue.
   'packages/angular/src/sample.ts': [
     "import { ref } from 'vue';",
     "import { useState } from 'react';",
+    "import { createRoot } from 'react-dom/client';",
     "export const load = () => import('@docx-editor.dev/vue');",
-    'export { ref, useState };',
+    'export { ref, useState, createRoot };',
+    "export { jsx } from 'react/jsx-runtime';",
+    "export * from 'vue/server-renderer';",
     '',
   ].join('\n'),
-  // Vue adapter tests are checked for sinks too.
-  'packages/vue/src/__tests__/sample.test.ts': `${PRELUDE}\n${SINKS}\n`,
-  // A single-file component: the JavaScript plugin runs on its script block.
-  'packages/vue/src/Sample.vue': [
-    '<template><div /></template>',
-    '<script setup lang="ts">',
-    "document.body.innerHTML = '<b>x</b>';",
-    '</script>',
-    '',
-  ].join('\n'),
+  // Angular adapter tests are checked for sinks too, in `__tests__` and in specs.
+  'packages/angular/src/__tests__/sample.test.ts': `${PRELUDE}\n${SINKS}\n`,
+  'packages/angular/src/sample.spec.ts': `${PRELUDE}\n${SINKS}\n`,
   // In the engine lanes only `__tests__` is exempt, so a test beside the source is checked.
   'packages/core/src/store/beside.test.ts': `${PRELUDE}\n${SINKS}\n`,
   // Only root-level `*.config.ts` files are ignored.
@@ -129,30 +117,8 @@ const FILES: Record<string, string> = {
   'packages/core/src/layout/compatibility/sample.ts': `${COMPAT_MODE}\n`,
   'packages/core/src/layout/__tests__/compat-sample.test.ts': `${COMPAT_MODE}\n`,
   'packages/other/src/compat-sample.ts': `${COMPAT_MODE}\n`,
-  // Vue chrome passes component children as function slots. Lines 4 and 5 are banned; the
-  // rest are allowed: a function slot, an intrinsic element, a raw-children built-in, and a
-  // self-closing component.
-  'packages/vue/src/slots-sample.tsx': [
-    'declare const Row: unknown;',
-    'declare const parts: { Item: unknown };',
-    'declare const Teleport: unknown;',
-    'export const a = <Row>text</Row>;',
-    'export const b = <parts.Item>{[1, 2]}</parts.Item>;',
-    'export const ok = <Row>{{ default: () => "text" }}</Row>;',
-    'export const ok2 = <div>text</div>;',
-    'export const ok3 = <Teleport to="body"><div /></Teleport>;',
-    'export const ok4 = <Row />;',
-    '',
-  ].join('\n'),
-  // The rule is scoped to Vue sources.
-  'packages/other/src/slots-sample.tsx': [
-    'declare const Row: unknown;',
-    'export const a = <Row>text</Row>;',
-    '',
-  ].join('\n'),
   // Editor DOM code reads the window it is mounted in, never the script's globals; tests may.
   'packages/core/src/editor/realm-sample.ts': `${HOST_REALM}\n`,
-  'packages/vue/src/realm-sample.ts': `${HOST_REALM}\n`,
   'packages/angular/src/realm-sample.ts': `${HOST_REALM}\n`,
   'packages/other/src/__tests__/realm-sample.test.ts': `${HOST_REALM}\n`,
   // The engine lanes are DOM-free and out of the rule's scope.
@@ -225,7 +191,6 @@ test('every banned shape is reported where the configuration applies it, and now
   const spread = 'docx(no-varargs-spread)';
   const restrictedImport = 'eslint(no-restricted-imports)';
   const rawMode = 'docx(no-raw-compatibility-mode)';
-  const vueSlots = 'docx(vue-function-slots)';
   const realmLines = (file: string) => [
     `${file}:4 eslint(no-restricted-globals)`,
     `${file}:5 eslint(no-restricted-globals)`,
@@ -250,26 +215,22 @@ test('every banned shape is reported where the configuration applies it, and now
     [
       'packages/core/src/layout/long.ts:1001 eslint(max-lines)',
       ...realmLines('packages/core/src/editor/realm-sample.ts'),
-      ...realmLines('packages/vue/src/realm-sample.ts'),
       ...realmLines('packages/angular/src/realm-sample.ts'),
       'packages/angular/src/sample.ts:1 ' + restrictedImport,
       'packages/angular/src/sample.ts:2 ' + restrictedImport,
       'packages/angular/src/sample.ts:3 ' + restrictedImport,
-      `packages/vue/src/slots-sample.tsx:4 ${vueSlots}`,
-      `packages/vue/src/slots-sample.tsx:5 ${vueSlots}`,
+      'packages/angular/src/sample.ts:4 ' + restrictedImport,
+      'packages/angular/src/sample.ts:6 ' + restrictedImport,
+      'packages/angular/src/sample.ts:7 ' + restrictedImport,
+      ...sinkLines('packages/angular/src/__tests__/sample.test.ts', 6),
+      ...sinkLines('packages/angular/src/sample.spec.ts', 6),
       ...rawModeLines('packages/core/src/layout/compat-sample.ts'),
       ...rawModeLines('packages/other/src/compat-sample.ts'),
       `packages/core/src/editor/tailwind.config.ts:6 ${sink}`,
       ...sinkLines('packages/core/src/store/beside.test.ts', 6),
-      ...sinkLines('packages/vue/src/__tests__/sample.test.ts', 6),
-      `packages/vue/src/Sample.vue:3 ${sink}`,
       ...sinkLines(store, 6),
       `${store}:16 ${spread}`,
       `${store}:17 ${spread}`,
-      'packages/vue/src/sample.ts:5 ' + restrictedImport,
-      'packages/vue/src/sample.ts:1 ' + restrictedImport,
-      'packages/vue/src/sample.ts:2 ' + restrictedImport,
-      'packages/vue/src/sample.ts:3 ' + restrictedImport,
     ].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
   );
 });

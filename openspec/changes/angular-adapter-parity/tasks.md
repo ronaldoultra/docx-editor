@@ -99,7 +99,7 @@
 
 ## 11. Remove the Vue adapter
 
-- [ ] 11.1 Move the oxlint fixtures in `scripts/__tests__/oxlint-rules.test.ts` from `packages/vue` paths to `packages/angular` paths and remove the Vue overrides from `.oxlintrc.json`; verify `bun test scripts/__tests__/oxlint-rules.test.ts` and `bun run lint` pass
+- [x] 11.1 Move the oxlint fixtures in `scripts/__tests__/oxlint-rules.test.ts` from `packages/vue` paths to `packages/angular` paths and remove the Vue overrides from `.oxlintrc.json`; verify `bun test scripts/__tests__/oxlint-rules.test.ts` and `bun run lint` pass
 - [ ] 11.2 Remove the Vue entries from `scripts/lib/packages.mjs`, `scripts/api-forgotten-exports.baseline.json`, `scripts/__tests__/build-core-declarations.test.ts`, `scripts/__tests__/build-declarations.test.ts`, `packages/core/src/store/__tests__/adapter-authority.test.ts` (add the Angular package), and `packages/core/src/styles/__tests__/stylesheet-parses.test.ts`; verify those tests pass
 - [ ] 11.3 Remove the Vue JSX settings and preload from `bunfig.toml`, and the Vue build from `build:packages` in `package.json`; verify `bun run build:packages` and `bun run test` pass
 - [ ] 11.4 Delete `packages/vue`, `docs/api/docx-editor-vue/`, and the superseded changes `vue-composable-adapter-parity` and `vue-drawing-authoring-parity`, then run `bun install`; verify `vue` leaves `bun.lock`
