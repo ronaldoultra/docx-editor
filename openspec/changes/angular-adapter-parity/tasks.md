@@ -94,7 +94,7 @@
 - [x] 10.2 Add revision markup display and its dialog; port the claims of `revision-markup.test.ts` and `review-overflow-navigation.test.ts`
 - [x] 10.3 Add the compare documents dialog and document refresh; port the claims of `document-refresh-edit.test.ts`
 - [ ] 10.4 Add the `revisionMarkup` and `reviewDisplayMode` inputs to `<docx-editor>`, extend the browser test to type in suggesting mode, and verify `bun run test:e2e:angular` passes
-- [ ] 10.5 Port the remaining claims of `editor-accessibility.test.ts`, `editor-composition.test.ts`, `runtime-audit.test.ts`, `selection-range-state.test.ts`, `scoped-chrome-anchor.test.ts`, `slot-ref.test.ts`, `props-primitives.test.ts`, `merge-arrangement.test.ts`, `deferred-notifier.test.ts`, and `hydration-renderer-slots.test.ts`, or mark them `dropped` with a reason
+- [x] 10.5 Port the remaining claims of `editor-accessibility.test.ts`, `editor-composition.test.ts`, `runtime-audit.test.ts`, `selection-range-state.test.ts`, `scoped-chrome-anchor.test.ts`, `slot-ref.test.ts`, `props-primitives.test.ts`, `merge-arrangement.test.ts`, `deferred-notifier.test.ts`, and `hydration-renderer-slots.test.ts`, or mark them `dropped` with a reason
 - [ ] 10.6 Verify the ledger has no `todo` row with `bun run check:angular-parity`
 
 ## 11. Remove the Vue adapter
