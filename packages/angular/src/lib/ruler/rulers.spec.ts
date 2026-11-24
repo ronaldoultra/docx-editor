@@ -1,7 +1,7 @@
-// Task 9.4b: the ruler frame and the vertical ruler. Ports the ruler claims of the Vue
-// `viewport-rail.test.ts` and `editor-accessibility.test.ts`, and the vertical ruler claim of
-// `props-primitives.test.ts`. Task 9.4c: the horizontal ruler claim of `props-primitives.test.ts`.
-// Task 9.6: the `rulers` claims of `live-props.test.ts` and `sugar-host.test.ts`.
+// Task 9.4b: the ruler frame and the vertical ruler, with the ruler claims of the viewport rail
+// and the editor accessibility, and the vertical ruler claim of the primitive inputs. Task 9.4c:
+// the horizontal ruler claim of the primitive inputs. Task 9.6: the `rulers` claims of the live
+// inputs and the packaged host.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';

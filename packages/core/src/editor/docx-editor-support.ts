@@ -915,7 +915,7 @@ export function unknownCommandReason(type: string): string {
 // The cached snapshot re-derives once per state tick, and reuses the PREVIOUS `formatting`
 // and `page` sub-objects when they are value-equal — so a selector like
 // `snapshot().formatting` stays reference-stable across ticks that did not change it, and
-// a React store comparing by reference does not re-render every subscriber on every tick.
+// an external store comparing by reference does not re-render every subscriber on every tick.
 // ---------------------------------------------------------------------------------------
 
 export {

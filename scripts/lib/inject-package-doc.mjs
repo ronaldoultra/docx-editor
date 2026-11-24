@@ -37,7 +37,7 @@ function sourcePathForEntry(packageRoot, value) {
 
 /**
  * Fallback resolver for subpaths whose source lives somewhere other than
- * the dist mirror path (e.g. React's `./dialogs` maps to
+ * the dist mirror path (for example, `./dialogs` mapping to
  * `src/components/dialogs/index.ts`). Walks `src/` for any `.ts` whose
  * head doc-block names this exact subpath.
  */
@@ -64,7 +64,8 @@ function escapeRegex(s) {
 function walkTs(dir, fn) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
-    if (entry.name === 'node_modules' || entry.name === '__tests__' || entry.name === 'dist') continue;
+    if (entry.name === 'node_modules' || entry.name === '__tests__' || entry.name === 'dist')
+      continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walkTs(full, fn);
     else if (entry.isFile() && /\.ts$/.test(entry.name)) fn(full);

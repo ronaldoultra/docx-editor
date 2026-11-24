@@ -229,11 +229,10 @@ export function runApiExtractor(options) {
     totalErrors += result.errorCount;
     totalWarnings += result.warningCount;
 
-    // The dts emit order of inferred object types (Vue's ExtractPropTypes
-    // blocks) is machine-dependent, so the raw report text is not comparable
-    // across machines. Canonicalize the committed snapshot (sorted property
-    // signatures inside anonymous object types) and compare/write through the
-    // same canonical form.
+    // The dts emit order of inferred object types is machine-dependent, so the
+    // raw report text is not comparable across machines. Canonicalize the
+    // committed snapshot (sorted property signatures inside anonymous object
+    // types) and compare/write through the same canonical form.
     const reportPath = path.join(reportDir, `${target.slug}.api.md`);
     const tempReportPath = path.join(tempDir, `${target.slug}.api.md`);
     if (isLocal) {

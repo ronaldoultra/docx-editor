@@ -73,7 +73,7 @@ Reconcile against shipped `@public` members before implementation (`word-fidelit
 | `setActiveScope` / `getActiveScope` | **Wire** for furniture scope transitions. **Patch.** |
 | `Editor.getWatermark()` | **Unchanged stub until watermark owners land** — DrawingML image watermarks: `typed-drawings-and-images`; VML watermarks: `typed-vml-watermarks`. |
 
-`bun run api:extract` + commit snapshot after contract changes. Vue `UseDocxEditorReturn` must declare a named return interface if new reads leak into the Vue API Extractor snapshot.
+`bun run api:extract` + commit snapshot after contract changes.
 
 ## Ownership and deferrals
 
@@ -87,8 +87,6 @@ Reconcile against shipped `@public` members before implementation (`word-fidelit
 
 ## Open questions
 
-1. **Vue follow-up.** React-only by request. Open a tracked follow-up before merge; do not describe the lane as adapter-supported.
+1. **Notes referenced from a header.** `typed-notes-footnotes-endnotes` round-trips such a reference and does not lay it out. Whichever change lands second confirms agreement.
 
-2. **Notes referenced from a header.** `typed-notes-footnotes-endnotes` round-trips such a reference and does not lay it out. Whichever change lands second confirms agreement.
-
-3. **Continuous-section `titlePg`.** Deferred until section-start page indexing exists (see Ownership). The mid-document `titlePg` fixture uses `nextPage` section breaks.
+2. **Continuous-section `titlePg`.** Deferred until section-start page indexing exists (see Ownership). The mid-document `titlePg` fixture uses `nextPage` section breaks.

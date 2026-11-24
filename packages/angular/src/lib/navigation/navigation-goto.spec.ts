@@ -1,4 +1,4 @@
-// Task 7.1: the claims of packages/vue/test/navigation-goto.test.ts. Ctrl+G and the `openGoTo`
+// Task 7.1: the Go to claims of the navigation pane. Ctrl+G and the `openGoTo`
 // command open the Go to tab. The name box filters and moves through the bookmarks. Enter jumps
 // and gives focus to the document. An unknown name shows a message in the pane. The list
 // follows the document, and a read-only document jumps too.

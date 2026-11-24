@@ -137,9 +137,10 @@ export interface DocxEditorConfig {
    * - {@link RevisionAuthorAssignments} — style the named authors; `others` decides
    *   whether the rest take the ramp (the default) or the kind colours.
    *
-   * The opening value. In React this is authored declaratively — `DocxEditor.ColorByChangeType`
-   * and `DocxEditor.AuthorStyle` compose and apply it, seeding this config for the first
-   * paint — so React hosts never pass it by hand; it is the entry for headless hosts. Read
+   * The opening value. In Angular this is authored declaratively —
+   * `<docx-editor-color-by-change-type>` and `<docx-editor-author-style>` compose and apply
+   * it, seeding this config for the first paint — so Angular hosts never pass it by hand; it
+   * is the entry for headless hosts. Read
    * the document's resolved roster with `getReviewAuthors`. Applies wherever revision
    * markup paints: the full all-markup view needs a review module registered; without one
    * the proposed view still marks surviving insertions.
@@ -462,8 +463,7 @@ export interface DocxEditorInstance extends Editor {
   /**
    * Monotonic version of the observable editor state. Bumps whenever anything
    * `snapshot()` reports could have moved — a committed change, a selection move, zoom,
-   * load success or failure, attach/detach, destroy. An external store (React's
-   * `useSyncExternalStore`) uses it as a cheap "did anything change" signal; `snapshot()`
+   * load success or failure, attach/detach, destroy. An external store uses it as a cheap "did anything change" signal; `snapshot()`
    * itself is cached per version and returns a stable reference between bumps.
    */
   stateVersion(): number;
@@ -586,8 +586,8 @@ export interface DocxEditorInstance extends Editor {
    * commenter.
    *
    * @internal The seam `@docx-editor.dev/pro`'s review rail resolves those authors
-   * through. A consumer reads `useReviewAuthor` (pro) or `useReviewAuthors` (react)
-   * instead; nothing here answers a question those two do not.
+   * through. A consumer reads the review module's author roster instead; nothing here
+   * answers a question that roster does not.
    */
   getReviewAuthorStyle(author: string): RevisionAuthorStyle | undefined;
   /**
@@ -596,9 +596,9 @@ export interface DocxEditorInstance extends Editor {
    * `'author'` to restore the default, or `'kind'` to opt out to the green/red
    * rendering. Survives a document reload.
    *
-   * The imperative PRIMITIVE beneath React's declarative lane: `DocxEditor.ColorByChangeType`
-   * and `DocxEditor.AuthorStyle` drive this seam, and React hosts declare those instead
-   * of calling it. Call it directly from headless and non-React hosts.
+   * The imperative PRIMITIVE beneath the Angular declarative lane:
+   * `<docx-editor-color-by-change-type>` and `<docx-editor-author-style>` drive this seam, and
+   * Angular hosts declare those instead of calling it. Call it directly from headless hosts.
    */
   setRevisionStyles(styles: RevisionStyles): void;
   /** Replace registrations while preserving document edits and undo history. */

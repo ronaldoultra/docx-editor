@@ -240,7 +240,7 @@ describe('forms protection and suggesting mode', () => {
   test('an author arriving does not complete a suggesting request the document refuses', () => {
     // The request is refused for the AUTHOR first, which arms it; completing it unasked put
     // the editor in a mode its own `can` refuses, with nothing published saying so. The
-    // adapters apply `author` from a later effect, so this is the ordinary React/Vue path.
+    // adapters apply `author` from a later effect, so this is the ordinary adapter path.
     const container = document.createElement('div');
     document.body.append(container);
     containers.push(container);

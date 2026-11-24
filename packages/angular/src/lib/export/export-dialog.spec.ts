@@ -1,4 +1,4 @@
-// Task 6.5: the claims of packages/vue/test/export-popup.test.ts. File > Export, its packaged
+// Task 6.5: the export popup claims. File > Export, its packaged
 // dialog, and the `export` entry of the popup registry.
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

@@ -1,5 +1,4 @@
-// The `revisionMarkup` and `reviewDisplayMode` inputs of the packaged `<docx-editor>`: the
-// Vue `revisionMarkup` and `reviewDisplayMode` props of `DocxEditor`.
+// The `revisionMarkup` and `reviewDisplayMode` inputs of the packaged `<docx-editor>`.
 
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

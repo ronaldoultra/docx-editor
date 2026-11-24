@@ -1,7 +1,6 @@
 // The chart parts: one exported control for each `chart.*` slot. Each works alone, in a host's
 // toolbar, popover, drawer, or pane, and the Chart pane is an arrangement of them
-// (`PANE_SECTIONS.chart`). The data editor is in `chart-data.component.ts`. The Vue twin is
-// `packages/vue/src/editor/objects/chart-parts.tsx`; both render the same markup.
+// (`PANE_SECTIONS.chart`). The data editor is in `chart-data.component.ts`.
 
 import {
   ChangeDetectionStrategy,

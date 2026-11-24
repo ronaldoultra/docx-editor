@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   // Repository-specific rules live in scripts/oxlint/docx-rules.mjs (the `docx/*` rules).
   "jsPlugins": ["./scripts/oxlint/docx-rules.mjs"],
-  "plugins": ["eslint", "typescript", "react"],
+  "plugins": ["eslint", "typescript"],
   // Only the rules below run. oxlint's default categories would add rules this repository has
   // never enforced.
   "categories": { "correctness": "off" },
@@ -17,7 +17,7 @@
   ],
   "overrides": [
     {
-      "files": ["**/*.{ts,tsx,vue}"],
+      "files": ["**/*.{ts,tsx}"],
       "rules": {
         "no-unused-vars": ["warn", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
         "typescript/no-explicit-any": "warn",
@@ -25,18 +25,11 @@
         "prefer-const": "error",
         "max-lines": ["error", { "max": 1000, "skipBlankLines": false, "skipComments": false }],
         // Loop labels are minified to single characters, and Vite's SSR module-runner transform
-        // (vite-node — Nuxt's dev server) rewrites imported bindings to
-        // `__vite_ssr_import_N__.<name>` in label position too. A minified label that collides
+        // (vite-node) rewrites imported bindings to `__vite_ssr_import_N__.<name>` in label
+        // position too. A minified label that collides
         // with an imported binding emits a syntax error that 500s SSR. We ship these bundles to
         // consumers, so keep the emitted JS label-free.
         "no-labels": "error"
-      }
-    },
-    {
-      "files": ["**/*.{ts,tsx}"],
-      "rules": {
-        "react/rules-of-hooks": "error",
-        "react/exhaustive-deps": "warn"
       }
     },
 
@@ -45,7 +38,7 @@
     // strings, and test fixtures and cleanup (`innerHTML = ''`) never see one; the AGENTS.md
     // audit grep draws the same line.
     {
-      "files": ["packages/*/src/**/*.{ts,tsx,vue}"],
+      "files": ["packages/*/src/**/*.{ts,tsx}"],
       "rules": { "docx/no-html-sinks": "error", "docx/no-global-keyframes": "error" }
     },
     {
@@ -84,7 +77,7 @@
     // packages/core/src/layout/compatibility/, never by comparing mode numbers. The module itself
     // classifies the numbers, and tests state modes as literal fixtures.
     {
-      "files": ["packages/*/src/**/*.{ts,tsx,vue}"],
+      "files": ["packages/*/src/**/*.{ts,tsx}"],
       "rules": { "docx/no-raw-compatibility-mode": "error" }
     },
     {
@@ -96,46 +89,11 @@
       "rules": { "docx/no-raw-compatibility-mode": "off" }
     },
 
-    // Framework isolation: keep each adapter from importing another UI framework.
-    // `packages/core/src` has no block here,
-    // as it had none in the ESLint configuration. Spec:
-    //   openspec/changes/archive/2026-07-22-vue-editor-robust-implementation/specs/framework-isolation-lint/spec.md
-    // `no-restricted-imports` covers static imports and `import(...)` alike (`*` and `/*` are
-    // separate entries: a glob matches path-with-suffix, the bare specifier matches no-suffix).
-    // These areas also check their tests for the sinks above.
-
-    // Angular adapter: no React or Vue imports, and none of React's hook rules (Angular's
-    // `input()`, `output()`, and `viewChild()` are not hooks). Its tests are checked for the
-    // sinks too.
+    // The Angular adapter's specs sit beside the source, so the test exemption above does not
+    // reach them. Its `__tests__` files are checked for the sinks too.
     {
       "files": ["packages/angular/src/**/*.ts"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": [
-                  "react",
-                  "react/*",
-                  "react-dom",
-                  "react-dom/*",
-                  "vue",
-                  "vue/*",
-                  "@vue/*",
-                  "@docx-editor.dev/vue",
-                  "@docx-editor.dev/vue/*"
-                ],
-                "message": "Angular adapter files cannot import React or Vue. Use @docx-editor.dev/core for shared logic."
-              }
-            ]
-          }
-        ],
-        "docx/no-html-sinks": "error",
-        "docx/no-global-keyframes": "error",
-        "react/rules-of-hooks": "off",
-        "react/exhaustive-deps": "off"
-      }
+      "rules": { "docx/no-html-sinks": "error", "docx/no-global-keyframes": "error" }
     },
 
     // Host window (#1312): the editor can be mounted in a pop-out window or an iframe, and can

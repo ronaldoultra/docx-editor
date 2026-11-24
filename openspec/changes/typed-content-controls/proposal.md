@@ -51,14 +51,12 @@ A template-driven document — which is most of what content controls are for �
 - `w:dataBinding` controls refuse content and value edits with `bound`.
 - Shipped `addRepeatingSectionItem` / `removeRepeatingSectionItem` remain in the public vocabulary but refuse with `unsupported` until a dedicated repeating-section change lands.
 
-**React adapter**
+**Framework adapter**
 
 - Interactive widgets on the painted surface: a dropdown menu from `w:listItem`, a date picker, a checkbox toggle.
 - A form-fill navigation mode: Tab moves between unlocked controls in `w:tabIndex` order, then document order.
 - A control inspector showing tag, alias, type, and lock, and a context menu to remove a control while keeping its content.
 - Chrome slots: `contentControl.showAll`, `contentControl.formFill`, `contentControl.inspector`, `contentControl.remove`.
-
-**Vue** is explicitly deferred. No paired support claim follows from this change alone.
 
 ## Capabilities
 
@@ -108,6 +106,5 @@ Not present, so not claimable from this file:
 - `packages/core/src/store/store/tree-ops.ts`, `tree-op-apply.ts` — value and removal operations.
 - `packages/core/src/output/semantic-paint.ts` — boundary chrome and placeholder styling.
 - `packages/core/src/editor/chrome-controls.ts`, `toolbar-commands.ts` — `contentControl` chrome group and inspector slots.
-- `packages/react/src` — widgets, form-fill navigation, inspector, i18n.
-- **Vue**: explicitly deferred; no paired support claim.
+- Framework adapter — widgets, form-fill navigation, inspector, i18n.
 - **Not included**: `w:dataBinding` resolution against a custom XML part, the glossary document for `w:placeholder`, repeating-section add/remove operations, `w:documentProtection`/`w:formProt` form mode, and `w:docPartObj` gallery behaviour. All are preserved and none is resolved.

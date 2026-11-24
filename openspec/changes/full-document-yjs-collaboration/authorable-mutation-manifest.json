@@ -1814,16 +1814,6 @@
       "notes": "Moves this change behind a Pro module. Adds no TreeDocOp kind, so the freeze holds."
     },
     {
-      "name": "vue-composable-adapter-parity",
-      "role": "independent",
-      "notes": "Adapter chrome. No store mutation kinds."
-    },
-    {
-      "name": "vue-drawing-authoring-parity",
-      "role": "independent",
-      "notes": "Adapter drawing chrome. No new TreeDocOp."
-    },
-    {
       "name": "fit-to-viewport-zoom",
       "role": "independent",
       "notes": "View state. zoom.level is not a document mutation."

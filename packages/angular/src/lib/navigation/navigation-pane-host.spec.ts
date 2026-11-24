@@ -1,4 +1,4 @@
-// Task 7.1: the claims of packages/vue/test/navigation-pane-host.test.ts. The navigation pane in a
+// Task 7.1: the navigation pane host claims. The navigation pane in a
 // composed host: a root and a viewport, with the pane in the viewport. The packaged-editor claim
 // ("works in the packaged editor from the pages and from the toolbar") moves to task 7.3, with
 // the `navigation` input of `<docx-editor>`.

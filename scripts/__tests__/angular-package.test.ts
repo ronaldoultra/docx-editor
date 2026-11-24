@@ -1,8 +1,7 @@
-// What `@docx-editor.dev/angular` must be true about, checked against its manifest and sources.
-// Ports the claims of `packages/vue/test/package-dependencies.test.ts`,
-// `package-exports.test.ts`, `build-external.test.ts`, and the `v-html` scan of
-// `security.test.ts`. The Angular specs run under the Angular builder in jsdom, which has no
-// file system, so these claims run here under Bun.
+// What `@docx-editor.dev/angular` must be true about, checked against its manifest and sources:
+// its dependencies, its exports, its build externals, and its templates' HTML sinks. The
+// Angular specs run under the Angular builder in jsdom, which has no file system, so these
+// claims run here under Bun.
 
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -83,8 +82,8 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('Angular security sinks', () => {
-  // The Angular counterpart of `v-html`: a template binding that parses a string as HTML, or a
-  // call that turns off Angular's sanitizer. The lint rule `docx/no-html-sinks` sees only
+  // A template binding that parses a string as HTML, or a call that turns off Angular's
+  // sanitizer. The lint rule `docx/no-html-sinks` sees only
   // script code, not the template strings.
   test('packages/angular/src binds no HTML from strings', () => {
     const files = sourceFiles(path.join(pkgRoot, 'src'));

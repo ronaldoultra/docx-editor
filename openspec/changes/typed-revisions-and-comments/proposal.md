@@ -59,7 +59,7 @@ Two chrome slots already name the intent: `review.comments` and `review.editingM
 
 - An editing mode in which every accepted user intent commits as a tracked revision carrying the configured author. It is a store-level mode, so an agent command and a keystroke both produce tracked results.
 
-**React adapter**
+**Framework adapter**
 
 - Wire `review.comments` and `review.editingMode` in `SLOT_COMMANDS`; add `review.accept`, `review.reject`, `review.acceptAll`, `review.rejectAll`, and `review.displayMode`.
 - A review sidebar listing comment threads and revisions, anchored to their positions, with reply, resolve, accept, and reject.
@@ -149,6 +149,5 @@ What remains genuinely uncovered:
 - `packages/core/src/layout/semantic-layout.ts`, `semantic-records.ts` — revision presentation, display modes, comment anchor geometry.
 - `packages/core/src/layout/semantic-interaction.ts` — `w:delText` excluded from ordinary caret space.
 - `packages/core/src/editor/chrome-controls.ts`, `toolbar-commands.ts` — wire two declared slots, add five.
-- `packages/react/src` — review sidebar, navigation, i18n.
-- **Vue**: out of scope by request; no production support claim follows from this change alone.
+- Framework adapter — review sidebar, navigation, i18n.
 - **Not included**: `w:permStart` / `w:permEnd` editing permissions, `w:rsid` session tracking (preserved, not interpreted), and collaboration — which `deferred-features.md` keeps in its own lane and which this change must not accidentally begin.

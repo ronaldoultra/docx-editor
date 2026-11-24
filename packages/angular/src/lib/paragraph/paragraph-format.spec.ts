@@ -1,5 +1,5 @@
-// Task 6.3: the paragraph format claims of packages/vue/test/paragraph-hooks-lock-state.test.ts.
-// Task 9.4c: its ruler claims (`useParagraphIndent`, here `injectParagraphIndent`).
+// Task 6.3: the paragraph format claims, with the lock state.
+// Task 9.4c: its ruler claims (`injectParagraphIndent`).
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, expect, test } from 'vitest';

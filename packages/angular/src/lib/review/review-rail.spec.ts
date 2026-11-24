@@ -1,5 +1,5 @@
-// Ports the review rail claims of `packages/vue/test/viewport-rail.test.ts`. The ruler claim of
-// that file is in `ruler/rulers.spec.ts`.
+// The review rail claims of the viewport rail. The ruler claim of the viewport rail is in
+// `ruler/rulers.spec.ts`.
 
 import {
   ChangeDetectionStrategy,

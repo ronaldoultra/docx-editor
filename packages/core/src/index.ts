@@ -19,7 +19,7 @@
  * import. The subpaths (`./store`, `./layout`, `./output`, `./automation`, and the
  * `./contracts/*` declarations) stay available for the deeper work — walking the canonical
  * tree, running layout by hand, painting — and nothing here hides them.
- * If you want the editor already wired to a UI, use `@docx-editor.dev/react`.
+ * If you want the editor already wired to a UI, use `@docx-editor.dev/angular`.
  *
  * @packageDocumentation
  * @public

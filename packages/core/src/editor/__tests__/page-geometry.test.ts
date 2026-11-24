@@ -1,7 +1,7 @@
 // `getPageGeometry` — the one member that survived a cluster of stubs.
 //
-// `getPageGeometry` was the ONLY member of the old geometry cluster with a real caller (both
-// Vue rulers), and it returned `[]`, so those rulers rendered nothing for as long as they
+// `getPageGeometry` was the ONLY member of the old geometry cluster with a real caller (the
+// rulers), and it returned `[]`, so those rulers rendered nothing for as long as they
 // shipped. These tests exist so that cannot come back silently: a ruler asking for the page
 // box must get a real one.
 
@@ -55,7 +55,7 @@ describe('getPageGeometry', () => {
   });
 
   // The regression this whole member exists for: `rulerPageBox` returns null on an empty
-  // list, and both Vue rulers render nothing when it does.
+  // list, and the rulers render nothing when it does.
   test('feeds rulerPageBox a box, so the rulers have something to draw', () => {
     const editor = mount(p('hello'));
     const box = rulerPageBox(editor.getPageGeometry());
@@ -188,7 +188,7 @@ describe('selectionCollapsed', () => {
 describe('page geometry units', () => {
   // The one that matters: layout works in POINTS, every consumer works in 96dpi content
   // pixels. Handing points straight out made a Letter page measure 612 against a painted
-  // 816, so the Vue ruler drew a strip a quarter short of its page and labelled 8.5 inches
+  // 816, so the ruler drew a strip a quarter short of its page and labelled 8.5 inches
   // as six. Rendering wrong is worse than the `[]` it replaced.
   test('reports content pixels at 96dpi, not layout points', () => {
     const editor = mount(p('hello'));

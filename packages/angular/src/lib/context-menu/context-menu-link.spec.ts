@@ -1,4 +1,4 @@
-// Task 5.2: the menu claims of packages/vue/test/context-menu-link.test.ts. The claims about
+// Task 5.2: the link claims of the context menu. The claims about
 // the link popup itself port with the popup in task 6.2.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';

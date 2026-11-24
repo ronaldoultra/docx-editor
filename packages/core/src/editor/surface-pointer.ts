@@ -1,8 +1,8 @@
 import { behindDrawingAt, repeatedPressOnObject, surfacePointAt } from './surface-point.ts';
 // Pointer gestures over the painted pages.
 //
-// The surface owns this rather than each host, so React, Vue and a plain page get identical
-// behaviour instead of three hand-written pointer handlers that drift.
+// The surface owns this rather than each host, so an adapter and a plain page get identical
+// behaviour instead of hand-written pointer handlers that drift.
 //
 // WHY THE ENGINE CLAIMS THE GESTURE. Left to itself the browser can only place a caret where
 // it finds an inline box, and the painted pages are a stack of shrink-to-fit line boxes: the
@@ -715,7 +715,7 @@ export function createPointerController(
     let pressClickCount: number | null = null;
     const clicks = (): number => (pressClickCount ??= countClick(event));
 
-    // Body citation → note; note mark → body (DOM attrs from paint, not React-only).
+    // Body citation → note; note mark → body (DOM attrs from paint, not adapter-only).
     if (noteRefEl?.dataset.docxNoteScope) {
       event.preventDefault();
       host.focus();

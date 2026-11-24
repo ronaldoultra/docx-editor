@@ -13,10 +13,10 @@ import type { ChromeMenu } from './chrome-menu-entries.ts';
 // adapter-owned geometry — a control's enabled state comes from `Editor.can` and
 // nothing else.
 //
-// It lives in engine-editor rather than in either adapter because React and Vue
+// It lives in engine-editor rather than in an adapter because every adapter
 // MUST render the same chrome. The repo rule is that platform-agnostic logic
-// belongs in the shared layer and is called by both adapters, not duplicated; a
-// previous round of this change grew 24 React-only exports precisely by ignoring
+// belongs in the shared layer and is called by the adapters, not duplicated; a
+// previous round of this change grew 24 adapter-only exports precisely by ignoring
 // that, and no test caught it until a full-repo export-parity sweep.
 //
 // Icon paths are the Material Symbols set (viewBox "0 -960 960 960"), extracted
@@ -49,8 +49,8 @@ import type { ImageContext } from '@docx-editor.dev/core/contracts/editor';
  * disabled". It was a second, static answer to the question `Editor.can` already
  * answers, and it went stale the moment the engine wired underline, strike, the four
  * alignments, the list commands and the four value slots: the registry still said
- * parity-only, React ignored it and ran them, and Vue believed it and rendered twelve
- * WORKING commands permanently disabled. A slot the engine has not wired needs no
+ * parity-only, one adapter ignored it and ran them, and another believed it and rendered
+ * twelve WORKING commands permanently disabled. A slot the engine has not wired needs no
  * registry flag — `commandForSlot` answers null and `toolbarCommandState` disables the
  * control with the engine's own words ("not wired to an editor command").
  */
@@ -137,10 +137,10 @@ export interface ChromeControl<Id extends string = string> {
 }
 
 /**
- * One toolbar group: the taxonomy both adapters derive their default arrangement FROM.
+ * One toolbar group: the taxonomy adapters derive their default arrangement FROM.
  *
  * Never hand-list controls in an adapter — a default toolbar is built by walking `CHROME_GROUPS`,
- * so a slot added here appears in React and Vue without either being edited.
+ * so a slot added here appears in every adapter without an adapter edit.
  *
  * @public
  */
@@ -192,8 +192,7 @@ export const CHROME_GROUPS = [
     controls: [
       {
         // Zoom is facade state, not a command and not a mark value: the chrome that
-        // drives it calls `Editor.setZoom` and reads `snapshot().zoom` (React's zoom
-        // stepper does exactly that). No kind describes that dispatch, and inventing
+        // drives it calls `Editor.setZoom` and reads `snapshot().zoom`. No kind describes that dispatch, and inventing
         // one for a single control would add a branch adapters must implement and only
         // one slot could ever exercise — so this stays 'command', where the shared
         // helper reports the honest "not wired to an editor command" for chrome that
@@ -305,8 +304,8 @@ export const CHROME_GROUPS = [
     id: 'script',
     labelKey: 'formattingBar.groups.script',
     // The PLAIN labels, not the `...Shortcut` ones that spell out "(Ctrl+=)" and
-    // "(Ctrl+Shift+=)". React's live zoom owns Ctrl/Cmd `=` and its shifted spelling, so a
-    // tooltip naming that chord here would send a React user to a keystroke that zooms. Both
+    // "(Ctrl+Shift+=)". A host's live zoom can own Ctrl/Cmd `=` and its shifted spelling, so a
+    // tooltip naming that chord here would send its user to a keystroke that zooms. Both
     // toggles stay reachable from the button the label is on, and the engine keymap still
     // binds the chord for a host that mounts no zoom handler — under-advertising a shortcut
     // some hosts keep is the truthful trade against advertising one that no longer applies.

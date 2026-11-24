@@ -2,11 +2,11 @@
 
 ### Requirement: One physical production core package
 
-All production `packages/engine-*` source SHALL move into guarded internal lanes under `packages/core/src`, and the repository SHALL publish one engine package named `@docx-editor.dev/core`. React, Vue, Nuxt, the `@docx-editor.dev/editor-api` product package, and i18n SHALL remain separate adapter or product packages.
+All production `packages/engine-*` source SHALL move into guarded internal lanes under `packages/core/src`, and the repository SHALL publish one engine package named `@docx-editor.dev/core`. The framework adapter SHALL remain a separate adapter package.
 
 #### Scenario: Consumer installs the browser editor
 
-- **WHEN** a React or Vue adapter imports `@docx-editor.dev/core/editor`
+- **WHEN** the framework adapter imports `@docx-editor.dev/core/editor`
 - **THEN** it uses the single published core package and no `@docx-editor.dev/engine-*` package is required
 
 ### Requirement: Internal lane boundaries survive physical consolidation
@@ -43,9 +43,9 @@ Each `packages/engine-*` workspace package SHALL be removed only after its sourc
 
 ### Requirement: Adapter packages remain thin and separate
 
-React and Vue SHALL remain separately published lifecycle adapters over the same PM-free `@docx-editor.dev/core/editor` boundary. Physical core consolidation SHALL NOT move framework component code or adapter-only styling into core.
+The framework adapter SHALL remain a separately published lifecycle adapter over the PM-free `@docx-editor.dev/core/editor` boundary. Physical core consolidation SHALL NOT move framework component code or adapter-only styling into core.
 
-#### Scenario: Paired adapters consume core
+#### Scenario: The adapter consumes core
 
-- **WHEN** React and Vue host the accepted paragraph surface
-- **THEN** both import the same core editor contract and neither imports ProseMirror, store internals, layout internals, or server lanes directly
+- **WHEN** the framework adapter hosts the accepted paragraph surface
+- **THEN** it imports the core editor contract and does not import ProseMirror, store internals, layout internals, or server lanes directly

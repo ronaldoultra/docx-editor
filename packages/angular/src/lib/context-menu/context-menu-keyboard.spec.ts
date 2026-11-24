@@ -1,4 +1,4 @@
-// Task 5.3: the claims of packages/vue/test/context-menu-keyboard.test.ts. A context menu that
+// Task 5.3: the context menu keyboard claims. A context menu that
 // the keyboard opens (Shift+F10 or the Menu key) opens below the caret. The keyboard event
 // reports no pointer position, so the menu reads the caret rectangle from the editor. Rows in
 // `docx-context-menu-start` learn how the menu was opened.
@@ -63,7 +63,7 @@ class OpenedByComponent {
   constructor() {
     mounts += 1;
     // Angular creates projected rows once, with the menu. The row reads each open from its
-    // signals, as a Vue row reads it when it mounts.
+    // signals.
     effect(() => {
       const anchor = this.anchor();
       if (anchor) seen.push({ trigger: anchor.trigger, target: this.target() });

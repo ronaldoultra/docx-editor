@@ -1,4 +1,4 @@
-// Ports the claims of `packages/vue/test/document-refresh-edit.test.ts`, and checks the Compare
+// The document refresh claims, and the Compare
 // documents dialog that the root renders for the engine's sessions.
 
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';

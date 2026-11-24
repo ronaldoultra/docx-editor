@@ -3,8 +3,8 @@
 // This module owns how browser input becomes surface calls: the keymap, the `beforeinput`
 // dispatch, clipboard handlers, and the composition readback that diffs what an IME wrote
 // into the painted DOM. Everything is a factory over the `PaginatedSurface` interface plus
-// the little state it cannot own — so React, Vue and a plain page get identical behaviour
-// instead of three hand-written keymaps that drift.
+// the little state it cannot own — so an adapter and a plain page get identical behaviour
+// instead of hand-written keymaps that drift.
 
 import { chordLetter, isGoToChord } from './chord-letter.ts';
 import type { TreeDocxSessionView } from '@docx-editor.dev/core/binding';
@@ -132,7 +132,7 @@ export function createKeyDownHandler(
     // FAIL SOFT on a chord someone else already claimed.
     //
     // This keymap is wired to the painted pages, which sit inside the host's own chrome, and
-    // hosts bind accelerators of their own — React's live zoom takes Ctrl/Cmd+`=`/`-`/`0` in
+    // hosts bind accelerators of their own — a live zoom can take Ctrl/Cmd+`=`/`-`/`0` in
     // the CAPTURE phase, and Word's subscript/superscript is bound to the same `=` chord
     // below. Both firing made one keystroke zoom AND rewrite the selection's run properties.
     // A prevented event has an owner, so there is nothing left here to do.
@@ -386,7 +386,7 @@ export function createKeyDownHandler(
     }
     // Word's Ctrl+= / Ctrl+Shift+=, kept for hosts that leave the chord to this keymap.
     //
-    // The two controls' tooltips no longer advertise it: React's live zoom claims the same
+    // The two controls' tooltips no longer advertise it: a host's live zoom can claim the same
     // chord in the capture phase (the `defaultPrevented` return at the top of this handler),
     // so the chrome registry names subscript and superscript plainly rather than promising a
     // keystroke that zooms there. The binding stays because it is still the only way to reach

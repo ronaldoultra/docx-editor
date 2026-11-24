@@ -50,16 +50,16 @@
 - [x] 5.7 **Shipped:** inherited-vs-declared resolution query for chrome; wired into `getHeaderFooterState()` — `hf-lifecycle.test.ts` / `header-footer-lifecycle-commands.test.ts`
 - [x] 5.8 **Shipped:** `editHeaderFooter`, `exitHeaderFooter`, `removeHeaderFooter`, `setActiveScope` in `docx-editor.ts` / `docx-editor-hf.ts` using `EditorScope { kind: 'headerFooter'; rId }`
 
-## 6. React adapter
+## 6. Framework adapter
 
 - [x] 6.1 **Shipped:** `insert.pageNumber`, `insert.totalPages`, `insert.sectionPages`, `insert.pageXofY` in `chrome-controls.ts`; ids are public API
 - [x] 6.2 **Shipped:** all four rows in `SLOT_COMMANDS` → `insertPageField`
-- [x] 6.3 **Shipped:** chrome overlay — region, section, variant, inherited warning — `DocxEditorHeaderFooter.tsx` / `header-footer-chrome.test.tsx`
+- [x] 6.3 **Shipped:** chrome overlay — region, section, variant, inherited warning — the adapter header/footer chrome and its test
 - [x] 6.4 **Shipped:** options menu with live state and engine-supplied disabled reasons (title page, even/odd, link/unlink, remove)
 - [x] 6.5 **Shipped:** enter on furniture activation / double-click path, leave on Escape and body activation; restore prior body selection — `surface-pointer.ts` / `surface-input.ts` / `scoped-header-footer-editing.test.ts`
-- [x] 6.6 **Shipped:** chrome mousedown `preventDefault()` except INPUT/SELECT/TEXTAREA — `header-footer-chrome.test.tsx`
+- [x] 6.6 **Shipped:** chrome mousedown `preventDefault()` except INPUT/SELECT/TEXTAREA — the adapter header/footer chrome test
 - [x] 6.7 **Shipped:** i18n keys in `en.json` (`headerFooter.*`); other locales mirror / null-fallback. (Do not re-touch locales in the stash-conflict pass.)
-- [ ] 6.8 `bun run api:extract` and `bun run check:parity` — **follow-up / pre-existing drift:** React-only HF chrome is intentional (Vue furniture chrome deferred); full `api:check` / `check:parity` may still fail for unrelated reasons. Do not claim green here while snapshots stay conflicted.
+- [ ] 6.8 `bun run api:extract` and `bun run check:parity` — **follow-up / pre-existing drift:** full `api:check` / `check:parity` may still fail for unrelated reasons. Do not claim green here while snapshots stay conflicted.
 
 ## 8. Fixtures
 
@@ -72,7 +72,7 @@
 
 ## 9. Verification and honest scope
 
-- [x] 9.1 **Vue is not done (deferred follow-up).** `paragraph-adapter-acceptance` gates production support on paired adapters; React only by request. Do not claim Vue furniture chrome.
+- [x] 9.1 **Adapter acceptance is not done.** `paragraph-adapter-acceptance` gates production support on adapter acceptance. Do not claim furniture chrome as supported.
 - [x] 9.2 Rewrite headers/footers (+ fields) entries in `deferred-features.md` to post-change status (this pre-PR pass)
 - [x] 9.3 D9: canonical fingerprint / save-reopen semantic digest pinned for HF parts on lifecycle path — `hf-lifecycle.test.ts` / `hf-references.test.ts`. Broader unedited-package matrix still open.
 - [ ] 9.4 Full-vs-incremental differential over a header edit that changes flow height — **open**
@@ -87,7 +87,7 @@
 - [ ] 10.3 Note references inside headers/footers — `typed-notes-footnotes-endnotes` remaining / notes-in-HF layout
 - [ ] 10.4 Field instructions outside page-number family — inert by design (body field evaluation deferred)
 - [ ] 10.5 **`CT_FldChar/w:ffData` legacy form fields** — deferred; preserve generic, never execute macros (`design.md` §H7)
-- [ ] 10.6 **Vue twin** of HF chrome / hooks — follow-up before adapter-support claim
+- [ ] 10.6 **Adapter acceptance** of HF chrome — follow-up before adapter-support claim
 - [ ] 10.7 **Drawings/images authoring** and **structural table ops** inside furniture — not claimed as body-parity; existing fixtures may paint tables/images but authoring stays with their owner lanes
 - [ ] 10.8 **Tracked changes** inside furniture — deferred with `typed-revisions-and-comments`
 

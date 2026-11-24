@@ -1,4 +1,4 @@
-// Task 9.1: the claims of packages/vue/test/header-footer-chrome.test.ts.
+// Task 9.1: the header and footer chrome claims.
 import { ChangeDetectionStrategy, Component, viewChild, type Type } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

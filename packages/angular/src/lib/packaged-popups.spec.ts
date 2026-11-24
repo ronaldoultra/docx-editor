@@ -1,7 +1,6 @@
 // Task 6.7: the `popups` and `hyperlinkPopup` inputs of <docx-editor>, with the legacy flag,
-// packaged hyperlink, and context menu claims of packages/vue/test/popup-config.test.ts, the
-// packaged claims of link-row-chrome.test.ts, and the hyperlinkPopup claim of
-// chrome-composition.test.ts.
+// packaged hyperlink, and context menu claims of the popup registry, the packaged claims of the
+// link row chrome, and the hyperlinkPopup claim of the chrome composition.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { contextMenuPanel, rightClick, scrollerOf, surfaceOf } from '../testing/context-menu';

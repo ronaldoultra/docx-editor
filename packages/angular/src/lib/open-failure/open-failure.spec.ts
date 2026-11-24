@@ -1,4 +1,4 @@
-// Task 9.5b: the open-failure dialog. Ports the claims of the Vue `open-failure-part.test.ts`:
+// Task 9.5b: the open-failure dialog claims:
 // the generic message and the stable code, Close and the `dismiss` output, a later refusal of
 // the same bytes, the actions template with `docxOpenFailureAction`, the content template, the
 // packaged dialog, a stale dismiss, a crashed open, and `injectOpenFailure`.

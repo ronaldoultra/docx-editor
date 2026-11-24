@@ -1,4 +1,4 @@
-// Ports the claims of `packages/vue/test/review-gutter.test.ts`.
+// The review gutter claims.
 
 import { describe, expect, test } from 'vitest';
 import {

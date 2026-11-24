@@ -1,4 +1,4 @@
-// Ports the watcher cleanup claims of `packages/vue/test/lifecycle-regression.test.ts`: a new
+// The watcher cleanup claims of the lifecycle regressions: a new
 // search query cancels the previous debounce, and a new pane measurement disconnects the
 // previous `ResizeObserver`.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';

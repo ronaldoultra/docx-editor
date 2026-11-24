@@ -1,7 +1,7 @@
-// The claims of packages/vue/test/toolbar-picker-accessibility.test.ts (the font family, style,
-// zoom, and font size parts; the color parts port with task 4.3), the claim of
-// paragraph-style-labels.test.ts, the picker claim of host-window-chrome.test.ts, the
-// editing-mode claim of chrome-composition.test.ts, and toolbar-dev-warnings.test.ts.
+// The toolbar picker accessibility claims (the font family, style, zoom, and font size parts;
+// the color parts are with task 4.3), the paragraph style label claim, the picker claim of the
+// host window chrome, the editing-mode claim of the chrome composition, and the toolbar dev
+// warnings.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { DocxEditorInstance, EditorModule } from '@docx-editor.dev/core/editor';

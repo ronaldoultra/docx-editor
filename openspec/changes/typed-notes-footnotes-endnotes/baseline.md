@@ -44,4 +44,4 @@ tree after HF+notes land together.
 ## Explicitly not claimed done
 
 Layout (`note-layout.ts`, story roots for notes, paint, surface scope binding),
-chrome slots, React/Vue adapter, and Vue parity remain open (tasks §3 / §5 / §7.1).
+chrome slots and the framework adapter remain open (tasks §3 / §5 / §7.1).

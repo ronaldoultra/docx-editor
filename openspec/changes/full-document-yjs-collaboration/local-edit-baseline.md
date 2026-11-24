@@ -86,7 +86,7 @@ Heap used delta and external delta stayed 0 on every run.
 
 - This is the local one-character baseline only. It does not apply a remote Yjs update or materialize a collaborative replica.
 - Yjs size uses the current paragraph-text proof schema, not a full-document XML or registry CRDT. The baseline DOCX blob is not stored in Yjs.
-- Paint runs in happy-dom, not Chromium. It excludes React, selection sync, and the review rail. Use bench:edit:browser for those layers.
+- Paint runs in happy-dom, not Chromium. It excludes the framework adapter, selection sync, and the review rail. Use bench:edit:browser for those layers.
 - Viewport materialization paints the edited page plus overscan, not every sheet. Page-record identity still covers the whole document.
 - Bun 1.3.14 did not change process.memoryUsage().heapUsed between edit, layout, and paint samples. Canonical node counts and RSS are the allocation signals.
 - Work counters are the gate. Wall-clock medians and RSS deltas are advisory.

@@ -1,4 +1,4 @@
-// Task 5.2: the claims of packages/vue/test/context-menu-placement.test.ts. The panel gets a
+// Task 5.2: the context menu placement claims. The panel gets a
 // size from a stubbed `getBoundingClientRect`, and the window gets a small size.
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';

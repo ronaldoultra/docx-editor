@@ -41,7 +41,7 @@ test('an entry list names each entry after its source, as tsup does', () => {
     index: 'src/index.ts',
     'pt-BR': 'src/pt-BR.ts',
   });
-  const named = { 'react/index': 'src/react/index.ts' };
+  const named = { 'editor/index': 'src/editor/index.ts' };
   expect(entryMap(named)).toBe(named);
 });
 

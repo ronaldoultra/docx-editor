@@ -22,5 +22,5 @@ Defines framework-neutral contracts for behavior shared by supported adapters.
 
 #### Scenario: Style resolver is injected, not baked in
 
-- **WHEN** React passes its cached resolver and Vue passes a `createStyleResolver`-based one
-- **THEN** both produce equivalent results for the same document, selection, options, and resolver inputs using the single core function
+- **WHEN** an adapter passes a cached resolver or a `createStyleResolver`-based one
+- **THEN** both resolvers produce equivalent results for the same document, selection, options, and resolver inputs using the single core function

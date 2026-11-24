@@ -16,9 +16,9 @@
  * } from '@docx-editor.dev/core/i18n';
  * ```
  *
- * The React and Vue adapters wrap `createT` in framework-native bindings
- * (`useTranslation`, `LocaleProvider`, etc.); use those for app code.
- * Reach for `createT` directly when building a non-React/Vue host.
+ * Framework adapters wrap `createT` in framework-native bindings; use those
+ * for app code. Reach for `createT` directly when building a host without
+ * an adapter.
  *
  * @packageDocumentation
  * @public
@@ -136,8 +136,8 @@ type DotPath<T, Prefix extends string = ''> = {
 export type TranslationKey = DotPath<LocaleStrings>;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Runtime helpers — used by the React and Vue adapters; exported here so
-// non-React/Vue hosts can build a typed `t()` without re-implementing the
+// Runtime helpers — used by the adapters; exported here so hosts without
+// an adapter can build a typed `t()` without re-implementing the
 // merge + ICU format logic.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -250,8 +250,8 @@ export { isApplePlatform, platformShortcut } from './platform-shortcuts';
  * - **Fallback**: missing keys return the key string itself, useful for
  *   spotting un-translated UI in development.
  *
- * The React/Vue adapters wrap this in `useTranslation()`; use it directly
- * when building a non-React/Vue host (server-rendered docs, CLI, etc.).
+ * Framework adapters wrap this in their own bindings; use it directly
+ * when building a host without an adapter (server-rendered docs, CLI, etc.).
  *
  * @example
  * ```ts

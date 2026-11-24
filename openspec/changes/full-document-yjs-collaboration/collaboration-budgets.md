@@ -289,7 +289,7 @@ document. This 200-page collaboration bench does not replace it.
   empty reconnect are defined now. Timing stays informational until task 7.4.
 - Checkpoint format is not distinct until task 7.6. The checkpoint budget
   follows snapshot bytes until then.
-- Paint runs in happy-dom, not Chromium. It excludes React, selection sync,
+- Paint runs in happy-dom, not Chromium. It excludes the framework adapter, selection sync,
   and the review rail.
 - Viewport materialization paints the edited page plus overscan, not every
   sheet. Page-record identity still covers the whole document.

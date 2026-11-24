@@ -33,17 +33,17 @@ A degenerate measurement (a viewport not yet laid out, a document with no page s
 - **WHEN** an open pane displaces the page
 - **THEN** the horizontal ruler is displaced by the same amount, so its ticks stay over the page
 
-### Requirement: DocxEditor.Navigation is a compound over three headless hooks
+### Requirement: The navigation pane is a compound over three headless state units
 
-The React adapter SHALL expose `DocxEditor.Navigation` — a Headings/Find pane — with its parts as statics (`.Header`, `.Close`, `.Title`, `.Tabs`, `.Tab`, `.Headings`, `.Find`, `.Toggle`) and three hooks underneath: `useNavigationPane` (open state, active tab, displacement), `useDocumentOutline` (headings, nesting depth, jump), and `useDocumentSearch` (query, matches, active index, navigation, options).
+The framework adapter SHALL expose a navigation pane — a Headings/Find pane — with its parts (header, close, title, tabs, tab, headings, find, toggle) and three state units underneath: the navigation pane state (open state, active tab, displacement), the document outline (headings, nesting depth, jump), and the document search (query, matches, active index, navigation, options).
 
-`<DocxEditor.Navigation />` with no children SHALL render the complete pane. Children SHALL replace the default composition part by part. Open state and active tab SHALL each work controlled or uncontrolled. `<DocxEditor>` SHALL mount the pane by default and `navigation={false}` SHALL remove it. The existing `DocxEditor.DocumentOutline` part SHALL be unchanged.
+The pane with no children SHALL render the complete pane. Children SHALL replace the default composition part by part. Open state and active tab SHALL each work controlled or uncontrolled. The editor SHALL mount the pane by default and a `false` `navigation` option SHALL remove it. The existing document outline part SHALL be unchanged.
 
 A part rendered outside its compound root SHALL throw rather than render nothing — unlike the editor context, whose null is a real frame, a misplaced part is a composition mistake with no sensible fallback.
 
 #### Scenario: The default composition is the whole pane
 
-- **WHEN** `<DocxEditor.Navigation defaultOpen />` renders with no children
+- **WHEN** the pane renders with `defaultOpen` set and no children
 - **THEN** it shows the header with a close control, a Headings tab and a Find tab with Headings selected, and both tab panels
 
 #### Scenario: Collapsed shows a toggle in the panel's place
@@ -53,12 +53,12 @@ A part rendered outside its compound root SHALL throw rather than render nothing
 
 #### Scenario: A controlled pane reports rather than moves
 
-- **WHEN** the pane is given `open={false}` with an `onOpenChange` handler and the toggle is pressed
+- **WHEN** the pane is given a controlled `open` of `false` with an `openChange` handler and the toggle is pressed
 - **THEN** the handler is called with `true` and the pane stays closed until the host says otherwise
 
 #### Scenario: A misplaced part fails loudly
 
-- **WHEN** a pane part renders outside `DocxEditor.Navigation`
+- **WHEN** a pane part renders outside the navigation pane root
 - **THEN** it throws, naming the required root
 
 ### Requirement: The pane keeps its state across a close and reopen

@@ -420,8 +420,8 @@ function layoutWidth(element: Element, scale: number): number {
 
 /**
  * True when an item is a flex item: it has an element or any text child. This is the CSS
- * `:empty` test the stylesheet hides empty items with, which ignores only comments, so a Vue
- * part that renders null (a comment) is empty in both adapters.
+ * `:empty` test the stylesheet hides empty items with, which ignores only comments, so a
+ * part that renders only a comment is empty.
  */
 function drawsSomething(item: Element): boolean {
   if (item.children.length > 0) return true;

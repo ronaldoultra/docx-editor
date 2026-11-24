@@ -1,4 +1,4 @@
-// Task 5.1: the claims of packages/vue/test/menu-download-name.test.ts.
+// Task 5.1: the download name claims of the menu.
 import { describe, expect, test } from 'vitest';
 import { downloadName } from './download';
 

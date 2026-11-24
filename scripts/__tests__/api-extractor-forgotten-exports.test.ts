@@ -98,7 +98,7 @@ describe('forgotten export policy', () => {
 
   test('accepts baselined warnings and reports baseline entries that stopped warning', () => {
     const result = policy.evaluateForgottenExportPolicy({
-      packageName: '@docx-editor.dev/react',
+      packageName: '@docx-editor.dev/angular',
       isLocal: false,
       allowlist: {},
       baseline: { index: ['MenuItem', 'FontFamilyTrigger'] },
@@ -127,7 +127,7 @@ describe('forgotten export policy', () => {
 
   test('a new Foo$1 cannot hide behind a baselined Foo', () => {
     const result = policy.evaluateForgottenExportPolicy({
-      packageName: '@docx-editor.dev/react',
+      packageName: '@docx-editor.dev/angular',
       isLocal: false,
       allowlist: {},
       baseline: { index: ['Foo'] },
@@ -138,7 +138,7 @@ describe('forgotten export policy', () => {
     });
     expect(result.unallowlisted).toEqual([{ entry: 'index', symbol: 'Foo' }]);
     const both = policy.evaluateForgottenExportPolicy({
-      packageName: '@docx-editor.dev/react',
+      packageName: '@docx-editor.dev/angular',
       isLocal: false,
       allowlist: {},
       baseline: { index: ['Foo', 'Foo'] },

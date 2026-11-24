@@ -19,7 +19,7 @@ test('a file-level directive naming max-lines, or no rule, turns max-lines off',
 test('a directive for other rules, or for one line, leaves max-lines on', () => {
   for (const header of [
     '/* eslint-disable no-console -- a command-line report */',
-    '// oxlint-disable react-hooks/rules-of-hooks',
+    '// oxlint-disable no-console',
     '// eslint-disable-next-line max-lines',
     '/* eslint-disable-line max-lines */',
     '// a comment that mentions max-lines',

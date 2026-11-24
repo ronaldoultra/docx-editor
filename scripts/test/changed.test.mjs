@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 import { selectTests } from './changed.mjs';
 
-// A small graph: core/a.ts <- core/b.ts <- react/view.tsx <- react/view.test.tsx, plus an
+// A small graph: core/a.ts <- core/b.ts <- view/view.tsx <- view/view.test.tsx, plus an
 // unrelated test in another package and a fixture that one test reads by name.
 const files = [
   'packages/core/src/a.ts',
   'packages/core/src/b.ts',
   'packages/core/src/__tests__/a.test.ts',
-  'packages/react/src/view.tsx',
-  'packages/react/test/view.test.tsx',
-  'packages/react/test/subpath.test.tsx',
+  'packages/view/src/view.tsx',
+  'packages/view/test/view.test.tsx',
+  'packages/view/test/subpath.test.tsx',
   'packages/other/test/other.test.ts',
   'scripts/collaboration/policy.test.ts',
   'e2e/editor.spec.ts',
@@ -19,13 +19,13 @@ const reverse = new Map([
     'packages/core/src/a.ts',
     new Set(['packages/core/src/b.ts', 'packages/core/src/__tests__/a.test.ts']),
   ],
-  ['packages/core/src/b.ts', new Set(['packages/react/src/view.tsx'])],
+  ['packages/core/src/b.ts', new Set(['packages/view/src/view.tsx'])],
   [
-    'packages/react/src/view.tsx',
-    new Set(['packages/react/test/view.test.tsx', 'e2e/editor.spec.ts']),
+    'packages/view/src/view.tsx',
+    new Set(['packages/view/test/view.test.tsx', 'e2e/editor.spec.ts']),
   ],
   // An import the resolver could only map to the package as a whole.
-  ['package:packages/core', new Set(['packages/react/test/subpath.test.tsx'])],
+  ['package:packages/core', new Set(['packages/view/test/subpath.test.tsx'])],
 ]);
 const text = {
   'packages/other/test/other.test.ts': "readFileSync('fixtures/table.docx')",
@@ -38,8 +38,8 @@ test('a source change selects the tests that import it through any chain', () =>
     all: false,
     tests: [
       'packages/core/src/__tests__/a.test.ts',
-      'packages/react/test/subpath.test.tsx',
-      'packages/react/test/view.test.tsx',
+      'packages/view/test/subpath.test.tsx',
+      'packages/view/test/view.test.tsx',
     ],
   });
 });

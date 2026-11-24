@@ -294,7 +294,7 @@ describe('a card id names the part it lives in', () => {
     expect(new Set(parts)).toEqual(new Set(['/word/document.xml', '/word/header1.xml']));
   });
 
-  test('the id is stable across reads, because a React key and an active card depend on it', () => {
+  test('the id is stable across reads, because a list key and an active card depend on it', () => {
     const body = storyWith('/word/document.xml', TRACKED);
     expect(revisionItemsOf(body)[0]!.id).toBe(revisionItemsOf({ ...body })[0]!.id);
   });

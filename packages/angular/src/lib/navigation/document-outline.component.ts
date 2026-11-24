@@ -1,5 +1,4 @@
-// The document outline: a slim list of the headings at the left of the pages. The Angular twin
-// of the Vue `DocumentOutline` and `DocxEditorDocumentOutline`.
+// The document outline: a slim list of the headings at the left of the pages.
 
 import {
   ChangeDetectionStrategy,

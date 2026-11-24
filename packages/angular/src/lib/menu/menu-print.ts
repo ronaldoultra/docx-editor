@@ -1,4 +1,4 @@
-// File > Print state for one menu bar. A port of the Vue adapter's `useMenuPrint`.
+// File > Print state for one menu bar.
 import { afterNextRender, signal, untracked, type Injector, type Signal } from '@angular/core';
 import {
   ChromeExportError,

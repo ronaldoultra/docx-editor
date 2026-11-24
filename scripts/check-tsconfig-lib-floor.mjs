@@ -50,7 +50,7 @@ function parseConfig(configPath) {
   };
   const parsed = ts.getParsedCommandLineOfConfigFile(configPath, {}, host);
   if (!parsed) return null;
-  // Missing `extends` targets (a generated `.nuxt/tsconfig.json`, say) make the
+  // Missing `extends` targets (a generated tsconfig, say) make the
   // program meaningless rather than wrong. Skip instead of failing the gate.
   const fatal = parsed.errors.some((d) => d.code === 5083 || d.code === 6053);
   return fatal ? null : parsed;
@@ -61,7 +61,8 @@ function esLevelOf(parsed, label) {
   const libs = (parsed.options.lib ?? [])
     .map((l) => /^lib\.([a-z0-9]+)\.d\.ts$/.exec(l)?.[1])
     .filter((l) => l && esRank(l) !== null);
-  if (libs.length > 1) throw new Error(`${label}: more than one ES level in "lib": ${libs.join(', ')}`);
+  if (libs.length > 1)
+    throw new Error(`${label}: more than one ES level in "lib": ${libs.join(', ')}`);
   const name = libs[0] ?? ts.ScriptTarget[parsed.options.target ?? ts.ScriptTarget.ES5];
   const rank = esRank(name);
   if (rank === null) throw new Error(`${label}: cannot read an ES level from "lib"/"target"`);
@@ -101,7 +102,10 @@ function candidates() {
   return found;
 }
 
-const core = esLevelOf(parseConfig(join(repoRoot, 'packages', 'core', 'tsconfig.json')), 'packages/core');
+const core = esLevelOf(
+  parseConfig(join(repoRoot, 'packages', 'core', 'tsconfig.json')),
+  'packages/core'
+);
 
 const configs = [];
 for (const configPath of candidates()) {
@@ -111,8 +115,7 @@ for (const configPath of candidates()) {
 }
 
 // A config that includes the sources of a package which itself maps core's source
-// also compiles core. The root tsconfig reaches core this way: it includes
-// `packages/react/src`, and react maps core to source.
+// also compiles core.
 const consumerSrcDirs = configs
   .filter((c) => c.direct)
   .map((c) => join(dirname(c.configPath), 'src'));
@@ -121,8 +124,7 @@ const failures = [];
 for (const { configPath, parsed, direct } of configs) {
   const label = relative(repoRoot, configPath);
   const indirect =
-    !direct &&
-    parsed.fileNames.some((f) => consumerSrcDirs.some((d) => f.startsWith(d + sep)));
+    !direct && parsed.fileNames.some((f) => consumerSrcDirs.some((d) => f.startsWith(d + sep)));
   if (!direct && !indirect) continue;
 
   const { name, rank } = esLevelOf(parsed, label);

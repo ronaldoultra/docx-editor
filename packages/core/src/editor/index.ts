@@ -774,7 +774,7 @@ export {
   type WatermarkSize,
 } from './watermark-geometry.ts';
 
-/** The Bookmark dialog's list order and name rules, shared by the React and Vue dialogs. */
+/** The Bookmark dialog's list order and name rules, shared by every Bookmark dialog. */
 export {
   bookmarkDialogInitialName,
   bookmarkDialogNameState,

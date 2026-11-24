@@ -26,11 +26,7 @@ export function setNestedValue(obj, path, value) {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
       throw new Error(`Refusing to set unsafe key path: ${path}`);
     }
-    if (
-      !Object.hasOwn(current, key) ||
-      typeof current[key] !== 'object' ||
-      current[key] === null
-    ) {
+    if (!Object.hasOwn(current, key) || typeof current[key] !== 'object' || current[key] === null) {
       Object.defineProperty(current, key, {
         value: {},
         writable: true,
@@ -59,11 +55,7 @@ export function deleteNestedValue(obj, path) {
   const stack = [obj];
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i];
-    if (
-      !Object.hasOwn(stack[i], key) ||
-      !stack[i][key] ||
-      typeof stack[i][key] !== 'object'
-    ) {
+    if (!Object.hasOwn(stack[i], key) || !stack[i][key] || typeof stack[i][key] !== 'object') {
       return;
     }
     stack.push(stack[i][key]);

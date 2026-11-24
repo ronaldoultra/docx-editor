@@ -54,4 +54,3 @@ TOCs reuse the shared content-control boundary chrome when SDT-wrapped, with the
 
 - Live TOC projection during layout
 - `\t` custom style maps, `\b` bookmark scope, `\u` paragraph outlineLvl, TC fields
-- Vue chrome twin

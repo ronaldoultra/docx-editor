@@ -1,5 +1,4 @@
-// Task 9.4a: the page number. Ports the claims of the Vue `page-number.test.ts` and
-// `page-number-opening.test.ts`.
+// Task 9.4a: the page number claims, and the page number claims at document open.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';

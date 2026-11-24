@@ -34,11 +34,11 @@ import { affectsAngularTests, ownedByOtherRunner } from './other-runners.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SEARCH_ROOTS = ['packages', 'scripts', 'examples', 'e2e'];
 const SKIP_DIRECTORIES = new Set(['node_modules', 'dist', 'dist-types', 'temp', '.turbo', '.next']);
-const CODE_FILE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|vue)$/;
+const CODE_FILE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST_FILE = /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/;
 /** Where `bun run test` looks for test files; the graph also reads e2e/ fixtures. */
 const SUITE_ROOTS = /^(packages|scripts|examples)\//;
-const RESOLVE_EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.js', '.mjs', '.jsx', '.cjs', '.vue'];
+const RESOLVE_EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.js', '.mjs', '.jsx', '.cjs'];
 const WORKSPACE_SCOPE = '@docx-editor.dev/';
 
 /** Changes the import graph cannot see through. Any of these runs the whole suite. */

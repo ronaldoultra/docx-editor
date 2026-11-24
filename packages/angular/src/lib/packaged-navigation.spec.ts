@@ -1,6 +1,6 @@
-// Task 7.3: the `navigation` input of <docx-editor>, with the packaged-editor claim of
-// packages/vue/test/navigation-pane-host.test.ts, the navigation claims of sugar-host.test.ts,
-// and the navigation claim of live-props.test.ts.
+// Task 7.3: the `navigation` input of <docx-editor>, with the packaged-editor claim of the
+// navigation pane host, the navigation claims of the packaged host, and the navigation claim of
+// the live inputs.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';

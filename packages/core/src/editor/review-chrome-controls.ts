@@ -1,6 +1,6 @@
 import { GENERATED_ICON_PATHS } from './generated-icon-paths.ts';
 
-/** Shared review controls for the React and Vue formatting bars. */
+/** Shared review controls for the formatting bar. */
 export const REVIEW_CHROME_GROUP = {
   id: 'review',
   labelKey: 'formattingBar.commentsAndChanges',

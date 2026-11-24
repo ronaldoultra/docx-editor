@@ -1,6 +1,5 @@
-// The accessible names of the table furniture: the `tableInteractionLabel` prop of the Vue
-// `DocxEditorRoot`, and the packaged Vue `DocxEditor`, which gives the furniture its translated
-// labels.
+// The accessible names of the table furniture: the `tableInteractionLabel` input of the root,
+// and the packaged `<docx-editor>`, which gives the furniture its translated labels.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { TableInteractionLabelKey } from '@docx-editor.dev/core/contracts/editor';

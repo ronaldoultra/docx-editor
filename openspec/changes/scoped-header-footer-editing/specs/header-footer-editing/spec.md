@@ -72,16 +72,6 @@ Toolbar commands SHALL be dispatched against the active `EditorScope`. A command
 - **WHEN** focus is not in a header or footer scope
 - **THEN** `insert.pageNumber` and `insert.pageXofY` are disabled with the engine's reason
 
-### Requirement: React adapter lands first; Vue follows
-
-The scoped header/footer authoring chrome SHALL ship in the React adapter only for this change. Vue SHALL keep disabled furniture slots and SHALL NOT grow a parallel header/footer chrome implementation here.
-
-#### Scenario: No Vue support claim
-
-- **WHEN** this change merges without a paired Vue implementation
-- **THEN** `paragraph-adapter-acceptance` does not treat headers/footers as a supported editing lane
-- **AND** documentation describes React-only furniture authoring until the follow-up lands
-
 ### Requirement: Public editHeaderFooter selects furniture variants
 
 `editHeaderFooter` SHALL accept an explicit `variant` of `default` | `first` | `even`, and SHALL continue to accept `firstPage` / `evenPage` as aliases. Creating a missing `first` part SHALL enable section `w:titlePg` in the same package undo unit; creating a missing `even` part SHALL enable document `w:evenAndOddHeaders` in the same package undo unit.

@@ -1,4 +1,4 @@
-// Task 6.3: the claims of packages/vue/test/paragraph-dialog.test.ts.
+// Task 6.3: the Paragraph dialog claims.
 import {
   ChangeDetectionStrategy,
   Component,

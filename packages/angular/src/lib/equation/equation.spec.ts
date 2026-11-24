@@ -1,4 +1,4 @@
-// Task 6.6: the claims of packages/vue/test/equation-popup.test.ts.
+// Task 6.6: the equation popup claims.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';

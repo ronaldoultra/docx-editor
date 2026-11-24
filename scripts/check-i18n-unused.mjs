@@ -25,13 +25,7 @@ const CATALOGUE = join(ROOT, 'packages/core/src/i18n/en.json');
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'coverage', '.next', 'build', '.astro']);
 /** Examples own their English text and cannot keep published catalog keys alive. */
 const SOURCE_ROOTS = ['packages', 'scripts'];
-/**
- * The Vue and Nuxt adapters are work in progress and do not ship, so a key only THEY name
- * is still dead weight in every community locale. They keep the catalogue honest by being
- * excluded here: when they ship, drop this and the keys they need come back with them.
- */
-const UNSHIPPED = /^(packages|examples)\/(vue|nuxt)\//;
-const SOURCE_FILE = /\.(ts|tsx|js|jsx|mjs|cjs|vue|astro|svelte|json|html|css)$/;
+const SOURCE_FILE = /\.(ts|tsx|js|jsx|mjs|cjs|json|html|css)$/;
 const TEST_FILE = /(^|\/)(test|tests|__tests__)\/|\.(test|spec)\./;
 /** The locale JSONs are the catalogue, not a reference to it. */
 const LOCALE_JSON = /packages\/core\/src\/i18n\/[A-Za-z-]+\.json$/;
@@ -91,7 +85,6 @@ function sourceFiles() {
         }
         const rel = relative(ROOT, path);
         if (!SOURCE_FILE.test(rel) || TEST_FILE.test(rel) || LOCALE_JSON.test(rel)) continue;
-        if (UNSHIPPED.test(rel)) continue;
         files.push(path);
       }
     })(abs);

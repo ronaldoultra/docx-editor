@@ -1,4 +1,4 @@
-// Shared by both adapters: the toolbar's collapse POLICY, so React and Vue cannot drift on
+// Shared by the adapters: the toolbar's collapse POLICY, so toolbars cannot drift on
 // what collapses first.
 //
 // THE BAR IS ONE ROW. Wrapping to a second and third row was the old answer, and on a

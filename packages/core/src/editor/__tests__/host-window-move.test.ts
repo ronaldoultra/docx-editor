@@ -248,7 +248,7 @@ describe('pages a host moved without telling the editor', () => {
 
     const view = popout();
     const awayDocument = listenerLog(view.document);
-    // A Vue `Teleport` retargeted, or a plain `appendChild`: the mount element itself moves.
+    // A plain `appendChild`, or a portal retargeted: the mount element itself moves.
     view.document.body.append(slot);
     expect(awayDocument.added).not.toContain('selectionchange');
 

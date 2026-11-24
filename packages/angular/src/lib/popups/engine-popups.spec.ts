@@ -1,4 +1,4 @@
-// Task 6.1: the routing claims of packages/vue/test/engine-popup-renderers.test.ts. The claims
+// Task 6.1: the routing claims of the engine popup renderers. The claims
 // about the packaged widget's own UI port with task 9.3, and the invalid-field acknowledgement
 // with task 6.4.
 import {

@@ -1,4 +1,4 @@
-// The claims of packages/vue/test/font-origins.test.ts.
+// The font origin claims.
 //
 // An eager origin holds the document until it settles. An on-demand resolver cannot be waited
 // for, so it goes through at once behind one stable identity. In Angular a signal is also a

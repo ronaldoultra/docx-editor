@@ -1,6 +1,6 @@
 // Task 6.4: the field options dialog and the invalid value message. The dialog claims of
-// packages/vue/test/context-menu.test.ts and packages/vue/test/form-field-i18n.test.ts, and the
-// acknowledgement claim of packages/vue/test/engine-popup-renderers.test.ts.
+// the context menu and the form field translations, and the acknowledgement claim of the engine
+// popup renderers.
 import {
   ChangeDetectionStrategy,
   Component,

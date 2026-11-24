@@ -1,5 +1,5 @@
-// Task 6.2: the claims of packages/vue/test/link-row-chrome.test.ts, and the popup claims of
-// context-menu-link.test.ts and context-menu-target.test.ts.
+// Task 6.2: the link row chrome claims, and the popup claims of the context menu link and the
+// context menu target.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

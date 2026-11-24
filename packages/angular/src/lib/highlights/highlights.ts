@@ -1,4 +1,4 @@
-// Text highlight sets with no UI: the Angular twin of the Vue `useHighlights`.
+// Text highlight sets with no UI.
 //
 // A function source runs again after document changes: at once when a document loads, and
 // after edits once typing pauses (at most one second while edits keep arriving). A fixed array,

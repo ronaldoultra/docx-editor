@@ -304,8 +304,7 @@ export function withDeclarations(configUrl, config) {
         onSuccess: async () => {
           await previous?.();
           // A list builds one declaration program per item, each over its own entries: one
-          // bundle can hold entries that type-check under different compiler options, as
-          // React and Vue JSX do.
+          // bundle can hold entries that type-check under different compiler options.
           const programs = Array.isArray(declarations)
             ? declarations
             : [{ ...declarations, entry: options.entry }];

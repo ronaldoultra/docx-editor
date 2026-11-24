@@ -230,9 +230,9 @@ export interface ReviewCustomItem {
    * Glyph for this node in the collapsed rail, as an SVG path in a `0 -960 960 960` viewBox.
    *
    * A PATH rather than a rendered node because this item crosses core, which is DOM-free and
-   * React-free — the same reason `title` and `detail` are strings. A host that wants arbitrary
-   * markup overrides the `Markers` part's `icon` instead, which lives in the adapter where JSX
-   * belongs. Absent falls back to the generic custom-node glyph.
+   * framework-free — the same reason `title` and `detail` are strings. A host that wants
+   * arbitrary markup overrides the `Markers` part's `icon` instead, which lives in the adapter
+   * where templates belong. Absent falls back to the generic custom-node glyph.
    *
    * HOST-AUTHORED, never file data: it is interpolated into an SVG `d` attribute, and a path
    * taken from a document would be attacker-controlled markup.
@@ -313,7 +313,7 @@ export interface ReviewModelInput {
 
 // ── Pure helpers over the vocabulary ───────────────────────────────────────────
 
-/** The stable key a surface uses for the active item and for a React list. */
+/** The stable key a surface uses for the active item and for a keyed list. */
 export function reviewItemKey(item: ReviewItem): string {
   return `${item.kind}-${item.id}`;
 }

@@ -95,7 +95,6 @@ packages/*/THIRD_PARTY_NOTICES.md
 # runs the script itself. See CONTRIBUTING.md → Generate JSON documentation.
 docs/json/
 examples/vite/public/DC_Template_Descricao_Cargo_Controlado_Enterprise.docx
-examples/vue/public/DC_Template_Descricao_Cargo_Controlado_Enterprise.docx
 .gstack/
 .pr-checklist.json
 tmp-preview/

@@ -1,7 +1,6 @@
 // `injectSelectedChart` and `injectSelectedShape`: the selected chart and shape, for a host's
 // own chart and Format shape controls. The reads and the commands come from core
-// (`selected-chart.ts`, `selected-shape.ts`). The Vue twins are `useSelectedChart` and
-// `useSelectedShape`.
+// (`selected-chart.ts`, `selected-shape.ts`).
 
 import { NgZone, computed, inject, untracked, type Signal } from '@angular/core';
 import type { EditorSnapshot, ExecResult } from '@docx-editor.dev/core/contracts/editor';

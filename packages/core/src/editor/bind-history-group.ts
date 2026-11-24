@@ -56,7 +56,7 @@ export function bindHistoryGroup(
     keys.clear();
     timers.clearTimeout(terminalTimer);
     // Native event dispatch can run a microtask checkpoint between listeners. A task
-    // deferral keeps React's delegated terminal handler in this same gesture too.
+    // deferral keeps a delegated terminal handler in this same gesture too.
     terminalTimer = timers.setTimeout(() => {
       if (group === ending) end();
     }, 0);

@@ -1,5 +1,4 @@
-// Focus in and out of the navigation pane, Escape, and the Ctrl/Cmd+F and Go To shortcuts. The
-// Angular twin of the Vue `useNavigationFocus`.
+// Focus in and out of the navigation pane, Escape, and the Ctrl/Cmd+F and Go To shortcuts.
 //
 // A focus request is answered after the next render. The pane can be controlled, so a request
 // is made before the host opens (or closes) the pane, and the render after it is the host's

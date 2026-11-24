@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const PACKAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /** Every published package's src root that could hold a call site. */
-const SCANNED_ROOTS = ['core/src', 'vue/src'];
+const SCANNED_ROOTS = ['core/src', 'angular/src'];
 
 /** file (relative to packages/) → number of `partFor(` occurrences, definitions included. */
 const PINNED_CALL_SITES: Readonly<Record<string, number>> = {

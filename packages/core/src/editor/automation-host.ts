@@ -21,7 +21,7 @@ import { completeProgressiveOpen } from './surface-progressive-open.ts';
 //   `TreePackageStore.transact` — the same path a keystroke takes — so the surface repaints
 //   from the commit like any other, and undo sees one unit per batch.
 // - It does not widen the adapter contract. It takes the core editor instance a host already
-//   has; the seven-member React/Vue `DocxEditorRef` is untouched.
+//   has; the adapter's own API is untouched.
 // - It does not own the editor's lifetime. `dispose()` releases this host's subscription and
 //   nothing else: the editor it borrowed keeps working.
 //

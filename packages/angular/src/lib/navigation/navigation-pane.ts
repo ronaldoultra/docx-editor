@@ -1,5 +1,4 @@
-// The open state, the tab, and the page geometry of the navigation pane. The Angular twin of
-// the Vue `useNavigationPane`.
+// The open state, the tab, and the page geometry of the navigation pane.
 //
 // The pane is controlled when the host binds `open` (or `tab`): a request then only emits, and
 // the host decides. Otherwise the pane keeps its own state.
@@ -118,7 +117,7 @@ export function createNavigationPane(
   const ownOpen = signal(untracked(options).defaultOpen ?? false);
   const ownTab = signal<NavigationTab>(untracked(options).defaultTab ?? 'headings');
 
-  // A new default replaces the pane's own state, as in the Vue pane.
+  // A new default replaces the pane's own state.
   effect(() => {
     const next = options().defaultOpen;
     if (next !== undefined) untracked(() => ownOpen.set(next));

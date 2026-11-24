@@ -1,8 +1,6 @@
 // The Chart pane and the Format shape pane: arrangements of the chart and shape parts
 // (`PANE_SECTIONS`). Edit chart and Format shape move the focus to the pane's first field,
 // wherever the host shows the pane. A pane holds no editing logic: each part runs its own slot.
-// The Vue twins are `packages/vue/src/editor/charts/ChartPane.tsx` and
-// `packages/vue/src/editor/shapes/ShapePane.tsx`; both render the same markup.
 
 import {
   ChangeDetectionStrategy,

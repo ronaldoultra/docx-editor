@@ -1,6 +1,5 @@
-// The parts of the navigation pane. The Angular twins of the Vue `DocxEditor.Navigation.*`
-// parts. Each part is an attribute component on the element that it renders, so a host that
-// composes the pane writes the same elements that the packaged pane renders:
+// The parts of the navigation pane. Each part is an attribute component on the element that it
+// renders, so a host that composes the pane writes the same elements that the packaged pane renders:
 //
 //   <docx-editor-navigation>
 //     <div docxNavigationHeader></div>

@@ -1,5 +1,4 @@
-// Task 6.4: the claims of packages/vue/test/bookmark-dialog.test.ts, and the dialog claim of
-// packages/vue/test/context-menu-target.test.ts.
+// Task 6.4: the Bookmark dialog claims, and the dialog claim of the context menu target.
 import {
   ChangeDetectionStrategy,
   Component,

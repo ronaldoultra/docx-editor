@@ -9,38 +9,38 @@ describe('canonicalizeApiReport', () => {
   test('two reports differing only in inferred member order canonicalize identically', () => {
     const orderA = report(
       [
-        'export const DocxEditorRoot: vue.DefineComponent<vue.ExtractPropTypes<{',
+        'export const rootInputs: Readonly<{',
         '    zoomMode: {',
-        '        type: PropType<ZoomMode | "auto">;',
+        '        type: InputSignal<ZoomMode | "auto">;',
         '        default: undefined;',
         '    };',
         '    tableInteractionLabel: {',
-        '        type: PropType<DocxEditorRootProps["tableInteractionLabel"]>;',
+        '        type: InputSignal<DocxEditorRootProps["tableInteractionLabel"]>;',
         '        default: undefined;',
         '    };',
         '    imageDecodePort: {',
-        '        type: PropType<ImageDecodePort>;',
+        '        type: InputSignal<ImageDecodePort>;',
         '        default: undefined;',
         '    };',
-        '}>>;',
+        '}>;',
       ].join('\n')
     );
     const orderB = report(
       [
-        'export const DocxEditorRoot: vue.DefineComponent<vue.ExtractPropTypes<{',
+        'export const rootInputs: Readonly<{',
         '    tableInteractionLabel: {',
-        '        type: PropType<DocxEditorRootProps["tableInteractionLabel"]>;',
+        '        type: InputSignal<DocxEditorRootProps["tableInteractionLabel"]>;',
         '        default: undefined;',
         '    };',
         '    imageDecodePort: {',
-        '        type: PropType<ImageDecodePort>;',
+        '        type: InputSignal<ImageDecodePort>;',
         '        default: undefined;',
         '    };',
         '    zoomMode: {',
-        '        type: PropType<ZoomMode | "auto">;',
+        '        type: InputSignal<ZoomMode | "auto">;',
         '        default: undefined;',
         '    };',
-        '}>>;',
+        '}>;',
       ].join('\n')
     );
     expect(orderA).not.toBe(orderB);

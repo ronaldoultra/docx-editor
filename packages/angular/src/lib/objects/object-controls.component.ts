@@ -1,7 +1,6 @@
 // The field shapes every shape and chart part renders as: a color, a list, a text field, and a
 // toggle. The host element of each is the part's root (`docx-object-control`), with its label,
-// its control, and the disabled reason of a field. The Vue twin is
-// `packages/vue/src/editor/objects/object-controls.tsx`; both render the same markup.
+// its control, and the disabled reason of a field.
 
 import {
   ChangeDetectionStrategy,

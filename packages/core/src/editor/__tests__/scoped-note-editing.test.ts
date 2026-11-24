@@ -182,7 +182,7 @@ describe('scoped note editing', () => {
     editor.detach();
   });
 
-  test('note preview text is bounded before React hover chrome receives it', () => {
+  test('note preview text is bounded before hover chrome receives it', () => {
     const editor = createDocxEditor({ document: noteDoc('x'.repeat(MAX_NOTE_PREVIEW_CHARS * 3)) });
     const host = document.createElement('div');
     document.body.append(host);

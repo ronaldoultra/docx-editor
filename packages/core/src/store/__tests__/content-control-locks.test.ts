@@ -2,7 +2,7 @@
 //
 // The proof that matters is a refusal from a path that never touches a surface: every keyboard
 // gesture, every toolbar command and every automation call funnels into the same ops, so a lock
-// checked in validation is a lock every caller meets. A lock checked in a React component is a
+// checked in validation is a lock every caller meets. A lock checked in a UI component is a
 // lock a script walks straight past.
 
 import { describe, expect, test } from 'bun:test';

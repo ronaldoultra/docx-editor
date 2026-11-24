@@ -683,7 +683,7 @@ describe('the gate mirrors BOTH of the store lock guards', () => {
 describe('a caret answers without writing anything', () => {
   test('neither mode flushes the pending type buffer for a caret', () => {
     // `orderedRange()` flushes, which commits queued keystrokes — a write from a read, and
-    // `useEditorCommand` runs this inside a React render. A caret needs no ordering at all.
+    // an adapter's command state runs this during a render. A caret needs no ordering at all.
     for (const mode of ['edit', 'suggesting'] as const) {
       const editor = mount(p('before after'), mode);
       const id = editor.surface!.session.paragraphIds()[0]!;

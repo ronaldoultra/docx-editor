@@ -132,7 +132,7 @@ describe('the lane imports nothing that assumes a browser', () => {
     const builtins = [...reach.external].filter((name) => name.startsWith('node:'));
     expect(builtins).toEqual([]);
     const frameworks = [...reach.external].filter((name) =>
-      ['react', 'react-dom', 'vue', 'yjs', `prose${'mirror-view'}`, `prose${'mirror-model'}`].some(
+      ['yjs', `prose${'mirror-view'}`, `prose${'mirror-model'}`].some(
         (forbidden) => name === forbidden || name.startsWith(`${forbidden}/`)
       )
     );

@@ -1,5 +1,5 @@
-// Task 10.1d. Ports the claims of `packages/vue/test/use-comment-draft-request.test.ts`, and the
-// Add comment claims of `context-menu.test.ts` with a registered review column. The claims
+// Task 10.1d. The comment draft request claims, and the Add comment claims of the context menu
+// with a registered review column. The claims
 // without a column are in `context-menu/context-menu.spec.ts`.
 
 import {

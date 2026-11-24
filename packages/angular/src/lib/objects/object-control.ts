@@ -4,7 +4,7 @@
 // shows a visible label and the disabled reason under the control. The `compact` variant keeps
 // the label for screen readers only and puts the reason in the tooltip, for a toolbar. Enabled
 // state, the disabled reason, and the value come only from `toolbarCommandState`. A change runs
-// `runToolbarCommand`. The Vue twin is `packages/vue/src/editor/objects/object-controls.tsx`.
+// `runToolbarCommand`.
 
 import { InjectionToken, NgZone, computed, inject, untracked, type Signal } from '@angular/core';
 import type { EditorExecOptions, ExecResult } from '@docx-editor.dev/core/contracts/editor';

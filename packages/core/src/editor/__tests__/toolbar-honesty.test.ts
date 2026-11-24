@@ -244,7 +244,7 @@ describe('no wired toggle is a lie of omission', () => {
 
   test('the action slots stay unpressed by design, and say why when refused', () => {
     // undo/redo/indent/outdent are not toggles: `active: false` forever is correct, and
-    // React only puts `aria-pressed` on marks and alignment. What they owe instead is a
+    // the toolbar only puts `aria-pressed` on marks and alignment. What they owe instead is a
     // truthful ENABLED state, from the history and the list level.
     const editor = mount(p('alpha'));
     for (const slot of ['history.undo', 'history.redo'] as const) {

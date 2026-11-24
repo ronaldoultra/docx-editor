@@ -1,4 +1,4 @@
-// The text highlight under the pointer: the Angular twin of the Vue `useHighlightAt`.
+// The text highlight under the pointer.
 
 import { NgZone, effect, inject, signal, untracked, type Signal } from '@angular/core';
 import type { HighlightHit, HighlightRange } from '@docx-editor.dev/core/contracts/editor';

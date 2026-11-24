@@ -1,4 +1,4 @@
-// Task 6.1: the claims of packages/vue/test/dialog-customization.test.ts. The spec dialog below
+// Task 6.1: the dialog customization claims. The spec dialog below
 // has the session contract and the layout of the Field Options dialog (task 6.4), so the claims
 // test the parts, not one dialog.
 import { NgTemplateOutlet } from '@angular/common';

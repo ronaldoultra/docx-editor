@@ -1,4 +1,4 @@
-// Ports the declarative revision style claims of `packages/vue/test/editor-composition.test.ts`.
+// The declarative revision style claims of the editor composition.
 
 import { ChangeDetectionStrategy, Component, signal, viewChild, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';

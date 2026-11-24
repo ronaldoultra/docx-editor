@@ -1,5 +1,4 @@
-// Handing saved bytes to the browser, and naming the file. A port of the Vue adapter's
-// `menu/download.ts`, so both adapters name a saved file the same way.
+// Handing saved bytes to the browser, and naming the file.
 import { hostDocumentOf, hostWindowOf } from '@docx-editor.dev/core/editor';
 
 // The name comes from a user-typed document title, and a host that populates `title` from

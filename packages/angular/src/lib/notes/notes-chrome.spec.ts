@@ -1,5 +1,4 @@
-// Task 9.2: the claims of packages/vue/test/notes-context-menu.test.ts, and the note popup claim
-// of packages/vue/test/popup-config.test.ts.
+// Task 9.2: the notes context menu claims, and the note popup claim of the popup registry.
 import {
   ChangeDetectionStrategy,
   Component,

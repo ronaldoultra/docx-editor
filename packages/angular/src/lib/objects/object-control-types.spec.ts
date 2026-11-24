@@ -1,4 +1,4 @@
-// Task 8.2: the claims of `packages/vue/test/object-control-types.ts`, as compile-time checks.
+// Task 8.2: the object control type claims, as compile-time checks.
 // The spec build type-checks this file and its templates (`strictTemplates`): typed slot values,
 // `toggle` only on toggle slots, and the snippets of the object controls guide. A wrong type
 // fails the build, and an unused `@ts-expect-error` fails it too. The runtime tests check that

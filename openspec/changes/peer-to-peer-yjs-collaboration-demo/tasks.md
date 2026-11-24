@@ -12,7 +12,7 @@
 - [x] 2.3 Plumb the existing frozen human, agent, remote, undo/redo, projection, and awareness origins through `applyTreeOps`, package transactions, and automation apply requests, and add stable actor/operation identity for attribution and duplicate correlation.
 - [x] 2.4 Make every collaboration-derived canonical commit bypass legacy snapshot history, retain snapshot undo for ordinary non-collaborative commits, and add regression tests proving collaborative or remote work cannot be removed by local legacy undo.
 - [x] 2.5 Add an editor/automation attachment seam that delegates collaborative operation gating and text undo/redo only when a collaboration session is supplied.
-- [x] 2.6 Add default-bundle dependency tests proving core, React, editor-api, layout, output, and store entry points do not reach Yjs or a provider when collaboration is unused.
+- [x] 2.6 Add default-bundle dependency tests proving core, adapter, editor-api, layout, output, and store entry points do not reach Yjs or a provider when collaboration is unused.
 
 ## 3. Build the provider-neutral Yjs package
 
@@ -42,10 +42,10 @@
 - [x] 5.5 Paint non-editable remote caret/range furniture from semantic layout geometry and fail soft for deleted, missing, non-body, or unplaced positions.
 - [x] 5.6 Add tests proving awareness movement/disconnect creates no authored transaction and does not alter local caret ownership or document output.
 
-## 6. Attach browsers and React
+## 6. Attach browsers and the adapter
 
 - [x] 6.1 Accept the provider-neutral collaboration session in `createDocxEditor` and wire readiness, operation gating, collaborative undo, and awareness without widening the adapter into a second state owner.
-- [x] 6.2 Add thin React attachment/hook glue for room status and collaboration session lifecycle, preserving StrictMode-safe attach/detach and existing editor parity constraints.
+- [x] 6.2 Add thin adapter attachment glue for room status and collaboration session lifecycle, preserving safe repeated attach/detach and existing editor parity constraints.
 - [x] 6.3 Disable or refuse every unsupported authoring path in the demo with the engine-provided reason rather than allowing divergent local edits.
 - [x] 6.4 Add API Extractor snapshots and browser integration tests for attach, detach, remount, selection, undo, and teardown.
 
@@ -59,11 +59,11 @@
 
 ## 8. Add the headless AI-agent path
 
-- [x] 8.1 Add a Yjs-neutral `DocxEditor.createCollaborative`-style editor-api factory that borrows a ready collaboration session's automation host and never constructs DOM, layout, paint, ProseMirror, React, or WebRTC.
+- [x] 8.1 Add a Yjs-neutral `DocxEditor.createCollaborative`-style editor-api factory that borrows a ready collaboration session's automation host and never constructs DOM, layout, paint, ProseMirror, a framework adapter, or WebRTC.
 - [x] 8.2 Route agent `context.sync()` writes through the same supported-operation gate, existing `expectedRevision` stale-write guard, and tagged Yjs transaction path with stable actor/session/operation identity and typed refusals.
 - [x] 8.3 Add a runnable headless example using a consumer-supplied Yjs-compatible provider to load current paragraphs, insert text in an existing paragraph, observe a browser edit, and save from canonical state.
 - [x] 8.4 Add tests with independent browser and headless `TreePackageStore`/`Y.Doc` replicas for bidirectional sync, duplicate operation identity, reconnect with stable actor identity, unsupported/oversized agent output, committed-read isolation, and borrowed-resource teardown.
-- [x] 8.5 Add entry-point graph tests proving the headless path reaches no browser DOM, React, Vue, ProseMirror view, WebRTC, layout, or paint dependency.
+- [x] 8.5 Add entry-point graph tests proving the headless path reaches no browser DOM, framework adapter, ProseMirror view, WebRTC, layout, or paint dependency.
 
 ## 9. Prove and stop
 

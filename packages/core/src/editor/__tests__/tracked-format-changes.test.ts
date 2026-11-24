@@ -483,8 +483,8 @@ describe('tracked format changes in suggesting mode', () => {
 
   test('a run record and a paragraph record are two cards with two addresses', () => {
     // Both wrappers are `format` revisions, so two cards built from ONE address carry the same
-    // key: one is unreachable in the rail, both match the active item, and React sees two
-    // children under one key. Worse, a resolve op names no element, so answering the run's
+    // key: one is unreachable in the rail, both match the active item, and a keyed list sees
+    // two children under one key. Worse, a resolve op names no element, so answering the run's
     // card silently answered a paragraph-property change the reviewer never saw.
     const styled =
       '<w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:b/></w:rPr></w:pPr>' +

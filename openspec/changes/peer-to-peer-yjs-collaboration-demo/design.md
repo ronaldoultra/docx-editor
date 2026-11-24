@@ -6,7 +6,7 @@ The current tree operations are JSON-safe and atomic but not a concurrent wire p
 
 The product is a library. It will not operate signaling, TURN, persistence, or room servers. WebRTC still requires signaling and may require a TURN relay; "peer to peer" here means document updates normally flow directly between peers and no docx-editor-operated document backend exists.
 
-AI agents are first-class participants rather than a later browser adaptation. Each browser tab, worker, or headless process owns its own canonical `TreePackageStore` replica and its own synchronized `Y.Doc`; processes never share the browser's in-memory store or one JavaScript `Y.Doc` object. A headless client needs the same room protocol and converged state but no layout, paint, ProseMirror, React, or WebRTC dependency. Its provider is supplied by the application: an in-process test document, WebSocket provider, hosted Yjs provider, or any other compatible transport.
+AI agents are first-class participants rather than a later browser adaptation. Each browser tab, worker, or headless process owns its own canonical `TreePackageStore` replica and its own synchronized `Y.Doc`; processes never share the browser's in-memory store or one JavaScript `Y.Doc` object. A headless client needs the same room protocol and converged state but no layout, paint, ProseMirror, framework adapter, or WebRTC dependency. Its provider is supplied by the application: an in-process test document, WebSocket provider, hosted Yjs provider, or any other compatible transport.
 
 ## Goals / Non-Goals
 
@@ -80,25 +80,9 @@ provider.destroy();
 ydoc.destroy();
 ```
 
-Proposed React use is thin pass-through after asynchronous room readiness:
+Proposed adapter use is thin pass-through after asynchronous room readiness. The host creates the room with `roomId`, `identity`, `bootstrap` (`create` with the DOCX bytes, or `join`), `signaling`, and `iceServers`. Until `room.status` is `ready`, the host shows the room status and error. After that, it passes `room.document` and `room.session` to the editor.
 
-```tsx
-const room = useYjsWebrtcCollaboration({
-  roomId,
-  identity: user,
-  bootstrap: isCreator ? { kind: 'create', document: docxBytes } : { kind: 'join' },
-  signaling,
-  iceServers,
-});
-
-if (room.status !== 'ready') {
-  return <RoomStatus status={room.status} error={room.error} />;
-}
-
-return <DocxEditor document={room.document} collaboration={room.session} />;
-```
-
-The exact React hook name is provisional. The stable architectural contract is the framework-neutral session, not provider construction.
+The exact adapter API name is provisional. The stable architectural contract is the framework-neutral session, not provider construction.
 
 Alternative considered: ship separate P2P and server collaboration engines. Rejected because Yjs providers already separate merge state from transport. One binding can use WebRTC today and a WebSocket/hosted provider later without changing editor semantics.
 
@@ -285,7 +269,7 @@ Until all gates pass, public docs describe collaboration as unsupported. Afterwa
 - **[Paragraph identity is absent or duplicated]** → Normalize and validate body `w14:paraId` before bootstrap; refuse ambiguous shared addressing.
 - **[Per-paragraph Y.Text constrains future split/join semantics]** → Version the experimental schema and explicitly avoid promising migration or structural compatibility before the proof informs the next design.
 - **[A headless agent produces untrusted or oversized content]** → Keep automation/tree validation and resource limits before shared mutation; never expose direct mutable Yjs types as the authoring API.
-- **[Adapters acquire a second editing state]** → Keep the session framework-neutral and pass it through React; all authored reads/writes remain engine-owned.
+- **[Adapters acquire a second editing state]** → Keep the session framework-neutral and pass it through the adapter; all authored reads/writes remain engine-owned.
 - **[Optional dependencies leak into default bundles]** → Add import-graph, package-dependency, and DOM-free entry-point tests before implementation code.
 
 ## Migration Plan

@@ -4,7 +4,7 @@ import type { Options } from 'tsup';
 export interface DeclarationSettings {
   /** Text written at the top of every declaration file. */
   banner?: string;
-  /** Extra compiler options for the declaration emit, such as Vue's JSX settings. */
+  /** Extra compiler options for the declaration emit, such as JSX settings. */
   compilerOptions?: Record<string, unknown>;
   /** Declaration files that no import reaches, such as a `declare module` shim. */
   ambient?: string[];
@@ -17,8 +17,7 @@ export type ConfigWithDeclarations = Options & {
    * options.
    */
   declarations?:
-    | DeclarationSettings
-    | (DeclarationSettings & { entry: string[] | Record<string, string> })[];
+    DeclarationSettings | (DeclarationSettings & { entry: string[] | Record<string, string> })[];
 };
 
 export declare function withDeclarations(

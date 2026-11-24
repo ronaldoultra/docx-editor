@@ -1,4 +1,4 @@
-// The claims of packages/vue/test/use-editor-command.test.ts, for the Angular functions.
+// The claims of `injectEditorCommand`.
 import {
   ChangeDetectionStrategy,
   Component,

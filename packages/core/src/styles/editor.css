@@ -1,12 +1,10 @@
 /**
  * DOCX Editor Styles — SINGLE SOURCE OF TRUTH.
  *
- * This file is the one canonical chrome stylesheet for the editor UI. Both the
- * React and Vue adapters `@import` it from their own src/styles/editor.css, so
- * the color-token palette and all UI styling can never drift between the two.
- * Both adapter editor.css files are import-only (enforced by
- * scripts/check-adapter-css-thin.mjs) — do NOT fork UI styling into an adapter,
- * add it here.
+ * This file is the one canonical chrome stylesheet for the editor UI. The
+ * Angular adapter `@import`s it from its own styles.css, so the color-token
+ * palette and all UI styling have one source — do NOT fork UI styling into an
+ * adapter, add it here.
  *
  * Contains:
  * - CSS custom properties / color tokens (shadcn-compatible + --doc-* chrome
@@ -36,8 +34,8 @@
   /* ----------------------------------------------------------------------
     * shadcn / Tailwind tokens (HSL triples). These back the Tailwind utility
     * classes (bg-primary, text-foreground, bg-muted, ...). These are the
-    * canonical React values (the slate-tinted shadcn palette) — DO NOT change
-    * them; both adapters share them so Vue matches React exactly. The `/
+    * canonical values (the slate-tinted shadcn palette) — DO NOT change
+    * them. The `/
     * <alpha-value>` form in the Tailwind preset lets opacity modifiers work.
     * -------------------------------------------------------------------- */
   --background: 0 0% 100%;
@@ -274,12 +272,11 @@
   /* Open header/footer: body + inactive furniture opacity (screen chrome only; print resets). */
   --doc-hf-dim-opacity: 0.45;
 
-  /* Sidebar card elevation (Google-grey, compound) — shared by React's
-    * cardStyles.ts and the Vue comment/tracked-change cards so both match. */
+  /* Sidebar card elevation (Google-grey, compound) for the comment and
+    * tracked-change cards. */
   --doc-card-shadow: 0 1px 3px rgba(60, 64, 67, 0.2), 0 2px 6px rgba(60, 64, 67, 0.08);
   --doc-card-shadow-strong: 0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
-  /* Elevated dropdown/popover (Tailwind shadow-lg) — mirrors React's Radix
-    * Select content so the Vue toolbar dropdowns match. */
+  /* Elevated dropdown/popover (Tailwind shadow-lg) for the toolbar dropdowns. */
   --doc-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 
   /* Focus ring & text selection (derived from primary) */
@@ -608,8 +605,7 @@
   * DOCUMENT SCROLLBAR
   * ============================================================================ */
 
-.docx-editor .docx-editor__scroll-container,
-.docx-editor .docx-editor-vue__pages-viewport {
+.docx-editor .docx-editor__scroll-container {
   scrollbar-width: auto;
   scrollbar-color: var(--doc-scrollbar-thumb) var(--doc-scrollbar-track);
 }
@@ -620,8 +616,7 @@
 .docx-editor .docx-editor__scroll-container,
 .docx-editor.docx-editor__scroll-container {
   /* `both-edges` reserves a symmetric gutter so the centered page stays centered
-      on classic-scrollbar platforms (single-edge nudges it ~7px left). Matches
-      the Vue viewport (DocxEditor.css `__pages-viewport`).
+      on classic-scrollbar platforms (single-edge nudges it ~7px left).
 
       LOAD-BEARING for fit-to-viewport zoom as well as centring: the fit measures this
       element's content box, and without a reserved gutter, fitting a document down far
@@ -630,27 +625,23 @@
   scrollbar-gutter: stable both-edges;
 }
 
-.docx-editor .docx-editor__scroll-container::-webkit-scrollbar,
-.docx-editor .docx-editor-vue__pages-viewport::-webkit-scrollbar {
+.docx-editor .docx-editor__scroll-container::-webkit-scrollbar {
   width: var(--doc-scrollbar-size);
   height: var(--doc-scrollbar-size);
 }
 
-.docx-editor .docx-editor__scroll-container::-webkit-scrollbar-track,
-.docx-editor .docx-editor-vue__pages-viewport::-webkit-scrollbar-track {
+.docx-editor .docx-editor__scroll-container::-webkit-scrollbar-track {
   background: var(--doc-scrollbar-track);
 }
 
-.docx-editor .docx-editor__scroll-container::-webkit-scrollbar-thumb,
-.docx-editor .docx-editor-vue__pages-viewport::-webkit-scrollbar-thumb {
+.docx-editor .docx-editor__scroll-container::-webkit-scrollbar-thumb {
   background: var(--doc-scrollbar-thumb);
   border: 3px solid transparent;
   border-radius: 9999px;
   background-clip: content-box;
 }
 
-.docx-editor .docx-editor__scroll-container:hover::-webkit-scrollbar-thumb,
-.docx-editor .docx-editor-vue__pages-viewport:hover::-webkit-scrollbar-thumb {
+.docx-editor .docx-editor__scroll-container:hover::-webkit-scrollbar-thumb {
   background: var(--doc-scrollbar-thumb-hover);
   border: 3px solid transparent;
   border-radius: 9999px;
@@ -1985,7 +1976,7 @@ a.docx-hyperlink:focus-visible {
   background-color: var(--doc-bg-hover);
 }
 
-/* React toolbar toggle buttons (bold/italic/comments/...). Owned here, not via
+/* Toolbar toggle buttons (bold/italic/comments/...). Owned here, not via
   * Tailwind utilities: `cn` is clsx-only (no tailwind-merge), so competing
   * hover:bg utilities don't dedupe and the active slab could lose its color on
   * hover (white icon on a light bg). The `.docx-editor` prefix outranks the
@@ -2033,9 +2024,8 @@ a.docx-hyperlink:focus-visible {
   outline-offset: 2px;
 }
 
-/* Body caret blink for the Vue adapter's painted caret (useSelectionSync sets
-    `animation: docx-editor-caret-blink ...` inline). React drives its caret's blink from a
-    JS timer instead; both land on the same 530ms half-period, which is the
+/* Body caret blink for a painted caret that sets
+    `animation: docx-editor-caret-blink ...` inline. The 530ms half-period is the
     platform default. Defined here so the keyframes aren't duplicated per adapter. */
 @keyframes docx-editor-caret-blink {
 
@@ -2050,9 +2040,9 @@ a.docx-hyperlink:focus-visible {
   }
 }
 
-/* HF caret overlay blink. Used by the painted HF caret in both adapters
-    (DocxEditorPagedArea.tsx / DocxEditor.vue set `animation: hf-caret-blink ...`
-    inline). Defined once here so the keyframes aren't duplicated per adapter. */
+/* HF caret overlay blink, for a painted HF caret that sets
+    `animation: hf-caret-blink ...` inline. Defined once here so the keyframes
+    aren't duplicated per adapter. */
 @keyframes hf-caret-blink {
 
   0%,
@@ -2066,7 +2056,7 @@ a.docx-hyperlink:focus-visible {
   }
 }
 
-/* Error notification toast entrance (the React adapter's NotificationToast sets
+/* Error notification toast entrance (a toast sets
     `animation: docx-notification-slide-in ...` inline; the rest of its styling is
     inline too). Keyframes names are document-global, so it lives here where the
     build's namespace guard (scripts/core-css-assertions.mjs) covers it. */
@@ -2135,8 +2125,8 @@ a.docx-hyperlink:focus-visible {
 }
 
 /* ============================================================================
-  * Revision indicators shared by both adapters.
-  * Visible painter cues live here so React and Vue stay in lockstep.
+  * Revision indicators shared by the adapters.
+  * Visible painter cues live here so every host shows the same ones.
   * ========================================================================== */
 
 /* Tracked rows use the shared page-margin change-bar overlay, like text revisions. */
@@ -3188,9 +3178,9 @@ a.docx-hyperlink:focus-visible {
     0 4px 8px 3px rgb(60 64 67 / 15%);
 }
 
-/* Brand block, framework/theme toggles, and outline button (M6V.1, second pass).
- * All parity-only: this build IS the React adapter (Vue chrome is 10V.1), and the
- * document canvas is deliberately unthemed so it stays Word-faithful. */
+/* Brand block, theme toggle, and outline button (M6V.1, second pass).
+ * All parity-only: the document canvas is deliberately unthemed so it stays
+ * Word-faithful. */
 .docx-editor__brand-text {
   display: flex;
   flex-direction: column;
@@ -3202,7 +3192,6 @@ a.docx-hyperlink:focus-visible {
   color: var(--doc-text-subtle);
 }
 
-.docx-editor__framework,
 .docx-editor__theme {
   display: inline-flex;
   align-items: center;
@@ -3213,17 +3202,6 @@ a.docx-hyperlink:focus-visible {
   background: var(--doc-bg-subtle);
   cursor: default;
   pointer-events: none;
-}
-
-/* The framework toggle carries TEXT labels ("React"/"Vue"), so it keeps a padded pill.
- * Folding it into the theme toggle's rule below forced both options to a 26px square and
- * crushed the labels into "ReactVue". */
-.docx-editor__framework-option {
-  padding: 3px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  color: var(--doc-text-subtle);
-  white-space: nowrap;
 }
 
 /* Theme options are 26px round icon buttons rather than padded text pills. */
@@ -3242,7 +3220,6 @@ a.docx-hyperlink:focus-visible {
     color 0.15s;
 }
 
-.docx-editor__framework-option--active,
 .docx-editor__theme-option--active {
   background: var(--doc-surface);
   color: var(--doc-text);
@@ -4930,8 +4907,8 @@ a.docx-hyperlink:focus-visible {
 }
 
 /* ── Scoped story chrome ──────────────────────────────────────────────────────────────
- * A quiet label rail follows the active header/footer/note story. React keeps it outside
- * the engine-painted subtree, while useScopedChromeAnchor places it at the story boundary. */
+ * A quiet label rail follows the active header/footer/note story. The adapter keeps it
+ * outside the engine-painted subtree and places it at the story boundary. */
 /* The header, footer, and note bars are interface, not page: in a right-to-left interface
    the label and the options swap sides, although the bar mounts inside the scroller. */
 .docx-editor__scroll-container[data-chrome-dir='rtl'] .docx-context-bar {
@@ -5273,7 +5250,7 @@ a.docx-hyperlink:focus-visible {
   }
 }
 
-/* ── Vue registry-toolbar (`docx-editor-toolbar` family) additions for the same shapes:
+/* ── Registry-toolbar (`docx-editor-toolbar` family) additions for the same shapes:
  * the parity stepper lookalike and the merged alignment dropdown. */
 .docx-editor-toolbar__stepper {
   display: inline-flex;
@@ -5372,7 +5349,7 @@ a.docx-hyperlink:focus-visible {
 }
 
 /* The loading sheet uses the same surface tree as a painted document:
-   `.docx-paginated-surface > .docx-pages > .docx-page`. React and Vue apply the layout
+   `.docx-paginated-surface > .docx-pages > .docx-page`. The host applies the layout
    page size and zoom to the surface. The shared surface margin and page rule then control
    centring, paper colour, and shadow without a second approximation. */
 .docx-editor__loading-surface>.docx-pages {
@@ -5684,7 +5661,7 @@ a.docx-hyperlink:focus-visible {
   padding-right: var(--docx-review-gutter, 44px);
 }
 
-/* The review rail (`DocxEditor.Review` / the Vue equivalent): one card per pending decision,
+/* The review rail: one card per pending decision,
  * anchored beside the text it is about.
  *
  * Geometry only here. Where a card SITS comes from layout records through the adapter, not
@@ -6212,8 +6189,8 @@ a.docx-hyperlink:focus-visible {
 }
 
 /* Collapsed: the panel stays MOUNTED (a typed query and a scrolled list survive a
- * close/reopen) and is taken out of layout with `display: none` — React state
- * lives on either way. `inert` on the element keeps it out of the tab order.
+ * close/reopen) and is taken out of layout with `display: none` — component
+ * state lives on either way. `inert` on the element keeps it out of the tab order.
  *
  * DELIBERATELY NOT ANIMATED. Growing the width from zero clips the panel's
  * contents, so every heading appears to unwrap from the left edge while the
@@ -6575,7 +6552,8 @@ a.docx-hyperlink:focus-visible {
 /* While the reader scrolls, restacks snap instead of animating. The transition exists for
    accept/reject collapses; during a scroll it animated the height-correction shifts of
    every card below a newly measured one, and the moving cards over the moving page read
-   as a second scroll. The rail sets the attribute at scroll frequency without React. */
+   as a second scroll. The rail sets the attribute at scroll frequency, outside any
+   framework render. */
 .docx-review[data-scrolling] .docx-review__slot {
   transition: none;
 }

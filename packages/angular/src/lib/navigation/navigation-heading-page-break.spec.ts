@@ -1,5 +1,5 @@
-// Tasks 7.1 and 7.2: the claims of packages/vue/test/navigation-heading-page-break.test.ts. A
-// heading click in the navigation pane or in the document outline goes to the heading text.
+// Tasks 7.1 and 7.2: the heading page break claims of the navigation. A heading click in the
+// navigation pane or in the document outline goes to the heading text.
 //
 // A heading that starts with a page break lays the break out at the bottom of the previous page.
 // Offset 0 is that break, so a caret there is on the wrong page, and typing goes in front of the

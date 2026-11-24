@@ -173,7 +173,7 @@ export interface PaginatedSurfaceOptions {
   readonly onRejection?: (reason: string) => void;
   /**
    * The pages turned up in another document without a `moveTo`: a host moved the mount
-   * element itself (a Vue `Teleport` retargeted, or a plain `appendChild`). The surface has
+   * element itself (a plain `appendChild`, or a portal retargeted). The surface has
    * already re-bound its own listeners; the owner re-registers what is per document.
    */
   readonly onHostMoved?: (document: Document) => void;

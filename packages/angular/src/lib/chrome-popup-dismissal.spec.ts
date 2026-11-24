@@ -1,5 +1,5 @@
-// Task 5.3: the claims of packages/vue/test/chrome-popup-dismissal.test.ts. Every toolbar and
-// menu popup follows one dismissal rule. An Escape from the pages closes the popup and stops
+// Task 5.3: the chrome popup dismissal claims. Every toolbar and menu popup follows one
+// dismissal rule. An Escape from the pages closes the popup and stops
 // there. An Escape from host content closes it and keeps its default. Focus that moves to
 // another control, or into a host's modal dialog, closes it.
 import { ChangeDetectionStrategy, Component, type Type } from '@angular/core';

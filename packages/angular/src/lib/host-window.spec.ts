@@ -1,6 +1,6 @@
-// The `DocxEditorWindow` claims of packages/vue/test/host-window-chrome.test.ts, the pop-out claim
-// of root-color-mode.test.ts, and the host-window resolution of the editor. The picker claim of
-// host-window-chrome.test.ts needs the font family control, so it ports with the toolbar (4.2).
+// The `DocxEditorWindow` claims of the host window chrome, the pop-out claim of the root color
+// mode, and the host-window resolution of the editor. The picker claim of the host window chrome
+// needs the font family control, so it is with the toolbar (4.2).
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { blankDocumentBytes } from '@docx-editor.dev/core/editor';

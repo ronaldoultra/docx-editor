@@ -1,9 +1,9 @@
-// Task 9.5c: the unsupported-element registry and parts. Ports the claims of the Vue
-// `unsupported-elements.test.ts`: custom content keeps its injection context and cleans up on
-// repaint, on empty content, and on destroy; `<docx-editor>` customizes the sample chart;
-// declarations update in place and give the fallback back; the first matching declaration wins
-// and keeps its priority; a layout change updates the rule; one alternative-content drawing is
-// one occurrence; rendered drawing previews opt in with `includePartial`.
+// Task 9.5c: the unsupported-element registry and parts: custom content keeps its injection
+// context and cleans up on repaint, on empty content, and on destroy; `<docx-editor>` customizes
+// the sample chart; declarations update in place and give the fallback back; the first matching
+// declaration wins and keeps its priority; a layout change updates the rule; one
+// alternative-content drawing is one occurrence; rendered drawing previews opt in with
+// `includePartial`.
 import {
   ChangeDetectionStrategy,
   Component,

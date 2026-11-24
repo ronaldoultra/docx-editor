@@ -1,7 +1,7 @@
 // The part of each `shape.*` and `chart.*` slot, and `docx-editor-pane-sections`, which renders
 // the sections of a pane (`PANE_SECTIONS`) from those parts. The packaged panes are this
 // component and nothing more. A host renders it in its own popover or drawer, or renders the
-// parts one by one. The Vue twin is `packages/vue/src/editor/objects/pane-sections.tsx`.
+// parts one by one.
 
 import { NgComponentOutlet } from '@angular/common';
 import {

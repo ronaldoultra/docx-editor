@@ -4,8 +4,7 @@
 // the chrome asks: Insert > Chart opens it without the focus, and Edit chart and Format shape
 // move the focus into their pane, which takes the request itself. The selection picks the pane
 // (`selectionPane`): a chart shows the Chart pane, a shape the Format shape pane, and otherwise
-// the pane that was asked for last stays. The Vue twin is
-// `packages/vue/src/editor/panes/SidePanel.tsx`; both render the same markup.
+// the pane that was asked for last stays.
 
 import {
   ChangeDetectionStrategy,

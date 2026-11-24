@@ -5,8 +5,8 @@
 // gap. Its second rule — which controls may ACT — is no longer the descriptor's to
 // state: enabled state is `Editor.can`'s answer, so the descriptor only says HOW a
 // control reaches the engine, and the assertions below hold it to the command table
-// rather than to a pinned list of "permitted" controls. Both adapters render from this
-// descriptor, so asserting it here covers React and Vue at once.
+// rather than to a pinned list of "permitted" controls. Adapters render from this
+// descriptor, so asserting it here covers every adapter at once.
 //
 // The slot-id vocabulary (`${groupId}.${controlId}`) is public API forever; the
 // pinned lists below are the breaking-change tripwire.
@@ -185,8 +185,8 @@ describe('legacy chrome descriptor', () => {
     );
     // The descriptor may not UNDER-claim: a slot the command table wires must be
     // declared 'command', or an adapter that trusts the descriptor renders a working
-    // command permanently disabled — which is exactly what Vue did for twelve slots
-    // while React ran them.
+    // command permanently disabled — which is exactly what one adapter once did for
+    // twelve slots.
     for (const slot of allSlots()) {
       if (commandForSlot(slot) === null) continue;
       expect(commandSlots, `${slot} is wired but not declared a command`).toContain(slot);
@@ -286,11 +286,11 @@ describe('legacy chrome descriptor', () => {
     expect(commandForSlot('text.underline')).not.toBeNull();
   });
 
-  test('the script controls name no keyboard chord, because React zoom owns that one', () => {
+  test('the script controls name no keyboard chord, because a host zoom can own that one', () => {
     // `formattingBar.subscriptShortcut` / `...superscriptShortcut` render as
-    // "Subscript (Ctrl+=)" / "Superscript (Ctrl+Shift+=)". React's live zoom claims Ctrl/Cmd
-    // `=` and its shifted spelling, so those tooltips would tell a React user to press a chord
-    // that zooms instead. The plain keys are true in every host; both toggles stay reachable
+    // "Subscript (Ctrl+=)" / "Superscript (Ctrl+Shift+=)". A host's live zoom can claim
+    // Ctrl/Cmd `=` and its shifted spelling, so those tooltips would tell its user to press a
+    // chord that zooms instead. The plain keys are true in every host; both toggles stay reachable
     // from the button the tooltip is on, and the engine keymap still binds the chord for hosts
     // that mount no zoom handler.
     const script = CHROME_GROUPS.find((group) => group.id === 'script')!;

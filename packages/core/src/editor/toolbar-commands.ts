@@ -5,8 +5,8 @@ import {
 } from './toolbar-values.ts';
 // Toolbar command wiring (interactive-paginated-editing M4.0 / M5.1).
 //
-// Shared by both adapters: the can-before-exec rule is one implementation, so
-// React and Vue toolbars cannot drift on when a control is enabled.
+// Shared by the adapters: the can-before-exec rule is one implementation, so
+// toolbars cannot drift on when a control is enabled.
 //
 // The toolbar never calls `Editor.exec` blind. Every formatting and history
 // control asks `Editor.can(command)` first: that single answer decides both

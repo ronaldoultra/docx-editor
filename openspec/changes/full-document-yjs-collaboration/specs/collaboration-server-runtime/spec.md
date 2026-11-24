@@ -212,7 +212,7 @@ connection. Hosts MAY configure lower finite limits.
 
 The server SHALL be able to materialize the supported room schema into the canonical
 package for validation, quarantine decisions, checkpoints, and DOCX export without
-layout, paint, React, Vue, or ProseMirror.
+layout, paint, a framework adapter, or ProseMirror.
 
 #### Scenario: Valid export
 

@@ -1,5 +1,5 @@
 // The date-picker model shared by every date-control pop-up: the engine's own calendar, the
-// React and Vue default pop-ups, and any host that composes its own picker over the session.
+// adapter's default pop-ups, and any host that composes its own picker over the session.
 //
 // Framework-neutral on purpose. A pop-up is only a view over this month grid, so three views
 // cannot disagree about which weekday a month starts on, how a day is named, or what "today"

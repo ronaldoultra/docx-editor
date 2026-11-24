@@ -2,7 +2,7 @@
 
 ### Requirement: DOM-free collaboration participation
 
-A headless collaboration client SHALL be able to initialize or join the same provider-neutral Yjs session, open the canonical DOCX package, observe collaboration status and model changes, and synchronize supported edits without constructing layout, paint, ProseMirror, React, or a browser DOM.
+A headless collaboration client SHALL be able to initialize or join the same provider-neutral Yjs session, open the canonical DOCX package, observe collaboration status and model changes, and synchronize supported edits without constructing layout, paint, ProseMirror, a framework adapter, or a browser DOM.
 
 #### Scenario: Server-side agent joins
 
@@ -12,7 +12,7 @@ A headless collaboration client SHALL be able to initialize or join the same pro
 #### Scenario: Headless package is bundled
 
 - **WHEN** a consumer imports the headless collaboration entry point
-- **THEN** the reachable graph excludes browser DOM, React, Vue, ProseMirror view, WebRTC, and layout/paint dependencies
+- **THEN** the reachable graph excludes browser DOM, framework adapters, ProseMirror view, WebRTC, and layout/paint dependencies
 
 ### Requirement: Agent edits use canonical automation transactions
 

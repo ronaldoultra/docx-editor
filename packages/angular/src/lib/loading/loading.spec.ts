@@ -1,6 +1,5 @@
-// Task 9.5a: the loading parts and the font notice. Ports the claims of the Vue
-// `loading-indicator.test.ts` and `loading-continued.test.ts`, and the loading and font notice
-// claims of `chrome-composition.test.ts`.
+// Task 9.5a: the loading parts and the font notice: the loading indicator, the continued
+// loading, and the loading and font notice claims of the chrome composition.
 import { ChangeDetectionStrategy, Component, signal, viewChild, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { EditorModule } from '@docx-editor.dev/core/editor';

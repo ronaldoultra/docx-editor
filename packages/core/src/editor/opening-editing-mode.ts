@@ -168,7 +168,7 @@ export interface SuggestingConfigurationReporter {
  * `error` event, the channel every other engine-raised error uses, AND once on the console.
  * Not gated on a listener the way `reportFontError` is: the adapters subscribe to `error`
  * themselves, only to re-render, so a listener count cannot tell a host from an adapter
- * and the gate would silence exactly the React and Vue hosts #692 came from. One line per
+ * and the gate would silence exactly the adapter hosts #692 came from. One line per
  * editor for a developer's configuration mistake is the level of noise a prop warning has.
  *
  * DEFERRED by a task, not raised inline. The adapters build the instance from first-render

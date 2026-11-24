@@ -317,7 +317,7 @@ export interface StyleSpanRecord {
   /**
    * Footnote/endnote navigation metadata for projected note atoms.
    *
-   * Paint tags body citations (`to-note`) and note-body marks (`to-body`) so React chrome
+   * Paint tags body citations (`to-note`) and note-body marks (`to-body`) so adapter chrome
    * can jump without owning layout logic.
    */
   readonly noteNav?: {

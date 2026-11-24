@@ -1,4 +1,4 @@
-// Ports the claims of `packages/vue/test/review-overflow-navigation.test.ts`. The review pane's
+// The review overflow navigation claims. The review pane's
 // `overflow` setting is scoped to the review pane. With the navigation pane and the review pane
 // both open, every overflow mode keeps the navigation pane docked at its side: it is a sibling of
 // the scroll container, so a sideways scroll of the document never moves it, and it still takes

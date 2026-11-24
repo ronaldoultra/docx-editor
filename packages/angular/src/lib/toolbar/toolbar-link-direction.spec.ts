@@ -1,5 +1,5 @@
-// Task 4.5: the claims of packages/vue/test/toolbar-link-platform.test.ts, and the direction
-// button claims of toolbar-direction.test.ts.
+// Task 4.5: the toolbar link platform claims, and the direction button claims of the toolbar
+// direction.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { serializeOoxmlPart } from '@docx-editor.dev/core/store';

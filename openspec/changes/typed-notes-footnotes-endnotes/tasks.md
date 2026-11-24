@@ -44,7 +44,7 @@
 - [x] 4.5 Publish an impact class no narrower than `flow-structural` (lifecycle uses `global`)
 - [x] 4.6 `TreePackageStore` `notesPart` scope — one lazy store per footnotes/endnotes part; coexist with body/HF
 
-## 5. React adapter
+## 5. Framework adapter
 
 - [x] 5.1 Add `insert.footnote` / `insert.endnote` to the insert chrome group in `chrome-controls.ts`
 - [x] 5.2 Add both rows to `SLOT_COMMANDS` in `toolbar-commands.ts`
@@ -55,7 +55,7 @@
 - [x] 5.7 Note properties dialog with document/section scope
 - [x] 5.8 i18n keys, then `bun run i18n:fix` and `bun run i18n:validate`
 - [x] 5.9 Accessible names on note areas (`role="doc-footnote"`)
-- [x] 5.10 `bun run api:extract` (react); Notes/HF chrome documented as React-only export divergence; full `check:parity` / `api:check` still report pre-existing drift (see 7.6)
+- [x] 5.10 `bun run api:extract` (adapter); Notes/HF chrome documented as adapter-only export divergence; full `check:parity` / `api:check` still report pre-existing drift (see 7.6)
 
 ## 6. Fixtures
 
@@ -68,12 +68,12 @@
 
 ## 7. Verification and honest scope
 
-- [x] 7.1 **Vue is not done.** React-only by request; do not claim Vue support
+- [x] 7.1 **Adapter acceptance is not done.** Do not claim adapter support
 - [x] 7.2 Rewrite the footnotes/endnotes entry in `deferred-features.md`
 - [x] 7.3 Height-delta test: taller note body increases footnote area height
 - [x] 7.4 D9: canonical fingerprint on unedited round trip; save/reopen semantic digest after a note edit
-- [x] 7.5 Focused note tests + core/react typecheck + i18n validate + openspec strict pass
-- [x] 7.6 Remaining failing gates (not claimed green): `api:check` (agents disconnected flag), `check:parity` → public-docs-surface + Vue REF contract drift (pre-existing / unrelated to notes). `check:export-parity` passes with Notes/HF chrome documented React-only
+- [x] 7.5 Focused note tests + core/adapter typecheck + i18n validate + openspec strict pass
+- [x] 7.6 Remaining failing gates (not claimed green): `api:check` (agents disconnected flag), `check:parity` → public-docs-surface + adapter REF contract drift (pre-existing / unrelated to notes). `check:export-parity` passes with Notes/HF chrome documented adapter-only
 - [x] 7.7 `bun run format`
 
 ## 8. Explicitly out of scope

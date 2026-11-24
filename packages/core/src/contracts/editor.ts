@@ -346,7 +346,7 @@ export interface Editor
 
   // ── Capabilities the ported legacy UI asks for ──────────────────────────────────────
   //
-  // The legacy React components read these from a ProseMirror `EditorState` or the old
+  // The legacy UI components read these from a ProseMirror `EditorState` or the old
   // document model. Adapters may do neither here, so each is a method on this contract,
   // implemented in the engine as a STUB returning the honest empty answer. The UI wires
   // to them today and lights up when the derivation lands, with no adapter change.
@@ -604,8 +604,7 @@ export interface Editor
    * ```
    *
    * To comment on found text, select it first with {@link findMatches} and
-   * {@link selectMatch}. In a React or Vue host with the review module, `useReview().comment`
-   * calls this. For headless or server use, see `Range.insertComment` in
+   * {@link selectMatch}. For headless or server use, see `Range.insertComment` in
    * `@docx-editor.dev/editor-api`.
    *
    * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/comment-on-found-text | Comment on found text}
@@ -687,11 +686,9 @@ export interface Editor
    * row that stays to keep a nested table with one led by `retained-structure:`. A change a
    * content control lock keeps refuses with `code: 'locked'` and a reason led by
    * `locked-content:`; one in a data-bound control with `code: 'bound'` and `bound-content:`.
-   * `reviewCodeOfRefusal(result.reason)` names the review code of each. In a React or
-   * Vue host, `useReviewRefusalMessage()` turns `useReview().lastRefusal` into a sentence.
+   * `reviewCodeOfRefusal(result.reason)` names the review code of each.
    *
-   * Neither call scrolls. In a React or Vue host with the review module, `useReview().accept`
-   * and `useReview().reject` call these. For headless or server use, see `Revision.accept()`
+   * Neither call scrolls. For headless or server use, see `Revision.accept()`
    * and `Revision.reject()` in `@docx-editor.dev/editor-api`.
    *
    * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/accept-reject-without-scrolling | Accept or reject without scrolling}
@@ -756,8 +753,7 @@ export interface Editor
    * required, so a reply with neither is refused rather than written as an empty attribute.
    * Other refusals name their cause, as {@link addComment} describes.
    *
-   * In a React or Vue host with the review module, `useReview().reply` calls this. For
-   * headless or server use, see `Comment.reply` in `@docx-editor.dev/editor-api`.
+   * For headless or server use, see `Comment.reply` in `@docx-editor.dev/editor-api`.
    */
   replyToReviewItem(key: string, text: string, options?: HistoryGroupOptions): ExecResult;
   /** {@link replyToReviewItem} with an author for this call, overriding the configured author. */
@@ -851,7 +847,7 @@ export interface Editor
   //
   // A stub is not a free placeholder here. `hitTest` returning `null` is indistinguishable
   // from the legitimate answer "you clicked the page margin", so a caller could not tell
-  // unimplemented from no-target; `getPageGeometry` returning `[]` silently made Vue's
+  // unimplemented from no-target; `getPageGeometry` returning `[]` silently made the
   // rulers render nothing at all, and nobody noticed for as long as it shipped. An API that
   // answers wrongly is worse than one that is absent, because absence is a compile error.
   //

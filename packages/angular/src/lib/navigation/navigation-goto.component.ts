@@ -1,4 +1,4 @@
-// The Go to tab of the navigation pane. The Angular twin of the Vue `NavigationGoTo`.
+// The Go to tab of the navigation pane.
 //
 // A search box that is a combobox over the document's bookmarks. Typing filters the list, the
 // arrow keys move through it, and Enter or a click jumps: the bookmark text is selected in the

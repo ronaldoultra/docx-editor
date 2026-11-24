@@ -139,8 +139,6 @@ Collaboration:
 
 Independent of this freeze:
 
-- `vue-composable-adapter-parity`
-- `vue-drawing-authoring-parity`
 - `fit-to-viewport-zoom`
 - `sub-frame-large-document-typing`
 - `document-navigation-pane`

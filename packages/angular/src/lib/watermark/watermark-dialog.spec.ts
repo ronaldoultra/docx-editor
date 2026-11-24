@@ -1,4 +1,4 @@
-// Task 6.3: the claims of packages/vue/test/watermark-dialog.test.ts.
+// Task 6.3: the Watermark dialog claims.
 import {
   ChangeDetectionStrategy,
   Component,

@@ -2,7 +2,7 @@
 
 > Historical evidence for the superseded pre-tree checkpoint. Paths and architecture below are not current design authority.
 
-Surface: the production React `DocxEditor` at
+Surface: the production `DocxEditor` adapter host at
 `http://localhost:5273/?browserFirst=1&fixture=editable-sample.docx`, hosting a visible
 ProseMirror `contenteditable` inside a page-like sheet. Not a pagination claim (D11).
 
@@ -15,10 +15,10 @@ fails.
 Two things had to be fixed before that gate was usable at all, and both were costing
 minutes per run rather than failing honestly:
 
-- **It booted a Vue dev server it never touches.** `editor-smoke.config.ts` declares both
-  demo servers because its specs assert React/Vue parity. This checkpoint has no Vue side
-  — paired adapter work is section 11, after the engine behavior stabilizes — so it now has
-  its own React-only `e2e/browser-first.config.ts`.
+- **It booted a second adapter's dev server it never touches.** `editor-smoke.config.ts`
+  declares both demo servers because its specs assert adapter parity. This checkpoint
+  exercises one adapter — paired adapter work is section 11, after the engine behavior
+  stabilizes — so it now has its own single-adapter `e2e/browser-first.config.ts`.
 - **Navigation waited on the public internet.** The demo shell pulls a Material Symbols
   woff2 from `fonts.gstatic.com`; when that request hangs the `load` event never fires, so
   `page.goto` timed out at 30s while the editor underneath was ready in under a second.
@@ -158,7 +158,7 @@ U buttons drive the real commands and reflect live selection state.
   change stashed — pre-existing, unrelated to this work.
 - `bun run i18n:validate`: passed.
 - `openspec validate typed-ooxml-paragraph-editor --strict`: valid.
-- `e2e/react-one-surface.interaction.spec.ts` and `react-real-adapter.smoke.spec.ts`:
+- The one-surface interaction spec and the real-adapter smoke spec:
   13 passed, so the editability-policy change did not disturb the painted surface.
 
 ## Hands-on feedback on the paginated surface, and what it changed (task 2.6)

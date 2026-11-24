@@ -70,10 +70,7 @@ export function staleness(name, dir) {
   // Everything that shapes the emitted declarations: sources, package.json exports, the
   // tsconfig files, and en.json. The other locale files do not change any type.
   const inputs = [
-    ...mtimes(
-      join(dir, 'src'),
-      (file) => /\.(tsx?|vue|json)$/.test(file) && !/\.test\./.test(file)
-    ),
+    ...mtimes(join(dir, 'src'), (file) => /\.(tsx?|json)$/.test(file) && !/\.test\./.test(file)),
     ...readdirSync(dir)
       .filter((file) => /^(package|tsconfig.*|en)\.json$/.test(file))
       .map((file) => statSync(join(dir, file)).mtimeMs),

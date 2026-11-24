@@ -83,7 +83,7 @@ function resolveRelative(fromDir, spec) {
   // extensions, and a resolver that only appended one turned `./public.ts` into
   // `./public.ts.ts`, gave up, and reported the re-export as opaque — which reads as a whole
   // documented surface having gone missing. Then the extensionless candidates, for the files
-  // that are written that way. Skip .vue (handled separately).
+  // that are written that way.
   const base = resolve(fromDir, spec);
   for (const cand of [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`]) {
     if (existsSync(cand) && /\.tsx?$/.test(cand)) return cand;

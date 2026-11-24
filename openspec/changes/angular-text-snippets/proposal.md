@@ -31,4 +31,3 @@ None.
 - **Public API**: new `@public` exports in `@docx-editor.dev/angular`. The API Extractor snapshot `docs/api/docx-editor-angular/index.api.md` changes.
 - **Dependencies**: `@angular/cdk` (`~20.3.0`) in `examples/angular/package.json` only.
 - **Tests**: Angular specs for the two functions, and a Playwright test in `examples/angular/e2e/` for the drag.
-- **Parity**: this is new Angular behavior with no Vue counterpart. It does not go into `openspec/changes/angular-adapter-parity/parity-ledger.md`.

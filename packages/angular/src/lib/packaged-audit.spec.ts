@@ -1,6 +1,6 @@
-// Task 10.5: the packaged-editor claims of packages/vue/test/editor-accessibility.test.ts,
-// runtime-audit.test.ts (image paste and drag over the pages), and
-// hydration-renderer-slots.test.ts (the table toolbar after the selection leaves a table).
+// Task 10.5: the packaged-editor claims of the editor accessibility, the runtime audit (image
+// paste and drag over the pages), and the renderer slots (the table toolbar after the selection
+// leaves a table).
 
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';

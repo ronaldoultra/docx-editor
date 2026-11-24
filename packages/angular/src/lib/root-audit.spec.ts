@@ -1,6 +1,5 @@
-// Task 10.5: the claims of packages/vue/test/selection-range-state.test.ts,
-// scoped-chrome-anchor.test.ts, and deferred-notifier.test.ts, and the claims of
-// editor-composition.test.ts that no other spec has: the editor outside a root, the engine
+// Task 10.5: the selection range state, scoped chrome anchor, and deferred notifier claims, and
+// the editor composition claims that no other spec has: the editor outside a root, the engine
 // identity, and the `paragraphsChange` event.
 
 import {

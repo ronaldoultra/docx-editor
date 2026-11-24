@@ -4,10 +4,10 @@
 
 The chrome registry SHALL gain an `insert` group with `insert.footnote` and `insert.endnote`, and both SHALL be present in the slot→command table so `commandForSlot` answers a command rather than `null`. `ChromeSlotId` is public API forever, so these ids SHALL NOT be renamed after they ship.
 
-#### Scenario: Both adapters light up from one row
+#### Scenario: The adapter lights up from one row
 
 - **WHEN** `insert.footnote` is added to the slot→command table
-- **THEN** the React and Vue default toolbars derive the control from `CHROME_GROUPS` with no hand-listing in either adapter
+- **THEN** the framework adapter default toolbar derives the control from `CHROME_GROUPS` with no hand-listing in the adapter
 
 #### Scenario: Disabled state carries the engine's reason
 
@@ -75,7 +75,7 @@ Clicking a reference mark SHALL scroll its note into view and focus it; clicking
 
 ### Requirement: Note properties dialog
 
-The React adapter SHALL provide a dialog editing `numFmt`, `numStart`, `numRestart`, and `pos` for footnotes and endnotes, with an explicit scope choice of whole document or current section.
+The framework adapter SHALL provide a dialog editing `numFmt`, `numStart`, `numRestart`, and `pos` for footnotes and endnotes, with an explicit scope choice of whole document or current section.
 
 #### Scenario: Apply to the whole document
 

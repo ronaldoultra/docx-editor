@@ -5932,8 +5932,8 @@ export function mountPaginatedSurface(
     return true;
   }
 
-  // Event wiring lives HERE rather than in each host, so React, Vue and a plain page get
-  // identical behaviour instead of three hand-written keymaps that drift. The handlers
+  // Event wiring lives HERE rather than in each host, so an adapter and a plain page get
+  // identical behaviour instead of hand-written keymaps that drift. The handlers
   // themselves are factories over the surface interface: keys, clipboard and `beforeinput` in
   // surface-input.ts, the selection mirror and the IME lane in surface-selection-sync.ts.
   // The document-level selection listener runs in this editor's field-result mode too.

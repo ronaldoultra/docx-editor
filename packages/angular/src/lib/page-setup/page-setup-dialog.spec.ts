@@ -1,5 +1,5 @@
 // Task 6.3: the page setup dialog, and the `pageSetup`, `paragraph`, and `watermark` entries of
-// the popup registry. The Page Setup popup claims of packages/vue/test/menu-composition.test.ts.
+// the popup registry. The Page Setup popup claims of the menu composition.
 import {
   ChangeDetectionStrategy,
   Component,

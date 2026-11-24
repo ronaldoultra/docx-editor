@@ -1,4 +1,4 @@
-// Ports the claims of `packages/vue/test/revision-markup.test.ts`, and checks the Track changes
+// The revision markup claims, and the Track changes
 // options dialog that the root renders for the engine's sessions.
 
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';

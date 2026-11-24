@@ -1,7 +1,6 @@
 // Insert > Chart as a toolbar dropdown: the chart types of `CHART_INSERT_CHOICES`. A pick
 // inserts the chart at the caret, selects it, and asks the host to show the Chart pane
-// without the focus (`runToolbarCommand` on `insert.chart`). The Vue twin is
-// `packages/vue/src/editor/charts/ChartInsert.tsx`.
+// without the focus (`runToolbarCommand` on `insert.chart`).
 
 import {
   ChangeDetectionStrategy,

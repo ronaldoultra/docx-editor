@@ -1,6 +1,5 @@
 // Task 4.4: the table, table border, and table cell fill controls, and Insert Table. The table
-// chrome claim of packages/vue/test/chrome-composition.test.ts and the table grid claims of
-// toolbar-host-groups.test.ts.
+// chrome claim of the chrome composition and the table grid claims of the toolbar host groups.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { createT, en, type TranslationKey } from '@docx-editor.dev/core/i18n';

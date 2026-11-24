@@ -8,7 +8,7 @@
 - [x] 1.4 `TextMatch` gains optional `contextBefore` / `contextAfter` in `contracts/editor.ts`.
 - [x] 1.5 Tests: `binding/__tests__/document-search.test.ts` (order, offsets, run addressing through a hyperlink, tabs, table exclusion, case, whole word, context, caps, regex-shaped queries, offset-preserving fold) and facade tests for find/select.
 
-## 2. Navigation pane (React)
+## 2. Navigation pane (framework adapter)
 
 - [x] 2.1 `navigation-geometry.ts`: `navigationShift` for both centring regimes, plus the reservation constants.
 - [x] 2.2 `navigation-layout.ts`: the store `DocxEditorRoot` publishes, so the pane and the viewport (siblings, not ancestor and descendant) share one channel without re-rendering the subtree on resize.
@@ -20,12 +20,12 @@
 - [x] 2.8 `DocxEditor` gains the `navigation` prop, the workspace row, and the `Navigation` static.
 - [x] 2.9 Pane chrome in `packages/core/src/styles/editor.css`, on `--doc-*` tokens, with a reduced-motion branch. Adapter CSS stays thin.
 - [x] 2.10 `navigation.*` i18n keys, ICU plural for the result total.
-- [x] 2.11 Tests: `packages/react/test/navigation-pane.test.tsx` — the shift rule across both regimes and a width sweep, plus composition, inert-when-closed, controlled state, and the misplaced-part throw.
+- [x] 2.11 Tests: the adapter navigation-pane test — the shift rule across both regimes and a width sweep, plus composition, inert-when-closed, controlled state, and the misplaced-part throw.
 
 ## 3. Demo and repo artifacts
 
 - [x] 3.1 `examples/vite` composes `DocxEditor.Navigation`; the outline overlay markup and the fixed 288px shift CSS are deleted.
-- [x] 3.2 New React-only exports recorded in `notes/intentional-export-divergence.md`.
+- [x] 3.2 New adapter-only exports recorded in `notes/intentional-export-divergence.md`.
 - [x] 3.3 API snapshot refreshed; changeset added.
 
 ## 4. Verification
@@ -41,4 +41,4 @@
 - [ ] 5.2 Highlight-all-matches through the `decoration` display item.
 - [ ] 5.3 Search inside table cells, once `TextMatch.paragraphIndex` is redefined to admit them.
 - [ ] 5.4 The headings list following the caret, once the engine can answer "which heading contains this position" without a document walk.
-- [ ] 5.5 The Vue twin, with the composable layer.
+- [ ] 5.5 The navigation pane in a later adapter change.

@@ -1,4 +1,4 @@
-// Task 7.2: the claim of packages/vue/test/highlights-background-layout.test.ts.
+// Task 7.2: the background layout claim of the highlights.
 // `injectHighlights` counts its ranges again as a large document lays out in the background: a
 // range in a paragraph that layout has not reached counts as unavailable until it does.
 import { ChangeDetectionStrategy, Component, effect, type Signal } from '@angular/core';

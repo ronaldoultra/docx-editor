@@ -1,4 +1,4 @@
-// Task 5.2: the claims of packages/vue/test/context-menu.test.ts and context-menu-chart.test.ts.
+// Task 5.2: the context menu claims, and the chart claims of the context menu.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import {
   listenPaneRequests,

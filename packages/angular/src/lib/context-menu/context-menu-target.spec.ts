@@ -1,5 +1,4 @@
-// Task 5.2: the claims of packages/vue/test/context-menu-target.test.ts and
-// context-menu-start.test.ts.
+// Task 5.2: the context menu target and context menu start claims.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

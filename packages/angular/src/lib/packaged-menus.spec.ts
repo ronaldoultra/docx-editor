@@ -1,6 +1,6 @@
 // Task 5.4: the `menu`, `contextMenu`, and `title` inputs of <docx-editor>, with the menu,
-// title, context menu, and chrome band claims of packages/vue/test/sugar-host.test.ts and the
-// title claim of live-props.test.ts.
+// title, context menu, and chrome band claims of the packaged host, and the title claim of the
+// live inputs.
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {

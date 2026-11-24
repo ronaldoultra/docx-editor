@@ -17,7 +17,7 @@ const PACKAGES_DIR = PACKAGES_ROOT;
 // every production engine package.
 const PUBLIC_SRC_DIRS = [
   'core/src',
-  'vue/src',
+  'angular/src',
   'core/src/store',
   'core/src/binding',
   'core/src/layout',
@@ -67,7 +67,7 @@ describe('package authority (task 0.5)', () => {
   });
 
   test('no public package exports a DocxEditorEngine authority object', () => {
-    // A `DocxEditorEngine` (shared React/Vue orchestration, memory: engine-unification)
+    // A `DocxEditorEngine` (shared adapter orchestration, memory: engine-unification)
     // may exist internally but must never be a public, authoritative export.
     const exportRe =
       /export\s+(?:abstract\s+)?(?:class|interface|const|function|type)\s+DocxEditorEngine\b/;

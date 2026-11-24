@@ -12,7 +12,7 @@
     "api:extract": "node scripts/api-extractor.mjs --local",
     "build": "bun run build:packages && bun run --filter ./examples/angular build",
     "build:packages": "bun run --filter '@docx-editor.dev/core' build && bun run --filter '@docx-editor.dev/angular' build",
-    "check:angular-parity": "node scripts/check-angular-parity.mjs",
+    "check:angular-release-tags": "node scripts/check-angular-release-tags.mjs",
     "check:core-css-compiled": "node scripts/check-core-css-compiled.mjs",
     "check:font-width-fidelity": "bun scripts/fonts/check-width-fidelity.ts",
     "check:fonts-manifest": "node scripts/fonts/generate-manifest.mjs --check",

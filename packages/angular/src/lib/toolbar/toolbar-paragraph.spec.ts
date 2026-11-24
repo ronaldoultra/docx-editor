@@ -1,6 +1,6 @@
 // Task 4.3: the color, highlight, alignment, list, indent, and line spacing controls. The
-// line-spacing and alignment-in-More claims of packages/vue/test/chrome-composition.test.ts, and
-// the color claims of toolbar-picker-accessibility.test.ts.
+// line-spacing and alignment-in-More claims of the chrome composition, and the color claims of
+// the toolbar picker accessibility.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { en } from '@docx-editor.dev/core/i18n';

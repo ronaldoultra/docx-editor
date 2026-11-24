@@ -1,10 +1,9 @@
 // The lint gates that AGENTS.md relies on — the HTML-sink ban, global `@keyframes` names,
-// varargs spreads in the engine lanes, raw compatibility-mode comparisons, and framework
-// isolation — must keep firing. The
-// repository has no violations, so a clean lint run cannot tell a working rule from one that
-// silently stopped running. oxlint's JavaScript plugins are alpha and outside semver, so this
-// test lints a fixture of every banned shape with the real `.oxlintrc.json`, at the paths its
-// overrides name, and checks the exact reports.
+// varargs spreads in the engine lanes, raw compatibility-mode comparisons, and host-window
+// globals — must keep firing. The repository has no violations, so a clean lint run cannot
+// tell a working rule from one that silently stopped running. oxlint's JavaScript plugins are
+// alpha and outside semver, so this test lints a fixture of every banned shape with the real
+// `.oxlintrc.json`, at the paths its overrides name, and checks the exact reports.
 
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
@@ -83,27 +82,8 @@ const FILES: Record<string, string> = {
   'packages/core/src/store/__tests__/sample.test.ts': `${PRELUDE}\n${SINKS}\n${SPREADS}\n`,
   // Outside the engine lanes, spreads are allowed.
   'packages/core/src/editor/sample.ts': `${PRELUDE}\n${SPREADS}\n`,
-  // A package without its own block: its tests are exempt from the sink rules, and it may
-  // import any framework.
+  // A package without its own block: its tests are exempt from the sink rules.
   'packages/other/src/__tests__/sample.test.ts': `${PRELUDE}\n${SINKS}\n`,
-  'packages/other/src/sample.ts': [
-    "import { ref } from 'vue';",
-    "export const load = () => import('@docx-editor.dev/vue');",
-    'export { ref };',
-    "export * from 'vue/server-renderer';",
-    '',
-  ].join('\n'),
-  // The Angular adapter imports neither React nor Vue.
-  'packages/angular/src/sample.ts': [
-    "import { ref } from 'vue';",
-    "import { useState } from 'react';",
-    "import { createRoot } from 'react-dom/client';",
-    "export const load = () => import('@docx-editor.dev/vue');",
-    'export { ref, useState, createRoot };',
-    "export { jsx } from 'react/jsx-runtime';",
-    "export * from 'vue/server-renderer';",
-    '',
-  ].join('\n'),
   // Angular adapter tests are checked for sinks too, in `__tests__` and in specs.
   'packages/angular/src/__tests__/sample.test.ts': `${PRELUDE}\n${SINKS}\n`,
   'packages/angular/src/sample.spec.ts': `${PRELUDE}\n${SINKS}\n`,
@@ -133,8 +113,7 @@ const FILES: Record<string, string> = {
 };
 
 /** The rules under test; everything else in the fixture is noise. */
-const CHECKED =
-  /^(docx\(|eslint\(no-restricted-imports\)|eslint\(no-restricted-globals\)|eslint\(max-lines\))/;
+const CHECKED = /^(docx\(|eslint\(no-restricted-globals\)|eslint\(max-lines\))/;
 
 /** `file:line rule` for every finding of a checked rule, sorted. */
 function reports(): string[] {
@@ -150,8 +129,7 @@ function reports(): string[] {
   const { diagnostics } = JSON.parse(result.stdout) as {
     diagnostics: { code: string; filename: string; labels: { span: { line: number } }[] }[];
   };
-  // oxlint reports a restricted import again where the binding is re-exported; compare
-  // unique findings.
+  // Compare unique findings.
   const found = diagnostics
     .filter((d) => CHECKED.test(d.code ?? ''))
     .map((d) => `${d.filename}:${d.labels[0]?.span.line} ${d.code}`);
@@ -189,7 +167,6 @@ test('every banned shape is reported where the configuration applies it, and now
   const sink = 'docx(no-html-sinks)';
   const keyframes = 'docx(no-global-keyframes)';
   const spread = 'docx(no-varargs-spread)';
-  const restrictedImport = 'eslint(no-restricted-imports)';
   const rawMode = 'docx(no-raw-compatibility-mode)';
   const realmLines = (file: string) => [
     `${file}:4 eslint(no-restricted-globals)`,
@@ -216,12 +193,6 @@ test('every banned shape is reported where the configuration applies it, and now
       'packages/core/src/layout/long.ts:1001 eslint(max-lines)',
       ...realmLines('packages/core/src/editor/realm-sample.ts'),
       ...realmLines('packages/angular/src/realm-sample.ts'),
-      'packages/angular/src/sample.ts:1 ' + restrictedImport,
-      'packages/angular/src/sample.ts:2 ' + restrictedImport,
-      'packages/angular/src/sample.ts:3 ' + restrictedImport,
-      'packages/angular/src/sample.ts:4 ' + restrictedImport,
-      'packages/angular/src/sample.ts:6 ' + restrictedImport,
-      'packages/angular/src/sample.ts:7 ' + restrictedImport,
       ...sinkLines('packages/angular/src/__tests__/sample.test.ts', 6),
       ...sinkLines('packages/angular/src/sample.spec.ts', 6),
       ...rawModeLines('packages/core/src/layout/compat-sample.ts'),

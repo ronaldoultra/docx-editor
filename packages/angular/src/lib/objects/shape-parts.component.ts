@@ -1,6 +1,6 @@
 // The shape parts: one exported control for each `shape.*` slot. Each works alone, in a host's
 // toolbar, popover, drawer, or pane, and the Format shape pane is an arrangement of them
-// (`PANE_SECTIONS.shape`). The Vue twin is `packages/vue/src/editor/objects/shape-parts.tsx`.
+// (`PANE_SECTIONS.shape`).
 
 import { ChangeDetectionStrategy, Component, computed, type Signal } from '@angular/core';
 import {

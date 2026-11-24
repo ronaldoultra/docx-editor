@@ -35,6 +35,6 @@ None.
 - Optional peer dependencies on stable Yjs 13.x and, only for the convenience entry point/example, `y-webrtc`; provider lifecycle remains consumer-owned at the low-level API.
 - `TreeDocxSession.applyTreeOps`, automation apply ports, `TreePackageStore`, and history handling plumb the existing frozen human/agent/remote/undo origins plus actor and operation identity needed for remote commits, duplicate detection, and collaborative undo isolation.
 - The editor output layer gains a non-editable remote-selection overlay derived from semantic layout geometry.
-- React exposes thin construction/lifecycle glue only; editing state remains in the engine/collaboration session, and the headless path stays DOM-free.
+- The framework adapter exposes thin construction/lifecycle glue only; editing state remains in the engine/collaboration session, and the headless path stays DOM-free.
 - `@docx-editor.dev/editor-api` or the core automation host gains an attachment path to an externally supplied collaboration session, not a hosted service or new document model.
 - Conformance fixtures, package/API snapshots, examples, docs feature claims, and a consumer-facing changeset are affected.

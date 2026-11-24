@@ -1,5 +1,5 @@
-// The claims of packages/vue/test/root-color-mode.test.ts and scope-dispose.test.ts. The
-// toolbar and menu bar take the same scope classes when they port (phases 4 and 5).
+// The root color mode and scope dispose claims. The toolbar and menu bar take the same scope
+// classes when they port (phases 4 and 5).
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { blankDocumentBytes } from '@docx-editor.dev/core/editor';
 import { configureZoneless, render, settle } from '../testing/harness';

@@ -1,4 +1,4 @@
-// Task 5.1: the claims of packages/vue/test/menu-composition.test.ts and menu-opening.test.ts.
+// Task 5.1: the menu composition and menu opening claims.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import { CHROME_MENUS, type DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';

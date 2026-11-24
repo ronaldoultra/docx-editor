@@ -1,4 +1,4 @@
-// Task 9.3: the claims of packages/vue/test/content-control-widget-parts.test.ts. The packaged
+// Task 9.3: the content control widget and its parts. The packaged
 // calendar, the checkbox pass-through, the parts (class, data-*, hidden, asChild), and the draft
 // state.
 import { ChangeDetectionStrategy, Component, signal, type Type } from '@angular/core';

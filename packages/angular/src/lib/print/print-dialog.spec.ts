@@ -1,4 +1,4 @@
-// Task 6.5: the claims of packages/vue/test/print-popup.test.ts. File > Print, its packaged
+// Task 6.5: the print popup claims. File > Print, its packaged
 // dialog, Ctrl+P, and the `print` entry of the popup registry.
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';

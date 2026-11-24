@@ -1,4 +1,4 @@
-// Task 7.2: the claims of packages/vue/test/text-highlights.test.ts. Find marks its matches, and
+// Task 7.2: the text highlight claims. Find marks its matches, and
 // `injectHighlights` owns a host set while its injection context is active.
 import {
   ChangeDetectionStrategy,

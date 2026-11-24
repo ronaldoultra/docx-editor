@@ -1,6 +1,5 @@
-// The outputs and methods of <docx-editor>, with the claims of
-// packages/vue/test/lifecycle-regression.test.ts, sugar-host.test.ts, and
-// paginated-form-save.test.ts that need no chrome.
+// The outputs and methods of <docx-editor>, with the lifecycle regression, packaged host, and
+// paginated form save claims that need no chrome.
 import {
   ChangeDetectionStrategy,
   Component,

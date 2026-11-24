@@ -1,7 +1,7 @@
 // The Chart pane, headless: the text of each field, the check of what the user types, and the
 // one command that each committed field, or each add or remove, sends: the chart's data
 // (`setChartData`), its type (`setChartType`), its elements (`setChartFormat`), and its colors
-// (`setChartColor`). The React and Vue panes render from these, so both check the same input
+// (`setChartColor`). The adapter panes render from these, so each checks the same input
 // with the same keys. DOM-free, except `focusChartPane`, which takes the pane element.
 
 import type { EditorCommand } from '../contracts/editor.ts';

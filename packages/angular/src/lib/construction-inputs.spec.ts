@@ -1,6 +1,5 @@
-// The claims of packages/vue/test/fonts-prop.test.ts, font-shaping-lifecycle.test.ts, and
-// image-decode-port-prop.test.ts, the engine claim of editing-mode-author.test.ts, and the
-// `modules` scenario of the packaging spec.
+// The construction inputs: the fonts, font shaping lifecycle, and image decode port claims, the
+// engine claim of the editing mode author, and the `modules` scenario of the packaging spec.
 import { ChangeDetectionStrategy, Component, signal, viewChild, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Editor } from '@docx-editor.dev/core/contracts/editor';

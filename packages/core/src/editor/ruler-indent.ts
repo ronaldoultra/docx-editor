@@ -2,8 +2,8 @@
 //
 // Pure functions over twips: where each of Word's four indent handles sits, and what a drag
 // to a given position makes of the paragraph's indent. Engine-owned and adapter-agnostic for
-// the reason `ruler-ticks.ts` is — the hanging-vs-left-box rule is subtle enough that React
-// and Vue must not each grow their own copy of it.
+// the reason `ruler-ticks.ts` is — the hanging-vs-left-box rule is subtle enough that no
+// adapter may grow its own copy of it.
 //
 // The vocabulary is the contract's: twips, and ONE signed first-line offset where negative
 // is a hanging indent.

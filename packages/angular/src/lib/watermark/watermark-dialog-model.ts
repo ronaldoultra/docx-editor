@@ -1,8 +1,8 @@
-// The Watermark dialog's framework-neutral model, a copy of the Vue adapter's model.
+// The Watermark dialog's framework-neutral model.
 //
 // The draft is plain data. `seedWatermarkFields` reads it from the document's current
 // watermark, and `watermarkFromFields` turns it back into the ONE `setWatermark` value the
-// dialog sends, so both adapters agree on every default and every conversion.
+// dialog sends, so every default and every conversion has one source.
 
 import type { PageSetup, Watermark, WatermarkState } from '@docx-editor.dev/core/contracts/editor';
 import { watermarkShapeBox } from '@docx-editor.dev/core/editor';

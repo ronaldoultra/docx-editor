@@ -10,8 +10,9 @@ The editor reports open, save, edit, review, font, and collaboration events as d
 
 Register a module with an `onDiagnostic` listener when you create the editor:
 
-```tsx
-import { DocxEditor } from '@docx-editor.dev/react';
+```ts
+import { Component, input } from '@angular/core';
+import { DocxEditorComponent } from '@docx-editor.dev/angular';
 import { explainDiagnostic, type EditorDiagnostic, type EditorModule } from '@docx-editor.dev/core';
 
 // Create the module once, outside the component. The editor reads modules only at creation.
@@ -24,10 +25,14 @@ const diagnostics: EditorModule = {
   },
 };
 
-const MODULES = [diagnostics];
-
-export function Editor({ bytes }: { bytes: Uint8Array }) {
-  return <DocxEditor document={bytes} modules={MODULES} />;
+@Component({
+  selector: 'app-editor',
+  imports: [DocxEditorComponent],
+  template: `<docx-editor [document]="bytes()" [modules]="modules" />`,
+})
+export class EditorComponent {
+  readonly bytes = input.required<Uint8Array>();
+  protected readonly modules = [diagnostics];
 }
 ```
 

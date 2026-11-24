@@ -145,7 +145,7 @@ export function horizontalTabs(
     return {
       position: tab.position,
       symbol: TAB_SYMBOLS[tab.alignment] ?? 'L',
-      // TODO(i18n): the Vue ruler has this English title too; give it a catalog key in both.
+      // TODO(i18n): give this English title a catalog key.
       title: `${tab.alignment} tab at ${(tab.position / TWIPS_PER_INCH).toFixed(2)}"`,
       style: {
         position: 'absolute',

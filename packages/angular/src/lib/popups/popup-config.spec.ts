@@ -1,4 +1,4 @@
-// Task 6.1: the registry claims of packages/vue/test/popup-config.test.ts. The packaged-editor
+// Task 6.1: the popup registry claims. The packaged-editor
 // claims (legacy flags, one hyperlink inside the content, context menu translation) port with
 // task 6.7, and the note popup claim with task 9.2.
 import {

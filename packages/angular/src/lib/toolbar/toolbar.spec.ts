@@ -1,5 +1,5 @@
-// The toolbar claims of packages/vue/test/chrome-composition.test.ts and
-// packages/vue/test/toolbar-host-groups.test.ts, for `fieldset[docxEditorToolbar]`.
+// The toolbar claims of the chrome composition and the toolbar host groups, for
+// `fieldset[docxEditorToolbar]`.
 import {
   ChangeDetectionStrategy,
   Component,

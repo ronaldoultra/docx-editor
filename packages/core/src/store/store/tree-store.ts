@@ -459,7 +459,7 @@ export class TreeDocumentStore {
      * PER WRAPPER NAME because the grouping is, and the CARD is not. `w:rPrChange` and
      * `w:pPrChange` are both `format` revisions, so two cards built from one address carry the
      * same key — one of them unreachable in the rail, both matched by `setActiveReviewItem`,
-     * and React handed two children under one key. Worse, `resolveRevisions` matches on the
+     * and a keyed list handed two children under one key. Worse, `resolveRevisions` matches on the
      * address alone unless the op names an element, and the chrome path never does: answering
      * the run's card silently answered a paragraph-property change the reviewer never saw.
      *

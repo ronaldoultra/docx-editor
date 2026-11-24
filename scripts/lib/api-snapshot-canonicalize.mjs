@@ -1,9 +1,8 @@
 // Canonicalizes API Extractor markdown snapshots so the committed files are
 // machine-independent.
 //
-// Why: the Vue dts rollup emits the members of inferred object types (the
-// `ExtractPropTypes<{ ... }>` blocks inside `DefineComponent`) in an order
-// that is stable per machine but differs between machines. API Extractor
+// Why: a dts rollup can emit the members of inferred object types in an
+// order that is stable per machine but differs between machines. API Extractor
 // preserves that order in the report, so `api:check` fails on some machines
 // with a pure-reordering diff. Declared interface members are already
 // alphabetized by API Extractor itself; anonymous object TYPE literals are

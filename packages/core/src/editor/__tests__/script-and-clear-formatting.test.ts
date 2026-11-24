@@ -224,7 +224,7 @@ describe('superscript and subscript', () => {
   });
 
   test('a chord a host already claimed is left alone rather than scripted as well', () => {
-    // Hosts bind Ctrl/Cmd+`=` too — React's live zoom claims it in the CAPTURE phase, so it
+    // Hosts bind Ctrl/Cmd+`=` too — a live zoom can claim it in the CAPTURE phase, so it
     // reaches this keymap already default-prevented. Without failing soft the one keystroke
     // both zoomed and rewrote the selection's `w:vertAlign`.
     const claimed = (init: Partial<KeyboardEvent> & { key: string }) =>

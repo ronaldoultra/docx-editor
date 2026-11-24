@@ -1,5 +1,5 @@
-// The base-layer claims of packages/vue/test/toolbar-direction.test.ts and
-// packages/vue/test/form-field-i18n.test.ts. The toolbar claims port with the toolbar (phase 4).
+// The base-layer claims of the toolbar direction and the form field translations. The toolbar
+// claims are with the toolbar (phase 4).
 import { ChangeDetectionStrategy, Component, signal, viewChild, viewChildren } from '@angular/core';
 import { blankDocumentBytes } from '@docx-editor.dev/core/editor';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';

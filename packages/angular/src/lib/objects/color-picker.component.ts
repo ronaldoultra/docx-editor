@@ -3,8 +3,7 @@
 // `button[docxColorPickerTrigger]` opens the grid, `docx-color-picker-content` is the grid (No
 // color, the theme colors with their tints and shades, the standard colors, and a hex field),
 // and the swatch, no-color, and hex parts build it. The grid focuses the current color, the
-// arrow keys move in it, Escape closes it, and the focus goes back to the trigger. The Vue twin
-// is `packages/vue/src/editor/color/ColorPicker.tsx`; both render the same markup.
+// arrow keys move in it, Escape closes it, and the focus goes back to the trigger.
 
 import {
   ChangeDetectionStrategy,

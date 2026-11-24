@@ -1895,7 +1895,7 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
       if (refusal) return emitError(editorError('invalidTarget', refusal));
       if (container !== el) refreshHost?.invalidate();
       if (destroyed) {
-        // Terminal by design: React StrictMode double-invokes effects, and a component
+        // Terminal by design: a framework can run a mount effect twice, and a component
         // that destroyed its instance must create a new one rather than resurrect this.
         emitError(
           editorError('destroyed', 'this editor was destroyed; create a new instance to remount')

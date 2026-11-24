@@ -1,5 +1,4 @@
-// Task 6.2: the claims of packages/vue/test/hyperlink-as-child.test.ts, and the `javascript:`
-// claim of security.test.ts.
+// Task 6.2: the hyperlink `asChild` claims, and the `javascript:` security claim.
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { DocxEditorInstance, SurfaceHyperlink } from '@docx-editor.dev/core/editor';
@@ -119,7 +118,7 @@ async function mountPart(component: new () => unknown) {
 describe('hyperlink popup state', () => {
   beforeEach(() => configureZoneless());
 
-  // The claim of packages/vue/test/lifecycle-regression.test.ts.
+  // A lifecycle regression claim.
   test('keeps text and address updates of the same task', () => {
     const popup = TestBed.runInInjectionContext(() => injectHyperlinkPopupInstance(false));
     popup.open();

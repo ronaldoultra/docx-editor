@@ -1,5 +1,5 @@
 // Shared table chrome: draft border state, complete-spec command building, labels,
-// and preview vocabulary. React and Vue consume this module — no duplicated logic.
+// and preview vocabulary. Adapters consume this module — no duplicated logic.
 
 import type {
   ColorValue,

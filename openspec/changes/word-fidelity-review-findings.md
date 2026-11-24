@@ -37,7 +37,7 @@ All five changes describe new `TreeDocOp`s and new model shapes without reconcil
 
 ## 3. Cross-change ownership
 
-- **Watermarks are nobody's.** ~~`scoped-header-footer-editing` defers them to drawings; `typed-drawings-and-images` defers VML and says "assign an owner before either change merges".~~ **Resolved:** DrawingML image watermarks → `typed-drawings-and-images`; VML watermarks (`w:pict`) → `typed-vml-watermarks` (sole VML owner, linked from `scoped-header-footer-editing/design.md`); header/footer scope → `scoped-header-footer-editing`. Vue image authoring → `vue-drawing-authoring-parity`.
+- **Watermarks are nobody's.** ~~`scoped-header-footer-editing` defers them to drawings; `typed-drawings-and-images` defers VML and says "assign an owner before either change merges".~~ **Resolved:** DrawingML image watermarks → `typed-drawings-and-images`; VML watermarks (`w:pict`) → `typed-vml-watermarks` (sole VML owner, linked from `scoped-header-footer-editing/design.md`); header/footer scope → `scoped-header-footer-editing`.
 - **`storyBlocks` story-root extension** is claimed by both `typed-notes` (note roots) and `typed-revisions-and-comments` (comment bodies), and `scoped-header-footer-editing` adds a third editable scope. Nothing defines scope precedence or nesting — a comment anchored in a note body inside a header is reachable. `EditorScope` and `setActiveScope` already exist; one change must land the shared shape.
 - **`ST_NumberFormat`** (60+ values) drives both note numbering and `w:pgNumType/@w:fmt`. Two changes each require "displays `iv`" with no shared owner.
 - **Neighbouring ledger lanes get half-closed silently.** `scoped-header-footer-editing` closes most of the fields lane and part of the sections lane; `typed-drawings-and-images` closes part of the hyperlinks lane and the drawings/images lane (see `typed-ooxml-paragraph-editor/deferred-features.md` update). Each change rewrites its own `deferred-features.md` entry; cross-lane ledger updates remain coordinated at merge time.
@@ -61,7 +61,7 @@ All five changes describe new `TreeDocOp`s and new model shapes without reconcil
 
 ## 6. What reviewed clean
 
-The OOXML modelling within each element's own boundary, the D9 two-oracle discipline, the security posture (no zero-click fetch, bounds before allocation, text-content-not-markup), and the honest Vue-parity carve-outs all reviewed clean. Every source path named in the five Impact sections exists. All five pass `openspec validate --strict`.
+The OOXML modelling within each element's own boundary, the D9 two-oracle discipline, the security posture (no zero-click fetch, bounds before allocation, text-content-not-markup), and the honest adapter-scope carve-outs all reviewed clean. Every source path named in the five Impact sections exists. All five pass `openspec validate --strict`.
 
 The structural weakness is uniform: each change types the element it is named after thoroughly and stops where that element meets the rest of OOXML — and each was written against the schemas and the engine's internal lanes rather than against the public contract and the adapter surface it has to land on. Sections 2 through 6 are that gap.
 

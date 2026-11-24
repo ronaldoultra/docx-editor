@@ -8,7 +8,7 @@
 // The engine draws it on its own overlay instead, and owns the release rule: the pin drops
 // when the caret LEAVES the range. That rule lives here rather than in an adapter so a host
 // closing its panel on "the user clicked elsewhere" reads a fact instead of recomputing
-// document order, and so React and Vue cannot drift into two different definitions of
+// document order, and so two adapters cannot drift into two different definitions of
 // "elsewhere".
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';

@@ -1,6 +1,6 @@
-// The claims of packages/vue/test/live-props.test.ts, field-results-prop.test.ts,
-// content-lock-policy-prop.test.ts, and locked-control-navigation-prop.test.ts, and the
-// packaged-editor claims of form-field-i18n.test.ts and toolbar-direction.test.ts.
+// The live input claims: the field results, the content lock policy, and the locked control
+// navigation, and the packaged-editor claims of the form field translations and the toolbar
+// direction.
 import { ChangeDetectionStrategy, Component, signal, viewChild, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type {

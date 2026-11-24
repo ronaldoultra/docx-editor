@@ -1,7 +1,6 @@
 // The text field of the shape and chart parts: it applies on Enter or blur and shows the
 // object's value otherwise. Text that the engine refuses stays in the field with its reason, and
-// Escape restores the value. The Vue twin is `ChartField` in
-// `packages/vue/src/editor/charts/chart-fields.tsx`; both render the same markup.
+// Escape restores the value.
 
 import {
   ChangeDetectionStrategy,

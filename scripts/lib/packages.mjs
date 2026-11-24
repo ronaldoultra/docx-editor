@@ -1,7 +1,6 @@
 // Single source of truth for every published package's API Extractor
 // configuration. Consumed by `scripts/api-extractor.mjs` (the root
-// driver behind `api:extract` / `api:check`) and `scripts/build-docs-json.mjs`
-// (the docs JSON orchestrator).
+// driver behind `api:extract` / `api:check`).
 //
 // Adding a new published package means adding one entry here. The
 // per-package wrappers under `packages/*/scripts/` are gone — each
