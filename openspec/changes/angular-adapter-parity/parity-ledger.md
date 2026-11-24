@@ -18,9 +18,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 
 | Vue export | Kind | Angular counterpart | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `acceptedOffsetFromText` | re-export from core |  | todo |  |
-| `AcceptedTextRange` | re-export from core |  | todo |  |
-| `acceptedTextRanges` | re-export from core |  | todo |  |
+| `acceptedOffsetFromText` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `AcceptedTextRange` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `acceptedTextRanges` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `AnchorHighlightAnimation` | re-export from core | `AnchorHighlightAnimation` | ported |  |
 | `AnchorHighlightOptions` | re-export from core | `AnchorHighlightOptions` | ported |  |
 | `BookmarkDialogFields` | interface | `BookmarkDialogFields` | ported |  |
@@ -38,19 +38,19 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ChartTogglePartProps` | type | `ChartTogglePartProps` | ported | `icon` takes SVG path data; no `asChild`. |
 | `ChartType` | re-export from core | `ChartType` | ported |  |
 | `chartTypeLabelKey` | re-export from core | `chartTypeLabelKey` | ported |  |
-| `CHROME_GROUPS` | re-export from core |  | todo |  |
-| `CHROME_MENUS` | re-export from core |  | todo |  |
+| `CHROME_GROUPS` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `CHROME_MENUS` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `ChromeExportFormat` | re-export from core | `ChromeExportFormat` | ported |  |
 | `ChromeExportHandlers` | re-export from core | `ChromeExportHandlers` | ported |  |
-| `ChromeMenu` | re-export from core |  | todo |  |
-| `ChromeMenuEntry` | re-export from core |  | todo |  |
-| `ChromeMenuId` | re-export from core |  | todo |  |
-| `ChromeMenuItemEntry` | re-export from core |  | todo |  |
-| `ChromeMenuSeparatorEntry` | re-export from core |  | todo |  |
-| `chromeMenuSlots` | re-export from core |  | todo |  |
-| `ChromeMenuSubmenuEntry` | re-export from core |  | todo |  |
+| `ChromeMenu` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ChromeMenuEntry` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ChromeMenuId` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ChromeMenuItemEntry` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ChromeMenuSeparatorEntry` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `chromeMenuSlots` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ChromeMenuSubmenuEntry` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `ChromeSlotId` | re-export from core | `ChromeSlotId` | ported |  |
-| `ChromeTranslate` | type |  | todo |  |
+| `ChromeTranslate` | type | `DocxEditorTranslate` | ported | The same function type. |
 | `ClearAnchorHighlightOptions` | re-export from core | `ClearAnchorHighlightOptions` | ported |  |
 | `ClearRefreshHighlightsOptions` | re-export from core | `ClearRefreshHighlightsOptions` | ported |  |
 | `ColorPick` | re-export from core | `ColorPick` | ported |  |
@@ -63,7 +63,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ColorPickerSwatchProps` | interface | `DocxColorPickerSwatchComponent` | ported | The `docxColorPickerSwatch` input is the pick; `hex` is the paint. |
 | `ColorPickerTriggerProps` | interface | `DocxColorPickerTriggerComponent` | ported | The host button is the trigger, so `asChild` is dropped. Hosts set `aria-label`, `title`, and `class` on it. |
 | `ColorPickerValue` | type | `ColorPickerValue` | ported |  |
-| `commandForSlot` | re-export from core |  | todo |  |
+| `commandForSlot` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `CompareDocumentsChromeHandlers` | re-export from core | `CompareDocumentsChromeHandlers` | ported |  |
 | `CompareDocumentsDialogSession` | re-export from core | `CompareDocumentsDialogSession` | ported |  |
 | `CompareDocumentsDialogValues` | interface | `CompareDocumentsDialogValues` | ported |  |
@@ -72,8 +72,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `CompareDocumentsOutcome` | re-export from core | `CompareDocumentsOutcome` | ported |  |
 | `CompareDocumentsRefusalReason` | re-export from core | `CompareDocumentsRefusalReason` | ported |  |
 | `CompareDocumentsRequest` | re-export from core | `CompareDocumentsRequest` | ported |  |
-| `composeFontConfiguration` | re-export from core |  | todo |  |
-| `composeFontOrigins` | re-export from core |  | todo |  |
+| `composeFontConfiguration` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `composeFontOrigins` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `CONTENT_CONTROL_SLOTS` | const | `CONTENT_CONTROL_SLOTS` | ported |  |
 | `ContentControlActionProps` | interface | `DocxContentControlPartDirective` | ported | The `remove` part template replaces the icon. |
 | `ContentControlInspectorState` | interface | `ContentControlInspectorState` | ported |  |
@@ -116,11 +116,11 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ContextMenuStartProps` | interface | `DocxContextMenuStartComponent` | ported | The rows are projected content. |
 | `ContextMenuTableRowProps` | interface | `DocxContextMenuRowComponent` | ported | The input `destructive` on a table row. |
 | `createDocumentRefresh` | re-export from core | `createDocumentRefresh` | ported |  |
-| `createFontSource` | re-export from core |  | todo |  |
-| `DEFAULT_FONT` | re-export from core |  | todo |  |
+| `createFontSource` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `DEFAULT_FONT` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `DEFAULT_WATERMARK_PRESETS` | const | `DEFAULT_WATERMARK_PRESETS` | ported |  |
-| `deferFonts` | re-export from core |  | todo |  |
-| `defineFontResolver` | re-export from core |  | todo |  |
+| `deferFonts` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `defineFontResolver` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `definePopup` | function |  | dropped | Vue-only mechanism: an Angular registry entry is a component class, which needs no adapter. `DocxEditorPopup` takes the class. |
 | `DialogCustomizationProps` | interface | `DialogCustomizationProps`, `DocxEditorDialogBase` | ported | `style` is `styles`. Vue `children` is the dialog's content. The open-and-close dialogs (page setup, paragraph, watermark) take these inputs from `DocxEditorDialogBase`. Added: `docxDialogOutlet` renders a packaged part, such as `field:spaceBefore` or `preview`, in a host's layout. |
 | `DialogPartProps` | interface | `DialogPartProps`, `DocxDialogPartDirective` | ported | The props are the inputs of an `ng-template docxDialogPart` inside the dialog. `style` is `styles`, and `id`, `title`, `aria-*`, and `data-*` go in `attributes`. The template replaces the part's content; with `asChild` it replaces the element, and `docxDialogApply`, `docxDialogCancel`, `docxDialogReset`, and `docxDialogField` wire the host's element. Added: `keepContent`. |
@@ -134,9 +134,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocumentSearchHighlight` | re-export from core | `DocumentSearchHighlight` | ported |  |
 | `DocumentSearchNavigateOptions` | re-export from core | `DocumentSearchNavigateOptions` | ported |  |
 | `DocumentSearchOptions` | re-export from core | `DocumentSearchOptions` | ported |  |
-| `DocumentStyleSummary` | type |  | todo |  |
-| `DocxDocument` | re-export from core |  | todo |  |
-| `DocxEditor` | const | `DocxEditorComponent` | todo | `<docx-editor>` composes the root, the viewport, and the content. The chrome parts (toolbar, menus, rulers, navigation, dialogs) and the compound members (`DocxEditor.Toolbar` and the rest) port with phases 4 to 10. |
+| `DocumentStyleSummary` | type |  | dropped | Dropped: only the deprecated Vue `ToolbarProps` uses it, and that interface has no row. |
+| `DocxDocument` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `DocxEditor` | const |  | dropped | Dropped: Angular has no compound namespace object. `<docx-editor>` is `DocxEditorComponent`, and each composition part is a standalone component. |
 | `DocxEditorAuthorStyle` | const | `DocxEditorAuthorStyleDirective` | ported | `<docx-editor-author-style>`, inside `<docx-editor>` or a `docxEditorRoot`. Changed: outside a root it throws, as `docxEditorUnsupportedElement` does; Vue renders nothing. |
 | `DocxEditorAuthorStyleProps` | interface | `DocxEditorAuthorStyleDirective` | ported | Inputs `author` (required), `color`, `background`, `activeBackground`, `spanClassName`, and `avatarUrl`. |
 | `DocxEditorBookmarkDialog` | const | `DocxEditorBookmarkDialogComponent` | ported | `<docx-editor-bookmark-dialog>`. The Vue compound parts are `docxDialogPart` templates: `apply` (Add), `delete`, `goto`, `keepfirst`, and the fields `name`, `list`, `sortBy`, and `showHidden`. |
@@ -153,7 +153,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorChartTitle` | const | `DocxEditorChartTitleComponent` | ported | Element `<docx-chart-title>`. |
 | `DocxEditorChartType` | const | `DocxEditorChartTypeComponent` | ported | Element `<docx-chart-type>`. |
 | `DocxEditorChartValueAxisTitle` | const | `DocxEditorChartValueAxisTitleComponent` | ported | Element `<docx-chart-value-axis-title>`. |
-| `DocxEditorChildren` | type |  | todo |  |
+| `DocxEditorChildren` | type |  | dropped | Vue-only mechanism: a `VNode` type. An Angular host projects content into the component. |
 | `DocxEditorColorByChangeType` | const | `DocxEditorColorByChangeTypeDirective` | ported | `<docx-editor-color-by-change-type>`, inside `<docx-editor>` or a `docxEditorRoot`. |
 | `DocxEditorCompareDocumentsDialog` | const | `DocxEditorCompareDocumentsDialogComponent` | ported | `<docx-editor-compare-documents-dialog>`. The root renders it for each engine session, unless the `compareDocuments` popup entry replaces it. The part namespace is deferred: composition API, see task 12.1. |
 | `DocxEditorCompareDocumentsDialogProps` | interface | `DocxEditorCompareDocumentsDialogComponent` | ported | Inputs `session`, `className`, and `styles`. `children` and `preset` are deferred: composition API, see task 12.1. |
@@ -196,7 +196,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorMenu` | const | `DocxEditorMenuComponent` | ported | `div[docxEditorMenu]`. The compound members are standalone parts (`docx-menu`, `docx-menu-item`, `docx-menu-submenu`, `docxMenuRow`, `docxMenuSeparator`, `docxMenuGroup`, `docx-menu-reviewers`) and `docxSlot` row overrides, see D3. A host `docx-menu` with a registry id in a plain `menu` attribute replaces that menu in place. |
 | `DocxEditorMenuNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each menu part is a standalone component with its own selector, and the pinned parts (`Menu.File`, `Menu.Save`, `Menu.PageSetup`, and the rest) are `<docx-menu menu="file">` and `<docx-menu-item slotId="file.save">`. |
 | `DocxEditorMenuProps` | interface | `DocxEditorMenuComponent` | ported | Inputs `preset`, `overflow`, `t`, `fileName`, `openHandler`, `saveHandler`, `pageSetupHandler`, `paragraphDialogHandler`, `watermarkDialogHandler`, `reportIssueHandler`, `reportIssue`, and the `openFile` output. `className` is the host `class`. `exporters` and `printSettings` are inputs since task 6.5, and `DocxEditorMenuOptions` has the same fields. Without a handler, the page setup, paragraph, and watermark rows open the root's dialogs (task 6.3). The `menu` input of `<docx-editor>` takes the same options as `DocxEditorMenuOptions`, with `onOpenFile` for the output. |
-| `DocxEditorNamespace` | interface |  | todo |  |
+| `DocxEditorNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. `<docx-editor>` is `DocxEditorComponent`, and each composition part is a standalone component. |
 | `DocxEditorNavigation` | const | `DocxEditorNavigationComponent` | ported | `<docx-editor-navigation>`. Put it in the viewport. The default parts are the header, the tabs, and the Headings, Find, and Go to panels. Content replaces them. |
 | `DocxEditorNavigationNamespace` | interface |  | dropped | Dropped: Angular has no compound namespace object. Each part is a standalone attribute component, such as `div[docxNavigationHeader]`. |
 | `DocxEditorNavigationProps` | interface | `DocxEditorNavigationComponent` | ported | Inputs `t`, `toggle` (a boolean: a custom disc is `button[docxNavigationToggle]` with content), `searchHighlight`, `findShortcut`, `goToShortcut`, `paneWidth`, `defaultOpen`, `defaultTab`, `open`, and `tab`, and the outputs `openChange` and `tabChange` (Vue `onOpenChange` and `onTabChange`), so `[(open)]` and `[(tab)]` work. Hosts set `class` and `style` on the element. In `<docx-editor>`, the `navigation` input takes the same fields as a `DocxEditorNavigationOptions` object, with `onOpenChange` and `onTabChange` for the outputs. |
@@ -224,12 +224,12 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorParagraphDialog` | const | `DocxEditorParagraphDialogComponent` | ported | `<docx-editor-paragraph-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. Changed: Clear all sets `clearedAllTabStops`, so a cleared list that equals the seed is still a decision. |
 | `DocxEditorParagraphDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorPopup` | type | `DocxEditorPopup` | ported | A component class, a `DocxEditorPopupEntry` (`{ component, inputs }`), or `false`, in the place of a render function. The editor renders the class and sets its inputs, such as `session`. |
-| `DocxEditorPopups` | interface | `DocxEditorPopups` | todo | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Since task 6.4: `bookmark`, `splitCell`, and `textFormField`. Since task 6.5: `export` and `print`. Since task 8.1: `imageInsertError`, `imageProperties`, and `imageAltText`. Since task 9.2: `noteProperties`, `notesContextMenu`, and `notePreview`. Since task 9.3: the packaged `<docx-editor>` renders `<docx-editor-content-control>` for an omitted `contentControl` entry, and `DocxEditorContentControlWidgetComponent` is the packaged component for the three widget entries. Since task 10.2: `revisionMarkup`, with the input `session`. Since task 10.3: `compareDocuments`, with the input `session`. Since task 6.7: the `popups` input of `<docx-editor>`, over the packaged hyperlink and equation popups. |
+| `DocxEditorPopups` | interface | `DocxEditorPopups` | ported | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Since task 6.4: `bookmark`, `splitCell`, and `textFormField`. Since task 6.5: `export` and `print`. Since task 8.1: `imageInsertError`, `imageProperties`, and `imageAltText`. Since task 9.2: `noteProperties`, `notesContextMenu`, and `notePreview`. Since task 9.3: the packaged `<docx-editor>` renders `<docx-editor-content-control>` for an omitted `contentControl` entry, and `DocxEditorContentControlWidgetComponent` is the packaged component for the three widget entries. Since task 10.2: `revisionMarkup`, with the input `session`. Since task 10.3: `compareDocuments`, with the input `session`. Since task 6.7: the `popups` input of `<docx-editor>`, over the packaged hyperlink and equation popups. |
 | `DocxEditorPrintDialog` | const | `DocxEditorPrintDialogComponent` | ported | `<docx-editor-print-dialog>`. `[preset]="false"` and projected content replace the Vue `children` and default slot. `DocxEditor.PrintDialog` has no Angular counterpart: import the component. |
 | `DocxEditorPrintDialogProps` | interface | `DocxEditorPrintDialogComponent` | ported | Inputs `open`, `pending`, `error`, `url`, `choosing`, `settings`, `closeHandler`, `settingsChangeHandler`, `printHandler`, `className`, `styles`, and `preset`, and the outputs `closed`, `settingsChange`, and `printRequest`. `onSettingsChange` is `settingsChangeHandler`, and `onPrint` is `printHandler`. |
-| `DocxEditorProps` | interface | `DocxEditorComponent` | todo | Has `document`, `chrome`, `title` (a `model`, so `[(title)]`; Vue `onTitleChange` is the `titleChange` output, and the title is always editable), `menu`, `contextMenu`, `mode`, `colorMode`, `i18n`, `translate` (Vue `t`), `locale`, `author`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `fonts`, `fontShaping`, `modules`, `imageDecodePort`, and the outputs `ready`, `change`, `selectionChange`, `error`, `openFailure`, `fontError`. Vue `onSave` and `onOpen` are `saveHandler` and `openHandler` in `[menu]`. Since task 6.7: `popups` (a `contextMenu` entry replaces the packaged context menu) and `hyperlinkPopup`. Since task 7.3: `navigation` (`true`, `false`, or a `DocxEditorNavigationOptions` object; the pane shows only with `chrome`). Since task 9.5b: the open-failure dialog renders by default. Since task 9.6: `rulers` (shown only with `chrome`) and the `openFailure` input (`true`, `false`, or a `DocxEditorOpenFailureOptions` object; the `openFailure` output keeps its name), and the Vue `openFailureActions` slot is a `docxOpenFailureActions` template inside the element. Since task 10.4: `revisionMarkup`, `reviewDisplayMode`, and the `revisionMarkupChange` output. Missing: the `titleBarLeft` and `titleBarRight` slots, `class` (hosts set it on the element). |
+| `DocxEditorProps` | interface | `DocxEditorComponent` | ported | Has `document`, `chrome`, `title` (a `model`, so `[(title)]`; Vue `onTitleChange` is the `titleChange` output, and the title is always editable), `menu`, `contextMenu`, `mode`, `colorMode`, `i18n`, `translate` (Vue `t`), `locale`, `author`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `fonts`, `fontShaping`, `modules`, `imageDecodePort`, and the outputs `ready`, `change`, `selectionChange`, `error`, `openFailure`, `fontError`. Vue `onSave` and `onOpen` are `saveHandler` and `openHandler` in `[menu]`. Since task 6.7: `popups` (a `contextMenu` entry replaces the packaged context menu) and `hyperlinkPopup`. Since task 7.3: `navigation` (`true`, `false`, or a `DocxEditorNavigationOptions` object; the pane shows only with `chrome`). Since task 9.5b: the open-failure dialog renders by default. Since task 9.6: `rulers` (shown only with `chrome`) and the `openFailure` input (`true`, `false`, or a `DocxEditorOpenFailureOptions` object; the `openFailure` output keeps its name), and the Vue `openFailureActions` slot is a `docxOpenFailureActions` template inside the element. Since task 10.4: `revisionMarkup`, `reviewDisplayMode`, and the `revisionMarkupChange` output. Not kept: the `titleBarLeft` and `titleBarRight` slots (Deferred: composition API, see task 12.1), and `class`, which hosts set on the element. |
 | `DocxEditorRef` | interface | `DocxEditorComponent` | ported | The methods `load`, `save`, `getDocumentHandle`, `getEditor`, `focus`, `exec`, and `snapshot` are on the component instance. `save` rejects without an engine. |
-| `DocxEditorRefCallback` | type |  | todo |  |
+| `DocxEditorRefCallback` | type |  | dropped | Vue-only mechanism: a template ref callback. Angular reads an element with `viewChild`. |
 | `DocxEditorRevisionMarkup` | const | `DocxEditorRevisionMarkupDirective` | ported | `<docx-editor-revision-markup>`, inside `<docx-editor>` or a `docxEditorRoot`. The settings that it omits stay uncontrolled. Outside a root it applies nothing. |
 | `DocxEditorRevisionMarkupDialog` | const | `DocxEditorRevisionMarkupDialogComponent` | ported | `<docx-editor-revision-markup-dialog>`. The root renders it for each engine session, unless the `revisionMarkup` popup entry replaces it. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. |
 | `DocxEditorRevisionMarkupDialogProps` | interface | `DocxEditorRevisionMarkupDialogComponent` | ported | Inputs `session`, `className`, `styles`, and `preset`. |
@@ -269,39 +269,39 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxFontsInput` | type | `DocxFontsInput` | ported |  |
 | `DocxFontsSource` | type | `DocxFontsSource` | ported |  |
 | `DocxSource` | type | `DocxSource` | ported |  |
-| `DrawingGraphicKind` | re-export from core |  | todo |  |
-| `DrawingSupport` | re-export from core |  | todo |  |
-| `DrawingSupportIssue` | re-export from core |  | todo |  |
+| `DrawingGraphicKind` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `DrawingSupport` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `DrawingSupportIssue` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `Editor` | re-export from core | `Editor` | ported |  |
-| `EditorCaret` | interface |  | todo |  |
+| `EditorCaret` | interface |  | dropped | Deferred: composition API, see task 12.1. |
 | `EditorCommand` | re-export from core | `EditorCommand` | ported |  |
 | `EditorCommandState` | interface | `EditorCommandState` | ported |  |
 | `EditorFontError` | re-export from core | `EditorFontError` | ported |  |
-| `EditorFontErrorCode` | re-export from core |  | todo |  |
-| `EditorMode` | type |  | todo |  |
-| `EditorQuery` | re-export from core |  | todo |  |
+| `EditorFontErrorCode` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `EditorMode` | type | `DocxEditorMode` | ported | The same union: `'edit' | 'view' | 'suggesting'`. |
+| `EditorQuery` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `EditorScope` | re-export from core | `EditorScope` | ported |  |
 | `EditorSnapshot` | re-export from core | `EditorSnapshot` | ported |  |
 | `EditorValueCommandState` | interface | `EditorValueCommandState` | ported |  |
 | `FontConfiguration` | re-export from core | `FontConfiguration` | ported |  |
-| `FontConfigurationBase` | re-export from core |  | todo |  |
+| `FontConfigurationBase` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `FontConfigurationFragment` | re-export from core | `FontConfigurationFragment` | ported |  |
-| `FontFaceRequest` | re-export from core |  | todo |  |
+| `FontFaceRequest` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `FontFamilyItemProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
 | `FontFamilyNamespace` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
 | `FontFamilyPartProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectFontFamily`. |
 | `FontFamilyProps` | interface | `DocxToolbarFontFamilyComponent` | ported | `div[docxToolbarFontFamily]`. `hidden` is a `docxSlotHidden` template in the toolbar. |
-| `FontLoadFailure` | re-export from core |  | todo |  |
-| `FontLoadFailureReason` | re-export from core |  | todo |  |
-| `FontOption` | interface |  | todo |  |
+| `FontLoadFailure` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `FontLoadFailureReason` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `FontOption` | interface |  | dropped | Dropped: only the deprecated Vue `ToolbarProps` uses it, and that interface has no row. |
 | `FontOrigin` | re-export from core | `FontOrigin` | ported |  |
-| `FontResolutionRequest` | re-export from core |  | todo |  |
+| `FontResolutionRequest` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `FontResolver` | re-export from core | `FontResolver` | ported |  |
-| `FontResolverMark` | re-export from core |  | todo |  |
+| `FontResolverMark` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `FontsInput` | type | `FontOriginInput` | ported | Angular reads a signal origin with `isSignal`; every other function is a resolver. |
-| `FontSource` | re-export from core |  | todo |  |
-| `FontSourceSubstitution` | re-export from core |  | todo |  |
-| `FontUrlSource` | re-export from core |  | todo |  |
+| `FontSource` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `FontSourceSubstitution` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `FontUrlSource` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `generateRulerTicks` | re-export from core | `generateRulerTicks` | ported |  |
 | `GoToBookmarkProblem` | type | `GoToBookmarkProblem` | ported |  |
 | `HeaderFooterState` | type | `HeaderFooterState` | ported | The core contract type, exported again. |
@@ -330,18 +330,18 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ImageWrapTarget` | re-export from core | `ImageWrapTarget` | ported |  |
 | `IndentUpdate` | interface | `IndentUpdate` | ported |  |
 | `isFieldLink` | function | `isFieldLink` | ported |  |
-| `isFontResolver` | re-export from core |  | todo |  |
-| `ListState` | interface |  | todo |  |
-| `ListType` | type |  | todo |  |
-| `loadFonts` | re-export from core |  | todo |  |
-| `LoadFontsRequest` | re-export from core |  | todo |  |
-| `LoadFontsResult` | re-export from core |  | todo |  |
+| `isFontResolver` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ListState` | interface |  | dropped | Dropped: only the deprecated Vue `SelectionFormatting` and `FormattingAction` use it, and they have no row. |
+| `ListType` | type |  | dropped | Dropped: only the deprecated Vue `SelectionFormatting` and `FormattingAction` use it, and they have no row. |
+| `loadFonts` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `LoadFontsRequest` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `LoadFontsResult` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `LOADING_SNAPSHOT` | re-export from core | `LOADING_SNAPSHOT` | ported |  |
 | `LocaleProvider` | const | `DocxEditorI18nDirective`, `provideDocxEditorI18n` | ported |  |
 | `LocaleProviderProps` | interface | `DocxEditorI18nDirective`, `DocxEditorI18nOptions` | ported | `i18n` is the `docxEditorI18n` input, `dir` is the `docxEditorDir` input. |
 | `MarkedFontResolver` | re-export from core | `MarkedFontResolver` | ported |  |
-| `MAX_RESOLVER_FAMILIES` | re-export from core |  | todo |  |
-| `MaybeRefOrGetter` | type |  | todo |  |
+| `MAX_RESOLVER_FAMILIES` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `MaybeRefOrGetter` | type |  | dropped | Vue-only mechanism: Angular `inject*` functions take an options function that reads signals. |
 | `MenuActionProps` | interface | `DocxMenuItemComponent` | ported | `className` and `hidden` are inputs of `docx-menu-item`, which routes `file.open`, `file.save`, and the dialog slots to their handlers. |
 | `MenuGroupProps` | interface | `DocxMenuGroupComponent` | ported | `div[docxMenuGroup]` with `label` and `labelKey`. A host hides it with `@if`. |
 | `MenuId` | type | `DocxMenuComponent` | ported | The `menu` input is a string: a registry id or a host id. |
@@ -398,37 +398,37 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `OUTLINE_RESERVED_SPACE` | const | `OUTLINE_RESERVED_SPACE` | ported |  |
 | `OutlineHeading` | type | `OutlineHeading` | ported |  |
 | `OutlineHeadingItem` | interface | `OutlineHeadingItem` | ported |  |
-| `PageIndicator` | const |  | todo |  |
-| `PageIndicatorProps` | interface |  | todo |  |
+| `PageIndicator` | const |  | dropped | Dropped: the Vue packaged editor does not render it. The packaged page number is `DocxEditorPageNumberComponent`. |
+| `PageIndicatorProps` | interface |  | dropped | Dropped: see `PageIndicator`. |
 | `PageNumberTranslationContext` | const |  | dropped | Dropped: a Vue bridge from the packaged `t` prop. Angular reads the root's `translate` input, with the active catalog for a key that it does not answer. |
 | `PageSetup` | re-export from core | `PageSetup` | ported |  |
 | `PageSetupDialogFields` | interface | `PageSetupDialogFields` | ported |  |
 | `PageSetupUpdate` | interface | `PageSetupUpdate` | ported |  |
-| `PaginatedDocxEditor` | const |  | todo | The proposal lists it with the deprecated shell, but the snapshot has no `@deprecated` tag. |
-| `PaginatedDocxEditorExpose` | type |  | todo |  |
+| `PaginatedDocxEditor` | const |  | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same inputs and methods. |
+| `PaginatedDocxEditorExpose` | type |  | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same inputs and methods. |
 | `PaginatedDocxEditorHandle` | interface |  | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same save, load, and command methods. |
-| `PaginatedDocxEditorProps` | interface |  | todo |  |
-| `PaginatedDocxEditorShellProps` | interface |  | todo |  |
+| `PaginatedDocxEditorProps` | interface |  | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same inputs and methods. |
+| `PaginatedDocxEditorShellProps` | interface |  | dropped | Deprecated shell: the proposal does not port `PaginatedDocxEditor`. `DocxEditorComponent` has the same inputs and methods. |
 | `PANE_SECTIONS` | re-export from core |  | dropped | Deferred: composition API, see task 12.1. |
 | `PaneSection` | re-export from core | `PaneSection` | ported |  |
 | `PaneSectionId` | re-export from core | `PaneSectionId` | ported |  |
 | `PaneSectionIds` | re-export from core | `PaneSectionIds` | ported |  |
 | `paneSections` | re-export from core |  | dropped | Deferred: composition API, see task 12.1. |
-| `ParagraphAlignment` | type |  | todo |  |
+| `ParagraphAlignment` | type |  | dropped | Dropped: only the deprecated Vue `SelectionFormatting` and `FormattingAction` use it, and they have no row. |
 | `ParagraphFlagState` | re-export from core | `ParagraphFlagState` | ported |  |
 | `ParagraphFormatRead` | re-export from core | `ParagraphFormatRead` | ported |  |
 | `ParagraphFormatUpdate` | re-export from core | `ParagraphFormatUpdate` | ported |  |
-| `ParagraphsChangeEvent` | re-export from core |  | todo |  |
+| `ParagraphsChangeEvent` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `ParagraphStyleItemProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
 | `ParagraphStyleNamespace` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
 | `ParagraphStyleOption` | interface | `ParagraphStyleOption` | ported |  |
 | `ParagraphStylePartProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, and `Item` compound parts with `asChild` are a Vue mechanism. An Angular host replaces the slot with `docxSlot` and builds its own picker on `injectParagraphStyle`. |
 | `ParagraphStyleProps` | interface | `DocxToolbarParagraphStyleComponent` | ported | `div[docxToolbarParagraphStyle]`. |
 | `ParagraphTabStop` | re-export from core | `ParagraphTabStop` | ported |  |
-| `ParagraphText` | re-export from core |  | todo |  |
-| `ParagraphTextProofing` | re-export from core |  | todo |  |
-| `ParagraphTextReadOptions` | re-export from core |  | todo |  |
-| `ParagraphTextSpan` | re-export from core |  | todo |  |
+| `ParagraphText` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ParagraphTextProofing` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ParagraphTextReadOptions` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ParagraphTextSpan` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `provideDocxEditor` | function |  | dropped | Vue-only mechanism. In Angular, `docxEditorRoot` owns the engine, and a host reads it with `injectDocxEditor` or the directive's `context`. |
 | `ProvideDocxEditorResult` | interface |  | dropped | Vue-only mechanism, see `provideDocxEditor`. |
 | `PX_PER_CM` | re-export from core | `PX_PER_CM` | ported |  |
@@ -446,18 +446,18 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `RefreshSubmission` | re-export from core | `RefreshSubmission` | ported |  |
 | `RefreshUpdate` | re-export from core | `RefreshUpdate` | ported |  |
 | `RefreshUpdateMode` | re-export from core | `RefreshUpdateMode` | ported |  |
-| `ReplaceAcceptedTextCommand` | re-export from core |  | todo |  |
-| `ReplaceDocumentErrorCode` | re-export from core |  | todo |  |
-| `ReplaceDocumentOutcome` | re-export from core |  | todo |  |
-| `ReplaceDocumentRefusal` | re-export from core |  | todo |  |
-| `ReplaceDocumentRefusalReason` | re-export from core |  | todo |  |
-| `ReplaceDocumentRequest` | re-export from core |  | todo |  |
+| `ReplaceAcceptedTextCommand` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ReplaceDocumentErrorCode` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ReplaceDocumentOutcome` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ReplaceDocumentRefusal` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ReplaceDocumentRefusalReason` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `ReplaceDocumentRequest` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `ResolvedColorMode` | type | `ResolvedColorMode` | ported |  |
 | `ResolvedRevisionMarkup` | re-export from core | `ResolvedRevisionMarkup` | ported |  |
 | `REVIEW_MARKERS_GUTTER` | const | `REVIEW_MARKERS_GUTTER` | ported | The reservation for the markers and the add-comment button, from core's `REVIEW_MARKERS_GUTTER_PX`. |
 | `REVIEW_PANE_GUTTER` | const | `REVIEW_PANE_GUTTER` | ported | The full reservation for the card column and the page-edge gap. |
 | `ReviewAuthorInfo` | re-export from core | `ReviewAuthorInfo` | ported |  |
-| `ReviewDisplayMode` | re-export from core |  | todo |  |
+| `ReviewDisplayMode` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `reviewGutter` | function | `reviewGutter` | ported | The same pure rule. `injectReviewGutter` gives the live reservation. |
 | `ReviewGutter` | interface | `ReviewGutter` | ported |  |
 | `ReviewGutterInput` | interface | `ReviewGutterInput` | ported |  |
@@ -479,13 +479,13 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `RulerTick` | re-export from core | `RulerTick` | ported |  |
 | `RulerUnit` | re-export from core | `RulerUnit` | ported |  |
 | `runToolbarCommand` | re-export from core | `injectEditorCommand` | ported | `execute` runs `runToolbarCommand`. See `toolbarCommandState`. |
-| `ScopedChromeAnchor` | interface |  | todo |  |
-| `ScopedChromeAnchorPlacement` | type |  | todo |  |
-| `ScrollToAnchorOptions` | re-export from core |  | todo |  |
+| `ScopedChromeAnchor` | interface |  | dropped | Deferred: composition API, see task 12.1. The packaged header and footer chrome uses the internal `injectScopedChromeAnchor`. |
+| `ScopedChromeAnchorPlacement` | type |  | dropped | Deferred: composition API, see task 12.1. The packaged header and footer chrome uses the internal `injectScopedChromeAnchor`. |
+| `ScrollToAnchorOptions` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `SEARCH_DEBOUNCE_MS` | re-export from core | `SEARCH_DEBOUNCE_MS` | ported |  |
-| `SEARCH_HIGHLIGHT_PRIORITY` | re-export from core |  | todo |  |
-| `SEARCH_HIGHLIGHT_SET` | re-export from core |  | todo |  |
-| `SEARCH_MATCH_LIMIT` | re-export from core |  | todo |  |
+| `SEARCH_HIGHLIGHT_PRIORITY` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `SEARCH_HIGHLIGHT_SET` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
+| `SEARCH_MATCH_LIMIT` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `SelectedChartCommand` | re-export from core | `SelectedChartCommand` | ported |  |
 | `SelectedChartState` | re-export from core | `SelectedChartState` | ported |  |
 | `SelectedShapeCommand` | re-export from core | `SelectedShapeCommand` | ported |  |
@@ -498,10 +498,10 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ShapeOutlineState` | re-export from core | `ShapeOutlineState` | ported |  |
 | `ShapePaneChange` | re-export from core | `ShapePaneChange` | ported |  |
 | `ShapePartProps` | type | `ShapePartProps` | ported |  |
-| `Slot` | const |  | todo |  |
-| `SlotProps` | interface |  | todo |  |
+| `Slot` | const |  | dropped | Deferred: composition API, see task 12.1. Angular parts use `*docxPartSlot` with `asChild`, see the `slot-ref.test.ts` row. |
+| `SlotProps` | interface |  | dropped | Deferred: composition API, see task 12.1. See `Slot`. |
 | `SplitCellDialogFields` | interface | `SplitCellDialogFields` | ported |  |
-| `TableAction` | type |  | todo |  |
+| `TableAction` | type |  | dropped | Dropped: only the deprecated Vue `ToolbarProps` uses it, and that interface has no row. |
 | `TableBorderColorNamespace` | interface | `DocxToolbarTableBorderColorComponent` | ported | `div[docxToolbarTableBorderColor]`. The swatch body is the toolbar hex color picker; the shared color picker compound ports with phase 8. |
 | `TableBorderStyleNamespace` | interface | `DocxToolbarTableBorderStyleComponent` | ported | `div[docxToolbarTableBorderStyle]`. |
 | `TableBorderTargetNamespace` | interface | `DocxToolbarTableBorderTargetComponent` | ported | `div[docxToolbarTableBorderTarget]`. |
@@ -512,7 +512,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `TableChromePartProps` | interface |  | dropped | Dropped: the `Trigger`, `Content`, `Item`, and `Main` compound parts with `asChild` are a Vue mechanism. An Angular host replaces a table slot with `docxSlot`. |
 | `TextFormFieldDialogFields` | interface | `TextFormFieldDialogFields` | ported |  |
 | `TextMatch` | re-export from core | `TextMatch` | ported |  |
-| `textOffsetFromAccepted` | re-export from core |  | todo |  |
+| `textOffsetFromAccepted` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `ToolbarActionProps` | interface | `DocxToolbarActionComponent` | ported | The `select` emit is the `select` output. |
 | `ToolbarAlignmentComponent` | interface | `DocxToolbarAlignmentComponent` | ported | `div[docxToolbarAlignment]`. |
 | `ToolbarButtonProps` | interface | `DocxToolbarButtonComponent` | ported | The slot id is the `docxToolbarButton` input. The deprecated `slot` prop has no Angular counterpart. Content in the button replaces the registry icon. |
@@ -529,7 +529,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ToolbarSlotPartComponent` | interface |  | dropped | Dropped: the `docxSlot` static marker is a Vue mechanism. Angular reads the slot from the `docxSlot` template directive and the part selector. |
 | `ToolbarSlotPartProps` | interface | `DocxSlotDirective` | ported | `hidden` is `docxSlotHidden`. `class` is the class of the part element. |
 | `ToolbarTranslate` | type | `DocxToolbarTranslate` | ported |  |
-| `TranslationKey` | re-export from core |  | todo |  |
+| `TranslationKey` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 | `UnsupportedElement` | re-export from core | `UnsupportedElement` | ported |  |
 | `UnsupportedElementLayout` | re-export from core | `UnsupportedElementLayout` | ported |  |
 | `UnsupportedElementRule` | re-export from core | `UnsupportedElementRule` | ported |  |
@@ -538,7 +538,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useBookmarks` | function | `injectBookmarks` | ported |  |
 | `UseBookmarksReturn` | interface | `BookmarksState` | ported | The Vue shallow refs are signals. |
 | `useChromeDir` | function | `injectChromeDir` | ported |  |
-| `useChromeTranslate` | function |  | todo |  |
+| `useChromeTranslate` | function |  | dropped | Deferred: composition API, see task 12.1. |
 | `useCommentDraftRequest` | function | `injectCommentDraftRequest` | ported | Call it in an injection context. The registration lasts while the calling component lives. |
 | `useCompareDocumentsDialog` | function |  | dropped | Deferred: composition API, see task 12.1. |
 | `UseCompareDocumentsDialogReturn` | interface |  | dropped | Deferred: composition API, see task 12.1. |
@@ -560,14 +560,14 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useDocxSource` | function | `injectDocxSource` | ported |  |
 | `UseDocxSourceOptions` | interface | `DocxSourceOptions` | ported |  |
 | `UseDocxSourceResult` | interface | `DocxSourceState` | ported | The members are signals. |
-| `useEditorCaret` | function |  | todo |  |
+| `useEditorCaret` | function |  | dropped | Deferred: composition API, see task 12.1. |
 | `useEditorColorMode` | function | `injectEditorColorMode` | ported |  |
 | `UseEditorColorModeReturn` | interface | `EditorColorModeState` | ported |  |
 | `useEditorCommand` | function | `injectEditorCommand` | ported |  |
 | `useEditorEvent` | function | `injectEditorEvent` | ported |  |
 | `useEditorHostDocument` | function | `injectEditorHostDocument` | ported |  |
 | `UseEditorHostDocumentReturn` | type | `injectEditorHostDocument` | ported | The function returns `Signal<Document | null>`. |
-| `useEditorSnapshot` | function |  | todo |  |
+| `useEditorSnapshot` | function |  | dropped | Vue-only mechanism: a version counter that makes a Vue render read the engine again. Angular reads engine state with `injectEditorState` (D2). |
 | `useEditorState` | function | `injectEditorState` | ported |  |
 | `useEditorValueCommand` | function | `injectEditorValueCommand` | ported |  |
 | `useFontFamily` | function | `injectFontFamily` | ported |  |
@@ -588,7 +588,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useNavigationPane` | function | `injectNavigationPane` | ported | The options are a function that can read signals. Vue `onOpenChange` and `onTabChange` are option callbacks with the same names. |
 | `UseNavigationPaneOptions` | interface | `NavigationPaneInjectOptions` | ported |  |
 | `UseNavigationPaneResult` | interface | `NavigationPaneState` | ported | The values are signals. |
-| `useNavigationShift` | function |  | todo |  |
+| `useNavigationShift` | function |  | dropped | Deferred: composition API, see task 12.1. The viewport applies the shift, and `navigationShift` gives its geometry. |
 | `useNotePropertiesState` | function | `injectNotePropertiesState` | ported |  |
 | `useNoteScopeState` | function | `injectNoteScopeState` | ported | Also exports the type `NoteScope`. |
 | `useObjectControl` | function | `injectObjectControl` | ported | Toggle slots also get `toggle`. |
@@ -614,7 +614,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useRevisionMarkupDialog` | function | `injectRevisionMarkupDialog` | ported |  |
 | `UseRevisionMarkupDialogReturn` | interface | `RevisionMarkupDialogState` | ported | `DocxDialogState<ResolvedRevisionMarkup>` with a required `reset`. |
 | `useScopeClassName` | function | `injectScopeClassName` | ported |  |
-| `useScopedChromeAnchor` | function |  | todo |  |
+| `useScopedChromeAnchor` | function |  | dropped | Deferred: composition API, see task 12.1. The packaged header and footer chrome uses the internal `injectScopedChromeAnchor`. |
 | `useSelectedChart` | function | `injectSelectedChart` | ported |  |
 | `UseSelectedChartReturn` | interface | `SelectedChartSignals` | ported | Signals in place of computed refs. |
 | `useSelectedShape` | function | `injectSelectedShape` | ported |  |
@@ -634,7 +634,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `UseWatermarkReturn` | interface | `WatermarkCommandState` | ported | The name avoids the core type `WatermarkState`. |
 | `useZoom` | function | `injectZoom` | ported |  |
 | `UseZoomResult` | interface | `ZoomState` | ported |  |
-| `VERSION` | const |  | todo |  |
+| `VERSION` | const |  | dropped | Dropped: a host reads the version from `@docx-editor.dev/angular/package.json`, which ng-packagr exports. |
 | `VerticalRuler` | const | `DocxVerticalRulerComponent` | ported | `<docx-vertical-ruler>`, driven by its inputs alone. |
 | `VerticalRulerProps` | interface | `DocxVerticalRulerComponent` | ported | Inputs `pageSetup`, `zoom`, `editable`, `unit`, `className`, and `styles` (Vue `style`). The Vue callbacks are the outputs `topMarginChange`, `bottomMarginChange`, and `marginDragEnd`. |
 | `Watermark` | re-export from core | `Watermark` | ported |  |
@@ -643,7 +643,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `WatermarkDialogKind` | type | `WatermarkDialogKind` | ported |  |
 | `WatermarkDialogLayout` | type | `WatermarkDialogLayout` | ported |  |
 | `WatermarkState` | re-export from core | `WatermarkState` | ported |  |
-| `WORD_DEFAULT_FONT` | re-export from core |  | todo |  |
+| `WORD_DEFAULT_FONT` | re-export from core |  | dropped | Dropped: `@docx-editor.dev/core` is a required peer, so a host imports it from the engine. `<docx-editor>` needs no Angular re-export. |
 
 ## Tests
 
@@ -652,12 +652,12 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | Vue test | Angular spec | Status | Notes |
 | --- | --- | --- | --- |
 | `packages/vue/test/bookmark-dialog.test.ts` | `packages/angular/src/lib/bookmark/bookmark-dialog.spec.ts` | ported | Keeps: the Insert menu opens the dialog, and Add bookmarks the selection and closes; the list sorts by name or location and shows hidden bookmarks on request; invalid names disable Add and say why, and an existing name explains the move; Delete removes the picked bookmark, and Go To selects one and keeps the dialog; Ctrl+Shift+F5 opens the dialog in the content mount, named for the bookmark at the caret; a `bookmark` registry component replaces the dialog, `false` disables the command and the menu row, and the command opens it; a name with copies says so, and Keep first removes them. Added: the focus goes back to the menu trigger; Enter adds; Cancel writes nothing; an entry that turns back on registers the dialog again. |
-| `packages/vue/test/build-external.test.ts` |  | todo |  |
-| `packages/vue/test/chrome-composition.test.ts` | `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-table.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts`, `packages/angular/src/lib/loading/loading.spec.ts` | todo | Ported (task 4.1): the default bar follows the registry with slot ids; a hidden slot leaves the bar; a slot override keeps registry order and its class; `preset=false` renders only the composed content; Bold reflects live engine state; Escape closes the More panel before the header scope and the format painter; More closes when focus leaves. Ported (tasks 4.2 to 4.4): the contextual table chrome shows in a table only, collapses before the ordinary groups, leads the More panel, and its menu takes its own Escape; the line-spacing menu ticks the spacing in force, also one that no preset matches; a dropdown inside More takes the first Escape and the panel the second; Escape from a host input closes the editing-mode menu and keeps its default. Dropped: the deprecated `slot` prop of `Toolbar.Button`, which Angular never had. Ported (task 6.3): More stays open behind the paragraph dialog that it opened, and the focus comes back to the line spacing trigger. Ported (task 10.1a), in `packages/angular/src/lib/toolbar/toolbar.spec.ts`: a host composes the reviewers menu with its own icon. Ported (task 6.7), in `packages/angular/src/lib/packaged-popups.spec.ts`: `hyperlinkPopup` false omits the popup. The menu, context menu, navigation, image, content control, and header and footer claims port with phases 5 to 9. Ported (task 9.5a), in `packages/angular/src/lib/loading/loading.spec.ts`: a `docxLoadingScreen` template replaces the packaged screen; the font notice stays hidden without substitutions. |
+| `packages/vue/test/build-external.test.ts` | `scripts/__tests__/angular-package.test.ts` | ported | Keeps, as a manifest claim: ng-packagr keeps each package import external and allows only `tslib` as a regular dependency, so the bundle cannot carry the engine. Dropped: the fresh tsup build and the CommonJS load, because ng-packagr emits only ES modules. |
+| `packages/vue/test/chrome-composition.test.ts` | `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-table.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts`, `packages/angular/src/lib/loading/loading.spec.ts`, `packages/angular/src/lib/header-footer/header-footer-chrome.spec.ts`, `packages/angular/src/lib/review/review-gutter.spec.ts`, `packages/angular/src/lib/navigation/navigation-pane-host.spec.ts`, `packages/angular/src/lib/content-control/content-control.spec.ts` | ported | Ported (task 4.1): the default bar follows the registry with slot ids; a hidden slot leaves the bar; a slot override keeps registry order and its class; `preset=false` renders only the composed content; Bold reflects live engine state; Escape closes the More panel before the header scope and the format painter; More closes when focus leaves. Ported (tasks 4.2 to 4.4): the contextual table chrome shows in a table only, collapses before the ordinary groups, leads the More panel, and its menu takes its own Escape; the line-spacing menu ticks the spacing in force, also one that no preset matches; a dropdown inside More takes the first Escape and the panel the second; Escape from a host input closes the editing-mode menu and keeps its default. Dropped: the deprecated `slot` prop of `Toolbar.Button`, which Angular never had. Ported (task 6.3): More stays open behind the paragraph dialog that it opened, and the focus comes back to the line spacing trigger. Ported (task 10.1a), in `packages/angular/src/lib/toolbar/toolbar.spec.ts`: a host composes the reviewers menu with its own icon. Ported (task 6.7), in `packages/angular/src/lib/packaged-popups.spec.ts`: `hyperlinkPopup` false omits the popup. Ported (task 10.6), in their own specs: the header and footer chrome stays hidden until a region opens; `navigationShift` matches the reservation geometry; the navigation disc shows on the closed pane; the content control button is disabled outside a control. The menu and context menu `hidden`, `preset=false`, override, and Start claims: the `menu-composition.test.ts` and `context-menu-start.test.ts` rows keep the packaged ones. The rest: Deferred: composition API, see task 12.1. Dropped: the `image.insert` static slot marker, a Vue mechanism. Ported (task 9.5a), in `packages/angular/src/lib/loading/loading.spec.ts`: a `docxLoadingScreen` template replaces the packaged screen; the font notice stays hidden without substitutions. |
 | `packages/vue/test/chrome-popup-dismissal.test.ts` | `packages/angular/src/lib/chrome-popup-dismissal.spec.ts` | ported | Keeps: for the menu bar and the reviewers menu, an Escape from the pages closes the popup and stops there, and an Escape from a host input closes it and keeps its default; focus that moves to another control closes the menu bar and a picker, and the Escape then reaches that control; focus that moves into a host's modal dialog closes a picker. Added: the reviewers menu lists the authors, and the arrow keys and Home move between its rows. |
 | `packages/vue/test/content-control-widget-parts.test.ts` | `packages/angular/src/lib/content-control/content-control-widget.spec.ts`, `packages/angular/src/lib/content-control/content-control.spec.ts` | ported | Ported (task 9.3): month paging keeps the focus and closing restores the opener; a date session renders the packaged calendar on the authored month; Today commits the current date and the arrow keys roam across a month edge; a checkbox session applies its toggle at once; a host intercepts a checkbox with its own content (`[preset]="false"`); parts take a class, `data-*`, `hidden`, and `asChild` and keep their wiring; a combo box takes free text and Enter; an empty gallery announces its state and takes the focus; picture reads are bounded and a failure resolves `false` with retry feedback. Added: the inspector opens from its toolbar button, shows the control at the caret, closes on Escape, and Remove unwraps the control. |
 | `packages/vue/test/content-lock-policy-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass the policy, so bold over a locked control succeeds only with it and the text stays; an equal new object does not warn; a changed value is ignored and warns once. |
-| `packages/vue/test/context-menu-add-comment.test.ts` |  | todo |  |
+| `packages/vue/test/context-menu-add-comment.test.ts` | `packages/angular/src/lib/review/comment-draft-request.spec.ts` | ported | Keeps: the row shows only while a review rail is mounted; in viewing mode the row is disabled with the translated viewing hint. Dropped: the `slotId`, `slot`, and hidden override warnings (Deferred: composition API, see task 12.1.), and the deprecated `review.comments` id, which Angular never had. |
 | `packages/vue/test/context-menu-chart.test.ts` | `packages/angular/src/lib/context-menu/context-menu.spec.ts` | ported |  |
 | `packages/vue/test/context-menu-keyboard.test.ts` | `packages/angular/src/lib/context-menu/context-menu-keyboard.spec.ts` | ported | Keeps: a keyboard-opened menu opens below the caret and follows the caret; a right-click opens at the pointer and names its target; a row that stays mounted follows a keyboard reopen of an open menu; with no painted caret, the menu opens at the document corner. Changed: Angular creates the rows in `docx-context-menu-start` once with the menu, so the probe row reads each open from `injectContextMenuAnchor` and `injectContextMenuTarget`, and the spec counts its creations. |
 | `packages/vue/test/context-menu-link.test.ts` | `packages/angular/src/lib/context-menu/context-menu-link.spec.ts`, `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts` | ported | Keeps (task 5.2): the row is enabled and opens the registered link UI; in viewing mode it is disabled with the engine reason; a `text.link` slot template replaces the row; on a link the row says Edit link. Keeps (task 6.2): on a link the row opens the edit fields with the address; Escape, Enter, and Cancel close the popup and give the focus back to the document, and Escape keeps the selection. Changed: jsdom cannot focus the pages, so the specs count the engine's `focus` calls. Added: an empty address refuses Apply with an alert, and a press outside closes the popup. |
@@ -671,7 +671,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/editing-mode-author.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: `<docx-editor mode='suggesting'>` with the review module waits for an author, then records typing as tracked changes by that author; the open editing mode menu tracks author arrival and removal without a mode change; keyboard travel skips Suggesting without an author. |
 | `packages/vue/test/editor-accessibility.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts`, `packages/angular/src/lib/packaged-audit.spec.ts` | ported | Ported (task 9.4b): the vertical margin keys commit bounded values and respect a disabled ruler; in a root, a top margin key applies one undo step, and its label follows the catalog. Since task 10.5: `<docx-editor>` gives the viewport the region role, its label, and a tab stop, labels the pages and the toolbar `fieldset`, moves the top margin by key with one undo step, and its labels follow an `i18n` change. |
 | `packages/vue/test/editor-composition.test.ts` | `packages/angular/src/lib/review/author-style.spec.ts`, `packages/angular/src/lib/root.directive.spec.ts`, `packages/angular/src/lib/editor-state.spec.ts`, `packages/angular/src/lib/editor-command.spec.ts`, `packages/angular/src/lib/viewport-content.spec.ts`, `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/root-audit.spec.ts` | ported | Ported (task 10.1a): `docx-editor-author-style` and `docx-editor-color-by-change-type` color the tracked changes; `injectReviewAuthors` returns the live roster. Added: an input change applies to the same engine, removal gives the author ramp back, a declaration in the content of `<docx-editor>` applies, a declaration outside a root throws, and the roster follows a declared color. The lifecycle claims are in `root.directive.spec.ts`; the state slice, loading snapshot, and event lifetime claims in `editor-state.spec.ts`; the unwired slot and listener count claims in `editor-command.spec.ts`; the KeepAlive claim (content that leaves and comes back) in `viewport-content.spec.ts`; the new bytes and zoom claims in `live-inputs.spec.ts`. Since task 10.5: `injectDocxEditor` outside a root, the engine identity, and `paragraphsChange` in `root-audit.spec.ts`. Dropped: the `useEditorCaret` claim. Deferred: composition API, see task 12.1. |
-| `packages/vue/test/engine-popup-renderers.test.ts` | `packages/angular/src/lib/popups/engine-popups.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | todo | Ported (task 6.1), with a spec widget renderer: value widget ownership for the native, custom, and manual cases; checkbox presses reach a renderer only through `contentControlCheckbox`; picture presses reach a renderer only through `contentControlPicture`. Added: a live `false` entry cancels the next session, and a removed entry gives the presses back to the engine. Ported (task 9.3), in `packages/angular/src/lib/content-control/content-control-widget.spec.ts`: the packaged widget's own UI (date normalization, focus cleanup, the dropdown list, the gallery). Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the invalid-field acknowledgement closes the modal before the engine restores the focus. |
+| `packages/vue/test/engine-popup-renderers.test.ts` | `packages/angular/src/lib/popups/engine-popups.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`, `packages/angular/src/lib/content-control/content-control-widget.spec.ts` | ported | Ported (task 6.1), with a spec widget renderer: value widget ownership for the native, custom, and manual cases; checkbox presses reach a renderer only through `contentControlCheckbox`; picture presses reach a renderer only through `contentControlPicture`. Added: a live `false` entry cancels the next session, and a removed entry gives the presses back to the engine. Ported (task 9.3), in `packages/angular/src/lib/content-control/content-control-widget.spec.ts`: the packaged widget's own UI (date normalization, focus cleanup, the dropdown list, the gallery). Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the invalid-field acknowledgement closes the modal before the engine restores the focus. |
 | `packages/vue/test/equation-popup.test.ts` | `packages/angular/src/lib/equation/equation.spec.ts` | ported | Focus return counts `editor.focus` calls, because jsdom cannot focus the pages. |
 | `packages/vue/test/export-popup.test.ts` | `packages/angular/src/lib/export/export-dialog.spec.ts` | ported | Keeps every claim, with and without `<docx-editor>`. Changed: the Vue callback popup is a registry entry with static inputs (`{ component, inputs }`). Added: File > Export without a converter in the packaged dialog. |
 | `packages/vue/test/field-results-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass `fieldResults`; `'editable'` types inside the saved result, the default types after it. A later change is ignored and warns once. |
@@ -689,9 +689,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/image-insert-refusal.test.ts` | `packages/angular/src/lib/images/image-insert.spec.ts` | ported | Keeps: a refused file shows an editor `alertdialog`, never a browser alert, and Close closes it; an unreadable file shows a refusal and changes nothing; `imageInsertError` replaces the dialog, and `false` shows nothing. Adds: Insert > Image opens the file picker. |
 | `packages/vue/test/image-overlay-history.test.ts` | `packages/angular/src/lib/images/image-parts.spec.ts` | ported | Keeps: Mod+Z on the focused overlay undoes an Alt+arrow resize and prevents the browser undo, and Mod+Shift+Z redoes it. Adds: the overlay names the picture and has eight handles. |
 | `packages/vue/test/image-panel-rows.test.ts` | `packages/angular/src/lib/images/image-parts.spec.ts` | ported | Keeps: in the "⋯" panel, each picture part is a whole labeled row, insert is disabled while a picture is selected, and a click opens the wrap menu, the alt text popup, or the properties dialog; in the bar, the parts stay icon buttons; a selected picture collapsed into More shows enabled rows, and the wrap menu keeps More open. Adds: a wrap choice, an alt text, and a new size each commit through the engine in one undo step; an `imageProperties` entry of `false` opens nothing. |
-| `packages/vue/test/lifecycle-regression.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts`, `packages/angular/src/lib/fonts.spec.ts`, `packages/angular/src/lib/root.directive.spec.ts` | todo | Ported: `ready` fires after pages paint; the `'blank'` source opens without warnings; a new inline `translate` keeps the engine and undo; an unrelated render keeps the engine; `ready`, `change`, and `fontError` emit once; destroy releases the engine; `injectDocxSource` follows a byte signal and aborts a stale fetch; `injectFonts` reads the current origin. Dropped: the `provideDocxEditor` claims (Vue-only mechanism). The hyperlink popup state claim is in `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` (task 6.2). The search debounce and navigation observer claims with task 7.1. |
+| `packages/vue/test/lifecycle-regression.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts`, `packages/angular/src/lib/fonts.spec.ts`, `packages/angular/src/lib/root.directive.spec.ts`, `packages/angular/src/lib/navigation/navigation-cleanup.spec.ts` | ported | Ported: `ready` fires after pages paint; the `'blank'` source opens without warnings; a new inline `translate` keeps the engine and undo; an unrelated render keeps the engine; `ready`, `change`, and `fontError` emit once; destroy releases the engine; `injectDocxSource` follows a byte signal and aborts a stale fetch; `injectFonts` reads the current origin. Dropped: the `provideDocxEditor` claims (Vue-only mechanism). The hyperlink popup state claim is in `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` (task 6.2). Ported (task 10.6), in `packages/angular/src/lib/navigation/navigation-cleanup.spec.ts`: a new query cancels the previous search debounce, and a new pane measurement disconnects the previous `ResizeObserver`. |
 | `packages/vue/test/link-row-chrome.test.ts` | `packages/angular/src/lib/hyperlink/link-row-chrome.spec.ts`, `packages/angular/src/lib/packaged-popups.spec.ts` | ported | Keeps: with the popup, the toolbar button and the context menu row are enabled; without a link UI, both are disabled with the engine reason and open nothing; a host's own link UI enables both and they open it, and its removal disables them again; a host part that calls `injectHyperlinkPopup()` keeps the controls working; a caret inside a word opens the popup with that word, and Apply links it. Changed: most specs compose the root with `<docx-editor-hyperlink>`. Since task 6.7, `packages/angular/src/lib/packaged-popups.spec.ts` checks the packaged `hyperlinkPopup` flag: on, both controls are enabled and the popup opens; off, both are disabled with the engine reason. |
-| `packages/vue/test/live-props.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported: author, mode, translate, and locale apply to the same engine; another input change does not restore the host mode; a catalog change and then `translate` reach the engine; an equal new `translate` publishes no selection change; `colorMode` applies. The `title` claim is in `packages/angular/src/lib/packaged-menus.spec.ts`. The `rulers` claim is in `packages/angular/src/lib/ruler/rulers.spec.ts` (task 9.6). The `navigation` claim ports with task 7.3. |
+| `packages/vue/test/live-props.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/ruler/rulers.spec.ts`, `packages/angular/src/lib/packaged-navigation.spec.ts` | ported | Ported: author, mode, translate, and locale apply to the same engine; another input change does not restore the host mode; a catalog change and then `translate` reach the engine; an equal new `translate` publishes no selection change; `colorMode` applies. The `title` claim is in `packages/angular/src/lib/packaged-menus.spec.ts`. The `rulers` claim is in `packages/angular/src/lib/ruler/rulers.spec.ts` (task 9.6). The `navigation` claim is in `packages/angular/src/lib/packaged-navigation.spec.ts` (task 7.3). |
 | `packages/vue/test/loading-continued.test.ts` | `packages/angular/src/lib/loading/loading.spec.ts` | ported | Ported: the overlay and the in-flow screen stay the same element while a large document arrives; a small document removes the overlay; an engine that is never attached does not keep the overlay up. The Angular root loads new bytes into the same engine with `load()`, so the Vue hold across a new engine has no counterpart. |
 | `packages/vue/test/loading-indicator.test.ts` | `packages/angular/src/lib/loading/loading.spec.ts` | ported | Ported: a `docxLoadingIndicator` template replaces only the spinner; in `<docx-editor>`, it shows on the loading page, then below the laid-out pages, and leaves with the open; a file that cannot be opened ends the wait at once with its code; with `chrome` false, the template warns once in development. |
 | `packages/vue/test/locked-control-navigation-prop.test.ts` | `packages/angular/src/lib/live-inputs.spec.ts` | ported | Keeps: the root and `<docx-editor>` pass the mode; `'atomic'` steps over the control, the default steps into it. A later change is ignored and warns once, only for a real change. |
@@ -704,9 +704,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/navigation-pane-host.test.ts` | `packages/angular/src/lib/navigation/navigation-pane-host.spec.ts`, `packages/angular/src/lib/packaged-navigation.spec.ts` | ported | Ported (task 7.1): the sticky pane in the scroll container; Ctrl/Cmd+F opens, refocuses, takes only the platform modifier, drops a declined request, drives a controlled pane, stays in its editor, and follows `findShortcut`; the disc label on macOS in Portuguese and at runtime; focus into Headings and back to the disc, Escape back to the opener, a removed pane, and the pages without scrolling (counted through `editor.focus`); narrow viewports, the review rail padding, inert page content, and a press on the page; the root `translate` and the pane `t`; the widest page; an open toolbar popup; and the inert focus target rules. Task 7.3: Ctrl+F opens Find in the packaged editor from the pages and from the toolbar. |
 | `packages/vue/test/notes-context-menu.test.ts` | `packages/angular/src/lib/notes/notes-chrome.spec.ts` | ported | Keeps: a right-click in the open note opens the document menu only; a right-click on another note or on a reference mark opens the note menu only, visible to assistive technology; the menu closes on a press outside, Escape, and a scroll; the menu is a styled list that the keyboard operates and that closes when it opens the dialog. Adds: the menu deletes a note; a reference mark click opens the note bar, and Close leaves it; the dialog applies the numbering and closes on Escape; a `false` entry leaves the press to the document menu. |
 | `packages/vue/test/open-failure-part.test.ts` | `packages/angular/src/lib/open-failure/open-failure.spec.ts` | ported | Ported (task 9.5b): nothing for a document that opens; the generic message and the stable code in an `alertdialog`; Close hides it and emits `dismiss`, and a later refusal of the same bytes shows it again; the actions template adds host buttons and a link with `docxOpenFailureAction` before an outlined Close; the content template replaces the packaged content; the message describes the alert, and a backdrop click does not close it; an actions template that renders nothing leaves Close primary; `<docx-editor>` mounts the dialog with and without chrome; a stale dismiss does not hide a newer refusal; a crashed open shows the dialog; `injectOpenFailure` feeds a host toast, also with a signal translator. Ported (task 9.6): `<docx-editor>` passes an `openFailure` object through and a `docxOpenFailureActions` template adds buttons; `openFailure` `false` removes the dialog, and the `openFailure` output still emits. Dropped: the `DocxEditor.OpenFailure` namespace static, because Angular has no component namespace. |
-| `packages/vue/test/package-dependencies.test.ts` |  | todo |  |
-| `packages/vue/test/package-exports.test.ts` |  | todo |  |
-| `packages/vue/test/package-version.test.ts` |  | todo |  |
+| `packages/vue/test/package-dependencies.test.ts` | `scripts/__tests__/angular-package.test.ts` | ported | All claims. |
+| `packages/vue/test/package-exports.test.ts` | `scripts/__tests__/angular-package.test.ts` | ported | Keeps: the `styles.css` export resolves to a packed file that imports the engine stylesheet. Dropped: the `import` and `require` conditions, because ng-packagr writes the `.` export at build time and emits only ES modules. |
+| `packages/vue/test/package-version.test.ts` |  | dropped | Dropped: Angular has no `VERSION` export, see the `VERSION` row. |
 | `packages/vue/test/page-number-opening.test.ts` | `packages/angular/src/lib/page-number/page-number.spec.ts` | ported | Ported (task 9.4a): no count shows while a document opens; a counter shows the final page total once the last page is laid out. |
 | `packages/vue/test/page-number.test.ts` | `packages/angular/src/lib/page-number/page-number.spec.ts` | ported | Ported (task 9.4a): beside or inside the viewport, the readout stays outside the scroll container, scopes itself, and shows the page on scroll; it does not scope itself again under a scoped wrapper; the packaged editor renders it in the workspace row under one scope. The claim about a viewport that is not mounted yet is covered: inside the viewport, nothing renders until the viewport's parent is known. Added: the readout fades after 600 ms, leaves with its part, and reads the root's `translate` input. |
 | `packages/vue/test/paginated-form-save.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts` | ported | Keeps: `save()` refuses (`invalidArgs`) a form field value that its format does not accept, and saves the value again after undo. The Angular spec uses `<docx-editor>`, because `PaginatedDocxEditor` is not ported. |
@@ -723,14 +723,14 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/runtime-audit.test.ts` | `packages/angular/src/lib/packaged-audit.spec.ts`, `packages/angular/src/lib/viewport-content.spec.ts`, `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/navigation/navigation-pane-host.spec.ts`, `packages/angular/src/lib/navigation/document-outline.spec.ts`, `packages/angular/src/lib/fonts.spec.ts`, `packages/angular/src/lib/notes/notes-chrome.spec.ts` | ported | Since task 10.5: an image paste and an image drag over a page in `packaged-audit.spec.ts`. The load-bearing viewport and content classes are in `viewport-content.spec.ts`, and a slot class merges in `toolbar.spec.ts`. The controlled pane and the find focus claims are in `navigation-pane-host.spec.ts` and `document-outline.spec.ts`; the source clearing claims in `fonts.spec.ts`; the per-editor note scope in `notes-chrome.spec.ts`. The toolbar labels follow a catalog change in `packaged-audit.spec.ts`. Dropped: `mergeHostClass`, because Angular merges a host `class` itself; the live `onSave` of the toolbar, because Angular saves through `saveHandler` of `[menu]` (`menu/menu-bar.spec.ts`); and `useStableDocxId`, because it guards the Vue SSR hydration only. |
 | `packages/vue/test/scope-dispose.test.ts` | `packages/angular/src/lib/color-mode.spec.ts` | ported | Keeps: mounting the composed editor logs no warning and no error. |
 | `packages/vue/test/scoped-chrome-anchor.test.ts` | `packages/angular/src/lib/root-audit.spec.ts` | ported | All claims, through `injectScopedChromeAnchor`. |
-| `packages/vue/test/security.test.ts` | `packages/angular/src/lib/hyperlink/hyperlink.spec.ts` | todo | Ported (task 6.2): `sanitizeHref` refuses `javascript:` targets; the popup shows a `javascript:` link as inert, with no Copy action, and following it opens nothing. Added: an `http` link is a button that opens its address. The `v-html` scan claim ports with task 11.1, with the lint fixtures. |
+| `packages/vue/test/security.test.ts` | `packages/angular/src/lib/hyperlink/hyperlink.spec.ts`, `scripts/__tests__/angular-package.test.ts` | ported | Ported (task 6.2): `sanitizeHref` refuses `javascript:` targets; the popup shows a `javascript:` link as inert, with no Copy action, and following it opens nothing. Added: an `http` link is a button that opens its address. Ported (task 10.6), in `scripts/__tests__/angular-package.test.ts`: the Angular sources bind no `[innerHTML]` or `[outerHTML]` and call no `bypassSecurityTrust*`, the Angular form of the `v-html` scan. |
 | `packages/vue/test/selection-range-state.test.ts` | `packages/angular/src/lib/root-audit.spec.ts` | ported | All claims. |
 | `packages/vue/test/slot-ref.test.ts` |  | dropped | The Vue `Slot` forwards component refs and vnode props to one child. Angular parts use `*docxPartSlot` with `asChild`, which has no component ref. Deferred: composition API, see task 12.1. |
-| `packages/vue/test/sugar-host.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts`, `packages/angular/src/lib/loading/loading.spec.ts`, `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported: `ready` emits once and the methods exist; `change` and `fontError` emit. Not kept: a new `document` value keeps the engine and calls `load()`, which the Angular browser test checks. The menu, title, save, open, context menu, and chrome band claims are in `packages/angular/src/lib/packaged-menus.spec.ts`. Ported (task 9.5a), in `packages/angular/src/lib/loading/loading.spec.ts`: the overlay loading page shows while no document is available, with a disabled toolbar; it stays up while a large document opens; the overlay mounts outside a root with the spinner and its label. Ported (task 9.6), in `packages/angular/src/lib/ruler/rulers.spec.ts`: the rulers clamp with the page on a narrow viewport. The navigation claim ports with task 7.3. |
+| `packages/vue/test/sugar-host.test.ts` | `packages/angular/src/lib/packaged-api.spec.ts`, `packages/angular/src/lib/loading/loading.spec.ts`, `packages/angular/src/lib/ruler/rulers.spec.ts`, `packages/angular/src/lib/packaged-menus.spec.ts`, `packages/angular/src/lib/packaged-navigation.spec.ts` | ported | Ported: `ready` emits once and the methods exist; `change` and `fontError` emit. Not kept: a new `document` value keeps the engine and calls `load()`, which the Angular browser test checks. The menu, title, save, open, context menu, and chrome band claims are in `packages/angular/src/lib/packaged-menus.spec.ts`. Ported (task 9.5a), in `packages/angular/src/lib/loading/loading.spec.ts`: the overlay loading page shows while no document is available, with a disabled toolbar; it stays up while a large document opens; the overlay mounts outside a root with the spinner and its label. Ported (task 9.6), in `packages/angular/src/lib/ruler/rulers.spec.ts`: the rulers clamp with the page on a narrow viewport. The navigation claims are in `packages/angular/src/lib/packaged-navigation.spec.ts` (task 7.3). |
 | `packages/vue/test/text-highlights.test.ts` | `packages/angular/src/lib/highlights/text-highlights.spec.ts` | ported | Keeps all claims: a search marks every match, follows navigation, and clears for each highlight mode; the navigation pane marks matches only while the Find tab is open; a search from code shows in the open pane, and the pane drives it back; `injectHighlights` applies a signal of ranges, reports the counts, passes the proofing kind, and clears with its injection context; a function source runs again after document changes, a fixed array does not, and a signal that holds an editor function does; stale matches are checked against their text; `injectHighlightAt` reports the mark under the pointer; `refresh` runs the source again with a stable identity, applies an array again, and does nothing after destroy; an edit and a refresh run the source once; context menu rows read the marks under a right-click and at the caret for a keyboard open. jsdom has no `PointerEvent`, so the spec sends a `MouseEvent` named `pointermove`. |
 | `packages/vue/test/toolbar-dev-warnings.test.ts` | `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: a development warning prints once. Dropped: the Vite and Node build signals. Angular decides development mode with `isDevMode()`, which the Angular build sets. |
 | `packages/vue/test/toolbar-direction.test.ts` | `packages/angular/src/lib/i18n.spec.ts`, `packages/angular/src/lib/live-inputs.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-link-direction.spec.ts` | ported | Keeps: the provider `dir` wins over the catalog; a right-to-left catalog mirrors the composed parts; a left-to-right catalog leaves the host direction; the packaged editor mirrors for Arabic and Hebrew and not for Portuguese; Right-to-left writes `w:bidi` and reads back pressed; the pressed state follows the caret; the default toolbar omits the direction buttons for a left-to-right language and shows them after alignment for a right-to-left one. |
-| `packages/vue/test/toolbar-host-groups.test.ts` | `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-table.spec.ts` | todo | Ported (task 4.1): controls leave one at a time from the end of a group and More holds exactly those; a host group is measured, collapses, and shows its actions as panel rows; `after`, built-in ids, hidden groups, and all-hidden groups; label, labelKey, and id headings; `className` in the preset and alone; slot replacement in place with its panel content; a content-sized bar gets its groups back; the panel clamp, also right-to-left; `overflowContent` on a built-in group; the anchor, slot id, built-in setting, and reserved id warnings. Not kept: the template-style empty `hidden` attribute, which `booleanAttribute` covers. Ported (task 4.4): the table part opens a size grid and inserts the picked size; a second trigger click closes the grid and focuses the document; focus that leaves the grid closes it; the grid moves left to stay in the viewport; in More, Escape closes the grid and an insert closes the panel. Ported (task 5.1), in `packages/angular/src/lib/menu/menu-bar.spec.ts`: menus that do not fit move into one "⋯" menu, from the end. Still open: menu bar host children stay once, are measured, and the "⋯" panel is clamped. Not kept: the two `Toolbar.AddComment` claims. The packaged toolbar does not show `review.addComment`, and a host-placed part is the composition API (Deferred: composition API, see task 12.1). A host button over the slot requests a draft in `packages/angular/src/lib/review/comment-draft-request.spec.ts`. |
+| `packages/vue/test/toolbar-host-groups.test.ts` | `packages/angular/src/lib/toolbar/toolbar.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-table.spec.ts` | ported | Ported (task 4.1): controls leave one at a time from the end of a group and More holds exactly those; a host group is measured, collapses, and shows its actions as panel rows; `after`, built-in ids, hidden groups, and all-hidden groups; label, labelKey, and id headings; `className` in the preset and alone; slot replacement in place with its panel content; a content-sized bar gets its groups back; the panel clamp, also right-to-left; `overflowContent` on a built-in group; the anchor, slot id, built-in setting, and reserved id warnings. Not kept: the template-style empty `hidden` attribute, which `booleanAttribute` covers. Ported (task 4.4): the table part opens a size grid and inserts the picked size; a second trigger click closes the grid and focuses the document; focus that leaves the grid closes it; the grid moves left to stay in the viewport; in More, Escape closes the grid and an insert closes the panel. Ported (task 5.1), in `packages/angular/src/lib/menu/menu-bar.spec.ts`: menus that do not fit move into one "⋯" menu, from the end. Deferred: composition API, see task 12.1. Menu bar host children stay once, are measured, and the "⋯" panel is clamped. Not kept: the two `Toolbar.AddComment` claims. The packaged toolbar does not show `review.addComment`, and a host-placed part is the composition API (Deferred: composition API, see task 12.1). A host button over the slot requests a draft in `packages/angular/src/lib/review/comment-draft-request.spec.ts`. |
 | `packages/vue/test/toolbar-link-platform.test.ts` | `packages/angular/src/lib/toolbar/toolbar-link-direction.spec.ts` | ported | Keeps: the link control names the Mac modifier like the other buttons, keeps Ctrl on Windows, and normalizes a host translation; it sends the link request to the registered link UI, and without one it is disabled with the engine reason. Dropped: the server-render hydration claim. Angular hydration applies attribute bindings again on the client, so a label that differs between the server and a Mac client cannot cause a mismatch. |
 | `packages/vue/test/toolbar-picker-accessibility.test.ts` | `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-paragraph.spec.ts` | ported | Keeps: the font family, style, and zoom pickers support arrows, Escape, and focus return; the font size input names its open list; the color popups are dialogs that give the focus back on Escape and to the pages after a pick; Escape closes a click-opened picker and stops there, and a host field keeps its Escape; Escape closes a picker before the header scope and the format painter; a canceled press on the pages closes each of the six popups, and a press inside keeps it. |
 | `packages/vue/test/unsupported-elements.test.ts` | `packages/angular/src/lib/unsupported/unsupported-element.spec.ts` | ported | Ported (task 9.5c): custom content keeps the host's injection context and its clicks, and cleans up on repaint, on empty content, and on destroy; `<docx-editor>` customizes the sample chart; a declaration updates in place and gives the fallback back when its content is empty or when it leaves; a root declaration gives the fallback back for comment-only content; the first match wins and keeps its priority on updates; a new layout updates the rule, and a destroyed declaration removes it; one alternative-content drawing is one occurrence; rendered drawing previews opt in with `includePartial` and give the native graphic back. Changed: the custom-content claim runs on a painted chart through `docxEditorUnsupportedElement`, not on a fake occurrence through the internal `UnsupportedElements`, which Angular does not have, and it counts destroyed controls, not repaints. Dropped: the reactive `layout` object mutation, because Angular inputs change by reference. |
