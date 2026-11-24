@@ -538,6 +538,25 @@ To set only some of the settings, put `<docx-editor-revision-markup>` inside the
 </docx-editor>
 ```
 
+## Compare documents
+
+With the review module, **Review > Compare documents** and the `openCompareDocumentsDialog` command open `<docx-editor-compare-documents-dialog>`. Choose another version of the open document, and **Compare** records the differences as tracked changes. One undo removes the result. A compare that finds no differences keeps the dialog open and says so. To render your own dialog, name it as the `compareDocuments` popup entry. It gets the engine session as its `session` input. A `false` entry cancels each session.
+
+## Refresh the document from a server
+
+`createDocumentRefresh` sends the open document to a processor and applies its answer as one undoable step. Call `capture()` for a submission, and then `applyUpdate()` with the processor's bytes:
+
+```ts
+import { createDocumentRefresh } from '@docx-editor.dev/angular';
+
+const refresh = createDocumentRefresh(editor);
+const submission = await refresh.capture();
+const bytes = await processOnServer(submission);
+const result = await refresh.applyUpdate({ submission, sequence: 1, bytes, mode: 'edit' });
+```
+
+The toolbar's undo and redo see the update as one step.
+
 ## Load a document and its fonts
 
 `injectDocxSource` loads a document from bytes or from a URL, and holds it back until its eager fonts settle. An eager font origin is a configuration, a fragment, a promise, or a loader with no argument. A resolver from `defineFontResolver` needs the open document, so the document opens at once and the resolver answers for each document. Call `injectDocxSource` in an injection context:

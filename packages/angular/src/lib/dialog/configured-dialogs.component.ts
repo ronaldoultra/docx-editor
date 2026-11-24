@@ -12,6 +12,7 @@ import {
 import {
   editorHostDocument,
   isHTMLElementNode,
+  type CompareDocumentsDialogSession,
   type RevisionMarkupDialogSession,
   type TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
@@ -27,6 +28,7 @@ import {
   type DocxEditorPopups,
 } from '../popups/popup-config';
 import { DocxPopupOutletComponent } from '../popups/popup-outlet.component';
+import { DocxEditorCompareDocumentsDialogComponent } from '../review/compare-documents-dialog.component';
 import { DocxEditorRevisionMarkupDialogComponent } from '../review/revision-markup-dialog.component';
 import { DocxEditorSplitCellDialogComponent } from '../split-cell/split-cell-dialog.component';
 import { DocxEditorTextFormFieldDialogComponent } from '../text-form-field/text-form-field-dialog.component';
@@ -38,11 +40,10 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
  * packaged dialog when the registry has no entry. The dialog closes when the engine mounts
  * another document, and when its entry turns to `false`.
  *
- * It also registers the bookmark dialog, the field options dialog, and the Track changes
- * options dialog with the engine. The
- * engine then opens the bookmark dialog for Insert > Bookmark, Ctrl+Shift+F5, and the
- * `openBookmarkDialog` command, and sends its field options sessions and its Track changes
- * options sessions here.
+ * It also registers the bookmark dialog, the field options dialog, the Track changes options
+ * dialog, and the Compare documents dialog with the engine. The engine then opens the bookmark
+ * dialog for Insert > Bookmark, Ctrl+Shift+F5, and the `openBookmarkDialog` command, and sends
+ * its field options, Track changes options, and Compare documents sessions here.
  *
  * @internal
  */
@@ -58,6 +59,7 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
     DocxEditorTextFormFieldDialogComponent,
     DocxEditorImagePropertiesDialogComponent,
     DocxEditorRevisionMarkupDialogComponent,
+    DocxEditorCompareDocumentsDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
@@ -120,6 +122,13 @@ import { injectDialogHost, type DocxEditorDialogKind } from './dialog-host';
         <docx-editor-revision-markup-dialog [session]="session" />
       }
     }
+    @if (compareSession(); as session) {
+      @if (popups().compareDocuments; as popup) {
+        <docx-popup-outlet [entry]="popup" [inputs]="{ session }" [session]="session" />
+      } @else {
+        <docx-editor-compare-documents-dialog [session]="session" />
+      }
+    }
   `,
 })
 export class DocxConfiguredDialogsComponent {
@@ -132,6 +141,8 @@ export class DocxConfiguredDialogsComponent {
   protected readonly fieldSession = signal<TextFormFieldDialogSession | null>(null);
   /** The open Track changes options session. @internal */
   protected readonly revisionSession = signal<RevisionMarkupDialogSession | null>(null);
+  /** The open Compare documents session. @internal */
+  protected readonly compareSession = signal<CompareDocumentsDialogSession | null>(null);
 
   /** @internal */
   protected readonly active: Signal<DocxEditorDialogKind | null> = computed(
@@ -171,9 +182,14 @@ export class DocxConfiguredDialogsComponent {
       const session = this.revisionSession();
       if (session && this.popups().revisionMarkup === false) untracked(() => session.cancel());
     });
+    effect(() => {
+      const session = this.compareSession();
+      if (session && this.popups().compareDocuments === false) untracked(() => session.cancel());
+    });
     this.registerBookmarkDialog();
     this.registerFieldOptions();
     this.registerRevisionMarkup();
+    this.registerCompareDocuments();
   }
 
   /**
@@ -277,6 +293,45 @@ export class DocxConfiguredDialogsComponent {
         dispose();
         untracked(this.revisionSession)?.cancel();
         this.revisionSession.set(null);
+      });
+    });
+  }
+
+  /** Render the engine's Compare documents sessions: the registry entry, or the dialog. */
+  private registerCompareDocuments(): void {
+    const editor = injectDocxEditor();
+    effect((onCleanup) => {
+      const instance = editor();
+      if (!instance) return;
+      const dispose = untracked(() =>
+        instance.setCompareDocumentsChrome(
+          {
+            onRequest: (session) =>
+              this.zone.run(() => {
+                this.close();
+                if (untracked(this.popups).compareDocuments === false) {
+                  session.cancel();
+                  return;
+                }
+                this.compareSession.set(session);
+                session.signal.addEventListener(
+                  'abort',
+                  () => {
+                    if (untracked(this.compareSession) === session) {
+                      this.zone.run(() => this.compareSession.set(null));
+                    }
+                  },
+                  { once: true }
+                );
+              }),
+          },
+          { fallback: true }
+        )
+      );
+      onCleanup(() => {
+        dispose();
+        untracked(this.compareSession)?.cancel();
+        this.compareSession.set(null);
       });
     });
   }

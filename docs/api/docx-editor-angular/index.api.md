@@ -28,16 +28,29 @@ import { ChromeMenuEntry } from '@docx-editor.dev/core/editor';
 import { ChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ChromeSlotId } from '@docx-editor.dev/core/editor';
 import { ClearAnchorHighlightOptions } from '@docx-editor.dev/core/editor';
+import { ClearRefreshHighlightsOptions } from '@docx-editor.dev/core/editor';
 import { ColorPick } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsChromeHandlers } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsDialogSession } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsEngineErrorCode } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsErrorCode } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsOutcome } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsProgress } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsRefusalReason } from '@docx-editor.dev/core/editor';
+import { CompareDocumentsRequest } from '@docx-editor.dev/core/editor';
 import { ContentControlListNavigation } from '@docx-editor.dev/core/editor';
 import { ContentControlSummary } from '@docx-editor.dev/core';
 import { ContentControlWidgetSession } from '@docx-editor.dev/core/editor';
 import { ContentLockPolicy } from '@docx-editor.dev/core/editor';
+import { createDocumentRefresh } from '@docx-editor.dev/core/editor';
 import { DocumentChange } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentEditingMode } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentHandle } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentOpenFailure } from '@docx-editor.dev/core/contracts/editor';
 import { DocumentOpenFailureReason } from '@docx-editor.dev/core/contracts/editor';
+import { DocumentRefresh } from '@docx-editor.dev/core/editor';
+import { DocumentRefreshError } from '@docx-editor.dev/core/editor';
+import { DocumentRefreshState } from '@docx-editor.dev/core/editor';
 import { DocumentSearchFindOptions } from '@docx-editor.dev/core/editor';
 import { DocumentSearchHighlight } from '@docx-editor.dev/core/editor';
 import { DocumentSearchNavigateOptions } from '@docx-editor.dev/core/editor';
@@ -97,6 +110,7 @@ import { LockedControlNavigation } from '@docx-editor.dev/core/editor';
 import { MarkedFontResolver } from '@docx-editor.dev/core/editor';
 import { ModelSignal } from '@angular/core';
 import { NavigateHighlightCommand } from '@docx-editor.dev/core/editor';
+import { NavigateToChangeOptions } from '@docx-editor.dev/core/editor';
 import { ObjectSlotReadValueMap } from '@docx-editor.dev/core/editor';
 import { ObjectSlotValueMap } from '@docx-editor.dev/core/editor';
 import { ObjectToggleSlotId } from '@docx-editor.dev/core/editor';
@@ -118,6 +132,19 @@ import { ParagraphTabStop } from '@docx-editor.dev/core/editor';
 import { Provider } from '@angular/core';
 import { PX_PER_CM } from '@docx-editor.dev/core/editor';
 import { PX_PER_INCH } from '@docx-editor.dev/core/editor';
+import { RefreshChange } from '@docx-editor.dev/core/editor';
+import { RefreshChangeInput } from '@docx-editor.dev/core/editor';
+import { RefreshFailureCode } from '@docx-editor.dev/core/editor';
+import { RefreshHighlightAnimation } from '@docx-editor.dev/core/editor';
+import { RefreshHighlightOptions } from '@docx-editor.dev/core/editor';
+import { RefreshLocation } from '@docx-editor.dev/core/editor';
+import { RefreshRefusal } from '@docx-editor.dev/core/editor';
+import { RefreshRefusalFields } from '@docx-editor.dev/core/editor';
+import { RefreshRefusalReason } from '@docx-editor.dev/core/editor';
+import { RefreshResult } from '@docx-editor.dev/core/editor';
+import { RefreshSubmission } from '@docx-editor.dev/core/editor';
+import { RefreshUpdate } from '@docx-editor.dev/core/editor';
+import { RefreshUpdateMode } from '@docx-editor.dev/core/editor';
 import { ResolvedChromePrintSettings } from '@docx-editor.dev/core/editor';
 import { ResolvedRevisionMarkup } from '@docx-editor.dev/core/editor';
 import { ReviewAuthorInfo } from '@docx-editor.dev/core/editor';
@@ -264,6 +291,8 @@ export { ChromeSlotId }
 
 export { ClearAnchorHighlightOptions }
 
+export { ClearRefreshHighlightsOptions }
+
 export { ColorPick }
 
 // @public
@@ -319,6 +348,28 @@ export interface ColorSplitConfig {
     // (undocumented)
     readonly slot: ChromeSlotId;
 }
+
+export { CompareDocumentsChromeHandlers }
+
+export { CompareDocumentsDialogSession }
+
+// @public
+export interface CompareDocumentsDialogValues {
+    readonly authorName: string;
+    readonly detectFormatChanges: boolean;
+    readonly removeDateAndTime: boolean;
+    readonly revised: File | null;
+}
+
+export { CompareDocumentsEngineErrorCode }
+
+export { CompareDocumentsErrorCode }
+
+export { CompareDocumentsOutcome }
+
+export { CompareDocumentsRefusalReason }
+
+export { CompareDocumentsRequest }
 
 // @public
 export const CONTENT_CONTROL_SLOTS: {
@@ -465,6 +516,8 @@ export interface ContextMenuRowOverride {
     readonly template: TemplateRef<unknown>;
 }
 
+export { createDocumentRefresh }
+
 // @public
 export const DEFAULT_WATERMARK_PRESETS: readonly string[];
 
@@ -509,6 +562,12 @@ export interface DocumentOutlineResult {
     readonly items: Signal<readonly OutlineHeadingItem[]>;
     readonly selectedBlockId: Signal<string | null>;
 }
+
+export { DocumentRefresh }
+
+export { DocumentRefreshError }
+
+export { DocumentRefreshState }
 
 export { DocumentSearchFindOptions }
 
@@ -1024,7 +1083,7 @@ export class DocxContextMenuRowComponent {
 
 // @public
 export class DocxContextMenuRowDirective {
-    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.selectTable" | "table.mergeCells" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
+    readonly docxContextMenuRow: _angular_core.InputSignal<"toc.refresh" | "toc.refreshPageNumbers" | "toc.remove" | "alignment.center" | "alignment.justify" | "table.deleteRow" | "table.deleteColumn" | "table.deleteTable" | "table.mergeCells" | "table.splitCell" | "table.insertRowAbove" | "table.insertRowBelow" | "table.insertColumnLeft" | "table.insertColumnRight" | "table.selectTable" | "table.borderColor" | "table.borderWidth" | "contentControl.remove" | "contentControl.showAll" | "contentControl.formFill" | "contentControl.inspector" | "review.compareDocuments" | "review.simpleMarkup" | "review.allMarkup" | "review.noMarkup" | "review.original" | "review.previousChange" | "review.nextChange" | "review.acceptAllChanges" | "review.rejectAllChanges" | "review.protectDocument" | "history.undo" | "history.redo" | "zoom.level" | "styles.style" | "font.family" | "font.size" | "text.bold" | "text.italic" | "text.underline" | "text.strike" | "text.color" | "text.highlight" | "text.link" | "script.super" | "script.sub" | "alignment.left" | "alignment.right" | "direction.ltr" | "direction.rtl" | "list.bullet" | "list.numbered" | "list.outdent" | "list.indent" | "list.lineSpacing" | "format.painter" | "format.clear" | "review.revisionMarkup" | "review.comments" | "review.addComment" | "review.paragraphMarks" | "review.bookmarks" | "review.authors" | "review.editingMode" | "image.insert" | "image.properties" | "image.editChart" | "image.formatShape" | "image.wrap" | "image.altText" | "shape.fill" | "shape.fillTransparency" | "shape.outlineColor" | "shape.outlineWidth" | "shape.outlineDash" | "chart.type" | "chart.title" | "chart.legend" | "chart.dataLabels" | "chart.axes" | "chart.gridlines" | "chart.categoryAxisTitle" | "chart.valueAxisTitle" | "chart.seriesColor" | "chart.data" | "table.insert" | "table.borderTarget" | "table.borderStyle" | "table.cellFill" | "file.open" | "file.save" | "file.exportMarkdown" | "file.exportPdf" | "file.print" | "paragraph.dialog" | "file.pageSetup" | "insert.textBox" | "insert.chart" | "insert.footnote" | "insert.endnote" | "insert.pageNumber" | "insert.totalPages" | "insert.sectionPages" | "insert.pageXofY" | "insert.pageBreak" | "insert.sectionBreakNextPage" | "insert.sectionBreakContinuous" | "insert.toc" | "insert.bookmark" | "insert.goToBookmark" | "insert.watermark" | "edit.cut" | "edit.copy" | "edit.paste" | "edit.pasteWithoutFormatting" | "edit.delete" | "edit.selectAll" | "format.copyFormatting" | "format.pasteFormatting" | "field.edit" | "table.cellVerticalAlignment">;
     readonly docxContextMenuRowHidden: _angular_core.InputSignalWithTransform<boolean, unknown>;
     readonly template: TemplateRef<unknown>;
     // (undocumented)
@@ -1429,6 +1488,60 @@ export class DocxEditorColorByChangeTypeDirective {
 
 // @public
 export type DocxEditorColorMode = 'light' | 'dark' | 'system';
+
+// @public
+export class DocxEditorCompareDocumentsDialogComponent {
+    constructor();
+    // @internal (undocumented)
+    protected readonly accept: string;
+    // @internal (undocumented)
+    protected apply(): void;
+    // @internal (undocumented)
+    protected readonly busy: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected cancel(): void;
+    // @internal (undocumented)
+    protected readonly cancelable: Signal<boolean>;
+    // @internal (undocumented)
+    protected chooseFile(event: Event): void;
+    readonly className: _angular_core.InputSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly closed: _angular_core.WritableSignal<boolean>;
+    // @internal (undocumented)
+    protected readonly describedBy: Signal<string>;
+    // @internal (undocumented)
+    protected readonly dialogClass: Signal<string>;
+    // @internal (undocumented)
+    protected readonly enabled: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly error: _angular_core.WritableSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly id: string;
+    // @internal (undocumented)
+    protected label(key: string): string;
+    // @internal (undocumented)
+    protected readonly notice: _angular_core.WritableSignal<string | undefined>;
+    // @internal (undocumented)
+    protected readonly originalHasTrackedChanges: Signal<boolean>;
+    // @internal (undocumented)
+    protected readonly phaseText: Signal<string>;
+    // @internal (undocumented)
+    protected readonly progress: _angular_core.WritableSignal<CompareDocumentsProgress | null>;
+    readonly session: _angular_core.InputSignal<CompareDocumentsDialogSession | null>;
+    // @internal (undocumented)
+    protected setAuthor(event: Event): void;
+    // @internal (undocumented)
+    protected setDetectFormatting(event: Event): void;
+    readonly styles: _angular_core.InputSignal<Readonly<Record<string, string>> | undefined>;
+    // @internal (undocumented)
+    protected readonly t: Signal<TFunction>;
+    // @internal (undocumented)
+    protected readonly values: _angular_core.WritableSignal<CompareDocumentsDialogValues>;
+    // (undocumented)
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<DocxEditorCompareDocumentsDialogComponent, "docx-editor-compare-documents-dialog", never, { "className": { "alias": "className"; "isSignal": true; "required": false; }; "session": { "alias": "session"; "isSignal": true; "required": false; }; "styles": { "alias": "styles"; "isSignal": true; "required": false; }; }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<DocxEditorCompareDocumentsDialogComponent, never>;
+}
 
 // @public
 export class DocxEditorComponent {
@@ -2616,6 +2729,9 @@ export interface DocxEditorPopups {
     bookmark?: DocxEditorPopup<{
         closeHandler: () => void;
     }>;
+    compareDocuments?: DocxEditorPopup<{
+        session: CompareDocumentsDialogSession;
+    }>;
     contentControl?: DocxEditorPopup;
     contentControlCheckbox?: DocxEditorPopup<{
         session: ContentControlWidgetSession;
@@ -2880,7 +2996,7 @@ export class DocxEditorShapeFillComponent extends DocxObjectButtonPart {
     // @internal
     protected readonly readOnlyFill: Signal<{
         text: string;
-        type: "none" | "picture" | "mixed" | "solid" | "gradient" | "pattern";
+        type: "picture" | "mixed" | "none" | "solid" | "gradient" | "pattern";
     } | null>;
     // @internal (undocumented)
     protected readonly summary: Signal<string>;
@@ -5339,6 +5455,8 @@ export interface ModeOption {
 
 export { NavigateHighlightCommand }
 
+export { NavigateToChangeOptions }
+
 // @public
 export const NAVIGATION_PANE_GAP = 16;
 
@@ -5726,6 +5844,32 @@ export function provideDocxEditorPopups(popups: DocxEditorPopups): Provider;
 export { PX_PER_CM }
 
 export { PX_PER_INCH }
+
+export { RefreshChange }
+
+export { RefreshChangeInput }
+
+export { RefreshFailureCode }
+
+export { RefreshHighlightAnimation }
+
+export { RefreshHighlightOptions }
+
+export { RefreshLocation }
+
+export { RefreshRefusal }
+
+export { RefreshRefusalFields }
+
+export { RefreshRefusalReason }
+
+export { RefreshResult }
+
+export { RefreshSubmission }
+
+export { RefreshUpdate }
+
+export { RefreshUpdateMode }
 
 // @public
 export type ResolvedColorMode = 'light' | 'dark';

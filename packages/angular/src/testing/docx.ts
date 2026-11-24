@@ -198,3 +198,28 @@ export function notesDocx(): Uint8Array {
     ),
   });
 }
+
+/**
+ * A DOCX whose paragraphs carry `w14:paraId`, so a document refresh can match them. Each entry
+ * is a paragraph id and its text.
+ */
+export function paraIdDocx(paragraphs: ReadonlyArray<readonly [string, string]>): Uint8Array {
+  const W14 = 'http://schemas.openxmlformats.org/wordprocessingml/2010/wordml';
+  const body = paragraphs
+    .map(([id, text]) => `<w:p w14:paraId="${id}" w14:textId="77777777">${run(text)}</w:p>`)
+    .join('');
+  return zipSync({
+    '[Content_Types].xml': strToU8(
+      `<Types xmlns="${CT}">` +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '</Types>'
+    ),
+    '_rels/.rels': strToU8(
+      `<Relationships xmlns="${REL}"><Relationship Id="rId1" Type="${OD}" Target="word/document.xml"/></Relationships>`
+    ),
+    'word/document.xml': strToU8(
+      `<w:document xmlns:w="${W}" xmlns:w14="${W14}"><w:body>${body}</w:body></w:document>`
+    ),
+  });
+}

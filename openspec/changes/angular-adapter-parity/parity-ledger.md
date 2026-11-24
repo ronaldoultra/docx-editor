@@ -52,7 +52,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ChromeSlotId` | re-export from core | `ChromeSlotId` | ported |  |
 | `ChromeTranslate` | type |  | todo |  |
 | `ClearAnchorHighlightOptions` | re-export from core | `ClearAnchorHighlightOptions` | ported |  |
-| `ClearRefreshHighlightsOptions` | re-export from core |  | todo |  |
+| `ClearRefreshHighlightsOptions` | re-export from core | `ClearRefreshHighlightsOptions` | ported |  |
 | `ColorPick` | re-export from core | `ColorPick` | ported |  |
 | `ColorPicker` | const | `DOCX_COLOR_PICKER`, `DocxColorPickerComponent` | ported | The parts are `div[docxColorPicker]`, `button[docxColorPickerTrigger]`, `<docx-color-picker-content>`, `<docx-color-picker-grid>`, `button[docxColorPickerSwatch]`, `<docx-color-picker-no-color>`, and `label[docxColorPickerHexInput]`. `DOCX_COLOR_PICKER` lists them for `imports`. |
 | `ColorPickerCompound` | type |  | dropped | Dropped: Angular has no compound namespace object. `DOCX_COLOR_PICKER` lists the parts. |
@@ -64,14 +64,14 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ColorPickerTriggerProps` | interface | `DocxColorPickerTriggerComponent` | ported | The host button is the trigger, so `asChild` is dropped. Hosts set `aria-label`, `title`, and `class` on it. |
 | `ColorPickerValue` | type | `ColorPickerValue` | ported |  |
 | `commandForSlot` | re-export from core |  | todo |  |
-| `CompareDocumentsChromeHandlers` | re-export from core |  | todo |  |
-| `CompareDocumentsDialogSession` | re-export from core |  | todo |  |
-| `CompareDocumentsDialogValues` | interface |  | todo |  |
-| `CompareDocumentsEngineErrorCode` | re-export from core |  | todo |  |
-| `CompareDocumentsErrorCode` | re-export from core |  | todo |  |
-| `CompareDocumentsOutcome` | re-export from core |  | todo |  |
-| `CompareDocumentsRefusalReason` | re-export from core |  | todo |  |
-| `CompareDocumentsRequest` | re-export from core |  | todo |  |
+| `CompareDocumentsChromeHandlers` | re-export from core | `CompareDocumentsChromeHandlers` | ported |  |
+| `CompareDocumentsDialogSession` | re-export from core | `CompareDocumentsDialogSession` | ported |  |
+| `CompareDocumentsDialogValues` | interface | `CompareDocumentsDialogValues` | ported |  |
+| `CompareDocumentsEngineErrorCode` | re-export from core | `CompareDocumentsEngineErrorCode` | ported |  |
+| `CompareDocumentsErrorCode` | re-export from core | `CompareDocumentsErrorCode` | ported |  |
+| `CompareDocumentsOutcome` | re-export from core | `CompareDocumentsOutcome` | ported |  |
+| `CompareDocumentsRefusalReason` | re-export from core | `CompareDocumentsRefusalReason` | ported |  |
+| `CompareDocumentsRequest` | re-export from core | `CompareDocumentsRequest` | ported |  |
 | `composeFontConfiguration` | re-export from core |  | todo |  |
 | `composeFontOrigins` | re-export from core |  | todo |  |
 | `CONTENT_CONTROL_SLOTS` | const | `CONTENT_CONTROL_SLOTS` | ported |  |
@@ -115,7 +115,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ContextMenuStart` | const | `DocxContextMenuStartComponent` | ported | `docx-context-menu-start`. The menu adds one separator below all starts, and only when a start has rows. |
 | `ContextMenuStartProps` | interface | `DocxContextMenuStartComponent` | ported | The rows are projected content. |
 | `ContextMenuTableRowProps` | interface | `DocxContextMenuRowComponent` | ported | The input `destructive` on a table row. |
-| `createDocumentRefresh` | re-export from core |  | todo |  |
+| `createDocumentRefresh` | re-export from core | `createDocumentRefresh` | ported |  |
 | `createFontSource` | re-export from core |  | todo |  |
 | `DEFAULT_FONT` | re-export from core |  | todo |  |
 | `DEFAULT_WATERMARK_PRESETS` | const | `DEFAULT_WATERMARK_PRESETS` | ported |  |
@@ -127,9 +127,9 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocumentOpenFailure` | re-export from core | `DocumentOpenFailure` | ported |  |
 | `DocumentOpenFailureReason` | re-export from core | `DocumentOpenFailureReason` | ported |  |
 | `DocumentOutline` | const | `DocxDocumentOutlineComponent` | ported | `nav[docxDocumentOutline]`, with no engine. Inputs `headings`, `topOffset`, `scrollLeft`, and `leftOffset`. Vue `onHeadingClick` and `onClose` are the outputs `headingClick` and `closed`. |
-| `DocumentRefresh` | re-export from core |  | todo |  |
-| `DocumentRefreshError` | re-export from core |  | todo |  |
-| `DocumentRefreshState` | re-export from core |  | todo |  |
+| `DocumentRefresh` | re-export from core | `DocumentRefresh` | ported |  |
+| `DocumentRefreshError` | re-export from core | `DocumentRefreshError` | ported |  |
+| `DocumentRefreshState` | re-export from core | `DocumentRefreshState` | ported |  |
 | `DocumentSearchFindOptions` | re-export from core | `DocumentSearchFindOptions` | ported |  |
 | `DocumentSearchHighlight` | re-export from core | `DocumentSearchHighlight` | ported |  |
 | `DocumentSearchNavigateOptions` | re-export from core | `DocumentSearchNavigateOptions` | ported |  |
@@ -155,8 +155,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorChartValueAxisTitle` | const | `DocxEditorChartValueAxisTitleComponent` | ported | Element `<docx-chart-value-axis-title>`. |
 | `DocxEditorChildren` | type |  | todo |  |
 | `DocxEditorColorByChangeType` | const | `DocxEditorColorByChangeTypeDirective` | ported | `<docx-editor-color-by-change-type>`, inside `<docx-editor>` or a `docxEditorRoot`. |
-| `DocxEditorCompareDocumentsDialog` | const |  | todo |  |
-| `DocxEditorCompareDocumentsDialogProps` | interface |  | todo |  |
+| `DocxEditorCompareDocumentsDialog` | const | `DocxEditorCompareDocumentsDialogComponent` | ported | `<docx-editor-compare-documents-dialog>`. The root renders it for each engine session, unless the `compareDocuments` popup entry replaces it. The part namespace is deferred: composition API, see task 12.1. |
+| `DocxEditorCompareDocumentsDialogProps` | interface | `DocxEditorCompareDocumentsDialogComponent` | ported | Inputs `session`, `className`, and `styles`. `children` and `preset` are deferred: composition API, see task 12.1. |
 | `DocxEditorContent` | const | `DocxEditorContentComponent` | ported |  |
 | `DocxEditorContentControl` | const | `DocxEditorContentControlComponent` | ported | `<docx-editor-content-control>`, the inspector. The packaged `<docx-editor>` renders it as the `contentControl` popup. The `contentControl.inspector` toolbar slot renders `DocxToolbarContentControlInspectorComponent`, which opens it. |
 | `DocxEditorContentControlNamespace` | interface | `DocxContentControlPartDirective`, `DocxContentControlCloseDirective`, `DocxContentControlRemoveDirective` | ported | Vue `Header`, `Fields`, and `Remove` are part names of a `docxContentControlPart` template. The wiring directives wire a host's `asChild` element. |
@@ -224,7 +224,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `DocxEditorParagraphDialog` | const | `DocxEditorParagraphDialogComponent` | ported | `<docx-editor-paragraph-dialog>`. The Vue compound parts are `docxDialogPart` templates and `docxDialogOutlet`. Changed: Clear all sets `clearedAllTabStops`, so a cleared list that equals the seed is still a decision. |
 | `DocxEditorParagraphDialogProps` | interface | `DocxEditorDialogBase` | ported | Inputs `open` (default `true`), `closeHandler`, `className`, `styles`, and `preset`, and the `closed` output in the place of `onClose`. |
 | `DocxEditorPopup` | type | `DocxEditorPopup` | ported | A component class, a `DocxEditorPopupEntry` (`{ component, inputs }`), or `false`, in the place of a render function. The editor renders the class and sets its inputs, such as `session`. |
-| `DocxEditorPopups` | interface | `DocxEditorPopups` | todo | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Since task 6.4: `bookmark`, `splitCell`, and `textFormField`. Since task 6.5: `export` and `print`. Since task 8.1: `imageInsertError`, `imageProperties`, and `imageAltText`. Since task 9.2: `noteProperties`, `notesContextMenu`, and `notePreview`. Since task 9.3: the packaged `<docx-editor>` renders `<docx-editor-content-control>` for an omitted `contentControl` entry, and `DocxEditorContentControlWidgetComponent` is the packaged component for the three widget entries. Since task 10.2: `revisionMarkup`, with the input `session`. Missing: `compareDocuments` (10.3). Since task 6.7: the `popups` input of `<docx-editor>`, over the packaged hyperlink and equation popups. |
+| `DocxEditorPopups` | interface | `DocxEditorPopups` | todo | Has `contentControlWidget`, `contentControlCheckbox`, `contentControlPicture`, `invalidTextFormField`, `hyperlink`, `contentControl`, `equation`, `contextMenu`; `DOCX_EDITOR_POPUPS` and `provideDocxEditorPopups()` provide it, and the root's `popups` input replaces single entries. Since task 6.3: `pageSetup`, `paragraph`, and `watermark`, with the input `closeHandler`. Since task 6.4: `bookmark`, `splitCell`, and `textFormField`. Since task 6.5: `export` and `print`. Since task 8.1: `imageInsertError`, `imageProperties`, and `imageAltText`. Since task 9.2: `noteProperties`, `notesContextMenu`, and `notePreview`. Since task 9.3: the packaged `<docx-editor>` renders `<docx-editor-content-control>` for an omitted `contentControl` entry, and `DocxEditorContentControlWidgetComponent` is the packaged component for the three widget entries. Since task 10.2: `revisionMarkup`, with the input `session`. Since task 10.3: `compareDocuments`, with the input `session`. Since task 6.7: the `popups` input of `<docx-editor>`, over the packaged hyperlink and equation popups. |
 | `DocxEditorPrintDialog` | const | `DocxEditorPrintDialogComponent` | ported | `<docx-editor-print-dialog>`. `[preset]="false"` and projected content replace the Vue `children` and default slot. `DocxEditor.PrintDialog` has no Angular counterpart: import the component. |
 | `DocxEditorPrintDialogProps` | interface | `DocxEditorPrintDialogComponent` | ported | Inputs `open`, `pending`, `error`, `url`, `choosing`, `settings`, `closeHandler`, `settingsChangeHandler`, `printHandler`, `className`, `styles`, and `preset`, and the outputs `closed`, `settingsChange`, and `printRequest`. `onSettingsChange` is `settingsChangeHandler`, and `onPrint` is `printHandler`. |
 | `DocxEditorProps` | interface | `DocxEditorComponent` | todo | Has `document`, `chrome`, `title` (a `model`, so `[(title)]`; Vue `onTitleChange` is the `titleChange` output, and the title is always editable), `menu`, `contextMenu`, `mode`, `colorMode`, `i18n`, `translate` (Vue `t`), `locale`, `author`, `zoom`, `zoomMode`, `fieldResults`, `contentLockPolicy`, `lockedControlNavigation`, `fonts`, `fontShaping`, `modules`, `imageDecodePort`, and the outputs `ready`, `change`, `selectionChange`, `error`, `openFailure`, `fontError`. Vue `onSave` and `onOpen` are `saveHandler` and `openHandler` in `[menu]`. Since task 6.7: `popups` (a `contextMenu` entry replaces the packaged context menu) and `hyperlinkPopup`. Since task 7.3: `navigation` (`true`, `false`, or a `DocxEditorNavigationOptions` object; the pane shows only with `chrome`). Since task 9.5b: the open-failure dialog renders by default. Since task 9.6: `rulers` (shown only with `chrome`) and the `openFailure` input (`true`, `false`, or a `DocxEditorOpenFailureOptions` object; the `openFailure` output keeps its name), and the Vue `openFailureActions` slot is a `docxOpenFailureActions` template inside the element. Missing: `revisionMarkup`, `reviewDisplayMode` (10.4), the `titleBarLeft` and `titleBarRight` slots, `class` (hosts set it on the element). |
@@ -357,7 +357,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `MenuSubmenuProps` | interface | `DocxMenuSubmenuComponent` | ported | Inputs `label` and `labelKey`. |
 | `MenuTableGridProps` | interface |  | dropped | Dropped: the registry `table.insert` row renders the size grid itself. A host grid is the toolbar's `docx-table-size-grid`, which ports as a public part with task 8.1 if a host needs it. |
 | `NavigateHighlightCommand` | re-export from core | `NavigateHighlightCommand` | ported |  |
-| `NavigateToChangeOptions` | re-export from core |  | todo |  |
+| `NavigateToChangeOptions` | re-export from core | `NavigateToChangeOptions` | ported |  |
 | `NAVIGATION_PANE_GAP` | const | `NAVIGATION_PANE_GAP` | ported |  |
 | `NAVIGATION_PANE_INSET` | const | `NAVIGATION_PANE_INSET` | ported |  |
 | `NAVIGATION_PANE_MIN_PAGE_ROOM` | const | `NAVIGATION_PANE_MIN_PAGE_ROOM` | ported |  |
@@ -433,19 +433,19 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `ProvideDocxEditorResult` | interface |  | dropped | Vue-only mechanism, see `provideDocxEditor`. |
 | `PX_PER_CM` | re-export from core | `PX_PER_CM` | ported |  |
 | `PX_PER_INCH` | re-export from core | `PX_PER_INCH` | ported |  |
-| `RefreshChange` | re-export from core |  | todo |  |
-| `RefreshChangeInput` | re-export from core |  | todo |  |
-| `RefreshFailureCode` | re-export from core |  | todo |  |
-| `RefreshHighlightAnimation` | re-export from core |  | todo |  |
-| `RefreshHighlightOptions` | re-export from core |  | todo |  |
-| `RefreshLocation` | re-export from core |  | todo |  |
-| `RefreshRefusal` | re-export from core |  | todo |  |
-| `RefreshRefusalFields` | re-export from core |  | todo |  |
-| `RefreshRefusalReason` | re-export from core |  | todo |  |
-| `RefreshResult` | re-export from core |  | todo |  |
-| `RefreshSubmission` | re-export from core |  | todo |  |
-| `RefreshUpdate` | re-export from core |  | todo |  |
-| `RefreshUpdateMode` | re-export from core |  | todo |  |
+| `RefreshChange` | re-export from core | `RefreshChange` | ported |  |
+| `RefreshChangeInput` | re-export from core | `RefreshChangeInput` | ported |  |
+| `RefreshFailureCode` | re-export from core | `RefreshFailureCode` | ported |  |
+| `RefreshHighlightAnimation` | re-export from core | `RefreshHighlightAnimation` | ported |  |
+| `RefreshHighlightOptions` | re-export from core | `RefreshHighlightOptions` | ported |  |
+| `RefreshLocation` | re-export from core | `RefreshLocation` | ported |  |
+| `RefreshRefusal` | re-export from core | `RefreshRefusal` | ported |  |
+| `RefreshRefusalFields` | re-export from core | `RefreshRefusalFields` | ported |  |
+| `RefreshRefusalReason` | re-export from core | `RefreshRefusalReason` | ported |  |
+| `RefreshResult` | re-export from core | `RefreshResult` | ported |  |
+| `RefreshSubmission` | re-export from core | `RefreshSubmission` | ported |  |
+| `RefreshUpdate` | re-export from core | `RefreshUpdate` | ported |  |
+| `RefreshUpdateMode` | re-export from core | `RefreshUpdateMode` | ported |  |
 | `ReplaceAcceptedTextCommand` | re-export from core |  | todo |  |
 | `ReplaceDocumentErrorCode` | re-export from core |  | todo |  |
 | `ReplaceDocumentOutcome` | re-export from core |  | todo |  |
@@ -540,8 +540,8 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `useChromeDir` | function | `injectChromeDir` | ported |  |
 | `useChromeTranslate` | function |  | todo |  |
 | `useCommentDraftRequest` | function | `injectCommentDraftRequest` | ported | Call it in an injection context. The registration lasts while the calling component lives. |
-| `useCompareDocumentsDialog` | function |  | todo |  |
-| `UseCompareDocumentsDialogReturn` | interface |  | todo |  |
+| `useCompareDocumentsDialog` | function |  | dropped | Deferred: composition API, see task 12.1. |
+| `UseCompareDocumentsDialogReturn` | interface |  | dropped | Deferred: composition API, see task 12.1. |
 | `useContentControl` | function | `injectContentControl` | ported | The root provides one shared instance. |
 | `useContentControlInstance` | function | `injectContentControl` | ported | Outside a root, `injectContentControl()` returns a chrome without an editor. |
 | `UseContentControlResult` | interface | `ContentControlChrome` | ported | The refs are signals. |
@@ -667,7 +667,7 @@ This ledger maps each `@docx-editor.dev/vue` export and each Vue test file to it
 | `packages/vue/test/context-menu.test.ts` | `packages/angular/src/lib/context-menu/context-menu.spec.ts`, `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts` | ported | Ported (task 5.2): a right-click opens the panel at the pointer; engine changes keep the one listener; the default rows; Paste closes before the clipboard read settles; a refused read disables Paste with the reason; the form field row opens the field dialog; the table of contents rows and Remove. Added: the table rows, Insert row below, and Split cells. Ported (task 6.4), in `packages/angular/src/lib/text-form-field/text-form-field-dialog.spec.ts`: the field row opens the packaged options dialog, and Apply saves the field. Changed: in a root, the Split cells row shows without a handler and opens the root's dialog. Ported (task 10.1d): without a review rail there is no Add comment row. Added, in `packages/angular/src/lib/review/comment-draft-request.spec.ts`: with a rail, the row follows the link row, requests a draft, and closes the menu; in viewing mode it is disabled with the editing mode hint; a host draft alone shows no row. |
 | `packages/vue/test/deferred-notifier.test.ts` |  | todo | Task 10.5 |
 | `packages/vue/test/dialog-customization.test.ts` | `packages/angular/src/lib/dialog/dialog-parts.spec.ts` | ported | Keeps, on a spec dialog with the Field Options session contract: a custom Apply keeps the field wiring and closes only after an accepted write; a refused write stays open with an alert, and an abort closes the dialog; host classes merge with the packaged classes, and `asChild` keeps the packaged classes off the host element; a part forwards host attributes but keeps its own wiring; replacement content keeps its markup, a live label, the element, and the wiring. Changed: a host's own `(click)` on its element runs beside the part's handler, because Angular adds listeners and cannot drop them; the attribute `onclick` does not apply. Dropped: the SFC `children` forwarding claim (Vue-only mechanism). Added: a hidden part, `keepContent`, a component in a part template that reads `injectDialog()`, `preset` false, and the native dialog's focus, Escape, and scope class. |
-| `packages/vue/test/document-refresh-edit.test.ts` |  | todo | Task 10.3 |
+| `packages/vue/test/document-refresh-edit.test.ts` | `packages/angular/src/lib/review/compare-documents.spec.ts` | ported | All claims. Added: the root renders the packaged Compare documents dialog with the default author; Compare sends the draft, changes the document, and closes the dialog; a compare with no differences keeps the dialog open and says so; a refused compare shows the error; Cancel closes the dialog; a `false` popup entry renders nothing. |
 | `packages/vue/test/editing-mode-author.test.ts` | `packages/angular/src/lib/construction-inputs.spec.ts`, `packages/angular/src/lib/toolbar/toolbar-pickers.spec.ts` | ported | Keeps: `<docx-editor mode='suggesting'>` with the review module waits for an author, then records typing as tracked changes by that author; the open editing mode menu tracks author arrival and removal without a mode change; keyboard travel skips Suggesting without an author. |
 | `packages/vue/test/editor-accessibility.test.ts` | `packages/angular/src/lib/ruler/rulers.spec.ts` | todo | Ported (task 9.4b): the vertical margin keys commit bounded values and respect a disabled ruler; in a root, a top margin key applies one undo step, and its label follows the catalog. The viewport, pages, and toolbar claims port in task 10.5. |
 | `packages/vue/test/editor-composition.test.ts` | `packages/angular/src/lib/review/author-style.spec.ts` | todo | Ported (task 10.1a): `docx-editor-author-style` and `docx-editor-color-by-change-type` color the tracked changes; `injectReviewAuthors` returns the live roster. Added: an input change applies to the same engine, removal gives the author ramp back, a declaration in the content of `<docx-editor>` applies, a declaration outside a root throws, and the roster follows a declared color. The other claims port with task 10.5. |

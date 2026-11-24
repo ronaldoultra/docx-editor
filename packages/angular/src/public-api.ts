@@ -674,6 +674,39 @@ export type {
   RevisionMarkupOptions,
   ResolvedRevisionMarkup,
 } from '@docx-editor.dev/core/editor';
+export {
+  DocxEditorCompareDocumentsDialogComponent,
+  type CompareDocumentsDialogValues,
+} from './lib/review/compare-documents-dialog.component';
+export type {
+  CompareDocumentsChromeHandlers,
+  CompareDocumentsDialogSession,
+  CompareDocumentsEngineErrorCode,
+  CompareDocumentsErrorCode,
+  CompareDocumentsRefusalReason,
+  CompareDocumentsOutcome,
+  CompareDocumentsRequest,
+} from '@docx-editor.dev/core/editor';
+export { createDocumentRefresh, DocumentRefreshError } from '@docx-editor.dev/core/editor';
+export type {
+  DocumentRefresh,
+  DocumentRefreshState,
+  RefreshSubmission,
+  RefreshUpdate,
+  RefreshRefusal,
+  RefreshRefusalFields,
+  RefreshRefusalReason,
+  RefreshUpdateMode,
+  RefreshResult,
+  RefreshFailureCode,
+  RefreshChange,
+  RefreshChangeInput,
+  RefreshLocation,
+  RefreshHighlightOptions,
+  RefreshHighlightAnimation,
+  ClearRefreshHighlightsOptions,
+  NavigateToChangeOptions,
+} from '@docx-editor.dev/core/editor';
 export type {
   ReviewAuthorInfo,
   RevisionAuthorAssignments,

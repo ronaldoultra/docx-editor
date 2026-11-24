@@ -16,6 +16,7 @@ import type {
   InvalidTextFormFieldSession,
   ResolvedChromePrintSettings,
   RevisionMarkupDialogSession,
+  CompareDocumentsDialogSession,
   TextFormFieldDialogSession,
 } from '@docx-editor.dev/core/editor';
 
@@ -124,6 +125,12 @@ export interface DocxEditorPopups {
    * `<docx-editor-revision-markup-dialog>`. `false` cancels each session.
    */
   revisionMarkup?: DocxEditorPopup<{ session: RevisionMarkupDialogSession }>;
+  /**
+   * The Compare documents dialog that the Review menu and the `openCompareDocumentsDialog`
+   * command open. Requires the review module. Inputs: `session`. Omitted, the editor renders
+   * `<docx-editor-compare-documents-dialog>`. `false` cancels each session.
+   */
+  compareDocuments?: DocxEditorPopup<{ session: CompareDocumentsDialogSession }>;
   /**
    * The progress and error popup of File > Export. Inputs: `open`, `format`, `pending`,
    * `error`, and `closeHandler`. Omitted, the menu bar renders
