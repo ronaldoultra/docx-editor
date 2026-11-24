@@ -22,6 +22,7 @@ import type {
   EditorError,
   EditorFontError,
   EditorSnapshot,
+  TableInteractionLabelKey,
   ZoomMode,
 } from '@docx-editor.dev/core/contracts/editor';
 import {
@@ -230,6 +231,15 @@ export class DocxEditorRootDirective implements OnInit {
    */
   readonly reviewDisplayMode = input<ReviewDisplayMode | undefined>(undefined);
 
+  /**
+   * The accessible names of the table furniture on the pages, such as the insert-row button.
+   * Without a value, the root's translation gives them, so they follow `locale` and `translate`.
+   * A change applies at once.
+   */
+  readonly tableInteractionLabel = input<((key: TableInteractionLabelKey) => string) | undefined>(
+    undefined
+  );
+
   /** Emits once for each engine, when it finished opening its first document. */
   readonly ready = output<Editor>();
 
@@ -289,6 +299,18 @@ export class DocxEditorRootDirective implements OnInit {
     return (key, params) => t(key as Parameters<typeof t>[0], params);
   });
 
+  /** The table furniture labels: the input, or the root's translation. */
+  private readonly tableLabel = computed<(key: TableInteractionLabelKey) => string>(() => {
+    const custom = this.tableInteractionLabel();
+    if (custom) return custom;
+    const translate = this.translateResolver();
+    return (key) => translate(key);
+  });
+
+  /** One resolver for the engine's life. It reads the current labels at each call. */
+  private readonly liveTableLabel = (key: TableInteractionLabelKey): string =>
+    untracked(this.tableLabel)(key);
+
   constructor() {
     inject(DocxEditorPopupRegistry, { self: true }).use(() => this.popups());
     this.context.useTranslate(() => this.translateResolver());
@@ -315,6 +337,11 @@ export class DocxEditorRootDirective implements OnInit {
     this.whenEditor((editor) => editor.setLocale(this.locale()));
     this.whenEditor((editor) => editor.setAuthor(this.author()));
     this.whenEditor((editor) => editor.setTranslate(this.translateResolver()));
+    // The resolver stays the same. The call makes the pages paint the new labels.
+    this.whenEditor((editor) => {
+      this.tableLabel();
+      editor.setTableInteractionLabel(this.liveTableLabel);
+    });
     this.whenEditor((editor) =>
       applyZoomInputs(editor, this.appliedZoom, this.zoom(), this.zoomMode())
     );
@@ -428,6 +455,7 @@ export class DocxEditorRootDirective implements OnInit {
       ...(modules !== undefined ? { modules } : {}),
       ...(imageDecodePort !== undefined ? { imageDecodePort } : {}),
       translate: untracked(this.translateResolver),
+      tableInteractionLabel: this.liveTableLabel,
       onFontError: (error) => this.zone.run(() => this.fontError.emit(error)),
     });
     this.createdWith = untracked(() => this.constructionInputs());

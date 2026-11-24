@@ -138,6 +138,7 @@ The root has these inputs and outputs:
 | `locale` | input | The BCP-47 locale for dates and labels that the engine makes. |
 | `translate` | input | A translation function for labels that the engine paints. Defaults to the active translations. |
 | `author` | input | The author of later comments, replies, and tracked changes. |
+| `tableInteractionLabel` | input | A function for the accessible names of the table furniture on the pages, such as the insert-row button. Defaults to `translate`, so the names follow the language. |
 | `ready` | output | Emits once, when the first document is open. |
 | `change` | output | Emits for each change that the engine commits. |
 
