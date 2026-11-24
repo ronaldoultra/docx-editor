@@ -38,6 +38,14 @@ async function open(page: Page, file: string) {
   return before;
 }
 
+/** Saves through the app's Salvar button and returns the saved `word/document.xml`. */
+async function savedDocumentXml(page: Page): Promise<string> {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  const parts = unzipSync(new Uint8Array(readFileSync(await (await download).path())));
+  return strFromU8(parts['word/document.xml']!);
+}
+
 /** Puts the caret at the start of a paragraph by clicking its first text run. */
 async function caretAtStart(page: Page, id: string) {
   await page.locator(`[data-paragraph-id="${id}"][data-start="0"]`).first().click();
@@ -353,13 +361,38 @@ for (const mode of [
       await caretAtStart(page, HEADING);
       await page.keyboard.type('NOVO ');
       await expect.poll(() => paragraphText(page, HEADING)).toContain('NOVO');
+      const inserted = page.locator(
+        `[data-paragraph-id="${HEADING}"][data-revision-kind="insert"]`
+      );
+      await expect(inserted.first()).toHaveCSS('text-decoration-line', 'underline');
 
-      const download = page.waitForEvent('download');
-      await page.getByRole('button', { name: 'Salvar' }).click();
-      const parts = unzipSync(new Uint8Array(readFileSync(await (await download).path())));
-      const xml = strFromU8(parts['word/document.xml']!);
+      // The `revisionMarkup` input repaints the insertion in place, with the same engine.
+      await page.getByTestId('packaged-insertion-mark').selectOption('bold');
+      await expect(inserted.first()).toHaveCSS('font-weight', '700');
+      await page.keyboard.type('MAIS ');
+      await expect.poll(() => paragraphText(page, HEADING)).toContain('NOVO MAIS');
+
+      const xml = await savedDocumentXml(page);
       expect(xml).toMatch(/<w:ins [^>]*w:author="Ada"/);
-      expect(xml).toContain('NOVO');
+      expect(xml).toContain('NOVO MAIS');
+    });
+
+    test('reviewDisplayMode sets the first display of a new engine', async ({ page }) => {
+      await page.getByTestId('packaged-display').selectOption('proposed');
+      await open(page, SAMPLE);
+      await page.getByLabel('Autor').fill('Ada');
+      await page.getByLabel('Autor').press('Tab');
+      await page.getByTestId('packaged-mode').selectOption('suggesting');
+      await caretAtStart(page, HEADING);
+      await page.keyboard.type('NOVO ');
+      await expect.poll(() => paragraphText(page, HEADING)).toContain('NOVO');
+      // The proposed display shows the suggestion as plain text, without markup.
+      await expect(
+        page.locator(`[data-paragraph-id="${HEADING}"][data-revision-kind="insert"]`)
+      ).toHaveCount(0);
+
+      const xml = await savedDocumentXml(page);
+      expect(xml).toMatch(/<w:ins [^>]*w:author="Ada"/);
     });
   });
 }

@@ -15,7 +15,7 @@ bun run build:packages
 
 | Command | What it does |
 | --- | --- |
-| `bun run dev` | Starts the Angular example at `http://localhost:4200/`. |
+| `bun run dev` | Starts the Angular example at `http://localhost:4201/`. |
 | `bun run build` | Builds the packages and the Angular example. |
 | `bun run build:packages` | Builds `core` and `angular`. |
 | `bun run typecheck` | Type-checks every workspace. |

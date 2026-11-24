@@ -37,6 +37,7 @@ import {
   type ImageDecodePort,
   type LockedControlNavigation,
   type ResolvedRevisionMarkup,
+  type ReviewDisplayMode,
   type RevisionMarkupOptions,
 } from '@docx-editor.dev/core/editor';
 import { resolveIsDark, subscribeSystemDark, type DocxEditorColorMode } from './color-mode';
@@ -221,6 +222,14 @@ export class DocxEditorRootDirective implements OnInit {
    */
   readonly revisionMarkup = input<RevisionMarkupOptions | undefined>(undefined);
 
+  /**
+   * The first review display: `'all-markup'`, `'simple-markup'`, `'proposed'`, or `'original'`.
+   * A markup display needs a review module in `modules`. Without a value, the engine shows all
+   * markup when it has a review module, and the proposed text when it has none. The engine reads
+   * it once, as `fieldResults` is. The viewer then changes the display from the Review menu.
+   */
+  readonly reviewDisplayMode = input<ReviewDisplayMode | undefined>(undefined);
+
   /** Emits once for each engine, when it finished opening its first document. */
   readonly ready = output<Editor>();
 
@@ -313,6 +322,7 @@ export class DocxEditorRootDirective implements OnInit {
       'fieldResults',
       'contentLockPolicy',
       'lockedControlNavigation',
+      'reviewDisplayMode',
     ] as const) {
       this.whenEditor(() =>
         warnCreationOptionChanged(option, this.created[option], this[option]())
@@ -398,10 +408,12 @@ export class DocxEditorRootDirective implements OnInit {
     const lockedControlNavigation = untracked(this.lockedControlNavigation);
     const revisionStyles = this.revisionStyles.current();
     const revisionMarkup = untracked(this.revisionMarkup);
+    const reviewDisplayMode = untracked(this.reviewDisplayMode);
     const editor = createDocxEditor({
       unsupportedElementRules: this.unsupported.current(),
       ...(revisionStyles !== undefined ? { revisionStyles } : {}),
       ...(revisionMarkup !== undefined ? { revisionMarkup } : {}),
+      ...(reviewDisplayMode !== undefined ? { reviewDisplayMode } : {}),
       ...(source !== undefined && source !== null ? { document: source } : {}),
       ...(mode !== undefined ? { mode } : {}),
       ...(locale !== undefined ? { locale } : {}),
@@ -424,7 +436,12 @@ export class DocxEditorRootDirective implements OnInit {
     this.appliedMode = mode;
     this.appliedZoom.zoom = zoom;
     this.appliedZoom.mode = zoomMode;
-    Object.assign(this.created, { fieldResults, contentLockPolicy, lockedControlNavigation });
+    Object.assign(this.created, {
+      fieldResults,
+      contentLockPolicy,
+      lockedControlNavigation,
+      reviewDisplayMode,
+    });
     this.releases.push(
       editor.on('change', (change) => this.zone.run(() => this.change.emit(change))),
       editor.on('selectionChange', (snapshot) =>

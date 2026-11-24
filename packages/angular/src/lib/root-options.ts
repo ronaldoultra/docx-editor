@@ -48,7 +48,8 @@ export function applyZoomInputs(
 }
 
 /** An option that the engine reads only when it is created. @internal */
-export type CreationOption = 'fieldResults' | 'contentLockPolicy' | 'lockedControlNavigation';
+export type CreationOption =
+  'fieldResults' | 'contentLockPolicy' | 'lockedControlNavigation' | 'reviewDisplayMode';
 
 const warned = new Set<CreationOption>();
 
@@ -58,6 +59,7 @@ const normalized: Record<CreationOption, (value: unknown) => unknown> = {
   contentLockPolicy: (value) =>
     (value as ContentLockPolicy | undefined)?.allowFormattingInLockedContent === true,
   lockedControlNavigation: (value) => value ?? 'characters',
+  reviewDisplayMode: (value) => value,
 };
 
 /**

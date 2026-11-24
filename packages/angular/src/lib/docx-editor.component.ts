@@ -44,6 +44,9 @@ import {
   type FontShapingOptions,
   type ImageDecodePort,
   type LockedControlNavigation,
+  type ResolvedRevisionMarkup,
+  type ReviewDisplayMode,
+  type RevisionMarkupOptions,
 } from '@docx-editor.dev/core/editor';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import type { DocxEditorColorMode } from './color-mode';
@@ -323,6 +326,8 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           [fontShaping]="fontShaping()"
           [modules]="modules()"
           [imageDecodePort]="imageDecodePort()"
+          [revisionMarkup]="revisionMarkup()"
+          [reviewDisplayMode]="reviewDisplayMode()"
           [popups]="packagedPopups()"
           (ready)="ready.emit($event)"
           (change)="change.emit($event)"
@@ -330,6 +335,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           (error)="error.emit($event)"
           (openFailure)="openFailure.emit($event)"
           (fontError)="fontError.emit($event)"
+          (revisionMarkupChange)="revisionMarkupChange.emit($event)"
         >
           @if (chrome()) {
             <div
@@ -644,6 +650,21 @@ export class DocxEditorComponent {
   readonly imageDecodePort = input<ImageDecodePort | undefined>(undefined);
 
   /**
+   * The viewer's revision markup: how insertions, deletions, moves, and format changes look.
+   * The settings stay local to the viewer and do not go into the file. With a value, the input
+   * controls the settings: a change from the Track changes options dialog emits
+   * `revisionMarkupChange`, and the input then applies again. Set the input from the output to
+   * keep the change. Omitted, the engine keeps the settings itself.
+   */
+  readonly revisionMarkup = input<RevisionMarkupOptions | undefined>(undefined);
+
+  /**
+   * The first review display. A markup display needs a review module in `modules`. Read once,
+   * when the engine is created. The viewer then changes the display from the Review menu.
+   */
+  readonly reviewDisplayMode = input<ReviewDisplayMode | undefined>(undefined);
+
+  /**
    * Emits for each change that the engine commits: an edit, undo, redo, or a load.
    * This is the engine's `change` event without changes to its payload.
    */
@@ -663,6 +684,12 @@ export class DocxEditorComponent {
 
   /** Emits when a font fails to load. The engine keeps measuring with its fallback. */
   readonly fontError = output<EditorFontError>();
+
+  /**
+   * Emits the resolved revision markup when the engine's settings change, for example from the
+   * Track changes options dialog. The `revisionMarkup` input does not emit it.
+   */
+  readonly revisionMarkupChange = output<ResolvedRevisionMarkup>();
 
   private readonly zone = inject(NgZone);
   private readonly root = viewChild(DocxEditorRootDirective);

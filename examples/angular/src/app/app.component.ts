@@ -5,6 +5,11 @@ import {
   type DocxEditorColorMode,
   type DocxEditorMode,
 } from '@docx-editor.dev/angular';
+import type {
+  ReviewDisplayMode,
+  RevisionMarkupMark,
+  RevisionMarkupOptions,
+} from '@docx-editor.dev/core/editor';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
@@ -43,7 +48,62 @@ type Variant = 'packaged' | 'composed';
       <button type="button" [disabled]="!bytes()" (click)="close()">Fechar</button>
       <span class="status" data-testid="status">{{ status() }}</span>
     </div>
-
+    @if (variant() === 'packaged') {
+      <div class="options">
+        <label>
+          Modo
+          <select data-testid="packaged-mode" (change)="mode.set(pick($event))">
+            <option value="edit">Edição</option>
+            <option value="view">Somente leitura</option>
+            <option value="suggesting">Sugestão</option>
+          </select>
+        </label>
+        <label>
+          Autor
+          <input type="text" [value]="author()" (change)="author.set(text($event))" />
+        </label>
+        <label>
+          Marca de inserção
+          <select data-testid="packaged-insertion-mark" (change)="insertionMark.set(pick($event))">
+            <option value="underline">Sublinhado</option>
+            <option value="bold">Negrito</option>
+            <option value="doubleUnderline">Sublinhado duplo</option>
+          </select>
+        </label>
+        <label>
+          Exibição inicial
+          <select
+            data-testid="packaged-display"
+            title="Lida ao criar o editor. Depois, use o menu Revisão."
+            (change)="reviewDisplayMode.set(pick($event))"
+          >
+            <option value="all-markup">Todas as marcações</option>
+            <option value="proposed">Sem marcações</option>
+            <option value="original">Original</option>
+          </select>
+        </label>
+        <label>
+          Tema
+          <select data-testid="packaged-theme" (change)="colorMode.set(pick($event))">
+            <option value="dark">Escuro</option>
+            <option value="light">Claro</option>
+            <option value="system">Sistema</option>
+          </select>
+        </label>
+        <label>
+          Idioma
+          <select data-testid="packaged-language" (change)="language.set(pick($event))">
+            <option value="pt-BR">Português</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <span class="zoom">
+          <button type="button" aria-label="Diminuir zoom" (click)="stepZoom(-1)">−</button>
+          <output data-testid="packaged-zoom">{{ zoomPercent() }}%</output>
+          <button type="button" aria-label="Aumentar zoom" (click)="stepZoom(1)">+</button>
+        </span>
+      </div>
+    }
     @if (bytes(); as document) {
       @if (variant() === 'packaged') {
         <docx-editor
@@ -55,6 +115,8 @@ type Variant = 'packaged' | 'composed';
           [locale]="language()"
           [zoom]="zoom()"
           [modules]="modules"
+          [revisionMarkup]="revisionMarkup()"
+          [reviewDisplayMode]="reviewDisplayMode()"
           (change)="onChange($event)"
           (openFailure)="lastSource.set('falha ao abrir')"
           [title]="fileName()"
@@ -86,6 +148,13 @@ export class AppComponent {
   protected readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
   /** Construction-time input: one array for the life of the app, so the engine stays. */
   protected readonly modules = [EXAMPLE_REVIEW_MODULE];
+  protected readonly insertionMark = signal<RevisionMarkupMark>('underline');
+  /** A live input: a new mark repaints the insertions without a new engine. */
+  protected readonly revisionMarkup = computed<RevisionMarkupOptions>(() => ({
+    insertions: { mark: this.insertionMark() },
+  }));
+  /** Construction-time input: the engine reads it once, when the component creates it. */
+  protected readonly reviewDisplayMode = signal<ReviewDisplayMode>('all-markup');
   protected readonly saving = signal(false);
   protected readonly changes = signal(0);
   protected readonly lastSource = signal('');

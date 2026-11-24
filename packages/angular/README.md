@@ -517,7 +517,7 @@ The revision markup sets how insertions, deletions, moves, format changes, and c
 
 The **Track changes options** toolbar control and the `openRevisionMarkupDialog` command open `<docx-editor-revision-markup-dialog>`. The dialog edits a draft. **OK** applies the draft, **Cancel** drops it, and **Reset to defaults** resets only the draft. To render your own dialog, name it as the `revisionMarkup` popup entry. It gets the engine session as its `session` input.
 
-To control all the settings from your app, set the `revisionMarkup` input of the root. The root emits each change from the dialog as `revisionMarkupChange`, and then applies its input again. Write the value back to keep the change, as the following template shows:
+To control all the settings from your app, set the `revisionMarkup` input of `<docx-editor>` or of the root. The editor emits each change from the dialog as `revisionMarkupChange`, and then applies its input again. Write the value back to keep the change, as the following template shows:
 
 ```html
 <ng-container
@@ -634,6 +634,7 @@ A change to one of these inputs applies to the open document without a reload. T
 | `zoom` | The zoom factor, where `1` is 100 percent. |
 | `zoomMode` | A fixed zoom, or a zoom that fits the page or its width to the viewport. |
 | `fonts` | Font sources: a configuration, fragments, or a resolver. A new value replaces the fonts of the same engine. See `injectFonts` and `injectDocxSource`. |
+| `revisionMarkup` | The viewer's revision markup. With a value, the input controls the settings. See [Set the revision markup](#set-the-revision-markup). |
 
 ### Inputs that create a new engine
 
@@ -654,6 +655,7 @@ The engine reads these inputs when it is created. A later change has no effect, 
 | `fieldResults` | `'atomic'` (default) keeps each field one unit. `'editable'` allows edits inside the saved result. |
 | `contentLockPolicy` | `{ allowFormattingInLockedContent: true }` lets readers format locked content controls. |
 | `lockedControlNavigation` | `'characters'` (default) or `'atomic'`: how the caret moves through a locked inline control. |
+| `reviewDisplayMode` | The first review display: `'all-markup'`, `'simple-markup'`, `'proposed'`, or `'original'`. A markup display needs a review module in `modules`. Without a value, the editor shows all markup when it has a review module. The viewer then changes the display from the Review menu. |
 
 ### Outputs
 
@@ -666,6 +668,7 @@ The engine reads these inputs when it is created. A later change has no effect, 
 | `error` | The errors that the engine publishes, such as a refused command or document. |
 | `openFailure` | The reason when the engine refuses to open a document: damaged, not DOCX, or too large. |
 | `fontError` | A font that failed to load. The engine keeps measuring with its fallback. |
+| `revisionMarkupChange` | The resolved revision markup after a change from the engine, such as the Track changes options dialog. The `revisionMarkup` input does not emit it. |
 
 ### Methods
 
