@@ -6,18 +6,14 @@
 // the demo app was built, which nothing in CI did. The app build is now a CI step; this is the
 // same guard in milliseconds, so a broken stylesheet fails the suite rather than the deploy.
 //
-// Both adapters `@import` this one file, so a parse error here breaks every consumer.
+// The Angular adapter `@import`s this one file, so a parse error here breaks every consumer.
 
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import postcss from 'postcss';
 
-const STYLESHEETS = [
-  'packages/core/src/styles/editor.css',
-  'packages/vue/src/styles/editor.css',
-  'packages/angular/styles.css',
-];
+const STYLESHEETS = ['packages/core/src/styles/editor.css', 'packages/angular/styles.css'];
 
 const repositoryRoot = resolve(import.meta.dir, '../../../../..');
 

@@ -12,12 +12,6 @@ import path from 'node:path';
 
 export const PACKAGES = [
   {
-    name: '@docx-editor.dev/vue',
-    root: 'packages/vue',
-    pkgSlug: 'docx-editor-vue',
-    tsconfigPath: 'packages/vue/tsconfig.api.json',
-  },
-  {
     name: '@docx-editor.dev/core',
     root: 'packages/core',
     pkgSlug: 'docx-editor-core',

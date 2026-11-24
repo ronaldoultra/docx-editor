@@ -1,5 +1,5 @@
-// Adapter authority checks (interactive-paginated-editing task 1.4). Proves the Vue and
-// Angular adapters remain thin hosts: no ProseMirror imports, no document-geometry derivation, and
+// Adapter authority checks (interactive-paginated-editing task 1.4). Proves the Angular
+// adapter remains a thin host: no ProseMirror imports, no document-geometry derivation, and
 // no bypass of the public Editor facade (`createDocxEditor` from the composition root).
 
 import { describe, expect, test } from 'bun:test';
@@ -10,10 +10,7 @@ import { PACKAGES_ROOT } from './lane-paths.ts';
 
 const PACKAGES_DIR = PACKAGES_ROOT;
 
-const ADAPTERS = [
-  { name: '@docx-editor.dev/vue', dir: 'vue' },
-  { name: '@docx-editor.dev/angular', dir: 'angular' },
-] as const;
+const ADAPTERS = [{ name: '@docx-editor.dev/angular', dir: 'angular' }] as const;
 
 /** Runtime/package.json deps adapters must never declare. */
 const FORBIDDEN_PACKAGE_ROOTS = [
@@ -74,7 +71,10 @@ function collectSources(root: string): string[] {
     // This legacy declaration-only compatibility file names the old view in public
     // plugin callbacks, but contains no runtime adapter authority or geometry path.
     else if (full.endsWith(join('managers', 'types.ts'))) continue;
-    else if (/\.(tsx?|vue)$/.test(entry)) out.push(full);
+    // Angular specs sit beside the source and do not ship. One of them imports private engine
+    // lanes on purpose, to prove that the adapter resolves one engine copy.
+    else if (entry.endsWith('.spec.ts')) continue;
+    else if (/\.tsx?$/.test(entry)) out.push(full);
   }
   return out;
 }
@@ -290,20 +290,5 @@ describe('adapter authority rule fixtures', () => {
         "import { createDocxEditor } from '@docx-editor.dev/core/editor';",
       ])
     ).toBe(true);
-  });
-
-  test('scans .vue single-file components', () => {
-    const vueFixture = join(
-      PACKAGES_DIR,
-      'core',
-      'src',
-      'store',
-      '__tests__',
-      'fixtures',
-      'adapter-authority-bad.vue'
-    );
-    expect(existsSync(vueFixture)).toBe(true);
-    const source = readFileSync(vueFixture, 'utf8');
-    expect(auditForbiddenSource(source)).toContain('resolveDomPosition geometry');
   });
 });

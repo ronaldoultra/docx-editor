@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { fileURLToPath } from 'node:url';
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   declarationCandidates,
   packageName,
@@ -29,7 +32,7 @@ test('each export with a top-level types condition becomes one declaration entry
     ['@docx-editor.dev/core', 'index'],
     ['@docx-editor.dev/core/store', 'store'],
   ]);
-  expect(entries[1]!.source.endsWith('/packages/core/src/store/index.ts')).toBe(true);
+  expect(entries[1]!.source).toEndWith(join('/packages', 'core', 'src', 'store', 'index.ts'));
 });
 
 test('a subpath without a source path or with nested types fails instead of shipping no types', () => {
@@ -55,15 +58,34 @@ test('an import keeps its module kind when it resolves to a declaration file', (
   expect(declarationCandidates('/o/foo.js')).toEqual(['/o/foo.d.ts']);
   expect(declarationCandidates('/o/foo.mts')).toEqual(['/o/foo.d.mts']);
   expect(declarationCandidates('/o/foo.cjs')).toEqual(['/o/foo.d.cts']);
-  expect(declarationCandidates('/o/foo')).toEqual(['/o/foo.d.ts', '/o/foo/index.d.ts']);
+  expect(declarationCandidates('/o/foo')).toEqual(['/o/foo.d.ts', join('/o/foo', 'index.d.ts')]);
 });
 
 test('declaration builds drop sibling source paths and keep local aliases', () => {
-  // Vue reads core as a sibling, so it reads it from dist.
-  const vue = declarationCompilerOptions(
-    new URL('../../packages/vue/tsup.config.ts', import.meta.url)
-  );
-  expect(vue.paths).toEqual({});
+  // A package that reads core as a sibling reads it from dist.
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'docx-declaration-options-')));
+  try {
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ name: 'sample', peerDependencies: { '@docx-editor.dev/core': '*' } })
+    );
+    writeFileSync(
+      join(dir, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          paths: {
+            '@docx-editor.dev/core': ['../core/src/index.ts'],
+            '@docx-editor.dev/core/*': ['../core/src/*'],
+            '@/*': ['./src/*'],
+          },
+        },
+      })
+    );
+    const options = declarationCompilerOptions(pathToFileURL(join(dir, 'tsup.config.ts')));
+    expect(options.paths).toEqual({ '@/*': ['./src/*'] });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a package checks every sibling it reads, including those behind core', () => {
@@ -71,5 +93,5 @@ test('a package checks every sibling it reads, including those behind core', () 
     [
       ...siblingsOf(fileURLToPath(new URL(`../../packages/${name}`, import.meta.url))).keys(),
     ].sort();
-  expect(siblings('vue')).toEqual(['@docx-editor.dev/core']);
+  expect(siblings('angular')).toEqual(['@docx-editor.dev/core']);
 });
