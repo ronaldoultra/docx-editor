@@ -35,7 +35,7 @@ This fork removed the upstream `pro`, `editor-api`, `docx-to-pdf`, and `telemetr
 
 **The engine must resolve to ONE copy.** It holds module-level state — the HarfBuzz shaper and its cache budget, the grapheme boundary strategy, layout caches keyed by object identity. Two copies in a tree do not crash; they load the shaper twice and miss every identity-keyed cache, quietly. So `core` is a **peer** of every adapter. Never move `core` to a regular `dependency` of an adapter.
 
-Inside `core`, each directory is a guarded lane with a declared dependency edge and environment (`store` and `layout` are DOM-free, `binding` is the only PM-aware one). The DAG is machine-readable in `packages/core/src/__tests__/core-lane-graph.ts` and documented in `docs/architecture/production-engine-packages.md`. A lane taking a new dependency edits that DAG.
+Inside `core`, each directory is a guarded lane with a declared dependency edge and environment (`store` and `layout` are DOM-free, `binding` is the only PM-aware one). The DAG is documented in `docs/architecture/production-engine-packages.md`. A lane taking a new dependency edits that DAG.
 
 Active production authority: `openspec/changes/typed-ooxml-paragraph-editor/`. Superseded proposals are not requirements.
 
@@ -48,7 +48,7 @@ bytes → readOoxmlPackage (bounded OPC/XML) → canonical OoxmlNode tree per pa
 
 **The tree store is the only source of truth.** Painted pages ARE the editable surface — contenteditable, but the DOM is a picture: browser mutations are prevented and re-expressed as tree ops.
 
-**ProseMirror is only a projection** of one tree revision. The reverse direction never reconstructs the tree from it: it diffs the edited doc against the tree it came from, emits the smallest `TreeDocOp`s that explain the difference, or refuses outright (`TreeBindingRejection`). A silently-dropped edit is worse than a refused one, because only the refusal can be reconciled. PM exists only in `core/src/binding/`; `store`, `layout`, `output` and `contracts` are PM-free, enforced by `store/__tests__/prosemirror-isolation.test.ts`.
+**ProseMirror is only a projection** of one tree revision. The reverse direction never reconstructs the tree from it: it diffs the edited doc against the tree it came from, emits the smallest `TreeDocOp`s that explain the difference, or refuses outright (`TreeBindingRejection`). A silently-dropped edit is worse than a refused one, because only the refusal can be reconciled. PM exists only in `core/src/binding/`; `store`, `layout`, `output` and `contracts` are PM-free. No automated check enforces this, so review imports by hand.
 
 - **Canonical tree** — typed kinds where layout needs them (paragraph/run/table); everything else is a lossless `generic` node. Invalid or misplaced known elements demote to generic. Unknown content never locks editing.
 - **Fidelity** — structural, gated by two D9 oracles: `canonicalOoxmlFingerprint` and a save/reopen `semanticDigest`. Modeled XML parts re-emit normalized; byte identity applies to non-XML parts only.
@@ -72,19 +72,16 @@ The package compiles with its own TypeScript 5.9, because Angular 20 does not su
 ```bash
 bun run typecheck
 bun run lint
-bun run test
+bun run build:packages
 bun run test:angular
 bun run i18n:validate
 openspec validate typed-ooxml-paragraph-editor --strict
 ```
 
-- `bun run test:angular` runs the Angular specs (`packages/angular/src/**/*.spec.ts`) with Vitest through the Angular unit-test builder, in jsdom. Bun cannot compile Angular components, so `bun run test` and `bun run test:changed` skip `packages/angular`. The specs read `@docx-editor.dev/core` from its `dist`, so run `bun run build:packages` first after a core change. `bun run test:changed` prints a reminder when a change touches `packages/angular` or `packages/core/src/editor`.
+- `core` has no unit tests and no `typecheck` script. `bun run typecheck` covers only the packages that declare one. `bun run build:packages` is the type check for `core`: its declaration build fails on a type error.
+- `bun run test:angular` runs the Angular specs (`packages/angular/src/**/*.spec.ts`) with Vitest through the Angular unit-test builder, in jsdom. The specs read `@docx-editor.dev/core` from its `dist`, so run `bun run build:packages` first after a core change.
 
-- `bun run lint` runs oxlint with `.oxlintrc.json`. Its errors are the `max-lines` caps (1000 lines for most files, per-file caps up to 3500 for the handful already past it) and the repository rules in `scripts/oxlint/docx-rules.mjs` (HTML-from-strings sinks in `packages/*/src` non-test code, global `@keyframes` names, varargs array spread in `core/src/{store,layout}`, raw Word compatibility-mode comparisons outside `core/src/layout/compatibility/`) plus the host-window `no-restricted-globals`. Nothing else catches the caps, so adding to a large file passes typecheck and the whole suite. Extract; do not raise the cap — `scripts/check-max-lines-caps.mjs` also fails a cap that drifts more than 150 lines above its file. `scripts/__tests__/oxlint-rules.test.ts` keeps the repository rules firing; extend it when you add one. Lint covers `examples/*/src` as well as `packages/*/src` — the examples hit the same line caps.
-- `bun run test` shards the suite one process per file across a worker pool (`scripts/test/run-parallel.mjs`, `--jobs N` to pin the width). `bun test` still works and is the one to reach for when you want a single file, `-t`, or `--watch`; `bun run test:serial` is the whole suite the old way.
-- `bun run test:changed` runs only the test files that import a changed file, directly or through other imports, compared with the merge base with `main`. `--list` prints the selection. It runs the whole suite when a change is outside what the import graph can follow, such as `bun.lock`, a `package.json`, a `tsconfig`, or the test runner. A change in `core` still selects most of the suite, because most tests import the `core` entry point.
-- The pool is machine-aware, and must stay that way: the heavy OOXML-oracle files peak at multiple GiB each and slowest-first starts them together, which once froze a 48 GiB machine (fourteen workers, ~94 GiB footprint, WindowServer watchdog death). The runner caps width by installed memory, splits width and budget between concurrent runs on the machine (tmpdir registry), and gates dispatch on each file's measured peak footprint plus live memory pressure. `--jobs` pins the width but never lifts the gate. A single test file that needs more than a few GiB is a bug to file, not a budget to raise.
-- A file that leaves state on `document` can only be caught by the serial run — per-file processes hide it. Scope DOM queries to the container you mounted.
+- `bun run lint` runs oxlint with `.oxlintrc.json`. Its errors are the `max-lines` caps (1000 lines for most files, per-file caps up to 3500 for the handful already past it) and the repository rules in `scripts/oxlint/docx-rules.mjs` (HTML-from-strings sinks in `packages/*/src` non-test code, global `@keyframes` names, varargs array spread in `core/src/{store,layout}`, raw Word compatibility-mode comparisons outside `core/src/layout/compatibility/`) plus the host-window `no-restricted-globals`. Nothing else catches the caps, so adding to a large file passes the build. Extract; do not raise the cap — `scripts/check-max-lines-caps.mjs` also fails a cap that drifts more than 150 lines above its file, or names a file that no longer exists. Lint covers `examples/*/src` as well as `packages/*/src` — the examples hit the same line caps.
 - No Git hook or CI runs for you. Run `bun run format` and `bun run lint` before each commit, plus the relevant scoped checks.
 - Compare the run against the non-clean baseline in the active change.
 - `bun run format` before pushing.
