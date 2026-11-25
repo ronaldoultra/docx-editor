@@ -9,7 +9,7 @@ import { By } from '@angular/platform-browser';
 import type { Editor } from '@docx-editor.dev/core/contracts/editor';
 import type { DocxEditorInstance, EditorModule } from '@docx-editor.dev/core/editor';
 import { strFromU8, unzipSync } from 'fflate';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docx, headerDocx, paragraph } from '../../testing/docx';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
 import { DocxEditorComponent, type DocxEditorMode } from '../docx-editor.component';
@@ -47,6 +47,18 @@ const RICH: DocxTextBlock = {
   html:
     '<p><b>Nome:</b> <span style="color:#C00000">obrigatório</span></p>' +
     '<p><i>Observação</i></p>',
+};
+/** Every active part that block html may carry: script, handlers, unsafe and remote URLs. */
+const HOSTILE: DocxTextBlock = {
+  id: 'hostile',
+  name: 'Hostil',
+  text: 'Safe link styled',
+  html:
+    '<p onclick="alert(1)">Safe <a href="javascript:alert(1)">link</a> ' +
+    '<img src="data:image/png;base64,iVBORw0KGgo=" onerror="alert(2)">' +
+    '<img src="https://evil.example/x.png">' +
+    '<span style="background:url(https://evil.example/y.png)">styled</span></p>' +
+    '<script>alert(3)</script>',
 };
 
 type TextBlocksValue = readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | undefined;
@@ -339,6 +351,40 @@ describe('<docx-editor [textBlocks]>', () => {
     expect(paragraphTexts(await documentXml(view.editor))[1]).toBe(
       'Assinatura e dataSecond paragraph'
     );
+  });
+
+  test('the engine paste boundary drops the active content of hostile html', async () => {
+    const view = await mount();
+    caretAt(view.editor, 1, 0);
+    const exec = vi.spyOn(view.editor, 'exec');
+    expect(view.host.packaged().insertTextBlock(HOSTILE)).toEqual({ ok: true });
+    await settle(view.fixture, 2);
+    // The rich lane took the html: no plain fallback ran after it.
+    expect(exec.mock.calls.map(([command]) => command.type)).toEqual(['paste']);
+    expect(exec.mock.results[0]!.value).toMatchObject({ ok: true, changed: true });
+    const parts = unzipSync(new Uint8Array(await view.editor.save()));
+    const saved = Object.values(parts)
+      .map((bytes) => strFromU8(bytes))
+      .join('\n');
+    expect(paragraphTexts(strFromU8(parts['word/document.xml']!))[1]).toContain('Safe');
+    for (const needle of ['<script', 'alert(', 'onclick', 'javascript:', 'data:image', 'evil.']) {
+      expect(saved).not.toContain(needle);
+    }
+    // The painted pages hold no script, handler, or remote reference either.
+    const painted = view.container.querySelector('.docx-pages')!;
+    expect(painted.querySelector('script, [onclick], [onerror]')).toBeNull();
+    expect(painted.outerHTML).not.toContain('evil.');
+    expect(painted.outerHTML).not.toContain('javascript:');
+  });
+
+  test('the pane shows the block text and never renders its html', async () => {
+    const view = await mount((host) =>
+      host.textBlocks.set({ blocks: [HOSTILE], defaultOpen: true })
+    );
+    const card = view.cards()[0]!;
+    expect(card.querySelector('img, b, a, p, script, span[style]')).toBeNull();
+    expect(card.textContent).toContain(HOSTILE.text);
+    expect(view.pane()!.outerHTML).not.toContain('evil.');
   });
 
   test('a viewing editor refuses the insertion', async () => {
