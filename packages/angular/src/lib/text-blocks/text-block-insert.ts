@@ -271,7 +271,10 @@ let capturedBlocks = 0;
 
 /**
  * Read the selected text as a new block draft, or `null` for a collapsed or empty selection.
- * The id is new on each call, so the host can store the draft as it is.
+ * The id is new on each call, so the host can store the draft as it is. The draft has no `html`:
+ * `query({ type: 'selectedText' })` is the only public read of the selection, so the formatting
+ * of the selection is not kept. When the engine contract gives an HTML form of the selection,
+ * fill `html` from it here.
  * @internal
  */
 export function textBlockFromSelection(

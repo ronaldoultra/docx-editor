@@ -467,6 +467,8 @@ export class ContractEditorComponent {
 }
 ```
 
+`captureTextBlockFromSelection` reads the selection as plain `text`. The block has no `html`, so the capture does not keep bold, italic, color, or other formatting. The public editor contract gives no HTML form of the selection. To store a formatted block, write its `html` in your application.
+
 A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, the insertion mode, and the `onOpenChange`, `onInsertModeChange`, and `onInsert` callbacks.
 
 The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:

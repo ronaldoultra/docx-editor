@@ -692,4 +692,17 @@ describe('captureTextBlockFromSelection', () => {
     caretAt(view.editor, 0, 3);
     expect(packaged.captureTextBlockFromSelection('Vazio')).toBeNull();
   });
+
+  test('a bold selection is captured as plain text, without html', async () => {
+    const bold = '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Cláusula padrão</w:t></w:r></w:p>';
+    const view = await mount((host) => host.bytes.set(docx(bold)));
+    const paragraphId = paragraphIds(view.editor)[0]!;
+    view.editor.surface!.setSelection({
+      anchor: { paragraphId, offset: 0 },
+      head: { paragraphId, offset: 'Cláusula padrão'.length },
+    });
+    const block = view.host.packaged().captureTextBlockFromSelection('Cláusula');
+    expect(block).toMatchObject({ name: 'Cláusula', text: 'Cláusula padrão' });
+    expect(block).not.toHaveProperty('html');
+  });
 });

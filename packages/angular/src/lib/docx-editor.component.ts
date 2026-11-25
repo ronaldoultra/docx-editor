@@ -905,7 +905,8 @@ export class DocxEditorComponent {
   /**
    * Read the selected text as a new `DocxTextBlock` with a new `id`, for the host to store and
    * pass back through `textBlocks`. Returns `null` for a collapsed selection or before the
-   * engine exists.
+   * engine exists. The block has plain `text` only, without `html`: the public editor contract
+   * gives no HTML form of the selection, so the capture does not keep the formatting.
    */
   captureTextBlockFromSelection(
     name: string,
