@@ -282,12 +282,12 @@ describe('live host configuration', () => {
       expect(editor.snapshot().parseError).toBeNull();
       let changes = 0;
       editor.on('selectionChange', () => changes++);
-      editor.setLocale('de-DE');
+      editor.setLocale('pt-BR');
       expect(changes).toBe(1);
-      editor.setLocale('de-DE');
+      editor.setLocale('pt-BR');
       expect(changes).toBe(1);
       expect(editor.exec({ type: 'insertToc' })).toMatchObject({ ok: true, changed: true });
-      expect(xmlOf(editor)).toContain('w:alias w:val="Inhaltsverzeichnis"');
+      expect(xmlOf(editor)).toContain('w:alias w:val="Sumário"');
     } finally {
       editor.destroy();
       container.remove();
