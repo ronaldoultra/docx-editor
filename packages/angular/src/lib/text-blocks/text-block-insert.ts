@@ -1,9 +1,9 @@
 // Text-block insertion and drop-target checks for `<docx-editor-text-blocks>`.
 //
 // Every function here works over the public `Editor` contract only. The engine resolves the
-// pointer (`positionAtPoint`), moves the selection (`setSelection`), and inserts content
-// (`insertTextBox`, `pasteWithoutFormatting`, `paste`). Nothing here reads the global
-// `document`: a caller passes the host document of the editor, so pop-out windows and
+// pointer (`positionAtPoint`), moves the selection (`setSelection`), and inserts the text
+// (`pasteWithoutFormatting`, after `insertTextBox` in text box mode). Nothing here reads the
+// global `document`: a caller passes the host document of the editor, so pop-out windows and
 // iframes work.
 
 import type {
@@ -14,11 +14,11 @@ import type {
 } from '@docx-editor.dev/core/contracts/editor';
 
 /**
- * How a text block enters the document. `'textbox'` inserts a floating text box anchored to
- * the target paragraph. `'flow'` pastes the content into the body text at the target.
+ * How a text block enters the document. `'text'` inserts only the plain text at the target.
+ * `'textbox'` inserts a floating text box anchored to the target paragraph, with the text in it.
  * @public
  */
-export type DocxTextBlockKind = 'textbox' | 'flow';
+export type DocxTextBlockInsertMode = 'text' | 'textbox';
 
 /**
  * A reusable block of text that the host application owns and passes to the text-blocks pane.
@@ -29,14 +29,10 @@ export interface DocxTextBlock {
   readonly id: string;
   /** The card title. */
   readonly name: string;
-  /** Plain text inserted into the text box (or flow); `\n` creates paragraphs. */
+  /** Plain text inserted at the target or in the text box. Each `\n` starts a new paragraph. */
   readonly text: string;
   /** Optional short summary shown on the card instead of raw `text`. */
   readonly description?: string;
-  /** Optional rich HTML used only when `kind` is `'flow'`. The engine paste sanitizer cleans it. */
-  readonly html?: string;
-  /** Insertion mode. Defaults to `'textbox'`. */
-  readonly kind?: DocxTextBlockKind;
   /** Optional group label for filtering or grouping cards. */
   readonly category?: string;
 }
@@ -92,17 +88,14 @@ export interface DocxTextBlockInsertResult {
  */
 export interface DocxTextBlockInsertEvent {
   readonly block: DocxTextBlock;
+  readonly mode: DocxTextBlockInsertMode;
   readonly result: DocxTextBlockInsertResult;
   readonly point?: Readonly<{ x: number; y: number }>;
 }
 
+const HEADER_FOOTER_SELECTOR = '[data-docx-hf]';
 const TABLE_SELECTOR = '.docx-table-fragment, .docx-table-cell';
 const TABLE_FRAGMENT_SELECTOR = '.docx-table-fragment';
-const HEADER_FOOTER_SELECTOR = '[data-docx-hf]';
-
-function blockKind(block: DocxTextBlock): DocxTextBlockKind {
-  return block.kind ?? 'textbox';
-}
 
 function elementAt(
   hostDocument: Document | null | undefined,
@@ -127,24 +120,25 @@ function invalid(
 }
 
 /**
- * Check whether a text block can drop at client pixels `(clientX, clientY)`.
+ * Check whether a text block can drop at client pixels `(clientX, clientY)` in `mode`.
  *
- * The check never moves the selection. Pass the editor's host document (for example from
- * `injectEditorHostDocument()`) to find tables and closed header/footer bands under the
- * pointer; without it, only the engine checks run.
+ * The check never moves the selection. In `'text'` mode any editable text position is valid,
+ * a table cell included. `'textbox'` mode also refuses suggesting mode, a header, footer, or
+ * note story, and a table. Pass the host document of the editor (for example from
+ * `injectEditorHostDocument()`) to outline a closed header or footer band, or a table, under
+ * the pointer.
  * @public
  */
 export function evaluateTextBlockDropTarget(
   editor: Editor,
-  block: DocxTextBlock,
   clientX: number,
   clientY: number,
-  hostDocument?: Document | null
+  hostDocument?: Document | null,
+  mode: DocxTextBlockInsertMode = 'text'
 ): DocxTextBlockDropTarget {
-  const kind = blockKind(block);
   const snapshot = editor.snapshot();
   if (!snapshot.editable) return invalid('readOnly');
-  if (kind === 'textbox') {
+  if (mode === 'textbox') {
     if (snapshot.editingMode === 'suggesting') return invalid('suggestingMode');
     const scope = snapshot.scope.kind;
     if (scope !== 'body' && scope !== 'frame') return invalid('nonBodyStory');
@@ -156,15 +150,10 @@ export function evaluateTextBlockDropTarget(
     const band = hit?.closest(HEADER_FOOTER_SELECTOR);
     return invalid('outsidePage', band ? rectOf(band) : undefined);
   }
-
-  if (kind === 'textbox' && hit) {
-    const cell = hit.closest(TABLE_SELECTOR);
-    if (cell) {
-      const table = cell.closest(TABLE_FRAGMENT_SELECTOR) ?? cell;
-      return invalid('insideTable', rectOf(table));
-    }
+  if (mode === 'textbox') {
+    const cell = hit?.closest(TABLE_SELECTOR);
+    if (cell) return invalid('insideTable', rectOf(cell.closest(TABLE_FRAGMENT_SELECTOR) ?? cell));
   }
-
   return { valid: true, position };
 }
 
@@ -173,34 +162,30 @@ function fromExec(result: ExecResult): DocxTextBlockInsertResult {
 }
 
 /**
- * Insert a text block at the current selection.
+ * Insert a block at the current selection in `mode`.
  *
- * A `'textbox'` block runs `insertTextBox`, then `pasteWithoutFormatting` with `block.text`.
- * A `'flow'` block runs `paste` with `block.text` and, when present, `block.html`.
+ * `'text'` (default) runs `pasteWithoutFormatting` with `block.text`: one undo step, with the
+ * formatting of the target paragraph. `'textbox'` runs `insertTextBox`, then
+ * `pasteWithoutFormatting` into the new text box: two undo steps. Each `\n` starts a new
+ * paragraph.
  * @public
  */
 export function insertDocxTextBlock(
   editor: Editor,
-  block: DocxTextBlock
+  block: DocxTextBlock,
+  mode: DocxTextBlockInsertMode = 'text'
 ): DocxTextBlockInsertResult {
-  if (blockKind(block) === 'flow') {
-    if (!editor.snapshot().editable) return { ok: false, reason: 'readOnly' };
-    const pasted = fromExec(
-      editor.exec({
-        type: 'paste',
-        text: block.text,
-        ...(block.html ? { html: block.html } : {}),
-      })
-    );
-    if (pasted.ok) editor.focus();
-    return pasted;
+  if (mode === 'textbox') {
+    const allowed = editor.can({ type: 'insertTextBox' });
+    if (!allowed.ok) return { ok: false, reason: allowed.reason };
+    const box = fromExec(editor.exec({ type: 'insertTextBox' }));
+    if (!box.ok || block.text.length === 0) return box;
+    return fromExec(editor.exec({ type: 'pasteWithoutFormatting', text: block.text }));
   }
-
-  const allowed = editor.can({ type: 'insertTextBox' });
-  if (!allowed.ok) return { ok: false, reason: allowed.reason };
-  const inserted = fromExec(editor.exec({ type: 'insertTextBox' }));
-  if (!inserted.ok || block.text.length === 0) return inserted;
-  return fromExec(editor.exec({ type: 'pasteWithoutFormatting', text: block.text }));
+  if (!editor.snapshot().editable) return { ok: false, reason: 'readOnly' };
+  const inserted = fromExec(editor.exec({ type: 'pasteWithoutFormatting', text: block.text }));
+  if (inserted.ok) editor.focus();
+  return inserted;
 }
 
 function restoreSelection(editor: Editor, previous: EditorSelectionRange | null): void {
@@ -208,7 +193,7 @@ function restoreSelection(editor: Editor, previous: EditorSelectionRange | null)
 }
 
 /**
- * Insert a text block at client pixels `(clientX, clientY)`.
+ * Insert a text block at client pixels `(clientX, clientY)` in `mode`.
  *
  * An invalid target returns its reason and changes neither the document nor the selection.
  * When the engine refuses after the selection moved, the previous selection comes back.
@@ -219,9 +204,10 @@ export function insertDocxTextBlockAtPoint(
   block: DocxTextBlock,
   clientX: number,
   clientY: number,
-  hostDocument?: Document | null
+  hostDocument?: Document | null,
+  mode: DocxTextBlockInsertMode = 'text'
 ): DocxTextBlockInsertResult {
-  const target = evaluateTextBlockDropTarget(editor, block, clientX, clientY, hostDocument);
+  const target = evaluateTextBlockDropTarget(editor, clientX, clientY, hostDocument, mode);
   if (!target.valid) return { ok: false, reason: target.reason };
 
   const previous = editor.getSelectionRange();
@@ -233,7 +219,7 @@ export function insertDocxTextBlockAtPoint(
     return { ok: false, reason: moved.reason };
   }
 
-  const result = insertDocxTextBlock(editor, block);
+  const result = insertDocxTextBlock(editor, block, mode);
   if (!result.ok) restoreSelection(editor, previous);
   return result;
 }
@@ -248,7 +234,7 @@ let capturedBlocks = 0;
 export function textBlockFromSelection(
   editor: Editor,
   name: string,
-  options?: Pick<DocxTextBlock, 'kind' | 'category' | 'description'>
+  options?: Pick<DocxTextBlock, 'category' | 'description'>
 ): DocxTextBlock | null {
   const text = editor.query({ type: 'selectedText' });
   if (text.length === 0) return null;
@@ -258,7 +244,6 @@ export function textBlockFromSelection(
     id,
     name,
     text,
-    ...(options?.kind ? { kind: options.kind } : {}),
     ...(options?.category !== undefined ? { category: options.category } : {}),
     ...(options?.description !== undefined ? { description: options.description } : {}),
   };

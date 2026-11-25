@@ -48,7 +48,7 @@ describe('docx-editor-text-block-drop-overlay', () => {
     const view = await mount();
     view.host.target.set({
       valid: false,
-      reason: 'insideTable',
+      reason: 'outsidePage',
       invalidRect: { left: 10, top: 20, width: 300, height: 120 },
     });
     view.host.point.set({ x: 50, y: 60 });
@@ -63,7 +63,7 @@ describe('docx-editor-text-block-drop-overlay', () => {
       '300px',
       '120px',
     ]);
-    expect(view.status().textContent).toBe('You cannot insert blocks inside a table');
+    expect(view.status().textContent).toBe('Drop the block on a page');
     expect(view.status().style.display).toBe('block');
     expect([view.status().style.left, view.status().style.top]).toEqual(['64px', '74px']);
     const overlay = (view.fixture.nativeElement as HTMLElement).querySelector(

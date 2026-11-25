@@ -201,6 +201,12 @@ for (const mode of [
         };
         return { window: await count('window'), document: await count('document') };
       };
+      // The text-blocks pane starts the root CDK `ViewportRuler`, which keeps its window
+      // `resize` and `orientationchange` listeners for the life of the app. Open and close
+      // once first, so the baseline holds them and the check counts only the component.
+      await open(page, SAMPLE);
+      await page.getByRole('button', { name: 'Fechar', exact: true }).click();
+      await expect(page.locator('docx-editor')).toHaveCount(0);
       const before = await listeners();
 
       await open(page, SAMPLE);
@@ -208,7 +214,7 @@ for (const mode of [
       await page.keyboard.type('X');
       expect((await listeners()).document).toBeGreaterThan(before.document);
 
-      await page.getByRole('button', { name: 'Fechar' }).click();
+      await page.getByRole('button', { name: 'Fechar', exact: true }).click();
       await expect(page.locator('docx-editor')).toHaveCount(0);
       await expect(page.locator('.docx-page')).toHaveCount(0);
       expect(await listeners()).toEqual(before);

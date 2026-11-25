@@ -451,7 +451,7 @@ export class ContractEditorComponent {
   readonly bytes = signal<Uint8Array | null>(null);
   readonly blocks = signal<readonly DocxTextBlock[]>([
     { id: 'client', name: 'Client details', text: 'Name:\nTax ID:' },
-    { id: 'clause', name: 'Standard clause', text: 'The parties agree.', kind: 'flow' },
+    { id: 'clause', name: 'Standard clause', text: 'The parties agree.' },
   ]);
   private readonly editor = viewChild.required(DocxEditorComponent);
 
@@ -467,24 +467,26 @@ export class ContractEditorComponent {
 }
 ```
 
-A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, and the `onOpenChange` and `onInsert` callbacks.
+A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, the insertion mode, and the `onOpenChange`, `onInsertModeChange`, and `onInsert` callbacks.
 
-The `kind` of a block sets how it enters the document:
+The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:
 
-- `'textbox'` (default) inserts a floating text box anchored to the target paragraph. Each `\n` in `text` starts a new paragraph in the text box.
-- `'flow'` pastes the block into the body text at the target. When the block has `html`, the engine paste sanitizer cleans it first, so scripts, event handlers, and `javascript:` links do not reach the document.
+- `'text'` (default) inserts only the plain `text` of the block, at the drop point or at the caret. The text takes the formatting of the target paragraph. The insertion is one undo step. A table cell is a valid target.
+- `'textbox'` inserts a floating text box anchored to the target paragraph, with the text in it. The text box starts at the left edge of the column and the top of the paragraph. The insertion is two undo steps.
 
-While the user drags a card, the pane checks the target under the pointer and does not move the caret. An invalid target shows its reason on the drag preview and outlines the refused region. A drop on an invalid target changes nothing, and the caret stays where it was. The reasons are `DocxTextBlockDropReason` values:
+In both modes, each `\n` in `text` starts a new paragraph. Markup in `text` stays literal text, so a block cannot add HTML, scripts, or links to the document. Set `defaultInsertMode` for the first mode, or bind `insertMode` to control it. Set `insertModeToggle` to `false` to hide the switch.
+
+While the user drags a card, the pane checks the target under the pointer and does not move the caret. An invalid target shows its reason on the drag preview. Over a closed header or footer, or over a table in text box mode, the pane also outlines that region. A drop on an invalid target changes nothing, and the caret stays where it was. The reasons are `DocxTextBlockDropReason` values:
 
 | Reason           | When                                                                     |
 | ---------------- | ------------------------------------------------------------------------ |
 | `outsidePage`    | The pointer is not over a page, or it is over a closed header or footer. |
 | `readOnly`       | The editor is in `'view'` mode.                                          |
-| `suggestingMode` | A text box block, while the editor is in `'suggesting'` mode.            |
-| `nonBodyStory`   | A text box block, while the user edits a header, a footer, or a note.    |
-| `insideTable`    | A text box block over a table.                                           |
+| `suggestingMode` | Text box mode, while the editor is in `'suggesting'` mode.               |
+| `nonBodyStory`   | Text box mode, while the user edits a header, a footer, or a note.       |
+| `insideTable`    | Text box mode, over a table.                                             |
 
-Each insertion, from a card or from a method, emits `textBlockInsert` with the block, the result, and the drop point for a drop.
+Each insertion, from a card or from a method, emits `textBlockInsert` with the block, the mode, the result, and the drop point for a drop. `insertTextBlock` and `insertTextBlockAtPoint` take the mode as their last argument, and use `'text'` without it.
 
 ### Compose the text-blocks pane
 
@@ -506,6 +508,8 @@ To insert blocks from a user interface of your own, call these functions with th
 - `insertDocxTextBlock` inserts a block at the selection.
 - `insertDocxTextBlockAtPoint` inserts a block at client pixels. On a refusal, the document and the selection do not change.
 - `evaluateTextBlockDropTarget` checks a point without moving the caret, and gives the reason and the region to outline for an invalid target.
+
+Each function takes an optional `DocxTextBlockInsertMode` as its last argument. Without it, the mode is `'text'`.
 
 `<docx-editor-text-block-drop-overlay>` draws the outline and the reason for a `DocxTextBlockDropTarget`.
 

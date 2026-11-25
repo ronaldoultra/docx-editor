@@ -13,12 +13,14 @@ import {
   DocxEditorContentComponent,
   DocxEditorI18nDirective,
   DocxEditorRootDirective,
+  DocxEditorTextBlocksComponent,
   DocxEditorViewportComponent,
   DocxEditorWindowComponent,
   type DocumentChange,
   type DocxEditorColorMode,
   type DocxEditorDirection,
   type DocxEditorRootMode,
+  type DocxTextBlock,
 } from '@docx-editor.dev/angular';
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
@@ -33,7 +35,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
 
 /**
  * An editor made from the composition API: the root, a custom formatting bar, the viewport and
- * content, a pop-out window, and a status bar. The options above it set the root inputs.
+ * content, the text-blocks pane, a pop-out window, and a status bar. The options above it set the root inputs.
  */
 @Component({
   selector: 'app-composed-editor',
@@ -42,6 +44,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
     DocxEditorRootDirective,
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
+    DocxEditorTextBlocksComponent,
     DocxEditorWindowComponent,
     FormatBarComponent,
     EditorStatusComponent,
@@ -105,7 +108,10 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
         <app-format-bar />
         <docx-editor-window [(open)]="popout" title="docx-editor">
           <ng-template>
-            <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
+            <docx-editor-viewport>
+              <docx-editor-content />
+              <docx-editor-text-blocks [blocks]="textBlocks()" [(open)]="textBlocksOpen" />
+            </docx-editor-viewport>
           </ng-template>
         </docx-editor-window>
         <app-editor-status />
@@ -116,6 +122,8 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
 export class ComposedEditorComponent {
   /** The DOCX bytes to open. */
   readonly document = input.required<ArrayBuffer>();
+  /** The host-supplied blocks of the text-blocks pane. */
+  readonly textBlocks = input<readonly DocxTextBlock[]>([]);
   /** Emits once, when the first document is open. */
   readonly ready = output<void>();
   /** Emits for each change that the engine commits. */
@@ -129,6 +137,7 @@ export class ComposedEditorComponent {
   protected readonly language = signal<Language>('pt-BR');
   protected readonly direction = signal<DocxEditorDirection | ''>('');
   protected readonly popout = signal(false);
+  protected readonly textBlocksOpen = signal(true);
 
   protected readonly catalog = computed(() => CATALOGS[this.language()]);
   protected readonly locale = computed(() => LOCALES[this.language()]);

@@ -1443,17 +1443,18 @@
     "ariaLabel": "Painel de blocos de texto",
     "closePane": "Fechar blocos de texto",
     "dropErrors": {
-      "insideTable": "Não é possível inserir blocos dentro de uma tabela",
-      "nonBodyStory": "Só é possível inserir blocos no corpo do documento",
       "outsidePage": "Solte o bloco sobre uma página",
       "readOnly": "O documento é somente leitura",
-      "suggestingMode": "Não é possível inserir blocos no modo de sugestão"
+      "suggestingMode": "Não é possível inserir caixas de texto no modo de sugestão",
+      "nonBodyStory": "Só é possível inserir caixas de texto no corpo do documento",
+      "insideTable": "Não é possível inserir caixas de texto dentro de uma tabela"
     },
     "empty": "Nenhum bloco de texto disponível",
     "filterPlaceholder": "Filtrar blocos…",
     "insertHint": "Arraste para a página ou clique para inserir",
-    "kind": {
-      "flow": "Texto no fluxo",
+    "insertMode": {
+      "label": "Inserir como",
+      "text": "Apenas texto",
       "textbox": "Caixa de texto"
     },
     "noMatches": "Nenhum bloco encontrado",

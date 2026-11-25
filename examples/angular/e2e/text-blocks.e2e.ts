@@ -1,0 +1,205 @@
+// Browser tests for the text-blocks pane of <docx-editor> in the example app. The app is the
+// external host: it owns the blocks and shows each `(textBlockInsert)` in its status line.
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { strFromU8, unzipSync } from 'fflate';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const TABLE = fileURLToPath(
+  new URL('../../../e2e/fixtures/table-cell-selection-drag.docx', import.meta.url)
+);
+const CARD = 'docx-editor [data-docx-text-block-card][data-block-id="solicitante"]';
+const LINES = ['Nome completo:', 'CPF:', 'Telefone:'];
+
+async function open(page: Page, file: string) {
+  await page.setInputFiles('input[type=file]', file);
+  await page.locator('.docx-page').first().waitFor();
+  await expect(page.getByTestId('status')).toContainText('última: load');
+}
+
+/** Saves through the app's Salvar button and returns the saved `word/document.xml`. */
+async function savedDocumentXml(page: Page): Promise<string> {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  const parts = unzipSync(new Uint8Array(readFileSync(await (await download).path())));
+  return strFromU8(parts['word/document.xml']!);
+}
+
+async function centerOf(locator: Locator): Promise<{ x: number; y: number }> {
+  const box = (await locator.boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** A point in the gray area to the left of the first page. */
+async function besidePage(page: Page): Promise<{ x: number; y: number }> {
+  const box = (await page.locator('.docx-page').first().boundingBox())!;
+  return { x: box.x - 30, y: box.y + 120 };
+}
+
+/** Presses the mouse on a card and moves it past the CDK drag threshold. */
+async function startDrag(page: Page, card: Locator) {
+  const start = await centerOf(card);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 10, start.y + 10, { steps: 5 });
+}
+
+/** Moves the dragged card in several steps, so CDK reports each pointer move. */
+async function dragTo(page: Page, point: { x: number; y: number }) {
+  await page.mouse.move(point.x, point.y, { steps: 12 });
+}
+
+for (const mode of [
+  { name: 'without zone.js', url: '/', status: 'sem zone.js' },
+  { name: 'with zone.js', url: '/?zone', status: 'com zone.js' },
+]) {
+  test.describe(mode.name, () => {
+    const errors: string[] = [];
+
+    test.beforeEach(async ({ page }) => {
+      errors.length = 0;
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      await page.goto(mode.url);
+      await expect(page.getByTestId('status')).toContainText(mode.status);
+    });
+
+    test.afterEach(() => {
+      expect(errors).toEqual([]);
+    });
+
+    test('in text box mode, a table refuses the card and a drop on a body paragraph inserts a text box', async ({
+      page,
+    }) => {
+      await open(page, TABLE);
+      const pane = page.locator('docx-editor docx-editor-text-blocks');
+      const textOnly = pane.getByRole('radio', { name: 'Apenas texto' });
+      const textBox = pane.getByRole('radio', { name: 'Caixa de texto' });
+      await expect(textOnly).toHaveAttribute('aria-checked', 'true');
+      await textBox.click();
+      await expect(textBox).toHaveAttribute('aria-checked', 'true');
+      await expect(textOnly).toHaveAttribute('aria-checked', 'false');
+
+      const cell = page
+        .locator('.docx-table-cell')
+        .filter({ hasText: 'Quarterly planning notes' })
+        .first();
+      const closing = page
+        .locator('[data-paragraph-id][data-start]')
+        .filter({ hasText: 'Closing' })
+        .first();
+      const overlayRect = page.locator('docx-editor [data-docx-text-block-invalid-rect]');
+      const overlayStatus = page.locator('docx-editor [data-docx-text-block-drop-status]');
+
+      await startDrag(page, page.locator(CARD));
+      await dragTo(page, await centerOf(cell));
+      await expect(overlayRect).toBeVisible();
+      await expect(overlayStatus).toHaveText(
+        'Não é possível inserir caixas de texto dentro de uma tabela'
+      );
+      const rect = (await overlayRect.boundingBox())!;
+      const cellBox = (await cell.boundingBox())!;
+      expect(rect.x).toBeLessThanOrEqual(cellBox.x + 1);
+      expect(rect.x + rect.width).toBeGreaterThanOrEqual(cellBox.x + cellBox.width - 1);
+
+      await dragTo(page, await centerOf(closing));
+      await expect(overlayRect).toHaveCount(0);
+      await expect(overlayStatus).toBeHidden();
+      await page.mouse.up();
+
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco inserido: Dados do solicitante'
+      );
+      const xml = await savedDocumentXml(page);
+      const boxes = xml.match(/<w:txbxContent[\s\S]*?<\/w:txbxContent>/g) ?? [];
+      expect(boxes).toHaveLength(1);
+      for (const line of LINES) expect(boxes[0]).toContain(line);
+      // The text box is anchored to the paragraph after the table.
+      const afterTable = xml.slice(xml.indexOf('</w:tbl>'));
+      expect(afterTable).toContain('<w:txbxContent');
+      expect(afterTable).toContain('Closing generated paragraph.');
+    });
+
+    test('a card dragged off the page shows the invalid feedback, and a drop on a body paragraph inserts its text', async ({
+      page,
+    }) => {
+      await open(page, TABLE);
+      const pane = page.locator('docx-editor docx-editor-text-blocks');
+      await expect(pane).toHaveAttribute('data-open', 'true');
+      const card = page.locator(CARD);
+      await expect(card).toContainText('Dados do solicitante');
+
+      const closing = page
+        .locator('[data-paragraph-id][data-start]')
+        .filter({ hasText: 'Closing' })
+        .first();
+      const overlayStatus = page.locator('docx-editor [data-docx-text-block-drop-status]');
+      const preview = page.locator('[data-docx-text-block-preview]');
+
+      await startDrag(page, card);
+      await dragTo(page, await besidePage(page));
+      await expect(overlayStatus).toBeVisible();
+      await expect(overlayStatus).toHaveText('Solte o bloco sobre uma página');
+      await expect(preview).toHaveAttribute('data-invalid', '');
+
+      // A body paragraph on page 1 clears the invalid feedback.
+      await dragTo(page, await centerOf(closing));
+      await expect(overlayStatus).toBeHidden();
+      await expect(preview).not.toHaveAttribute('data-invalid', '');
+      await page.mouse.up();
+
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco inserido: Dados do solicitante'
+      );
+      await expect(overlayStatus).toBeHidden();
+
+      const xml = await savedDocumentXml(page);
+      expect(xml).not.toContain('<w:drawing');
+      expect(xml).not.toContain('<w:txbxContent');
+      // The text lands in the paragraph after the table, one paragraph for each line.
+      const afterTable = xml.slice(xml.indexOf('</w:tbl>'));
+      for (const line of LINES) expect(afterTable).toContain(line);
+      expect(xml.slice(0, xml.indexOf('</w:tbl>'))).not.toContain(LINES[0]);
+    });
+
+    test('a card dropped on a table cell inserts its text in the cell', async ({ page }) => {
+      await open(page, TABLE);
+      const cell = page
+        .locator('.docx-table-cell')
+        .filter({ hasText: 'Quarterly planning notes' })
+        .first();
+
+      await startDrag(page, page.locator(CARD));
+      await dragTo(page, await centerOf(cell));
+      await expect(page.locator('docx-editor [data-docx-text-block-drop-status]')).toBeHidden();
+      await page.mouse.up();
+
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco inserido: Dados do solicitante'
+      );
+      const xml = await savedDocumentXml(page);
+      const table = xml.slice(xml.indexOf('<w:tbl>'), xml.indexOf('</w:tbl>'));
+      for (const line of LINES) expect(table).toContain(line);
+    });
+
+    test('a card dropped off the page changes nothing and reports the refusal', async ({
+      page,
+    }) => {
+      await open(page, TABLE);
+      const before = await savedDocumentXml(page);
+
+      await startDrag(page, page.locator(CARD));
+      await dragTo(page, await besidePage(page));
+      await expect(page.locator('docx-editor [data-docx-text-block-drop-status]')).toBeVisible();
+      await page.mouse.up();
+
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco recusado: Dados do solicitante (outsidePage)'
+      );
+      await expect(page.locator('docx-editor [data-docx-text-block-drop-status]')).toBeHidden();
+      expect(await savedDocumentXml(page)).toBe(before);
+    });
+  });
+}

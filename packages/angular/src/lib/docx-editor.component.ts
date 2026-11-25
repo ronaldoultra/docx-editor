@@ -104,6 +104,7 @@ import {
   textBlockFromSelection,
   type DocxTextBlock,
   type DocxTextBlockInsertEvent,
+  type DocxTextBlockInsertMode,
   type DocxTextBlockInsertResult,
 } from './text-blocks/text-block-insert';
 import {
@@ -449,7 +450,11 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                   [paneWidth]="blocksPane.paneWidth"
                   [defaultOpen]="blocksPane.defaultOpen"
                   [open]="blocksPane.open"
+                  [insertModeToggle]="blocksPane.insertModeToggle ?? true"
+                  [defaultInsertMode]="blocksPane.defaultInsertMode"
+                  [insertMode]="blocksPane.insertMode"
                   (openChange)="blocksPane.onOpenChange?.($event)"
+                  (insertModeChange)="blocksPane.onInsertModeChange?.($event)"
                   (insert)="onPaneTextBlockInsert(blocksPane, $event)"
                 />
               }
@@ -861,15 +866,18 @@ export class DocxEditorComponent {
   }
 
   /**
-   * Insert a text block at the current selection, and emit `textBlockInsert`. A `'textbox'`
-   * block becomes a floating text box; a `'flow'` block is pasted into the body text.
+   * Insert a text block at the current selection, and emit `textBlockInsert`. `'text'` (default)
+   * inserts only the plain text; `'textbox'` inserts a floating text box with the text.
    */
-  insertTextBlock(block: DocxTextBlock): DocxTextBlockInsertResult {
+  insertTextBlock(
+    block: DocxTextBlock,
+    mode: DocxTextBlockInsertMode = 'text'
+  ): DocxTextBlockInsertResult {
     const editor = this.getEditor();
     const result: DocxTextBlockInsertResult = editor
-      ? this.zone.runOutsideAngular(() => insertDocxTextBlock(editor, block))
+      ? this.zone.runOutsideAngular(() => insertDocxTextBlock(editor, block, mode))
       : NO_EDITOR;
-    this.textBlockInsert.emit({ block, result });
+    this.textBlockInsert.emit({ block, mode, result });
     return result;
   }
 
@@ -880,15 +888,17 @@ export class DocxEditorComponent {
   insertTextBlockAtPoint(
     block: DocxTextBlock,
     clientX: number,
-    clientY: number
+    clientY: number,
+    mode: DocxTextBlockInsertMode = 'text'
   ): DocxTextBlockInsertResult {
     const editor = this.getEditor();
+    const host = editor ? editorHostDocument(editor) : null;
     const result: DocxTextBlockInsertResult = editor
       ? this.zone.runOutsideAngular(() =>
-          insertDocxTextBlockAtPoint(editor, block, clientX, clientY, editorHostDocument(editor))
+          insertDocxTextBlockAtPoint(editor, block, clientX, clientY, host, mode)
         )
       : NO_EDITOR;
-    this.textBlockInsert.emit({ block, result, point: { x: clientX, y: clientY } });
+    this.textBlockInsert.emit({ block, mode, result, point: { x: clientX, y: clientY } });
     return result;
   }
 
@@ -899,7 +909,7 @@ export class DocxEditorComponent {
    */
   captureTextBlockFromSelection(
     name: string,
-    options?: Pick<DocxTextBlock, 'kind' | 'category' | 'description'>
+    options?: Pick<DocxTextBlock, 'category' | 'description'>
   ): DocxTextBlock | null {
     const editor = this.getEditor();
     return editor ? textBlockFromSelection(editor, name, options) : null;

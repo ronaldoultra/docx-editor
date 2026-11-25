@@ -1,4 +1,4 @@
-// Task 2.6: text blocks on `<docx-editor>`. The `[textBlocks]` pane, text box and flow insertion,
+// Task 2.6: text blocks on `<docx-editor>`. The `[textBlocks]` pane, plain-text and text box insertion,
 // drop-target checks with the invalid overlay, drop at a point, selection capture, and the
 // `(textBlockInsert)` output. The composed pane (open state, filter, custom card) is in
 // `text-blocks-pane.spec.ts`. Every spec runs zoneless.
@@ -71,7 +71,7 @@ class PackagedHost {
 
 /** The protected drag handlers of the pane, which the CDK calls in a browser. */
 interface PaneDragHandlers {
-  onDragMoved(event: { pointerPosition: { x: number; y: number } }, block: DocxTextBlock): void;
+  onDragMoved(event: { pointerPosition: { x: number; y: number } }): void;
   onDragEnded(event: { dropPoint: { x: number; y: number } }, block: DocxTextBlock): void;
 }
 
@@ -122,16 +122,19 @@ async function documentXml(editor: DocxEditorInstance): Promise<string> {
   return strFromU8(files['word/document.xml']!);
 }
 
+/** The text of each paragraph of the saved document, cell paragraphs included. */
+function paragraphTexts(xml: string): string[] {
+  return (xml.match(/<w:p[ >][\s\S]*?<\/w:p>/g) ?? []).map((p) =>
+    (p.match(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g) ?? [])
+      .map((t) => t.replace(/<[^>]+>/g, ''))
+      .join('')
+  );
+}
+
 /** The text of each paragraph inside the text boxes of the saved document. */
 function textBoxParagraphs(xml: string): string[] {
   const boxes = xml.match(/<w:txbxContent[\s\S]*?<\/w:txbxContent>/g) ?? [];
-  return boxes.flatMap((box) =>
-    (box.match(/<w:p[ >][\s\S]*?<\/w:p>/g) ?? []).map((p) =>
-      (p.match(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g) ?? [])
-        .map((t) => t.replace(/<[^>]+>/g, ''))
-        .join('')
-    )
-  );
+  return boxes.flatMap((box) => paragraphTexts(box));
 }
 
 /** Find a point on the page whose engine position is in paragraph `index`. */
@@ -219,53 +222,82 @@ describe('<docx-editor [textBlocks]>', () => {
 
     view.cards()[0]!.click();
     await settle(view.fixture);
-    expect(received).toEqual([{ block: SIGNATURE, result: { ok: true } }]);
+    expect(received).toEqual([{ block: SIGNATURE, mode: 'text', result: { ok: true } }]);
     expect(view.host.events).toEqual(received);
-    expect(textBoxParagraphs(await documentXml(view.editor))).toEqual(['Assinatura e data']);
+    expect(paragraphTexts(await documentXml(view.editor))[0]).toBe(
+      'ClAssinatura e dataáusula padrão'
+    );
   });
 
-  test('insertTextBlock puts single-line text in a floating text box', async () => {
+  test('insertTextBlock puts single-line text at the caret, with no text box', async () => {
     const view = await mount();
     caretAt(view.editor, 0, 3);
     const result = view.host.packaged().insertTextBlock(SIGNATURE);
     await settle(view.fixture);
     expect(result).toEqual({ ok: true });
-    expect(view.host.events).toEqual([{ block: SIGNATURE, result: { ok: true } }]);
+    expect(view.host.events).toEqual([{ block: SIGNATURE, mode: 'text', result: { ok: true } }]);
     const xml = await documentXml(view.editor);
-    expect(xml).toContain('<wp:anchor');
-    expect(textBoxParagraphs(xml)).toEqual(['Assinatura e data']);
+    expect(xml).not.toContain('<w:drawing');
+    expect(paragraphTexts(xml).slice(0, 2)).toEqual([
+      'CláAssinatura e datausula padrão',
+      'Second paragraph',
+    ]);
+    expect(view.editor.snapshot().scope.kind).toBe('body');
   });
 
-  test('insertTextBlock splits multiline text into text box paragraphs', async () => {
+  test('insertTextBlock splits multiline text into paragraphs at the caret', async () => {
     const view = await mount();
     caretAt(view.editor, 0, 3);
     const block: DocxTextBlock = { id: 'f', name: 'Formulário', text: 'Nome:\nData:' };
     expect(view.host.packaged().insertTextBlock(block)).toEqual({ ok: true });
     await settle(view.fixture);
-    expect(textBoxParagraphs(await documentXml(view.editor))).toEqual(['Nome:', 'Data:']);
+    expect(paragraphTexts(await documentXml(view.editor)).slice(0, 3)).toEqual([
+      'CláNome:',
+      'Data:usula padrão',
+      'Second paragraph',
+    ]);
   });
 
-  test('a flow block pastes sanitized HTML into the body text', async () => {
+  test('markup in the block text stays literal text', async () => {
     const view = await mount();
     caretAt(view.editor, 1, 0);
     const block: DocxTextBlock = {
-      id: 'flow',
-      name: 'Rich',
-      kind: 'flow',
-      text: 'Negrito clique link',
-      html:
-        '<p><b>Negrito</b><script>alert("x")</script> ' +
-        '<span onclick="alert(1)">clique</span> <a href="javascript:alert(2)">link</a></p>',
+      id: 'markup',
+      name: 'Markup',
+      text: '<b>x</b><script>alert(1)</script>',
     };
     expect(view.host.packaged().insertTextBlock(block)).toEqual({ ok: true });
     await settle(view.fixture);
-    expect(view.editor.surface!.session.bodyText()).toContain('Negrito');
     const xml = await documentXml(view.editor);
-    expect(xml).toMatch(/<w:r>(?:(?!<\/w:r>).)*<w:b\/>(?:(?!<\/w:r>).)*Negrito/s);
-    expect(xml).not.toContain('alert');
-    expect(xml).not.toContain('onclick');
-    expect(xml).not.toContain('javascript:');
-    expect(xml).not.toContain('<wp:anchor');
+    expect(paragraphTexts(xml)[1]).toBe(
+      '&lt;b&gt;x&lt;/b&gt;&lt;script&gt;alert(1)&lt;/script&gt;Second paragraph'
+    );
+    expect(xml).not.toContain('<script');
+    expect(xml).not.toContain('<w:b/>');
+  });
+
+  test("'textbox' mode puts multiline text in a floating text box", async () => {
+    const view = await mount();
+    caretAt(view.editor, 0, 3);
+    expect(view.host.packaged().insertTextBlock(FORM, 'textbox')).toEqual({ ok: true });
+    await settle(view.fixture);
+    expect(view.host.events).toEqual([{ block: FORM, mode: 'textbox', result: { ok: true } }]);
+    const xml = await documentXml(view.editor);
+    expect(xml).toContain('<wp:anchor');
+    expect(textBoxParagraphs(xml)).toEqual(['Nome:', 'CPF:']);
+    // The body text stays as it was: the text goes only into the text box.
+    const body = xml.replace(/<w:txbxContent[\s\S]*?<\/w:txbxContent>/g, '');
+    expect(paragraphTexts(body)[0]).toBe('Cláusula padrão');
+  });
+
+  test('a viewing editor refuses the insertion', async () => {
+    const view = await mount((host) => host.mode.set('view'));
+    const xmlBefore = await documentXml(view.editor);
+    expect(view.host.packaged().insertTextBlock(SIGNATURE)).toEqual({
+      ok: false,
+      reason: 'readOnly',
+    });
+    expect(await documentXml(view.editor)).toBe(xmlBefore);
   });
 });
 
@@ -280,7 +312,6 @@ describe('evaluateTextBlockDropTarget', () => {
     const view = await mount();
     const valid = evaluateTextBlockDropTarget(
       view.editor,
-      FORM,
       FIRST_PARAGRAPH.x,
       FIRST_PARAGRAPH.y,
       document
@@ -289,24 +320,28 @@ describe('evaluateTextBlockDropTarget', () => {
       valid: true,
       position: { paragraphId: paragraphIds(view.editor)[0] },
     });
-    expect(evaluateTextBlockDropTarget(view.editor, FORM, OUTSIDE.x, OUTSIDE.y, document)).toEqual({
+    expect(evaluateTextBlockDropTarget(view.editor, OUTSIDE.x, OUTSIDE.y, document)).toEqual({
       valid: false,
       reason: 'outsidePage',
     });
   });
 
+  test('accepts a table cell paragraph', async () => {
+    const view = await mount();
+    const point = pointInParagraph(view.editor, 2);
+    expect(evaluateTextBlockDropTarget(view.editor, point.x, point.y, document)).toMatchObject({
+      valid: true,
+      position: { paragraphId: paragraphIds(view.editor)[2] },
+    });
+  });
+
   test('refuses a viewing editor', async () => {
     const view = await mount((host) => host.mode.set('view'));
-    const target = evaluateTextBlockDropTarget(
-      view.editor,
-      FORM,
-      FIRST_PARAGRAPH.x,
-      FIRST_PARAGRAPH.y
-    );
+    const target = evaluateTextBlockDropTarget(view.editor, FIRST_PARAGRAPH.x, FIRST_PARAGRAPH.y);
     expect(target).toEqual({ valid: false, reason: 'readOnly' });
   });
 
-  test('refuses a text box in suggesting mode, and accepts flow text there', async () => {
+  test('accepts suggesting mode', async () => {
     const view = await mount((host) => {
       host.modules.set([REVIEW]);
       host.author.set('Ada');
@@ -314,59 +349,81 @@ describe('evaluateTextBlockDropTarget', () => {
     });
     expect(view.editor.getEditingMode()).toBe('suggesting');
     const { x, y } = FIRST_PARAGRAPH;
-    expect(evaluateTextBlockDropTarget(view.editor, FORM, x, y)).toEqual({
+    expect(evaluateTextBlockDropTarget(view.editor, x, y).valid).toBe(true);
+  });
+
+  test("'textbox' mode refuses suggesting mode, a header story, and a table", async () => {
+    const suggesting = await mount((host) => {
+      host.modules.set([REVIEW]);
+      host.author.set('Ada');
+      host.mode.set('suggesting');
+    });
+    const { x, y } = FIRST_PARAGRAPH;
+    expect(evaluateTextBlockDropTarget(suggesting.editor, x, y, null, 'textbox')).toEqual({
       valid: false,
       reason: 'suggestingMode',
     });
-    const flow: DocxTextBlock = { ...FORM, kind: 'flow' };
-    expect(evaluateTextBlockDropTarget(view.editor, flow, x, y).valid).toBe(true);
+    document.body.replaceChildren();
+
+    const header = await mount((host) => host.bytes.set(headerDocx()));
+    expect(header.editor.exec({ type: 'editHeaderFooter', position: 'header' }).ok).toBe(true);
+    await settle(header.fixture, 2);
+    expect(evaluateTextBlockDropTarget(header.editor, x, y, null, 'textbox')).toEqual({
+      valid: false,
+      reason: 'nonBodyStory',
+    });
+    document.body.replaceChildren();
+
+    const table = await mount();
+    const cell = table.container.querySelector<HTMLElement>('.docx-table-cell')!;
+    const fragment = cell.closest<HTMLElement>('.docx-table-fragment') ?? cell;
+    fragment.getBoundingClientRect = () => new DOMRect(110, 300, 240, 30);
+    hitElement(cell);
+    const point = pointInParagraph(table.editor, 2);
+    expect(
+      evaluateTextBlockDropTarget(table.editor, point.x, point.y, document, 'textbox')
+    ).toEqual({
+      valid: false,
+      reason: 'insideTable',
+      invalidRect: { left: 110, top: 300, width: 240, height: 30 },
+    });
+    expect(evaluateTextBlockDropTarget(table.editor, point.x, point.y, document).valid).toBe(true);
   });
 
-  test('refuses a text box while a header is the editing story', async () => {
-    const view = await mount((host) => host.bytes.set(headerDocx()));
-    expect(view.editor.exec({ type: 'editHeaderFooter', position: 'header' }).ok).toBe(true);
-    await settle(view.fixture, 2);
-    const target = evaluateTextBlockDropTarget(
-      view.editor,
-      FORM,
-      FIRST_PARAGRAPH.x,
-      FIRST_PARAGRAPH.y
-    );
-    expect(target).toEqual({ valid: false, reason: 'nonBodyStory' });
-  });
-
-  test('outlines the table under a dragged text box, keeps the caret, and clears on drop', async () => {
-    const view = await mount((host) => host.textBlocks.set({ blocks: [FORM], defaultOpen: true }));
+  test('outlines a closed header band under the pointer, keeps the caret, and clears on drop', async () => {
+    const view = await mount((host) => {
+      host.bytes.set(headerDocx());
+      host.textBlocks.set({ blocks: [FORM], defaultOpen: true });
+    });
     caretAt(view.editor, 0, 1);
     await settle(view.fixture, 2);
     const before = view.editor.getSelectionRange();
     const xmlBefore = await documentXml(view.editor);
 
-    const cell = view.container.querySelector<HTMLElement>('.docx-table-cell')!;
-    const fragment = cell.closest<HTMLElement>('.docx-table-fragment') ?? cell;
-    fragment.getBoundingClientRect = () => new DOMRect(110, 300, 240, 30);
-    hitElement(cell);
-    const point = FIRST_PARAGRAPH;
-    const target = evaluateTextBlockDropTarget(view.editor, FORM, point.x, point.y, document);
+    const band = view.container.querySelector<HTMLElement>('[data-docx-hf]')!;
+    band.getBoundingClientRect = () => new DOMRect(110, 60, 600, 40);
+    hitElement(band);
+    const point = OUTSIDE;
+    const target = evaluateTextBlockDropTarget(view.editor, point.x, point.y, document);
     expect(target).toEqual({
       valid: false,
-      reason: 'insideTable',
-      invalidRect: { left: 110, top: 300, width: 240, height: 30 },
+      reason: 'outsidePage',
+      invalidRect: { left: 110, top: 60, width: 600, height: 40 },
     });
     expect(view.editor.getSelectionRange()).toEqual(before);
 
     const pane = paneHandlers(view.fixture);
-    pane.onDragMoved({ pointerPosition: point }, FORM);
+    pane.onDragMoved({ pointerPosition: point });
     await settle(view.fixture, 2);
     const rect = view.container.querySelector<HTMLElement>('[data-docx-text-block-invalid-rect]')!;
     expect([rect.style.left, rect.style.top, rect.style.width, rect.style.height]).toEqual([
       '110px',
-      '300px',
-      '240px',
-      '30px',
+      '60px',
+      '600px',
+      '40px',
     ]);
     const status = view.container.querySelector<HTMLElement>('[data-docx-text-block-drop-status]')!;
-    expect(status.textContent).toBe('You cannot insert blocks inside a table');
+    expect(status.textContent).toBe('Drop the block on a page');
     expect(view.editor.getSelectionRange()).toEqual(before);
 
     pane.onDragEnded({ dropPoint: point }, FORM);
@@ -374,7 +431,7 @@ describe('evaluateTextBlockDropTarget', () => {
     expect(view.container.querySelector('[data-docx-text-block-invalid-rect]')).toBeNull();
     expect(status.textContent).toBe('');
     expect(view.host.events).toEqual([
-      { block: FORM, result: { ok: false, reason: 'insideTable' }, point },
+      { block: FORM, mode: 'text', result: { ok: false, reason: 'outsidePage' }, point },
     ]);
     expect(view.editor.getSelectionRange()).toEqual(before);
     expect(await documentXml(view.editor)).toBe(xmlBefore);
@@ -385,19 +442,88 @@ describe('insertDocxTextBlockAtPoint', () => {
   beforeEach(() => configureZoneless());
   afterEach(() => document.body.replaceChildren());
 
-  test('a drop on the second paragraph anchors the text box there and emits the point', async () => {
-    const view = await mount((host) => host.textBlocks.set({ blocks: [FORM], defaultOpen: true }));
+  test('a drop on the second paragraph inserts the text at the drop offset and emits the point', async () => {
+    const view = await mount((host) =>
+      host.textBlocks.set({ blocks: [SIGNATURE], defaultOpen: true })
+    );
     caretAt(view.editor, 0, 0);
     const point = pointInParagraph(view.editor, 1);
+    const offset = view.editor.positionAtPoint(point.x, point.y)!.offset;
 
+    paneHandlers(view.fixture).onDragEnded({ dropPoint: point }, SIGNATURE);
+    await settle(view.fixture);
+    expect(view.host.events).toEqual([
+      { block: SIGNATURE, mode: 'text', result: { ok: true }, point },
+    ]);
+    const texts = paragraphTexts(await documentXml(view.editor));
+    const second = 'Second paragraph';
+    expect(texts.slice(0, 2)).toEqual([
+      'Cláusula padrão',
+      second.slice(0, offset) + 'Assinatura e data' + second.slice(offset),
+    ]);
+  });
+
+  test('the pane switch picks text box mode, and a drop anchors a text box at the target', async () => {
+    const modes: string[] = [];
+    const view = await mount((host) =>
+      host.textBlocks.set({
+        blocks: [FORM],
+        defaultOpen: true,
+        onInsertModeChange: (mode) => modes.push(mode),
+      })
+    );
+    const option = (mode: string) =>
+      view.container.querySelector<HTMLButtonElement>(`[data-docx-text-blocks-mode="${mode}"]`)!;
+    expect(option('text').getAttribute('aria-checked')).toBe('true');
+    expect(option('text').textContent).toBe('Text only');
+    option('textbox').click();
+    await settle(view.fixture);
+    expect(modes).toEqual(['textbox']);
+    expect(option('textbox').getAttribute('aria-checked')).toBe('true');
+    expect(option('text').getAttribute('aria-checked')).toBe('false');
+
+    caretAt(view.editor, 0, 0);
+    const point = pointInParagraph(view.editor, 1);
     paneHandlers(view.fixture).onDragEnded({ dropPoint: point }, FORM);
     await settle(view.fixture);
-    expect(view.host.events).toEqual([{ block: FORM, result: { ok: true }, point }]);
+    expect(view.host.events).toEqual([
+      { block: FORM, mode: 'textbox', result: { ok: true }, point },
+    ]);
     const xml = await documentXml(view.editor);
     expect(textBoxParagraphs(xml)).toEqual(['Nome:', 'CPF:']);
     const anchor = xml.indexOf('<wp:anchor');
     expect(anchor).toBeGreaterThan(xml.indexOf('Cláusula padrão'));
     expect(anchor).toBeLessThan(xml.indexOf('<w:tbl>'));
+  });
+
+  test('options can hide the switch and start in text box mode', async () => {
+    const view = await mount((host) =>
+      host.textBlocks.set({
+        blocks: [FORM],
+        defaultOpen: true,
+        insertModeToggle: false,
+        defaultInsertMode: 'textbox',
+      })
+    );
+    expect(view.pane()!.querySelector('[data-docx-text-blocks-mode]')).toBeNull();
+    caretAt(view.editor, 0, 3);
+    await settle(view.fixture, 2);
+    view.cards()[0]!.click();
+    await settle(view.fixture);
+    expect(view.host.events).toEqual([{ block: FORM, mode: 'textbox', result: { ok: true } }]);
+    expect(textBoxParagraphs(await documentXml(view.editor))).toEqual(['Nome:', 'CPF:']);
+  });
+
+  test('a drop on a table cell inserts the text in the cell', async () => {
+    const view = await mount();
+    const point = pointInParagraph(view.editor, 2);
+    expect(view.host.packaged().insertTextBlockAtPoint(SIGNATURE, point.x, point.y)).toEqual({
+      ok: true,
+    });
+    await settle(view.fixture);
+    const xml = await documentXml(view.editor);
+    const table = xml.slice(xml.indexOf('<w:tbl>'), xml.indexOf('</w:tbl>'));
+    expect(paragraphTexts(table).join('')).toContain('Assinatura e data');
   });
 
   test('an invalid point changes neither the document nor the selection', async () => {
@@ -408,7 +534,7 @@ describe('insertDocxTextBlockAtPoint', () => {
     const result = view.host.packaged().insertTextBlockAtPoint(FORM, OUTSIDE.x, OUTSIDE.y);
     await settle(view.fixture, 2);
     expect(result).toEqual({ ok: false, reason: 'outsidePage' });
-    expect(view.host.events).toEqual([{ block: FORM, result, point: OUTSIDE }]);
+    expect(view.host.events).toEqual([{ block: FORM, mode: 'text', result, point: OUTSIDE }]);
     expect(view.editor.getSelectionRange()).toEqual(before);
     expect(await documentXml(view.editor)).toBe(xmlBefore);
   });
@@ -420,13 +546,15 @@ describe('insertDocxTextBlockAtPoint', () => {
     const point = pointInParagraph(view.editor, 1);
     const moves: string[] = [];
     const engine = view.editor;
-    // Refuse the text box after the selection moved, as the engine does for a locked target.
+    const xmlBefore = await documentXml(engine);
+    // Refuse the paste after the selection moved, as the engine does for a locked target.
     const refusing = new Proxy(engine, {
       get(target, key) {
-        if (key === 'can') return () => ({ ok: false, reason: 'locked' });
         if (key === 'exec') {
           return (command: Parameters<Editor['exec']>[0]) => {
             moves.push(command.type);
+            if (command.type === 'pasteWithoutFormatting')
+              return { ok: false, code: 'locked', reason: 'locked' };
             return target.exec(command);
           };
         }
@@ -437,9 +565,9 @@ describe('insertDocxTextBlockAtPoint', () => {
 
     const result = insertDocxTextBlockAtPoint(refusing, FORM, point.x, point.y);
     expect(result).toEqual({ ok: false, reason: 'locked' });
-    expect(moves).toEqual(['setSelection', 'setSelection']);
+    expect(moves).toEqual(['setSelection', 'pasteWithoutFormatting', 'setSelection']);
     expect(engine.getSelectionRange()).toEqual(before);
-    expect(textBoxParagraphs(await documentXml(engine))).toEqual([]);
+    expect(await documentXml(engine)).toBe(xmlBefore);
   });
 });
 

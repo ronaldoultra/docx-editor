@@ -7,6 +7,8 @@ import {
   type DocxEditorColorMode,
   type DocxEditorMenuOptions,
   type DocxEditorPopups,
+  type DocxTextBlock,
+  type DocxTextBlockInsertEvent,
 } from '@docx-editor.dev/angular';
 import {
   blankDocumentBytes,
@@ -18,6 +20,7 @@ import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
+import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -77,6 +80,44 @@ type Variant = 'packaged' | 'composed';
           </select>
         </label>
       </div>
+      <div class="options" data-testid="text-block-host">
+        <label>
+          Nome do bloco
+          <input
+            type="text"
+            data-testid="text-block-name"
+            [value]="blockName()"
+            (input)="blockName.set(text($event))"
+          />
+        </label>
+        <label>
+          Texto
+          <input
+            type="text"
+            data-testid="text-block-text"
+            placeholder="Use \\n para quebrar linhas"
+            [value]="blockText()"
+            (input)="blockText.set(text($event))"
+          />
+        </label>
+        <button
+          type="button"
+          [disabled]="!blockName().trim() || !blockText().trim()"
+          (click)="addBlock()"
+        >
+          Adicionar bloco
+        </button>
+        <button
+          type="button"
+          data-testid="text-block-capture"
+          [disabled]="!bytes()"
+          (mousedown)="$event.preventDefault()"
+          (click)="captureSelection()"
+        >
+          Criar bloco da seleção
+        </button>
+        <span class="status" data-testid="text-block-status">{{ blockStatus() }}</span>
+      </div>
     }
     @if (bytes(); as document) {
       @if (variant() === 'packaged') {
@@ -92,15 +133,18 @@ type Variant = 'packaged' | 'composed';
           [popups]="popups"
           [revisionMarkup]="revisionMarkup()"
           [reviewDisplayMode]="'all-markup'"
+          [textBlocks]="{ blocks: textBlocks(), defaultOpen: true }"
           [title]="fileName()"
           (titleChange)="onTitleChange($event)"
           (revisionMarkupChange)="onRevisionMarkupChange($event)"
           (change)="onChange($event)"
           (openFailure)="lastSource.set('falha ao abrir')"
+          (textBlockInsert)="onTextBlockInsert($event)"
         />
       } @else {
         <app-composed-editor
           [document]="document"
+          [textBlocks]="textBlocks()"
           (ready)="ready.set(true)"
           (change)="onChange($event)"
         />
@@ -145,6 +189,12 @@ export class AppComponent {
   protected readonly changes = signal(0);
   protected readonly lastSource = signal('');
   protected readonly ready = signal(false);
+  /** The host owns its blocks. A new array updates the cards and keeps the engine. */
+  protected readonly textBlocks = signal<readonly DocxTextBlock[]>(SAMPLE_TEXT_BLOCKS);
+  protected readonly blockName = signal('');
+  protected readonly blockText = signal('');
+  protected readonly blockStatus = signal('');
+  private nextBlockId = 1;
 
   private readonly packaged = viewChild(DocxEditorComponent);
   private readonly composed = viewChild(ComposedEditorComponent);
@@ -212,6 +262,41 @@ export class AppComponent {
 
   protected text(event: Event): string {
     return (event.target as HTMLInputElement).value;
+  }
+
+  /** Adds a block from the host form. A literal `\n` in the text starts a new paragraph. */
+  protected addBlock() {
+    const name = this.blockName().trim();
+    const text = this.blockText().replaceAll('\\n', '\n').trim();
+    if (!name || !text) return;
+    this.textBlocks.update((blocks) => [
+      ...blocks,
+      { id: `host-${this.nextBlockId++}`, name, text, category: 'Meus blocos' },
+    ]);
+    this.blockName.set('');
+    this.blockText.set('');
+    this.blockStatus.set(`bloco adicionado: ${name}`);
+  }
+
+  /** Stores the selected text of the document as a new host block. */
+  protected captureSelection() {
+    const name = this.blockName().trim() || `Seleção ${this.nextBlockId}`;
+    const block = this.packaged()?.captureTextBlockFromSelection(name, { category: 'Meus blocos' });
+    if (!block) {
+      this.blockStatus.set('selecione um texto no documento');
+      return;
+    }
+    this.textBlocks.update((blocks) => [...blocks, { ...block, id: `host-${this.nextBlockId++}` }]);
+    this.blockName.set('');
+    this.blockStatus.set(`bloco adicionado: ${block.name}`);
+  }
+
+  protected onTextBlockInsert(event: DocxTextBlockInsertEvent) {
+    this.blockStatus.set(
+      event.result.ok
+        ? `bloco inserido: ${event.block.name}`
+        : `bloco recusado: ${event.block.name} (${event.result.reason ?? 'sem motivo'})`
+    );
   }
 
   protected onChange(change: DocumentChange) {

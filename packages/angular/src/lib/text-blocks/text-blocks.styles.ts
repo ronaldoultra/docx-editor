@@ -141,6 +141,40 @@ export const TEXT_BLOCKS_STYLES = `
     color: var(--doc-text-subtle);
   }
 
+  .docx-text-blocks__mode {
+    display: flex;
+    padding: 2px;
+    border: 1px solid var(--doc-border);
+    border-radius: 6px;
+    background: var(--doc-bg-input);
+  }
+
+  .docx-text-blocks__mode-option {
+    flex: 1;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--doc-text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .docx-text-blocks__mode-option:hover {
+    background: var(--doc-bg-hover);
+  }
+
+  .docx-text-blocks__mode-option[aria-checked='true'] {
+    background: var(--doc-primary-light);
+    color: var(--doc-text);
+    font-weight: 600;
+  }
+
+  .docx-text-blocks__mode-option:focus-visible {
+    outline: 2px solid var(--doc-primary);
+  }
+
   .docx-text-blocks__list {
     display: flex;
     flex: 1;
@@ -198,7 +232,7 @@ export const TEXT_BLOCKS_STYLES = `
     color: var(--doc-text-muted);
   }
 
-  .docx-text-blocks__card-kind {
+  .docx-text-blocks__card-category {
     font-size: 11px;
     color: var(--doc-text-subtle);
   }

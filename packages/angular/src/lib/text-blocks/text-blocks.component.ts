@@ -45,7 +45,7 @@ import {
   type DocxTextBlock,
   type DocxTextBlockDropTarget,
   type DocxTextBlockInsertEvent,
-  type DocxTextBlockKind,
+  type DocxTextBlockInsertMode,
 } from './text-block-insert';
 import { TEXT_BLOCKS_STYLES } from './text-blocks.styles';
 
@@ -82,6 +82,14 @@ export interface DocxEditorTextBlocksOptions {
   readonly onOpenChange?: (open: boolean) => void;
   /** Receives each completed or refused card insertion. */
   readonly onInsert?: (event: DocxTextBlockInsertEvent) => void;
+  /** Show the switch between plain text and text box insertion. Defaults to `true`. */
+  readonly insertModeToggle?: boolean;
+  /** Initial insertion mode of an uncontrolled pane. Defaults to `'text'`. */
+  readonly defaultInsertMode?: DocxTextBlockInsertMode;
+  /** Controlled insertion mode. */
+  readonly insertMode?: DocxTextBlockInsertMode;
+  /** Receives the mode that the user picks in the pane switch. */
+  readonly onInsertModeChange?: (mode: DocxTextBlockInsertMode) => void;
 }
 
 /**
@@ -247,6 +255,26 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
           />
         </label>
       }
+      @if (insertModeToggle()) {
+        <div
+          class="docx-text-blocks__mode"
+          role="radiogroup"
+          [attr.aria-label]="label()('textBlocks.insertMode.label')"
+        >
+          @for (option of insertModes; track option) {
+            <button
+              type="button"
+              role="radio"
+              class="docx-text-blocks__mode-option"
+              [attr.data-docx-text-blocks-mode]="option"
+              [attr.aria-checked]="activeInsertMode() === option"
+              [textContent]="label()('textBlocks.insertMode.' + option)"
+              (mousedown)="$event.preventDefault()"
+              (click)="setInsertMode(option)"
+            ></button>
+          }
+        </div>
+      }
       <p class="docx-text-blocks__hint" [textContent]="label()('textBlocks.insertHint')"></p>
       <div
         class="docx-text-blocks__list"
@@ -266,7 +294,7 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
             [cdkDragData]="block"
             [cdkDragDisabled]="!canInsert()"
             (cdkDragStarted)="onDragStarted()"
-            (cdkDragMoved)="onDragMoved($event, block)"
+            (cdkDragMoved)="onDragMoved($event)"
             (cdkDragEnded)="onDragEnded($event, block)"
             (mousedown)="$event.preventDefault()"
             (click)="onCardClick(block)"
@@ -279,7 +307,9 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
             } @else {
               <span class="docx-text-blocks__card-name" [textContent]="block.name"></span>
               <span class="docx-text-blocks__card-summary" [textContent]="summary(block)"></span>
-              <span class="docx-text-blocks__card-kind" [textContent]="kindLabel(block)"></span>
+              @if (block.category) {
+                <span class="docx-text-blocks__card-category" [textContent]="block.category"></span>
+              }
             }
             <div
               *cdkDragPreview
@@ -338,6 +368,14 @@ export class DocxEditorTextBlocksComponent {
   readonly openChange = output<boolean>();
   /** Emits after a card is inserted or refused. */
   readonly insert = output<DocxTextBlockInsertEvent>();
+  /** Show the switch between plain text and text box insertion. Defaults to `true`. */
+  readonly insertModeToggle = input(true, { transform: booleanAttribute });
+  /** The insertion mode of an uncontrolled pane at the start. A change applies at once. */
+  readonly defaultInsertMode = input<DocxTextBlockInsertMode | undefined>(undefined);
+  /** The insertion mode. Bind it to control the pane: a pick then only emits `insertModeChange`. */
+  readonly insertMode = input<DocxTextBlockInsertMode | undefined>(undefined);
+  /** The user picks an insertion mode in the pane switch. */
+  readonly insertModeChange = output<DocxTextBlockInsertMode>();
 
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly zone = inject(NgZone);
@@ -352,6 +390,8 @@ export class DocxEditorTextBlocksComponent {
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();
   /** @internal */
   protected readonly paneIcon: readonly string[] = [TEXT_BLOCKS_PATH];
+  /** @internal */
+  protected readonly insertModes: readonly DocxTextBlockInsertMode[] = ['text', 'textbox'];
   /** @internal */
   protected readonly closeIcon: readonly string[] = [CLOSE_PATH];
   /** @internal */
@@ -393,6 +433,14 @@ export class DocxEditorTextBlocksComponent {
   /** True while the pane is open. */
   readonly isOpen: Signal<boolean> = computed(() => this.open() ?? this.ownOpen());
 
+  private readonly ownInsertMode = signal<DocxTextBlockInsertMode>(
+    untracked(this.defaultInsertMode) ?? 'text'
+  );
+  /** How a card enters the document: plain text, or a text box with the text. */
+  readonly activeInsertMode: Signal<DocxTextBlockInsertMode> = computed(
+    () => this.insertMode() ?? this.ownInsertMode()
+  );
+
   /** The latest drop target while a card is dragged. @internal */
   protected readonly dropTarget = signal<DocxTextBlockDropTarget | null>(null);
   /** The pointer while a card is dragged. @internal */
@@ -404,7 +452,7 @@ export class DocxEditorTextBlocksComponent {
   });
 
   private frame: number | null = null;
-  private pending: { block: DocxTextBlock; x: number; y: number } | null = null;
+  private pending: { x: number; y: number } | null = null;
   /** True from a drag start until the click that may follow its release. */
   private dragged = false;
 
@@ -413,6 +461,10 @@ export class DocxEditorTextBlocksComponent {
     effect(() => {
       const next = this.defaultOpen();
       if (next !== undefined) untracked(() => this.ownOpen.set(next));
+    });
+    effect(() => {
+      const next = this.defaultInsertMode();
+      if (next !== undefined) untracked(() => this.ownInsertMode.set(next));
     });
 
     // The pane is sticky in the scroll container, so it reads the container size.
@@ -430,17 +482,17 @@ export class DocxEditorTextBlocksComponent {
     this.openChange.emit(next);
   }
 
+  /** Pick the insertion mode. A controlled pane only emits `insertModeChange`. */
+  setInsertMode(next: DocxTextBlockInsertMode): void {
+    if (untracked(this.insertMode) === undefined) this.ownInsertMode.set(next);
+    this.insertModeChange.emit(next);
+  }
+
   /** @internal */
   protected summary(block: DocxTextBlock): string {
     if (block.description) return block.description;
     const firstLine = block.text.split('\n', 1)[0] ?? '';
     return block.text.includes('\n') ? `${firstLine}…` : firstLine;
-  }
-
-  /** @internal */
-  protected kindLabel(block: DocxTextBlock): string {
-    const kind: DocxTextBlockKind = block.kind ?? 'textbox';
-    return this.label()(`textBlocks.kind.${kind}`);
   }
 
   /** @internal */
@@ -452,7 +504,8 @@ export class DocxEditorTextBlocksComponent {
     }
     const editor = this.editor();
     if (!editor) return;
-    this.emit({ block, result: insertDocxTextBlock(editor, block) });
+    const mode = this.activeInsertMode();
+    this.emit({ block, mode, result: insertDocxTextBlock(editor, block, mode) });
   }
 
   /** @internal */
@@ -461,9 +514,9 @@ export class DocxEditorTextBlocksComponent {
   }
 
   /** @internal */
-  protected onDragMoved(event: CdkDragMove<DocxTextBlock>, block: DocxTextBlock): void {
+  protected onDragMoved(event: CdkDragMove<DocxTextBlock>): void {
     const { x, y } = event.pointerPosition;
-    this.pending = { block, x, y };
+    this.pending = { x, y };
     if (this.frame !== null) return;
     const view = hostWindowOf(this.element);
     this.zone.runOutsideAngular(() => {
@@ -485,8 +538,16 @@ export class DocxEditorTextBlocksComponent {
     const editor = this.editor();
     if (!editor) return;
     const point = { x: event.dropPoint.x, y: event.dropPoint.y };
-    const result = insertDocxTextBlockAtPoint(editor, block, point.x, point.y, this.hostDocument());
-    this.emit({ block, result, point });
+    const mode = this.activeInsertMode();
+    const result = insertDocxTextBlockAtPoint(
+      editor,
+      block,
+      point.x,
+      point.y,
+      this.hostDocument(),
+      mode
+    );
+    this.emit({ block, mode, result, point });
   }
 
   private evaluatePending(): void {
@@ -495,10 +556,10 @@ export class DocxEditorTextBlocksComponent {
     if (!pending || !editor) return;
     const next = evaluateTextBlockDropTarget(
       editor,
-      pending.block,
       pending.x,
       pending.y,
-      untracked(this.hostDocument)
+      untracked(this.hostDocument),
+      untracked(this.activeInsertMode)
     );
     const changed = !sameTarget(untracked(this.dropTarget), next);
     const invalid = !next.valid;

@@ -236,9 +236,9 @@ export {
   type DocxTextBlockDropReason,
   type DocxTextBlockDropTarget,
   type DocxTextBlockInsertEvent,
+  type DocxTextBlockInsertMode,
   type DocxTextBlockInsertResult,
   type DocxTextBlockInvalidRect,
-  type DocxTextBlockKind,
 } from './lib/text-blocks/text-block-insert';
 export type {
   ContextMenuEntry,

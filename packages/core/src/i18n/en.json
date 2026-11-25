@@ -679,16 +679,17 @@
     "empty": "No text blocks available",
     "noMatches": "No matching blocks",
     "insertHint": "Drag onto a page or click to insert",
-    "kind": {
-      "textbox": "Text box",
-      "flow": "Inline text"
+    "insertMode": {
+      "label": "Insert as",
+      "text": "Text only",
+      "textbox": "Text box"
     },
     "dropErrors": {
       "outsidePage": "Drop the block on a page",
       "readOnly": "The document is read-only",
-      "suggestingMode": "You cannot insert blocks while suggesting changes",
-      "nonBodyStory": "You can only insert blocks in the document body",
-      "insideTable": "You cannot insert blocks inside a table"
+      "suggestingMode": "You cannot insert text boxes while suggesting changes",
+      "nonBodyStory": "You can only insert text boxes in the document body",
+      "insideTable": "You cannot insert text boxes inside a table"
     }
   },
   "viewer": {
