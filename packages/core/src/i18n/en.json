@@ -684,6 +684,14 @@
       "text": "Text only",
       "textbox": "Text box"
     },
+    "boxStyle": {
+      "label": "Text box style",
+      "fill": "Fill",
+      "fillColor": "Fill color",
+      "outline": "Outline",
+      "outlineColor": "Outline color",
+      "outlineWidth": "Outline width (pt)"
+    },
     "dropErrors": {
       "outsidePage": "Drop the block on a page",
       "readOnly": "The document is read-only",

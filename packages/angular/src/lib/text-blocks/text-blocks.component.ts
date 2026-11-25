@@ -20,6 +20,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   numberAttribute,
   output,
   signal,
@@ -38,6 +39,7 @@ import type { DocxEditorTranslate } from '../root.directive';
 import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import type { DocxTextBlockBoxStyle } from './text-block-box-style';
+import { DocxTextBlockBoxStyleControlsComponent } from './text-block-box-style-controls.component';
 import { DocxEditorTextBlockDropOverlayComponent } from './text-block-drop-overlay.component';
 import {
   evaluateTextBlockDropTarget,
@@ -96,6 +98,10 @@ export interface DocxEditorTextBlocksOptions {
    * block is over it, field by field.
    */
   readonly textBoxStyle?: DocxTextBlockBoxStyle;
+  /** Show the fill and outline controls in text box mode. Defaults to `false`. */
+  readonly textBoxStyleControls?: boolean;
+  /** Receives the pane default style that the user sets with the controls. */
+  readonly onTextBoxStyleChange?: (style: DocxTextBlockBoxStyle) => void;
 }
 
 /**
@@ -200,6 +206,7 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
     CdkDropList,
     DocxChromeIconComponent,
     DocxEditorTextBlockDropOverlayComponent,
+    DocxTextBlockBoxStyleControlsComponent,
     NgTemplateOutlet,
   ],
   styles: TEXT_BLOCKS_STYLES,
@@ -280,6 +287,13 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
             ></button>
           }
         </div>
+      }
+      @if (textBoxStyleControls() && activeInsertMode() === 'textbox') {
+        <docx-editor-text-block-box-style-controls
+          [value]="activeTextBoxStyle()"
+          [label]="label()"
+          (valueChange)="setTextBoxStyle($event)"
+        />
       }
       <p class="docx-text-blocks__hint" [textContent]="label()('textBlocks.insertHint')"></p>
       <div
@@ -387,6 +401,10 @@ export class DocxEditorTextBlocksComponent {
    * block is over it, field by field. `'text'` mode ignores it.
    */
   readonly textBoxStyle = input<DocxTextBlockBoxStyle | undefined>(undefined);
+  /** Show the fill and outline controls in text box mode. Defaults to `false`. */
+  readonly textBoxStyleControls = input(false, { transform: booleanAttribute });
+  /** The user sets the pane default style with the controls. */
+  readonly textBoxStyleChange = output<DocxTextBlockBoxStyle>();
 
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly zone = inject(NgZone);
@@ -452,6 +470,16 @@ export class DocxEditorTextBlocksComponent {
     () => this.insertMode() ?? this.ownInsertMode()
   );
 
+  /**
+   * The pane default style: `textBoxStyle`, or the last pick in the controls. A new
+   * `textBoxStyle` replaces the pick.
+   */
+  private readonly ownTextBoxStyle = linkedSignal<DocxTextBlockBoxStyle | undefined>(() =>
+    this.textBoxStyle()
+  );
+  readonly activeTextBoxStyle: Signal<DocxTextBlockBoxStyle | undefined> =
+    this.ownTextBoxStyle.asReadonly();
+
   /** The latest drop target while a card is dragged. @internal */
   protected readonly dropTarget = signal<DocxTextBlockDropTarget | null>(null);
   /** The pointer while a card is dragged. @internal */
@@ -493,6 +521,12 @@ export class DocxEditorTextBlocksComponent {
     this.openChange.emit(next);
   }
 
+  /** Set the pane default style of new text boxes, and emit `textBoxStyleChange`. */
+  setTextBoxStyle(next: DocxTextBlockBoxStyle): void {
+    this.ownTextBoxStyle.set(next);
+    this.textBoxStyleChange.emit(next);
+  }
+
   /** Pick the insertion mode. A controlled pane only emits `insertModeChange`. */
   setInsertMode(next: DocxTextBlockInsertMode): void {
     if (untracked(this.insertMode) === undefined) this.ownInsertMode.set(next);
@@ -516,7 +550,7 @@ export class DocxEditorTextBlocksComponent {
     const editor = this.editor();
     if (!editor) return;
     const mode = this.activeInsertMode();
-    const result = insertDocxTextBlock(editor, block, mode, this.textBoxStyle());
+    const result = insertDocxTextBlock(editor, block, mode, this.activeTextBoxStyle());
     this.emit({ block, mode, result });
   }
 
@@ -558,7 +592,7 @@ export class DocxEditorTextBlocksComponent {
       point.y,
       this.hostDocument(),
       mode,
-      this.textBoxStyle()
+      this.activeTextBoxStyle()
     );
     this.emit({ block, mode, result, point });
   }

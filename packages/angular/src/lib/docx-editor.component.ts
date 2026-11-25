@@ -10,6 +10,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   viewChild,
@@ -18,6 +19,7 @@ import {
   type InputSignalWithTransform,
   type ModelSignal,
   type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import type {
   DocumentChange,
@@ -107,6 +109,7 @@ import {
   type DocxTextBlockInsertMode,
   type DocxTextBlockInsertResult,
 } from './text-blocks/text-block-insert';
+import type { DocxTextBlockBoxStyle } from './text-blocks/text-block-box-style';
 import {
   DocxEditorTextBlocksComponent,
   textBlocksOption,
@@ -453,7 +456,9 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                   [insertModeToggle]="blocksPane.insertModeToggle ?? true"
                   [defaultInsertMode]="blocksPane.defaultInsertMode"
                   [insertMode]="blocksPane.insertMode"
-                  [textBoxStyle]="blocksPane.textBoxStyle"
+                  [textBoxStyle]="paneTextBoxStyle()"
+                  [textBoxStyleControls]="blocksPane.textBoxStyleControls ?? false"
+                  (textBoxStyleChange)="onPaneTextBoxStyle(blocksPane, $event)"
                   (openChange)="blocksPane.onOpenChange?.($event)"
                   (insertModeChange)="blocksPane.onInsertModeChange?.($event)"
                   (insert)="onPaneTextBlockInsert(blocksPane, $event)"
@@ -869,7 +874,8 @@ export class DocxEditorComponent {
   /**
    * Insert a text block at the current selection, and emit `textBlockInsert`. `'text'` (default)
    * inserts only the plain text; `'textbox'` inserts a floating text box with the text, styled by
-   * the `boxStyle` of the block over the `textBoxStyle` of the `textBlocks` options.
+   * the `boxStyle` of the block over the pane default: the `textBoxStyle` of the `textBlocks`
+   * options, or the last pick in the pane style controls.
    */
   insertTextBlock(
     block: DocxTextBlock,
@@ -878,7 +884,7 @@ export class DocxEditorComponent {
     const editor = this.getEditor();
     const result: DocxTextBlockInsertResult = editor
       ? this.zone.runOutsideAngular(() =>
-          insertDocxTextBlock(editor, block, mode, this.textBlocks()?.textBoxStyle)
+          insertDocxTextBlock(editor, block, mode, this.paneTextBoxStyle())
         )
       : NO_EDITOR;
     this.textBlockInsert.emit({ block, mode, result });
@@ -906,7 +912,7 @@ export class DocxEditorComponent {
             clientY,
             host,
             mode,
-            this.textBlocks()?.textBoxStyle
+            this.paneTextBoxStyle()
           )
         )
       : NO_EDITOR;
@@ -929,6 +935,19 @@ export class DocxEditorComponent {
   }
 
   /** @internal */
+  /** The pane default style of new text boxes: the option, or the last pick in the pane. */
+  protected readonly paneTextBoxStyle: WritableSignal<DocxTextBlockBoxStyle | undefined> =
+    linkedSignal(() => this.textBlocks()?.textBoxStyle);
+
+  /** @internal */
+  protected onPaneTextBoxStyle(
+    pane: DocxEditorTextBlocksOptions,
+    style: DocxTextBlockBoxStyle
+  ): void {
+    this.paneTextBoxStyle.set(style);
+    pane.onTextBoxStyleChange?.(style);
+  }
+
   protected onPaneTextBlockInsert(
     pane: DocxEditorTextBlocksOptions,
     event: DocxTextBlockInsertEvent

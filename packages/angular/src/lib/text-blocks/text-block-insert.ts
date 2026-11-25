@@ -214,9 +214,10 @@ function insertContent(editor: Editor, block: DocxTextBlock): DocxTextBlockInser
  * each `\n` starts a new paragraph.
  *
  * `'text'` (default) inserts at the selection: one undo step. `'textbox'` runs `insertTextBox`,
- * then inserts into the new text box: two undo steps. When a box style applies (`block.boxStyle`
- * over `textBoxStyle`, the pane default), `setShapeFill` and `setShapeOutline` then style the
- * box: one more undo step for each, and the caret goes back into the box. A style value that is
+ * then inserts into the new text box, then styles the box with `setShapeFill` and
+ * `setShapeOutline` (`block.boxStyle` over `textBoxStyle`, the pane default): four undo steps.
+ * Without a style, the box is transparent and has no outline. The caret then goes back into the
+ * box. A style value that is
  * not valid, or that the engine refuses, is skipped and never refuses the text. The engine opens its rich paste lane only
  * in the body story, so in a text box an `html` block arrives as its plain flavor, `text`, with
  * its paragraphs but without run formatting. When the engine refuses the content after

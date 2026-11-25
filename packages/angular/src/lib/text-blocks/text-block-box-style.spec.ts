@@ -62,6 +62,11 @@ async function documentXml(editor: DocxEditorInstance): Promise<string> {
 }
 
 /** The shape properties of the first text box in the saved document. */
+/** The box has no fill: `a:noFill` right after the geometry. */
+const NO_FILL = /<\/a:prstGeom><a:noFill\/>/;
+/** The box has no outline: `a:noFill` inside `a:ln`. */
+const NO_OUTLINE = /<a:ln[^>]*><a:noFill\/>/;
+
 async function boxShape(editor: DocxEditorInstance): Promise<string> {
   const xml = await documentXml(editor);
   const shape = xml.match(/<wps:spPr>[\s\S]*?<\/wps:spPr>/)?.[0];
@@ -122,19 +127,19 @@ describe('text block box style', () => {
     expect(shape).toContain('<a:prstDash val="dash"/>');
   });
 
-  test('no style keeps the engine default box', async () => {
+  test('no style gives a transparent box without an outline', async () => {
     const view = await mount();
     expect(view.host.packaged().insertTextBlock(FORM, 'textbox')).toEqual({ ok: true });
+    expect(view.editor.getActiveScope().kind).toBe('frame');
     const shape = await boxShape(view.editor);
-    expect(shape).toContain('<a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>');
-    expect(shape).toContain('<a:ln w="12700"><a:solidFill><a:srgbClr val="000000"/>');
-    // Insert the box, then the text: two undo steps remove all.
-    view.editor.exec({ type: 'undo' });
-    view.editor.exec({ type: 'undo' });
+    expect(shape).toMatch(NO_FILL);
+    expect(shape).toMatch(NO_OUTLINE);
+    // The box, the text, the fill, and the outline: four undo steps remove all.
+    for (let step = 0; step < 4; step += 1) view.editor.exec({ type: 'undo' });
     expect(await documentXml(view.editor)).not.toContain('<wps:spPr>');
   });
 
-  test('a fill without an outline keeps the default outline', async () => {
+  test('a fill without an outline has no outline', async () => {
     const view = await mount();
     const block: DocxTextBlock = {
       ...FORM,
@@ -143,10 +148,12 @@ describe('text block box style', () => {
     expect(view.host.packaged().insertTextBlock(block, 'textbox')).toEqual({ ok: true });
     const shape = await boxShape(view.editor);
     expect(shape).toContain('<a:srgbClr val="E2EFDA"><a:alpha val="50000"/></a:srgbClr>');
-    expect(shape).toContain('<a:ln w="12700"><a:solidFill><a:srgbClr val="000000"/>');
-    // The fill is one more undo step: one undo gives the white box back with its text.
+    expect(shape).toMatch(NO_OUTLINE);
+    // The outline is the last undo step: one undo gives it back and keeps the fill and the text.
     view.editor.exec({ type: 'undo' });
-    expect(await boxShape(view.editor)).toContain('<a:srgbClr val="FFFFFF"/>');
+    const undone = await boxShape(view.editor);
+    expect(undone).not.toMatch(NO_OUTLINE);
+    expect(undone).toContain('E2EFDA');
     expect(await boxText(view.editor)).toEqual(['Nome:', 'CPF:']);
   });
 
@@ -156,7 +163,8 @@ describe('text block box style', () => {
     });
     expect(view.host.packaged().insertTextBlock(FORM, 'textbox')).toEqual({ ok: true });
     const shape = await boxShape(view.editor);
-    expect(shape).toContain('<a:noFill/>');
+    expect(shape).toMatch(NO_FILL);
+    expect(shape).toMatch(NO_OUTLINE);
     expect(shape).not.toContain('FF0000');
   });
 
@@ -171,7 +179,8 @@ describe('text block box style', () => {
     } as unknown as DocxTextBlock;
     expect(view.host.packaged().insertTextBlock(block, 'textbox')).toEqual({ ok: true });
     const shape = await boxShape(view.editor);
-    expect(shape).toContain('<a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>');
+    // The fill has no valid value, so the box stays transparent.
+    expect(shape).toMatch(NO_FILL);
     expect(shape).toContain('<a:ln w="12700"><a:solidFill><a:srgbClr val="00B050"/>');
     expect(shape).not.toContain('zigzag');
     expect(await boxText(view.editor)).toEqual(['Nome:', 'CPF:']);

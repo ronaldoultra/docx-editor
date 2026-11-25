@@ -1457,6 +1457,14 @@
       "text": "Apenas texto",
       "textbox": "Caixa de texto"
     },
+    "boxStyle": {
+      "label": "Estilo da caixa de texto",
+      "fill": "Preenchimento",
+      "fillColor": "Cor do preenchimento",
+      "outline": "Contorno",
+      "outlineColor": "Cor do contorno",
+      "outlineWidth": "Espessura do contorno (pt)"
+    },
     "noMatches": "Nenhum bloco encontrado",
     "openPane": "Abrir blocos de texto",
     "title": "Blocos de texto"

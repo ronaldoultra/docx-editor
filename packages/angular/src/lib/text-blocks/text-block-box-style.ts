@@ -3,8 +3,9 @@
 // The style goes to the engine as the public `setShapeFill` and `setShapeOutline` commands, with
 // the new drawing id bound. Those commands act on the selected drawing, so the text box is
 // selected first through `selectMatch` with its `frame` scope (as a search hit in a text box is),
-// and the caret goes back into the box after them. Each value is checked here first: a value
-// that is not valid is skipped, so a bad style never refuses the insertion of the text.
+// and the caret goes back into the box after them. The box starts transparent and without an
+// outline: a section with no valid value hides that part. Each value is checked here first: a
+// value that is not valid is skipped, so a bad style never refuses the insertion of the text.
 
 import type {
   Editor,
@@ -43,7 +44,9 @@ export interface DocxTextBlockBoxOutline {
 
 /**
  * The style of the text box that `'textbox'` mode inserts: the same values as the engine
- * `setShapeFill` and `setShapeOutline` commands. A field left out keeps the engine default.
+ * `setShapeFill` and `setShapeOutline` commands. Without a `fill`, the box is transparent;
+ * without an `outline`, it has no outline. A section that sets a value shows that part, and a
+ * field left out there keeps the engine default (a white fill, a 1 pt black outline).
  * `'text'` mode ignores the style.
  * @public
  */
@@ -142,14 +145,13 @@ function outlineCommand(outline: DocxTextBlockBoxOutline): SetShapeOutlineComman
 
 /**
  * The style that applies to one box: each field of the block style over the same field of the
- * pane default. Returns `undefined` when neither sets a style.
+ * pane default. With neither, the style is empty: a transparent box without an outline.
  * @internal
  */
 export function mergeTextBlockBoxStyle(
   paneDefault: DocxTextBlockBoxStyle | null | undefined,
   blockStyle: DocxTextBlockBoxStyle | null | undefined
-): DocxTextBlockBoxStyle | undefined {
-  if (!paneDefault && !blockStyle) return undefined;
+): DocxTextBlockBoxStyle {
   const pane = sectionOf<DocxTextBlockBoxStyle>(paneDefault);
   const block = sectionOf<DocxTextBlockBoxStyle>(blockStyle);
   const fill = { ...sectionOf(pane.fill), ...sectionOf(block.fill) };
@@ -157,7 +159,10 @@ export function mergeTextBlockBoxStyle(
   return { fill, outline };
 }
 
-/** The engine commands that a style gives, with each value that is not valid skipped. */
+/**
+ * The engine commands that a style gives, with each value that is not valid skipped. A section
+ * with no valid value hides that part, so the box starts transparent and without an outline.
+ */
 function styleCommands(
   style: DocxTextBlockBoxStyle
 ): readonly (
@@ -167,8 +172,8 @@ function styleCommands(
   const fill = fillCommand(sectionOf<DocxTextBlockBoxFill>(style.fill));
   const outline = outlineCommand(sectionOf<DocxTextBlockBoxOutline>(style.outline));
   return [
-    ...(fill ? [{ type: 'setShapeFill' as const, ...fill }] : []),
-    ...(outline ? [{ type: 'setShapeOutline' as const, ...outline }] : []),
+    { type: 'setShapeFill', ...(fill ?? { visible: false }) },
+    { type: 'setShapeOutline', ...(outline ?? { visible: false }) },
   ];
 }
 
@@ -178,13 +183,8 @@ function styleCommands(
  * its text stay. Returns the number of commands that applied.
  * @internal
  */
-export function applyTextBlockBoxStyle(
-  editor: Editor,
-  style: DocxTextBlockBoxStyle | undefined
-): number {
-  if (!style) return 0;
+export function applyTextBlockBoxStyle(editor: Editor, style: DocxTextBlockBoxStyle): number {
   const commands = styleCommands(style);
-  if (commands.length === 0) return 0;
   const scope = editor.getActiveScope();
   const caret: EditorSelectionRange | null = editor.getSelectionRange();
   if (scope.kind !== 'frame' || !caret) return 0;
