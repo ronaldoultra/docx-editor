@@ -18,8 +18,8 @@
 - [x] 2.4 Wire `[textBlocks]`, `(textBlockInsert)`, `insertTextBlock`, `insertTextBlockAtPoint`, and `captureTextBlockFromSelection` into `packages/angular/src/lib/docx-editor.component.ts` (keeping `docx-editor.component.ts` under the 1000-line cap)
 - [x] 2.5 Export all new public symbols from `packages/angular/src/public-api.ts` with a TSDoc release tag (`@public`) on each, and verify `bun run typecheck` passes
 - [x] 2.6 Add `packages/angular/src/lib/text-blocks/text-blocks.spec.ts` covering: `<docx-editor [textBlocks]="blocks" />` rendering host-supplied cards and updating reactively; pane omitted when `[textBlocks]` is absent or `false`; `<docx-editor-text-blocks>` controlled/uncontrolled open, filter, and custom `docxTextBlockCard` template; `'textbox'` insertion with single-line and multiline (`\n`) text; `'flow'` insertion with HTML sanitization (`<script>`, `onclick`, `javascript:`); `evaluateTextBlockDropTarget` for `outsidePage`, `readOnly`, `suggestingMode`, `nonBodyStory`, and `insideTable` (with `invalidRect` overlay rendering and cleanup); `insertDocxTextBlockAtPoint` restoring selection on refusal; `captureTextBlockFromSelection`; `(textBlockInsert)` emission; and zoneless execution. Verify with `bun run test:angular`
-- [ ] 2.7 Build `@docx-editor.dev/core` (for updated i18n dist) and `@docx-editor.dev/angular` (`bun run build:packages`), and verify that the build passes and that `packages/angular/dist` exports the new symbols
-- [ ] 2.8 Document `<docx-editor [textBlocks]="..." />` and `<docx-editor-text-blocks>` in `packages/angular/README.md` with an external-host usage example, and verify the sample compiles as written
+- [x] 2.7 Build `@docx-editor.dev/core` (for updated i18n dist) and `@docx-editor.dev/angular` (`bun run build:packages`), and verify that the build passes and that `packages/angular/dist` exports the new symbols
+- [x] 2.8 Document `<docx-editor [textBlocks]="..." />` and `<docx-editor-text-blocks>` in `packages/angular/README.md` with an external-host usage example, and verify the sample compiles as written
 
 ## 3. Example app demonstrating external-host consumption
 

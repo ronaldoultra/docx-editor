@@ -13,11 +13,12 @@ The package has a title bar, a menu bar, a formatting toolbar, and a context men
 
 - Angular 19 or 20, with or without zone.js.
 - `@docx-editor.dev/core` 2.39.
+- `@angular/cdk` 19 or 20, for the drag-and-drop of the text-blocks pane.
 
 ## Install
 
 ```bash
-npm install @docx-editor.dev/angular @docx-editor.dev/core
+npm install @docx-editor.dev/angular @docx-editor.dev/core @angular/cdk
 ```
 
 ## Add the styles
@@ -418,6 +419,96 @@ Content replaces the packaged parts: `div[docxNavigationHeader]`, `div[docxNavig
 
 `<docx-editor-document-outline>` is a smaller headings list without tabs. Put it inside an editor root.
 
+## Add text blocks
+
+Text blocks are pieces of text that your application owns, such as form sections or standard clauses. The text-blocks pane shows them as cards. The user drags a card onto a page, or clicks a card to insert it at the caret. Enter and Space on a focused card also insert it. The pane uses Angular CDK drag-and-drop.
+
+Pass the blocks to `<docx-editor>` with the `textBlocks` input. The following component keeps the blocks in a signal, logs refused insertions, and saves the selected text as a new block:
+
+```ts
+import { Component, signal, viewChild } from '@angular/core';
+import {
+  DocxEditorComponent,
+  type DocxTextBlock,
+  type DocxTextBlockInsertEvent,
+} from '@docx-editor.dev/angular';
+
+@Component({
+  selector: 'app-contract-editor',
+  imports: [DocxEditorComponent],
+  template: `
+    <button type="button" (mousedown)="$event.preventDefault()" (click)="saveSelection()">
+      Save the selection as a block
+    </button>
+    <docx-editor
+      [document]="bytes()"
+      [textBlocks]="{ blocks: blocks(), defaultOpen: true }"
+      (textBlockInsert)="onInsert($event)"
+    />
+  `,
+})
+export class ContractEditorComponent {
+  readonly bytes = signal<Uint8Array | null>(null);
+  readonly blocks = signal<readonly DocxTextBlock[]>([
+    { id: 'client', name: 'Client details', text: 'Name:\nTax ID:' },
+    { id: 'clause', name: 'Standard clause', text: 'The parties agree.', kind: 'flow' },
+  ]);
+  private readonly editor = viewChild.required(DocxEditorComponent);
+
+  onInsert(event: DocxTextBlockInsertEvent): void {
+    if (!event.result.ok)
+      console.warn(`${event.block.name} was not inserted: ${event.result.reason}`);
+  }
+
+  saveSelection(): void {
+    const block = this.editor().captureTextBlockFromSelection('New block');
+    if (block) this.blocks.update((blocks) => [...blocks, block]);
+  }
+}
+```
+
+A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, and the `onOpenChange` and `onInsert` callbacks.
+
+The `kind` of a block sets how it enters the document:
+
+- `'textbox'` (default) inserts a floating text box anchored to the target paragraph. Each `\n` in `text` starts a new paragraph in the text box.
+- `'flow'` pastes the block into the body text at the target. When the block has `html`, the engine paste sanitizer cleans it first, so scripts, event handlers, and `javascript:` links do not reach the document.
+
+While the user drags a card, the pane checks the target under the pointer and does not move the caret. An invalid target shows its reason on the drag preview and outlines the refused region. A drop on an invalid target changes nothing, and the caret stays where it was. The reasons are `DocxTextBlockDropReason` values:
+
+| Reason           | When                                                                     |
+| ---------------- | ------------------------------------------------------------------------ |
+| `outsidePage`    | The pointer is not over a page, or it is over a closed header or footer. |
+| `readOnly`       | The editor is in `'view'` mode.                                          |
+| `suggestingMode` | A text box block, while the editor is in `'suggesting'` mode.            |
+| `nonBodyStory`   | A text box block, while the user edits a header, a footer, or a note.    |
+| `insideTable`    | A text box block over a table.                                           |
+
+Each insertion, from a card or from a method, emits `textBlockInsert` with the block, the result, and the drop point for a drop.
+
+### Compose the text-blocks pane
+
+In an editor of your own, put `<docx-editor-text-blocks>` inside `<docx-editor-viewport>`, beside the content. Without `[(open)]`, the pane keeps its own open state. To replace the content of each card, put an `<ng-template docxTextBlockCard>` inside the pane. The pane keeps the drag-and-drop, the insertion, and the invalid-target feedback around your template:
+
+```html
+<docx-editor-viewport>
+  <docx-editor-content />
+  <docx-editor-text-blocks [blocks]="blocks()" [(open)]="blocksOpen" (insert)="onInsert($event)">
+    <ng-template docxTextBlockCard let-block>
+      <strong>{{ block.name }}</strong>
+    </ng-template>
+  </docx-editor-text-blocks>
+</docx-editor-viewport>
+```
+
+To insert blocks from a user interface of your own, call these functions with the engine `Editor`:
+
+- `insertDocxTextBlock` inserts a block at the selection.
+- `insertDocxTextBlockAtPoint` inserts a block at client pixels. On a refusal, the document and the selection do not change.
+- `evaluateTextBlockDropTarget` checks a point without moving the caret, and gives the reason and the region to outline for an invalid target.
+
+`<docx-editor-text-block-drop-overlay>` draws the outline and the reason for a `DocxTextBlockDropTarget`.
+
 ## Add pictures, charts, and shapes
 
 The toolbar parts for pictures insert a picture, set its wrap and alt text, and open its properties dialog. Insert > Picture and Insert > Chart in the menu bar do the same work. `div[docxToolbarChartInsert]` is the Insert chart part for a toolbar of your own. It opens a menu of chart types. A pick inserts the chart at the caret and selects it.
@@ -589,7 +680,7 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-content-control>`, `<docx-editor-header-footer-chrome>`, `<docx-editor-notes-chrome>`, `<docx-editor-horizontal-ruler>`, `<docx-editor-vertical-ruler>`, and `<docx-editor-open-failure>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-text-blocks>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-content-control>`, `<docx-editor-header-footer-chrome>`, `<docx-editor-notes-chrome>`, `<docx-editor-horizontal-ruler>`, `<docx-editor-vertical-ruler>`, and `<docx-editor-open-failure>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
 The `menu`, `contextMenu`, `navigation`, and `openFailure` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane, and `onDismiss` for the open-failure dialog. The following template saves with a host handler and logs each context menu opening:
 
@@ -628,6 +719,7 @@ A change to one of these inputs applies to the open document without a reload. T
 | `menu` | `true` (default) shows the menu bar when `chrome` is on. `false` removes it. A `DocxEditorMenuOptions` object sets its options. |
 | `contextMenu` | `true` (default) opens the context menu on a right-click, with or without `chrome`. `false` removes it. A `DocxEditorContextMenuOptions` object sets its options. |
 | `navigation` | `true` (default) shows the navigation pane beside the pages when `chrome` is on. Ctrl+F opens its Find tab. `false` removes it, and the browser keeps Ctrl+F. A `DocxEditorNavigationOptions` object sets its options, such as `{ findShortcut: false }`. |
+| `textBlocks` | An array of `DocxTextBlock` shows the text-blocks pane, with or without `chrome`. A `DocxEditorTextBlocksOptions` object sets its options. `false` or no value removes it. A new array updates the cards. See [Add text blocks](#add-text-blocks). |
 | `rulers` | `true` (default) shows the horizontal ruler above the pages and the vertical ruler beside them when `chrome` is on. `false` removes them. |
 | `openFailure` | `true` (default) shows a dialog when the engine refuses to open a document, with or without `chrome`. `false` removes it, for a host that reports the failure itself with `injectOpenFailure`. A `DocxEditorOpenFailureOptions` object sets its options, such as `{ title: 'Cannot open' }`. |
 | `hyperlinkPopup` | `true` (default) shows the hyperlink popup. `false` removes it, and the link controls are disabled until you register your own link UI. A `hyperlink` entry of the popup registry wins over this input. |
@@ -675,6 +767,7 @@ The engine reads these inputs when it is created. A later change has no effect, 
 | `error` | The errors that the engine publishes, such as a refused command or document. |
 | `openFailure` | The reason when the engine refuses to open a document: damaged, not DOCX, or too large. |
 | `fontError` | A font that failed to load. The engine keeps measuring with its fallback. |
+| `textBlockInsert` | A `DocxTextBlockInsertEvent` after each text block insertion or refusal, from a card or from a method. |
 | `revisionMarkupChange` | The resolved revision markup after a change from the engine, such as the Track changes options dialog. The `revisionMarkup` input does not emit it. |
 
 ### Methods
@@ -690,6 +783,9 @@ Get the component with `viewChild(DocxEditorComponent)`, then call these methods
 | `focus()` | Moves the keyboard focus to the pages. |
 | `getEditor()` | The engine instance, or `null`. |
 | `getDocumentHandle()` | A handle on the open document, or `null`. |
+| `insertTextBlock(block)` | Inserts a text block at the selection and emits `textBlockInsert`. Returns the `DocxTextBlockInsertResult`. |
+| `insertTextBlockAtPoint(block, clientX, clientY)` | Inserts a text block at client pixels and emits `textBlockInsert`. On a refusal, the document and the selection do not change. |
+| `captureTextBlockFromSelection(name, options)` | The selected text as a new `DocxTextBlock` with a new `id`, or `null` for a collapsed selection. |
 
 ## Zone.js
 
