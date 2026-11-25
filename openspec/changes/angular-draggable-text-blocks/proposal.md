@@ -2,17 +2,21 @@
 
 ## Why
 
-External Angular applications (such as a main host app managing form templates) need to pass a list of reusable text blocks to `<docx-editor>` so users see those blocks as draggable cards inside the editor — in the same docked-pane style as `<docx-editor-navigation>` — and drag them directly onto a page to insert a floating OOXML text box.
+External Angular applications (such as a main host app managing form templates) need to pass a list of reusable text blocks to `<docx-editor>` so users see those blocks as draggable cards inside the editor — in the same docked-pane style as `<docx-editor-navigation>` — and drag them directly onto a page to insert the block at the drop point, as plain text or as a floating OOXML text box.
 
-Today `<docx-editor>` has no pane or input for host-supplied draggable text-block cards, no drop-target validation, and no visual indicator showing where a drop is invalid. Because `packages/core` already provides `insertTextBox`, `pasteWithoutFormatting`, `paste`, `positionAtPoint`, `setSelection`, `snapshot`, and `query({ type: 'selectedText' })`, the Angular adapter can ship `<docx-editor-text-blocks>` and wire it into `<docx-editor>` without changing any engine code in `packages/core`.
+Form templates often need formatted text: a bold label, an italic note, a colored warning, a bulleted list, or several paragraphs. A host must be able to supply that formatting with the block, not only plain text.
+
+Today `<docx-editor>` has no pane or input for host-supplied draggable text-block cards, no drop-target validation, and no visual indicator showing where a drop is invalid. Because `packages/core` already provides `insertTextBox`, `paste` (with an optional sanitized `html` payload), `pasteWithoutFormatting`, `positionAtPoint`, `setSelection`, `snapshot`, and `query({ type: 'selectedText' })`, the Angular adapter can ship `<docx-editor-text-blocks>` and wire it into `<docx-editor>` without changing any engine code in `packages/core`.
 
 ## What Changes
 
 - Add a docked `<docx-editor-text-blocks>` pane component in `packages/angular/src/lib/text-blocks/`, modeled directly after `<docx-editor-navigation>`:
-  - Accepts a host-supplied `[blocks]` list (`readonly DocxTextBlock[]`) and displays each entry as a card (name, optional category, optional description/preview, and kind badge).
+  - Accepts a host-supplied `[blocks]` list (`readonly DocxTextBlock[]`) and displays each entry as a card (name, optional category, optional description/preview).
   - Supports collapsible open/close state (`[toggle]`, `[defaultOpen]`, `[open]`, `(openChange)`), `[paneWidth]`, `[side]` (`'end' | 'start'`, defaulting to `'end'` so it does not collide with `<docx-editor-navigation>`), `[searchable]` filter, `[t]` label override, and optional custom card template (`ng-template[docxTextBlockCard]`).
   - Uses Angular CDK drag-drop (`@angular/cdk/drag-drop` — `cdkDropList`, `cdkDrag`, `cdkDragPreview`, `cdkDragMoved`, `cdkDragEnded`) so users drag any card onto a page or click/press Enter to insert it at the caret.
-  - Evaluates the pointer target on `(cdkDragMoved)` with `evaluateTextBlockDropTarget` and visibly highlights invalid drop regions (`outsidePage`, `readOnly`, `suggestingMode`, `nonBodyStory`, `insideTable` with `invalidRect`) on both the drag preview and an accessible in-viewport overlay (`<docx-editor-text-block-drop-overlay>`).
+  - Evaluates the pointer target on `(cdkDragMoved)` with `evaluateTextBlockDropTarget` and visibly marks invalid drop targets (`outsidePage`, `readOnly`, and in text box mode `suggestingMode`, `nonBodyStory`, and `insideTable`, with an `invalidRect` outline over a closed header or footer band or a table) on both the drag preview and an accessible in-viewport overlay (`<docx-editor-text-block-drop-overlay>`). In text mode any editable text position is valid, a table cell included.
+- Add an **Insert as** switch inside the pane (`DocxTextBlockInsertMode`): `'text'` (default) inserts the block at the drop point, as one undo step; `'textbox'` inserts a floating text box with `insertTextBox` and fills it with the block.
+- Add an optional `html` field to `DocxTextBlock` for rich-text blocks: bold, italic, underline, color, font, size, lists, and several paragraphs. When `html` is present, both modes insert with `exec({ type: 'paste', text, html })`, the engine rich clipboard lane, which sanitizes the HTML at the paste boundary. When `html` is absent, both modes insert `text` with `pasteWithoutFormatting`, and each `\n` starts a new paragraph. `text` stays required: it is the plain fallback and the filter source, and the default card shows `text` or `description`, never rendered `html`. An engine clipboard refusal (`unsupported-content`, `chart-content`) refuses the insertion and restores the selection.
 - Wire `[textBlocks]` and `(textBlockInsert)` directly on `<docx-editor>` (`DocxEditorComponent`), mirroring `[navigation]`:
   - Passing `[textBlocks]="blocks()"` (array shorthand) or `[textBlocks]="options"` (`DocxEditorTextBlocksOptions`) renders `<docx-editor-text-blocks>` inside `<docx-editor-viewport>`.
   - Also exposes `insertTextBlock`, `insertTextBlockAtPoint`, and `captureTextBlockFromSelection` on `DocxEditorComponent`, plus pure helpers (`evaluateTextBlockDropTarget`, `insertDocxTextBlock`, `insertDocxTextBlockAtPoint`) for advanced hosts.
@@ -24,7 +28,7 @@ Today `<docx-editor>` has no pane or input for host-supplied draggable text-bloc
 
 ### New Capabilities
 
-- `angular-draggable-text-blocks`: A docked `<docx-editor-text-blocks>` card pane (modeled on `<docx-editor-navigation>`) and `[textBlocks]` input on `<docx-editor>` that receive host-supplied blocks, drag them onto pages via Angular CDK drag-drop, display invalid drop zones live, and insert floating OOXML text boxes or flow text.
+- `angular-draggable-text-blocks`: A docked `<docx-editor-text-blocks>` card pane (modeled on `<docx-editor-navigation>`) and `[textBlocks]` input on `<docx-editor>` that receive host-supplied blocks, drag them onto pages via Angular CDK drag-drop, display invalid drop zones live, and insert a dropped card as text or as a floating OOXML text box, as the pane switch picks, with the formatting of an optional `html` field or as plain text.
 
 ### Modified Capabilities
 

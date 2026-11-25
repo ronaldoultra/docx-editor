@@ -9,9 +9,9 @@ Engine work in `packages/core` stays at zero:
 - `editor.positionAtPoint(clientX, clientY)` resolves client coordinates to an `EditorPointPosition` without moving the selection, or returns `null` outside editable pages.
 - `editor.exec({ type: 'setSelection', range: { anchor, head } })` places the caret on the target paragraph.
 - `editor.can({ type: 'insertTextBox' })` and `editor.exec({ type: 'insertTextBox' })` insert an anchored rectangular `<w:drawing>` text box at the selected body paragraph, switch the active scope to `{ kind: 'frame', ... }`, and focus the text box.
-- `editor.exec({ type: 'pasteWithoutFormatting', text })` fills the new text box with plain or multiline (`\n`) text.
-- `editor.exec({ type: 'paste', text, html })` inserts rich or plain content into body flow through the bounded paste sanitizer when `kind` is `'flow'`.
-- `editor.query({ type: 'selectedText' })` supports capturing selected text for host block creation.
+- `editor.exec({ type: 'pasteWithoutFormatting', text })` inserts plain or multiline (`\n`) text at the selection (or into the new text box) as one undo step, with the formatting of the target paragraph.
+- `editor.exec({ type: 'paste', text, html })` inserts rich HTML at the selection (or into the new text box) through the same fidelity lane as a browser paste, as one undo step. The engine converts the HTML to a clipboard fragment and sanitizes it at that boundary. It refuses a fragment it cannot use as `{ ok: false, code: 'unsupported', reason }`, with `reason` `'unsupported-content'` or the chart reason, and returns `{ ok: true, changed: false }` when no lane takes the payload.
+- `editor.query({ type: 'selectedText' })` supports capturing selected text for host block creation. No public query gives the selection as HTML.
 
 The only touch inside `packages/core` is adding `textBlocks.*` translation keys to `packages/core/src/i18n/en.json` (and running `bun run i18n:fix` + Portuguese entries in `pt-BR.json`) because shipped library components must never hardcode user-facing English strings.
 
@@ -29,9 +29,11 @@ The only touch inside `packages/core` is adding `textBlocks.*` translation keys 
 **Non-Goals:**
 
 - Modifying `packages/core` store, layout, output, contracts, or editor commands.
-- Single-step undo for `insertTextBox` + `pasteWithoutFormatting` (deferred unless `insertTextBox` later accepts an optional `text` field in `packages/core`).
+- An Angular HTML sanitizer or HTML-to-OOXML converter. Block `html` goes to the engine `paste` lane unchanged, and the engine owns sanitization (see decision 8).
+- A rich preview of `html` on the default card.
+- Single-step undo for text box mode (`insertTextBox` + `pasteWithoutFormatting`).
+- A text box at the exact drop point. `insertTextBox` places the box at offset `0` from the column and the anchor paragraph.
 - Persisting blocks inside `@docx-editor.dev/angular` (the external host owns its block data, API persistence, and create/edit/delete controls).
-- Custom floating text-box width, height, or border styling beyond what `insertTextBox` produces.
 
 ## Decisions
 
@@ -52,22 +54,27 @@ The only touch inside `packages/core` is adding `textBlocks.*` translation keys 
 Exports in `packages/angular/src/lib/text-blocks/` (all tagged `@public`):
 
 ```ts
-export type DocxTextBlockKind = 'textbox' | 'flow';
-
 export interface DocxTextBlock {
   readonly id: string;
   readonly name: string;
-  /** Plain text inserted into the text box (or flow); `\n` creates paragraphs. */
+  /**
+   * Plain text of the block; `\n` creates paragraphs. It is inserted when `html` is absent,
+   * goes with `html` as the plain clipboard flavor, and is the filter source.
+   */
   readonly text: string;
+  /**
+   * Optional rich form of the block (bold, italic, underline, color, font, size, lists,
+   * several paragraphs). Inserted through the engine `paste` lane, which sanitizes it.
+   * Never rendered as HTML by the pane.
+   */
+  readonly html?: string;
   /** Optional short summary shown on the card instead of raw `text`. */
   readonly description?: string;
-  /** Optional rich HTML used only when `kind` is `'flow'`. */
-  readonly html?: string;
-  /** Insertion mode. Defaults to `'textbox'`. */
-  readonly kind?: DocxTextBlockKind;
   /** Optional group label for filtering or grouping cards. */
   readonly category?: string;
 }
+
+export type DocxTextBlockInsertMode = 'text' | 'textbox';
 
 export type DocxTextBlockDropReason =
   'outsidePage' | 'readOnly' | 'suggestingMode' | 'nonBodyStory' | 'insideTable';
@@ -157,7 +164,7 @@ insertTextBlockAtPoint(
 /** Read the currently selected text as a `DocxTextBlock` draft for the host to store. */
 captureTextBlockFromSelection(
   name: string,
-  options?: Pick<DocxTextBlock, 'kind' | 'category' | 'description'>
+  options?: Pick<DocxTextBlock, 'category' | 'description'>
 ): DocxTextBlock | null;
 ```
 
@@ -168,31 +175,27 @@ Inside `<docx-editor-text-blocks>`:
 - Card container uses `cdkDropList` (`cdkDropListSortingDisabled`).
 - Each card uses `cdkDrag` (`[cdkDragDisabled]="!canDrag()"`) with a `cdkDragPreview`:
   - Clicking the card (or pressing Enter/Space) inserts at the current selection via `insertDocxTextBlock`. Because CDK suppresses click after a drag past threshold, a drag never double-inserts.
-  - `(cdkDragMoved)` runs `evaluateTextBlockDropTarget(editor, block, event.pointerPosition.x, event.pointerPosition.y, hostDocument)` throttled with `requestAnimationFrame` on the host window (`NgZone.runOutsideAngular`), updating a `dropTarget` signal only when validity, reason, or `invalidRect` changes.
+  - `(cdkDragMoved)` runs `evaluateTextBlockDropTarget(editor, event.pointerPosition.x, event.pointerPosition.y, hostDocument)` throttled with `requestAnimationFrame` on the host window (`NgZone.runOutsideAngular`), updating a `dropTarget` signal only when validity, reason, or `invalidRect` changes.
   - While `dropTarget()?.valid === false`:
     1. The `cdkDragPreview` displays an invalid danger state and the translated reason (from `textBlocks.dropErrors.<reason>`).
-    2. `<docx-editor-text-block-drop-overlay>` (rendered inside the pane/viewport with `pointer-events: none`, `contenteditable="false"`, `role="status"`, `aria-live="polite"`) outlines `invalidRect` (for example the hovered `.docx-table-fragment` or `[data-docx-hf]` band) with a dashed danger border and positions a status badge near the pointer so the user clearly sees **where** the drop is invalid.
+    2. `<docx-editor-text-block-drop-overlay>` (rendered inside the pane/viewport with `pointer-events: none`, `contenteditable="false"`, `role="status"`, `aria-live="polite"`) outlines `invalidRect` (the hovered closed `[data-docx-hf]` band) with a dashed danger border and positions a status badge near the pointer so the user clearly sees **where** the drop is invalid.
   - `(cdkDragEnded)` clears the invalid overlay and calls `insertDocxTextBlockAtPoint(editor, block, event.dropPoint.x, event.dropPoint.y, hostDocument)`. On an invalid target, the document and selection stay unchanged and the CDK returns the card to the pane.
 
 ### 4. Target validation and insertion (`text-block-insert.ts`)
 
 Pure functions also exported (`@public`) for standalone callers and unit tests:
 
-- `evaluateTextBlockDropTarget(editor, block, clientX, clientY, hostDocument?)`:
-  1. Checks `editor.snapshot()`:
-     - `!snapshot.editable` -> `{ valid: false, reason: 'readOnly' }`.
-     - `kind === 'textbox'` and `snapshot.editingMode === 'suggesting'` -> `{ valid: false, reason: 'suggestingMode' }`.
-     - `kind === 'textbox'` and `snapshot.scope.kind !== 'body' && snapshot.scope.kind !== 'frame'` -> `{ valid: false, reason: 'nonBodyStory' }`.
-  2. Resolves `const position = editor.positionAtPoint(clientX, clientY)` without moving selection:
-     - `null` -> `{ valid: false, reason: 'outsidePage', invalidRect? }` (captures `[data-docx-hf]` rect when hovering closed header/footer furniture).
-  3. When `kind === 'textbox'` and `hostDocument` is available (via `injectEditorHostDocument()`, never global `document`):
-     - Checks `hostDocument.elementFromPoint(clientX, clientY)`.
-     - If inside `.docx-table-fragment` or `.docx-table-cell`, returns `{ valid: false, reason: 'insideTable', invalidRect }` with the table bounding rect.
-  4. Otherwise returns `{ valid: true, position }`.
-- `insertDocxTextBlock(editor, block)`:
-  - For `'textbox'` (default): checks `editor.can({ type: 'insertTextBox' })`, runs `editor.exec({ type: 'insertTextBox' })`, and when `block.text.length > 0`, runs `editor.exec({ type: 'pasteWithoutFormatting', text: block.text })`.
-  - For `'flow'`: refuses when `!editor.snapshot().editable`, runs `editor.exec({ type: 'paste', text: block.text, ...(block.html ? { html: block.html } : {}) })`, and focuses the editor.
-- `insertDocxTextBlockAtPoint(editor, block, clientX, clientY, hostDocument?)`:
+- `evaluateTextBlockDropTarget(editor, clientX, clientY, hostDocument?, mode = 'text')`:
+  1. `!editor.snapshot().editable` -> `{ valid: false, reason: 'readOnly' }`.
+  2. In `'textbox'` mode: `editingMode === 'suggesting'` -> `suggestingMode`; a scope other than `body` or `frame` -> `nonBodyStory`.
+  3. Resolves `const position = editor.positionAtPoint(clientX, clientY)` without moving selection. `null` -> `{ valid: false, reason: 'outsidePage', invalidRect? }`, with the rect of a closed `[data-docx-hf]` band found through `hostDocument.elementFromPoint` (via `injectEditorHostDocument()`, never global `document`).
+  4. In `'textbox'` mode, a hit inside `.docx-table-fragment` or `.docx-table-cell` -> `{ valid: false, reason: 'insideTable', invalidRect }` with the table rect.
+  5. Otherwise `{ valid: true, position }`. In `'text'` mode this includes table cells and suggesting mode.
+- `insertDocxTextBlock(editor, block, mode = 'text')`:
+  - `'text'`: refuses when `!editor.snapshot().editable`, inserts the block content (see below), and focuses the editor.
+  - `'textbox'`: checks `editor.can({ type: 'insertTextBox' })`, runs `editor.exec({ type: 'insertTextBox' })`, and when the block has content, inserts it into the new text box.
+  - Block content: when `block.html` is a non-empty string, `editor.exec({ type: 'paste', text: block.text, html: block.html })`; otherwise `editor.exec({ type: 'pasteWithoutFormatting', text: block.text })`. A refused `paste` returns `{ ok: false, reason }` with the engine reason.
+- `insertDocxTextBlockAtPoint(editor, block, clientX, clientY, hostDocument?, mode = 'text')`:
   - Runs `evaluateTextBlockDropTarget`. When invalid, returns `{ ok: false, reason: target.reason }` without touching selection or document.
   - Saves `editor.getSelectionRange()`, moves selection to `target.position`, runs `insertDocxTextBlock`, and restores the previous selection if the engine refuses.
 
@@ -207,7 +210,7 @@ Add a `textBlocks` section to `packages/core/src/i18n/en.json`, mirror it with `
 - `textBlocks.empty` ("No text blocks available" / "Nenhum bloco de texto disponível")
 - `textBlocks.noMatches` ("No matching blocks" / "Nenhum bloco encontrado")
 - `textBlocks.insertHint` ("Drag onto a page or click to insert" / "Arraste para a página ou clique para inserir")
-- `textBlocks.kind.textbox` / `textBlocks.kind.flow`
+- `textBlocks.insertMode.label`, `textBlocks.insertMode.text`, `textBlocks.insertMode.textbox` ("Insert as" / "Inserir como", "Text only" / "Apenas texto", "Text box" / "Caixa de texto")
 - `textBlocks.dropErrors.outsidePage`, `textBlocks.dropErrors.readOnly`, `textBlocks.dropErrors.suggestingMode`, `textBlocks.dropErrors.nonBodyStory`, `textBlocks.dropErrors.insideTable`
 
 ### 6. External-host demonstration in `examples/angular`
@@ -215,19 +218,38 @@ Add a `textBlocks` section to `packages/core/src/i18n/en.json`, mirror it with `
 `examples/angular/src/app/app.component.ts` acts as the consuming host application:
 
 - Holds a `blocks = signal<readonly DocxTextBlock[]>(...)` signal preloaded with realistic form cards (for example `"Dados do solicitante"`, `"Endereço"`, and `"Assinatura e data"`), plus a compact host form to add a new block or capture the current selection via `editor.captureTextBlockFromSelection(...)`.
-- Passes `[textBlocks]="{ blocks: blocks(), defaultOpen: true }"` directly to `<docx-editor>` and handles `(textBlockInsert)` to show status feedback.
+- Passes `[textBlocks]="{ blocks: blocks(), defaultOpen: true }"` directly to `<docx-editor>` and handles `(textBlockInsert)` to show status feedback. The user picks plain text or text box with the switch inside the pane.
 - Also mounts `<docx-editor-text-blocks [blocks]="blocks()" />` in `examples/angular/src/app/composed/composed-editor.component.ts` to demonstrate the composition API.
+
+### 7. Insertion mode switch inside the pane
+
+The pane owns an **Insert as** switch (`role="radiogroup"`, two `role="radio"` buttons) with `DocxTextBlockInsertMode` values `'text'` and `'textbox'`. The mode belongs to the pane, not to each block, so the same host blocks work in both modes. An earlier draft had a per-block `kind` and a rich `'flow'` HTML lane; both are removed. Decision 8 brings rich text back as an optional `html` field that works in both modes.
+
+- `'text'` (default) inserts at the exact engine position under the drop point, in one undo step, and needs no table, story, or suggesting-mode refusal.
+- `'textbox'` keeps the earlier floating text box. `insertTextBox` places every box at offset `0` from the column and the anchor paragraph, so the drop point selects only the anchor paragraph. It needs two undo steps and the `suggestingMode`, `nonBodyStory`, and `insideTable` refusals.
+- The pane follows the `open` pattern: `insertMode` (controlled), `defaultInsertMode` (uncontrolled), `insertModeChange`, plus `insertModeToggle` to hide the switch. `DocxEditorTextBlocksOptions` mirrors them as `insertMode`, `defaultInsertMode`, `onInsertModeChange`, and `insertModeToggle`.
+- `DocxTextBlockInsertEvent.mode` reports the mode of each insertion. `insertTextBlock` and `insertTextBlockAtPoint` on `<docx-editor>` take the mode as an optional last argument (`'text'` by default).
+
+### 8. Rich-text blocks through the engine paste lane
+
+A block can carry an optional `html` field with its formatting: bold, italic, underline, color, font, size, lists, and several paragraphs. The adapter does not convert or clean the HTML. It hands `html` to the engine `paste` command, the same lane as a browser paste, so a block keeps the same fidelity and the same sanitization as pasted content.
+
+- `text` stays required. It goes with `html` as the plain clipboard flavor, it is the only content when `html` is absent or empty, and it is the filter source. The host keeps `text` close to the visible text of `html`.
+- In `'text'` mode the `paste` command is one undo step, as `pasteWithoutFormatting` is. In `'textbox'` mode the paste runs inside the new text box, after `insertTextBox`, so the mode stays two undo steps.
+- A `paste` refusal (`unsupported-content`, or the chart reason) refuses the insertion. `insertDocxTextBlockAtPoint` then restores the previous selection, as for any engine refusal. In `'textbox'` mode a refusal after `insertTextBox` leaves the empty text box; the result reports the refusal, and the host can undo the box. Task 5.2 adds a `textBlocks.dropErrors.*` key only if a new reason needs a label.
+- A `paste` that changes nothing (`{ ok: true, changed: false }`) is not a refusal. When `html` is present and gives no content, the adapter falls back to `pasteWithoutFormatting` with `text`, so a block never inserts nothing without a reason.
+- `captureTextBlockFromSelection` keeps plain-text capture. No public engine contract gives the selection as HTML, and this change adds no engine code. The README documents that limit. If a public contract appears, capture fills `html` from it.
+- The default card shows `description` or `text`, never `html`. A custom `docxTextBlockCard` template receives the block; the README tells hosts not to bind `html` to `[innerHTML]`.
 
 ### Security and host-realm controls
 
 - Never read global `document` or `window`; resolve them via `injectEditorHostDocument()` and `hostWindowOf(element)` so pop-out windows and iframes work and `no-restricted-globals` passes.
 - Never use `innerHTML` or HTML string templates for card titles, descriptions, previews, or drop badges.
-- Optional `html` on `'flow'` blocks passes strictly through the engine's sanitized `paste` command.
+- Block `html` is attacker-controlled host data. It enters the document only through the engine `paste` lane, which parses it into a clipboard fragment and sanitizes it at that boundary: no script, no `on*` handler, links through `sanitizeHref`, and no remote fetch. The Angular layer never writes `html` into the DOM: no `innerHTML`, no `[innerHTML]` binding, and no `DomSanitizer` bypass.
+- Without `html`, `text` enters through `pasteWithoutFormatting` in both modes, so markup in `text` stays escaped literal text.
 - `@angular/cdk` is a `peerDependency` of `@docx-editor.dev/angular` so the host app supplies one shared copy.
 
 ## Risks / Trade-offs
 
 - [Adding `@angular/cdk` as a peer dependency of `@docx-editor.dev/angular`] -> Required for `<docx-editor-text-blocks>` to use Angular CDK drag-drop directly inside the shipped component. External Angular apps using CDK share one copy without duplication.
-- [Two undo steps for text-box blocks without touching `packages/core` engine code] -> `insertTextBox` and `pasteWithoutFormatting` commit one undo step each. Keeps `packages/core` engine code completely untouched; can upgrade later to a single undo step if `insertTextBox` adds an optional `text` field in `packages/core`.
-- [Table detection during drag uses painted `.docx-table-fragment` / `.docx-table-cell` classes] -> Only used for live invalid-zone visual feedback during `cdkDragMoved`; final admission is always enforced by `editor.can({ type: 'insertTextBox' })` on drop, restoring the previous selection on refusal.
 - [Adding i18n keys to `packages/core/src/i18n/`] -> Strictly JSON catalog strings (zero engine TypeScript changes), required so shipped Angular components comply with the repository i18n policy and `bun run i18n:validate`.
