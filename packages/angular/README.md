@@ -473,10 +473,10 @@ A new `blocks` array updates the cards. The engine, the document, and the undo h
 
 The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:
 
-- `'text'` (default) inserts only the plain `text` of the block, at the drop point or at the caret. The text takes the formatting of the target paragraph. The insertion is one undo step. A table cell is a valid target.
-- `'textbox'` inserts a floating text box anchored to the target paragraph, with the text in it. The text box starts at the left edge of the column and the top of the paragraph. The insertion is two undo steps.
+- `'text'` (default) inserts the block at the drop point or at the caret. The insertion is one undo step. A table cell is a valid target.
+- `'textbox'` inserts a floating text box anchored to the target paragraph, with the block in it. The text box starts at the left edge of the column and the top of the paragraph. The insertion is two undo steps.
 
-In both modes, each `\n` in `text` starts a new paragraph. Markup in `text` stays literal text, so a block cannot add HTML, scripts, or links to the document. Set `defaultInsertMode` for the first mode, or bind `insertMode` to control it. Set `insertModeToggle` to `false` to hide the switch.
+A block without `html` inserts its plain `text`. The text takes the formatting of the target paragraph, and each `\n` starts a new paragraph. Markup in `text` stays literal text, so `text` cannot add HTML, scripts, or links to the document. To keep formatting, see [Add formatted text blocks](#add-formatted-text-blocks). Set `defaultInsertMode` for the first mode, or bind `insertMode` to control it. Set `insertModeToggle` to `false` to hide the switch.
 
 While the user drags a card, the pane checks the target under the pointer and does not move the caret. An invalid target shows its reason on the drag preview. Over a closed header or footer, or over a table in text box mode, the pane also outlines that region. A drop on an invalid target changes nothing, and the caret stays where it was. The reasons are `DocxTextBlockDropReason` values:
 
@@ -489,6 +489,31 @@ While the user drags a card, the pane checks the target under the pointer and do
 | `insideTable`    | Text box mode, over a table.                                             |
 
 Each insertion, from a card or from a method, emits `textBlockInsert` with the block, the mode, the result, and the drop point for a drop. `insertTextBlock` and `insertTextBlockAtPoint` take the mode as their last argument, and use `'text'` without it.
+
+### Add formatted text blocks
+
+To keep bold, italic, underline, color, font, size, lists, or several paragraphs, give the block an `html` field. Keep `text` as the plain form of the same content. The pane filter matches `text`, and the engine uses `text` when `html` gives no content.
+
+The following block inserts a bold label, a red word, and an italic paragraph:
+
+```ts
+const notice: DocxTextBlock = {
+  id: 'notice',
+  name: 'Notice',
+  text: 'Note: fill in every field.\nFields with * are required.',
+  html:
+    '<p><b>Note:</b> fill in <span style="color:#C00000">every</span> field.</p>' +
+    '<p><i>Fields with * are required.</i></p>',
+};
+```
+
+A block with `html` enters the document through the engine `paste` command, the same path as a paste from the clipboard. Note the following:
+
+- The engine sanitizes `html` as it sanitizes any pasted HTML. Scripts, event handlers, `javascript:` and `data:` links, and remote images and styles do not reach the document.
+- The pane never renders `html`. The default card shows `description` or `text`. In a custom `docxTextBlockCard` template, do not bind `html` to `[innerHTML]`.
+- In `'text'` mode the block keeps its formatting, in one undo step.
+- In `'textbox'` mode the block arrives as its plain `text`, with its paragraphs but without run formatting. The engine keeps HTML formatting only in the body of the document.
+- When the engine refuses the HTML, for example with `unsupported-content`, the document does not change, the caret goes back, and `(textBlockInsert)` reports the reason.
 
 ### Compose the text-blocks pane
 

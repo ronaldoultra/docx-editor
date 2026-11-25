@@ -164,6 +164,36 @@ for (const mode of [
       expect(xml.slice(0, xml.indexOf('</w:tbl>'))).not.toContain(LINES[0]);
     });
 
+    test('a formatted card dropped on a body paragraph keeps its bold, color, and italic runs', async ({
+      page,
+    }) => {
+      await open(page, TABLE);
+      const card = page.locator(
+        'docx-editor [data-docx-text-block-card][data-block-id="aviso-formatado"]'
+      );
+      await card.scrollIntoViewIfNeeded();
+      // The card shows the plain description, never the block html.
+      await expect(card).toContainText('Negrito, itálico e cor');
+      await expect(card.locator('b, i, span[style]')).toHaveCount(0);
+
+      const closing = page
+        .locator('[data-paragraph-id][data-start]')
+        .filter({ hasText: 'Closing' })
+        .first();
+      await startDrag(page, card);
+      await dragTo(page, await centerOf(closing));
+      await page.mouse.up();
+
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco inserido: Aviso importante'
+      );
+      const afterTable = (await savedDocumentXml(page)).split('</w:tbl>').at(-1)!;
+      expect(afterTable).not.toContain('<w:txbxContent');
+      expect(afterTable).toMatch(/<w:b\/>[\s\S]*?<w:t[^>]*>Atenção:<\/w:t>/);
+      expect(afterTable).toMatch(/<w:color w:val="C00000"\/>[\s\S]*?<w:t[^>]*>todos<\/w:t>/);
+      expect(afterTable).toMatch(/<w:i\/>[\s\S]*?<w:t[^>]*>Campos marcados/);
+    });
+
     test('a card dropped on a table cell inserts its text in the cell', async ({ page }) => {
       await open(page, TABLE);
       const cell = page

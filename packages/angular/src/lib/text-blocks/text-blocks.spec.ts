@@ -342,6 +342,38 @@ describe('<docx-editor [textBlocks]>', () => {
     expect(paragraphTexts(body)[0]).toBe('Cláusula padrão');
   });
 
+  test('one undo removes a whole html block in text mode', async () => {
+    const view = await mount();
+    caretAt(view.editor, 1, 0);
+    const xmlBefore = await documentXml(view.editor);
+    expect(view.host.packaged().insertTextBlock(RICH)).toEqual({ ok: true });
+    await settle(view.fixture);
+    expect(await documentXml(view.editor)).not.toBe(xmlBefore);
+    expect(view.editor.exec({ type: 'undo' }).ok).toBe(true);
+    await settle(view.fixture);
+    expect(paragraphTexts(await documentXml(view.editor)).slice(0, 2)).toEqual([
+      'Cláusula padrão',
+      'Second paragraph',
+    ]);
+  });
+
+  test('an html list block keeps its list paragraphs', async () => {
+    const view = await mount();
+    caretAt(view.editor, 1, 0);
+    const list: DocxTextBlock = {
+      id: 'list',
+      name: 'Lista',
+      text: 'Item 1\nItem 2',
+      html: '<ul><li>Item 1</li><li>Item 2</li></ul>',
+    };
+    expect(view.host.packaged().insertTextBlock(list)).toEqual({ ok: true });
+    await settle(view.fixture);
+    const xml = await documentXml(view.editor);
+    const items = (xml.match(/<w:p[ >][\s\S]*?<\/w:p>/g) ?? []).filter((p) => /Item [12]/.test(p));
+    expect(items.map((p) => paragraphTexts(p)[0])).toEqual(['Item 1', 'Item 2']);
+    for (const item of items) expect(item).toContain('<w:numPr>');
+  });
+
   test('an empty html falls back to the plain text', async () => {
     const view = await mount();
     caretAt(view.editor, 1, 0);
@@ -663,6 +695,38 @@ describe('insertDocxTextBlockAtPoint', () => {
     const result = insertDocxTextBlockAtPoint(refusing, FORM, point.x, point.y);
     expect(result).toEqual({ ok: false, reason: 'locked' });
     expect(moves).toEqual(['setSelection', 'pasteWithoutFormatting', 'setSelection']);
+    expect(engine.getSelectionRange()).toEqual(before);
+    expect(await documentXml(engine)).toBe(xmlBefore);
+  });
+
+  test('a clipboard refusal of block html restores the previous selection', async () => {
+    const view = await mount();
+    caretAt(view.editor, 0, 4);
+    const before = view.editor.getSelectionRange();
+    const point = pointInParagraph(view.editor, 1);
+    const moves: string[] = [];
+    const engine = view.editor;
+    const xmlBefore = await documentXml(engine);
+    // The engine refuses html that its clipboard lane cannot use with this exact shape.
+    const refusing = new Proxy(engine, {
+      get(target, key) {
+        if (key === 'exec') {
+          return (command: Parameters<Editor['exec']>[0]) => {
+            moves.push(command.type);
+            if (command.type === 'paste')
+              return { ok: false, code: 'unsupported', reason: 'unsupported-content' };
+            return target.exec(command);
+          };
+        }
+        const value: unknown = Reflect.get(target, key, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+
+    const result = insertDocxTextBlockAtPoint(refusing, RICH, point.x, point.y);
+    expect(result).toEqual({ ok: false, reason: 'unsupported-content' });
+    // No plain fallback runs after a refusal: only a paste that changed nothing falls back.
+    expect(moves).toEqual(['setSelection', 'paste', 'setSelection']);
     expect(engine.getSelectionRange()).toEqual(before);
     expect(await documentXml(engine)).toBe(xmlBefore);
   });
