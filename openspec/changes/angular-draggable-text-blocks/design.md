@@ -242,6 +242,18 @@ A block can carry an optional `html` field with its formatting: bold, italic, un
 - `captureTextBlockFromSelection` keeps plain-text capture. No public engine contract gives the selection as HTML, and this change adds no engine code. The README documents that limit. If a public contract appears, capture fills `html` from it.
 - The default card shows `description` or `text`, never `html`. A custom `docxTextBlockCard` template receives the block; the README tells hosts not to bind `html` to `[innerHTML]`.
 
+### 9. Text box style through the engine shape commands
+
+A text box from `'textbox'` mode can take a fill and an outline. The style uses the public `setShapeFill` and `setShapeOutline` commands, so the adapter adds no engine code and writes the same XML as the shape pane.
+
+- `DocxTextBlockBoxStyle` has `fill?: { visible?, color?, transparency? }` and `outline?: { visible?, color?, widthPt?, dash? }`. The values are those of `SetShapeFillCommand` and `SetShapeOutlineCommand`: `color` is `RRGGBB`, `#RRGGBB`, or a theme color (`ShapeColorValue`).
+- `DocxTextBlock.boxStyle` sets the style of one block. The `textBoxStyle` input of `<docx-editor-text-blocks>` sets the pane default, and `DocxEditorTextBlocksOptions.textBoxStyle` mirrors it. The adapter merges them field by field: each field of the block style is over the same field of the pane default. `insertDocxTextBlock` and `insertDocxTextBlockAtPoint` take the pane default as an optional last argument.
+- The two commands act on the selected drawing only. After `insertTextBox` and the text, the scope is the `frame` of the new box, and `getActiveScope()` gives its `drawingNodeId`. The adapter selects the box with `selectMatch` and a zero-length range in that `frame` scope; the engine then selects the drawing that hosts the frame, as for a search hit in a text box. Each command carries `drawingNodeId`, so a different selection refuses it. Then `setSelection` with the caret that the box had before opens the box again, so typing continues in the box.
+- Each command is one more undo step: a box with a fill and an outline takes four undo steps. `exec` does not accept a history group for these commands, so the TSDoc of `insertDocxTextBlock` records the extra steps.
+- The adapter checks each value before the command: a color must be `RRGGBB`, `#RRGGBB`, or a known theme slot with a `shift` from -100 to 100; `transparency` runs from 0 to 1; `widthPt` runs from 0.25 to 1584; `dash` is a known preset. A value that is not valid is skipped. A section with no valid value sends no command. `visible: false` sends only `visible: false`, because the engine refuses a hidden fill with a color. A command that the engine refuses is skipped too. The style never refuses the insertion of the text.
+- A style field left out keeps the engine default box: a white fill and a 1 pt black outline.
+- `'text'` mode ignores the style.
+
 ### Security and host-realm controls
 
 - Never read global `document` or `window`; resolve them via `injectEditorHostDocument()` and `hostWindowOf(element)` so pop-out windows and iframes work and `no-restricted-globals` passes.

@@ -132,6 +132,54 @@ Clicking a card (or pressing Enter/Space) or calling `insertDocxTextBlock` SHALL
 - **THEN** it receives a `DocxTextBlock` with `text: 'Cláusula padrão'`
 - **AND** the block has no `html` while the engine gives no public HTML form of the selection
 
+### Requirement: Text box style for text box insertion
+
+`DocxTextBlock` SHALL accept an optional `boxStyle` (`DocxTextBlockBoxStyle`: a `fill` and an `outline` with the values of `setShapeFill` and `setShapeOutline`). `<docx-editor-text-blocks>` SHALL accept a `textBoxStyle` pane default, mirrored in `DocxEditorTextBlocksOptions`. Each block field SHALL be over the same pane field. In `'textbox'` mode the adapter SHALL style the new box after the text and put the caret back in the box. `'text'` mode SHALL ignore the style.
+
+#### Scenario: The pane default styles a new text box
+
+- **GIVEN** `<docx-editor>` with `textBlocks` options that set `textBoxStyle: { fill: { color: 'FFF2CC' }, outline: { color: '#1F3864', widthPt: 2, dash: 'dash' } }`
+- **WHEN** the host inserts a block in `'textbox'` mode
+- **THEN** the new text box has a solid fill `FFF2CC` and a 2 pt dashed outline `1F3864`
+- **AND** the scope is the `frame` of the new box, so typing continues in the box
+
+#### Scenario: The block style is over the pane default
+
+- **GIVEN** the same pane default
+- **WHEN** the host inserts a block with `boxStyle: { fill: { color: { theme: 'accent1', shift: 40 } }, outline: { widthPt: 4 } }` in `'textbox'` mode
+- **THEN** the box has the fill of the block, a 4 pt outline, and the outline color and dash of the pane default
+
+#### Scenario: No style keeps the engine default box
+
+- **GIVEN** no `textBoxStyle` and a block without `boxStyle`
+- **WHEN** the host inserts the block in `'textbox'` mode
+- **THEN** the box has the engine default white fill and 1 pt black outline
+- **AND** two undo steps remove the box and its text
+
+#### Scenario: A fill without an outline
+
+- **GIVEN** a block with `boxStyle: { fill: { color: 'E2EFDA', transparency: 0.5 } }`
+- **WHEN** the host inserts the block in `'textbox'` mode
+- **THEN** the box has a half-transparent fill `E2EFDA` and keeps the default outline
+- **AND** one undo removes the fill and keeps the box and its text
+
+#### Scenario: Text mode ignores the style
+
+- **GIVEN** a pane default and a block `boxStyle`
+- **WHEN** the host inserts the block in `'text'` mode
+- **THEN** the text enters at the caret and the document gains no text box
+
+### Requirement: Text box style values are checked at the Angular boundary
+
+The adapter SHALL skip a style value that is not valid, and the style SHALL NOT refuse the insertion of the text. A color SHALL be `RRGGBB`, `#RRGGBB`, or a theme color; `transparency` SHALL run from 0 to 1; `widthPt` SHALL run from 0.25 to 1584; `dash` SHALL be a known preset.
+
+#### Scenario: An invalid value is skipped
+
+- **GIVEN** a block with `boxStyle: { fill: { color: 'red', transparency: 2 }, outline: { color: '00B050', widthPt: 0.1, dash: 'zigzag' } }`
+- **WHEN** the host inserts the block in `'textbox'` mode
+- **THEN** the insertion result is `{ ok: true }` and the box holds the text
+- **AND** the box keeps the default fill, and its outline takes only the valid color `00B050`
+
 ### Requirement: Rich-text block HTML stays inert outside the engine paste lane
 
 The engine paste boundary SHALL sanitize block `html`. The Angular layer SHALL never write `html` into the DOM, and the pane filter SHALL match `text`, never `html`. An engine clipboard refusal SHALL refuse the insertion with the engine reason and restore the previous selection.
