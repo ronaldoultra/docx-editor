@@ -37,9 +37,7 @@ type BuildConfig = {
 };
 
 /**
- * The two format builds — ESM and CJS. They exist separately only because the ESM one
- * inlines harfbuzzjs and the CJS one cannot; every table below has to be identical across
- * them, which the last test in this file asserts outright.
+ * The single ESM format build that inlines and patches harfbuzzjs.
  */
 const configs = tsupConfig as unknown as readonly BuildConfig[];
 const config = configs[0]!;
@@ -140,32 +138,11 @@ describe('the published subpath tables agree', () => {
     expect({ disagreements }).toEqual({ disagreements: [] });
   });
 
-  test('the format builds publish the same subpaths from the same sources', () => {
-    // The ESM and CJS builds differ only in how they reach harfbuzzjs, and the split makes
-    // it possible to change one and forget the other. A subpath added to only one of them
-    // ships an export map entry that resolves under `import` and 404s under `require`, or
-    // the reverse. The SELF-REFERENCE aliases must agree for the same reason; the `module`
-    // alias is compared separately below, since it is deliberately ESM-only.
-    const selfReferenceAliases = (build: BuildConfig): Record<string, string> =>
-      Object.fromEntries(
-        Object.entries(esbuildAliasOf(build)).filter(([specifier]) =>
-          specifier.startsWith('@docx-editor.dev/core')
-        )
-      );
-
-    expect(configs).toHaveLength(2);
-    for (const build of configs.slice(1)) {
-      expect(build.entry).toEqual(config.entry);
-      expect(selfReferenceAliases(build)).toEqual(selfReferenceAliases(config));
-    }
+  test('the build emits ESM only', () => {
+    expect(configs).toHaveLength(1);
   });
 
   test('one declaration graph, selected by every export, built outside tsup', () => {
-    // `types` is the outer condition for every JS subpath, so import and require
-    // consumers both select the same `.d.ts` declaration graph. The package build emits
-    // it with `scripts/build-core-declarations.mjs`. tsup's own declaration bundler needed
-    // more than Node's default heap for this package, so neither tsup build may turn it
-    // back on.
     const typeTargets = jsSubpaths.map((subpath) => {
       const value = manifest.exports[subpath] as { types?: unknown };
       return value.types;
@@ -174,32 +151,18 @@ describe('the published subpath tables agree', () => {
       typeTargets.every((target) => typeof target === 'string' && target.endsWith('.d.ts'))
     ).toBe(true);
 
-    const [esm, cjs] = configs as readonly (BuildConfig & { dts?: boolean })[];
-    expect({ esm: esm!.dts, cjs: cjs!.dts }).toEqual({ esm: false, cjs: false });
+    const [esm] = configs as readonly (BuildConfig & { dts?: boolean })[];
+    expect(esm!.dts).toBe(false);
     expect(manifest.scripts.build).toContain('node ../../scripts/build-core-declarations.mjs');
   });
 
-  test('only the build that inlines the runtime aliases Node’s `module`', () => {
-    // `module` is a bare Node specifier, not a subpath of this package. Aliasing it is how
-    // the inlined HarfBuzz runtime stops reaching for a builtin no browser bundler can
-    // resolve (#282) — but scoped to the ESM build alone, because a package-wide override
-    // would hand any FUTURE bundled dependency a stub silently missing `builtinModules`
-    // instead of failing the build.
-    const [esm, cjs] = configs;
-    expect({
-      esm: 'module' in esbuildAliasOf(esm!),
-      cjs: 'module' in esbuildAliasOf(cjs!),
-    }).toEqual({ esm: true, cjs: false });
+  test('the ESM build aliases Node’s `module` for the inlined HarfBuzz runtime', () => {
+    const [esm] = configs;
+    expect('module' in esbuildAliasOf(esm!)).toBe(true);
   });
 
-  test('the split carries its reason: exactly the ESM build inlines and patches harfbuzzjs', () => {
-    // Everything that makes the two-build split WORTH having lives on the ESM side: the
-    // inline (no `module` specifier reaches a consumer bundler, #282), the escape-hatch
-    // plugin (setHarfBuzzWasmUrl is wired into the glue), and the wasm copy. Dropping any
-    // of them still builds and still passes every other test — the regression only shows
-    // in a consumer's app. And neither build may clean: tsup runs an array config
-    // concurrently, so cleaning belongs to the package `build` script alone.
-    const [esm, cjs] = configs as readonly (BuildConfig & {
+  test('the ESM build inlines and patches harfbuzzjs', () => {
+    const [esm] = configs as readonly (BuildConfig & {
       format?: readonly string[];
       clean?: boolean;
       noExternal?: readonly string[];
@@ -207,35 +170,17 @@ describe('the published subpath tables agree', () => {
       onSuccess?: unknown;
     })[];
     expect({
-      esm: {
-        format: esm!.format,
-        clean: esm!.clean,
-        noExternal: esm!.noExternal,
-        patchesGlue: (esm!.esbuildPlugins?.length ?? 0) > 0,
-        copiesWasm: typeof esm!.onSuccess === 'function',
-      },
-      cjs: {
-        format: cjs!.format,
-        clean: cjs!.clean,
-        noExternal: cjs!.noExternal,
-        patchesGlue: (cjs!.esbuildPlugins?.length ?? 0) > 0,
-        copiesWasm: typeof cjs!.onSuccess === 'function',
-      },
+      format: esm!.format,
+      clean: esm!.clean,
+      noExternal: esm!.noExternal,
+      patchesGlue: (esm!.esbuildPlugins?.length ?? 0) > 0,
+      copiesWasm: typeof esm!.onSuccess === 'function',
     }).toEqual({
-      esm: {
-        format: ['esm'],
-        clean: false,
-        noExternal: ['harfbuzzjs'],
-        patchesGlue: true,
-        copiesWasm: true,
-      },
-      cjs: {
-        format: ['cjs'],
-        clean: false,
-        noExternal: undefined,
-        patchesGlue: false,
-        copiesWasm: false,
-      },
+      format: ['esm'],
+      clean: false,
+      noExternal: ['harfbuzzjs'],
+      patchesGlue: true,
+      copiesWasm: true,
     });
   });
 

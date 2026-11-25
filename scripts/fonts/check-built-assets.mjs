@@ -1,7 +1,6 @@
 // Verifies the fonts lane in the BUILT core package, not just TypeScript source. Browser
 // bundlers consume the ESM/import condition and need literal `new URL(..., import.meta.url)`
-// expressions. The CJS/require condition is for Node and must still resolve every asset
-// beside the package.
+// expressions.
 //
 // The faces live in `packages/core/src/fonts/assets/` and the core build copies them to
 // `dist/assets/`. The manifest must land in a chunk at the ROOT of `dist/`, because its
@@ -10,7 +9,6 @@
 // Run after `bun run --filter '@docx-editor.dev/core' build`.
 
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -54,32 +52,6 @@ for (const nested of readdirSync(distDir, { withFileTypes: true }).filter((e) =>
       `dist/${nested.name}/${file} holds a packaged face URL; it would resolve below dist/`
     );
   }
-}
-
-const require = createRequire(import.meta.url);
-const cjs = require(join(distDir, 'fonts.cjs'));
-const requestedUrls = [];
-const fragment = await cjs.loadDefaultFonts({
-  families: cjs.ALL_DEFAULT_FONT_FAMILIES,
-  fetcher: async (input) => {
-    const url = new URL(String(input));
-    requestedUrls.push(url.href);
-    return new Response(readFileSync(url));
-  },
-});
-const requestedFiles = requestedUrls
-  .map((url) => fileURLToPath(url))
-  .map((file) => file.slice(assetsDir.length + 1))
-  .sort();
-
-assert.equal(fragment.failures.length, 0, 'CJS build must load every packaged face in Node');
-assert.equal(fragment.sources.length, assetFiles.length);
-assert.deepEqual(requestedFiles, assetFiles);
-const expectedRoot = new URL('./', pathToFileURL(join(assetsDir, assetFiles[0])).href);
-assert.equal(new URL('./', cjs.FONT_ASSET_ROOT).href, expectedRoot.href);
-for (const url of requestedUrls) {
-  assert.equal(new URL(url).protocol, pathToFileURL(assetsDir).protocol);
-  assert.equal(new URL('./', url).href, expectedRoot.href);
 }
 
 // The ESM build must survive a bundler, and "survive" means IMPORTING AT ALL.
@@ -136,6 +108,6 @@ try {
 }
 
 console.log(
-  `built font assets OK (${assetFiles.length} ESM URLs, ${requestedUrls.length} CJS reads, ` +
+  `built font assets OK (${assetFiles.length} ESM URLs, ` +
     `${assetFiles.length} bundler-rewritten URLs import cleanly)`
 );

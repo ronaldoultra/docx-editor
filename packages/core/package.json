@@ -12,88 +12,71 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     },
     "./automation": {
       "types": "./dist/automation.d.ts",
-      "import": "./dist/automation.js",
-      "require": "./dist/automation.cjs"
+      "import": "./dist/automation.js"
     },
     "./binding": {
       "types": "./dist/binding.d.ts",
-      "import": "./dist/binding.js",
-      "require": "./dist/binding.cjs"
+      "import": "./dist/binding.js"
     },
     "./collaboration": {
       "types": "./dist/collaboration.d.ts",
-      "import": "./dist/collaboration.js",
-      "require": "./dist/collaboration.cjs"
+      "import": "./dist/collaboration.js"
     },
     "./collaboration/replication": {
       "types": "./dist/collaboration/replication.d.ts",
-      "import": "./dist/collaboration/replication.js",
-      "require": "./dist/collaboration/replication.cjs"
+      "import": "./dist/collaboration/replication.js"
     },
     "./contracts/editor": {
       "types": "./dist/contracts/editor.d.ts",
-      "import": "./dist/contracts/editor.js",
-      "require": "./dist/contracts/editor.cjs"
+      "import": "./dist/contracts/editor.js"
     },
     "./contracts/document": {
       "types": "./dist/contracts/document.d.ts",
-      "import": "./dist/contracts/document.js",
-      "require": "./dist/contracts/document.cjs"
+      "import": "./dist/contracts/document.js"
     },
     "./contracts/interaction": {
       "types": "./dist/contracts/interaction.d.ts",
-      "import": "./dist/contracts/interaction.js",
-      "require": "./dist/contracts/interaction.cjs"
+      "import": "./dist/contracts/interaction.js"
     },
     "./contracts/modules": {
       "types": "./dist/contracts/modules.d.ts",
-      "import": "./dist/contracts/modules.js",
-      "require": "./dist/contracts/modules.cjs"
+      "import": "./dist/contracts/modules.js"
     },
     "./contracts/types": {
       "types": "./dist/contracts/types.d.ts",
-      "import": "./dist/contracts/types.js",
-      "require": "./dist/contracts/types.cjs"
+      "import": "./dist/contracts/types.js"
     },
     "./layout": {
       "types": "./dist/layout.d.ts",
-      "import": "./dist/layout.js",
-      "require": "./dist/layout.cjs"
+      "import": "./dist/layout.js"
     },
     "./output": {
       "types": "./dist/output.d.ts",
-      "import": "./dist/output.js",
-      "require": "./dist/output.cjs"
+      "import": "./dist/output.js"
     },
     "./store": {
       "types": "./dist/store.d.ts",
-      "import": "./dist/store.js",
-      "require": "./dist/store.cjs"
+      "import": "./dist/store.js"
     },
     "./editor": {
       "types": "./dist/editor.d.ts",
-      "import": "./dist/editor.js",
-      "require": "./dist/editor.cjs"
+      "import": "./dist/editor.js"
     },
     "./i18n": {
       "types": "./dist/i18n.d.ts",
-      "import": "./dist/i18n.js",
-      "require": "./dist/i18n.cjs"
+      "import": "./dist/i18n.js"
     },
     "./fonts": {
       "types": "./dist/fonts.d.ts",
-      "import": "./dist/fonts.js",
-      "require": "./dist/fonts.cjs"
+      "import": "./dist/fonts.js"
     },
     "./fonts/google": {
       "types": "./dist/fonts/google.d.ts",
-      "import": "./dist/fonts/google.js",
-      "require": "./dist/fonts/google.cjs"
+      "import": "./dist/fonts/google.js"
     },
     "./styles/editor.css": "./dist/editor.css",
     "./harfbuzz.wasm": "./dist/harfbuzz.wasm",
@@ -112,11 +95,6 @@
     "typescript7": "npm:typescript@^7.0.2"
   },
   "license": "Apache-2.0 AND OFL-1.1 AND LicenseRef-GUST-Font-License",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/eigenpal/docx-editor.git",
-    "directory": "packages/core"
-  },
   "dependencies": {
     "bidi-js": "1.1.0",
     "emf-converter": "4.28.0",

@@ -8,19 +8,13 @@
   ],
   "type": "module",
   "scripts": {
-    "api:check": "node scripts/api-extractor.mjs",
-    "api:extract": "node scripts/api-extractor.mjs --local",
     "build": "bun run build:packages && bun run --filter ./examples/angular build",
     "build:packages": "bun run --filter '@docx-editor.dev/core' build && bun run --filter '@docx-editor.dev/angular' build",
-    "check:angular-release-tags": "node scripts/check-angular-release-tags.mjs",
     "check:core-css-compiled": "node scripts/check-core-css-compiled.mjs",
     "check:font-width-fidelity": "bun scripts/fonts/check-width-fidelity.ts",
     "check:fonts-manifest": "node scripts/fonts/generate-manifest.mjs --check",
     "check:google-catalog": "node scripts/fonts/generate-google-catalog.mjs --check",
     "check:lane-boundaries": "node scripts/check-lane-boundaries.mjs",
-    "check:lockfile-workspaces": "node scripts/check-lockfile-workspaces.mjs",
-    "check:shipped-shaper": "node scripts/check-shipped-shaper.mjs",
-    "check:tsconfig-lib-floor": "node scripts/check-tsconfig-lib-floor.mjs",
     "dev": "bun run --filter ./examples/angular dev",
     "dev:angular": "bun run --filter './examples/angular' dev",
     "fonts:google-catalog": "node scripts/fonts/generate-google-catalog.mjs",
@@ -33,7 +27,7 @@
     "i18n:status": "node scripts/validate-i18n.mjs status",
     "i18n:unused": "node scripts/check-i18n-unused.mjs --list",
     "i18n:validate": "node scripts/validate-i18n.mjs validate",
-    "lint": "node scripts/check-max-lines-caps.mjs && node scripts/check-lockfile-workspaces.mjs && oxlint --report-unused-disable-directives-severity=warn packages/*/src/ examples/*/src/",
+    "lint": "node scripts/check-max-lines-caps.mjs && oxlint --report-unused-disable-directives-severity=warn packages/*/src/ examples/*/src/",
     "lint:fix": "node scripts/check-max-lines-caps.mjs && oxlint --report-unused-disable-directives-severity=warn --fix packages/*/src/ examples/*/src/",
     "reference:fetch": "node scripts/fetch-reference.mjs",
     "test": "node scripts/test/run-parallel.mjs",
@@ -47,7 +41,6 @@
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
-    "@microsoft/api-extractor": "^7.60.1",
     "@playwright/test": "^1.65.0",
     "@types/bun": "^1.4.4",
     "autoprefixer": "^10.6.2",
@@ -77,13 +70,6 @@
     "prosemirror"
   ],
   "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/eigenpal/docx-editor.git"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "overrides": {
     "vite": {
       "postcss": "8.5.32"

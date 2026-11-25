@@ -19,8 +19,6 @@ import { existingLanePath, NESTED_LANE_DIRECTORIES, PACKAGES_ROOT } from './lane
 
 const PACKAGES = PACKAGES_ROOT;
 const REPO = join(PACKAGES, '..');
-const API_ROOT = join(REPO, 'docs/api');
-const BINDING_API_REPORT = 'docs/api/docx-editor-core/binding.api.md';
 const SKIPPED_DIRECTORIES = new Set(['node_modules', 'dist']);
 const TEST_DIRECTORIES = new Set(['__tests__', 'test', 'tests']);
 
@@ -97,10 +95,6 @@ function collectSources(root: string, includeTests = false): string[] {
   );
 }
 
-function repoPath(file: string): string {
-  return relative(REPO, file).replaceAll('\\', '/');
-}
-
 /**
  * Strip comments before scanning.
  *
@@ -150,19 +144,6 @@ describe('ProseMirror stays inside the binding (tasks 6.5, 6.6)', () => {
         [relativePath]: [],
       });
     }
-  });
-
-  test('public API rollups expose ProseMirror only through the binding entry', () => {
-    const reports = collectFiles(API_ROOT, (file) => file.endsWith('.api.md'));
-    const offenders = reports
-      .filter((file) => repoPath(file) !== BINDING_API_REPORT)
-      .map((file) => ({ file: repoPath(file), found: violations(readFileSync(file, 'utf8')) }))
-      .filter(({ found }) => found.length > 0);
-    expect(offenders).toEqual([]);
-    expect(reports.length).toBeGreaterThan(1);
-    const bindingApi = reports.find((file) => repoPath(file) === BINDING_API_REPORT);
-    expect(bindingApi).toBeDefined();
-    expect(violations(readFileSync(bindingApi!, 'utf8'))).toContain('ProseMirror module specifier');
   });
 
   test('only the paginated surface names the concrete binding session', () => {

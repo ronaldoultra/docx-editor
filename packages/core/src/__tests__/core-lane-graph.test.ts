@@ -397,6 +397,5 @@ describe('the automation lane is a neutral host port (Office-compatible automati
     // rather than resolving into the store lane's files.
     expect(entry?.types).toBe('./dist/automation.d.ts');
     expect(entry?.import).toBe('./dist/automation.js');
-    expect(entry?.require).toBe('./dist/automation.cjs');
   });
 });

@@ -115,10 +115,7 @@ async function copyFontAssets(): Promise<void> {
 }
 
 /**
- * Everything the two format builds agree on.
- *
- * They are separate builds for ONE reason, spelled out at `esm` below: the ESM bundle
- * inlines harfbuzzjs and the CJS bundle cannot.
+ * ESM build configuration for `@docx-editor.dev/core`.
  */
 const shared = {
   // One entry per published subpath. Keep this in step with `exports` in
@@ -238,19 +235,5 @@ export default defineConfig([
     // Which is exactly why `setHarfBuzzWasmUrl` has to know which build it is in: patched
     // here, inert in CJS, and it refuses rather than no-ops there.
     define: { __DOCX_HARFBUZZ_WASM_URL_SUPPORTED__: 'true' },
-  },
-  {
-    ...shared,
-    format: ['cjs'],
-    // Runtime-only, like the ESM build above. Keep this explicit so a future refactor
-    // cannot restore a declaration bundler here.
-    dts: false,
-    clean: false,
-    define: { __DOCX_HARFBUZZ_WASM_URL_SUPPORTED__: 'false' },
-    // harfbuzzjs stays EXTERNAL here, because it cannot be inlined: its entry is a
-    // top-level `await` over the WASM instantiation, and CJS has no top-level await. That
-    // costs nothing. This output exists for `require()`, which is Node, where `module`
-    // resolves natively and #282 cannot happen. Browser bundlers take the `import`
-    // condition and get the bundle above.
   },
 ]);
