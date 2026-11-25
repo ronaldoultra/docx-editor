@@ -133,8 +133,10 @@ export function coreCssProblems(rawCss) {
     }
   });
 
-  // The positive half: the compiled utilities and the scoped editable-surface rules
-  // have to actually BE there, or a "clean" file could simply be empty.
+  // The positive half: the scoped editable-surface rules and the chrome tokens have
+  // to actually BE there, or a "clean" file could simply be empty. No Tailwind
+  // utility is required: the Angular chrome uses none, so the build emits none (see
+  // packages/core/tailwind.dist.config.cjs).
   //
   // These read the PARSED selectors, not the raw text, because the shipped file is
   // minified: `.docx-editor {` loses its space, and an attribute value loses its
@@ -146,9 +148,6 @@ export function coreCssProblems(rawCss) {
   root.walkRules((rule) => {
     for (const selector of rule.selectors) selectors.add(normalizeSelector(selector));
   });
-  if (!selectors.has('.docx-editor .flex')) {
-    problems.push("missing '.docx-editor .flex' — utilities absent or not scoped");
-  }
   if (!selectors.has('.docx-editor [contenteditable=true]')) {
     problems.push('missing the scoped [contenteditable] caret rule');
   }

@@ -21,7 +21,6 @@ const minify = (css: string): Promise<string> =>
 
 /** A minimal file that satisfies every positive assertion. */
 const VALID = [
-  '.docx-editor .flex{display:flex}',
   ".docx-editor [contenteditable='true']{caret-color:transparent}",
   '.docx-editor{--doc-bg:#fff}',
 ].join('');
@@ -93,7 +92,6 @@ describe('coreCssProblems holds on the minified file', () => {
 
   // The positive half has to be able to fail, or an empty-but-clean file would pass.
   const missing: ReadonlyArray<readonly [string, string]> = [
-    ['the scoped utilities', VALID.replace('.docx-editor .flex{display:flex}', '')],
     [
       'the [contenteditable] caret rule',
       VALID.replace(".docx-editor [contenteditable='true']{caret-color:transparent}", ''),
