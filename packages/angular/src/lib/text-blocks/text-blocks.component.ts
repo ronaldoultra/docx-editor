@@ -84,6 +84,20 @@ export interface DocxEditorTextBlocksOptions {
   readonly onInsert?: (event: DocxTextBlockInsertEvent) => void;
 }
 
+/**
+ * The `textBlocks` input of `<docx-editor>`: an array shows the pane with its defaults, an
+ * object sets every option, and `false`, `null`, or `undefined` removes the pane.
+ * @internal
+ */
+export function textBlocksOption(
+  value: readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | null | undefined
+): DocxEditorTextBlocksOptions | null {
+  if (!value) return null;
+  return Array.isArray(value)
+    ? { blocks: value as readonly DocxTextBlock[] }
+    : (value as DocxEditorTextBlocksOptions);
+}
+
 /** The template context of a custom card. @public */
 export interface DocxTextBlockCardContext {
   /** The block of this card. */

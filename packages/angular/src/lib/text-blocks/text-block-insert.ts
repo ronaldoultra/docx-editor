@@ -237,3 +237,29 @@ export function insertDocxTextBlockAtPoint(
   if (!result.ok) restoreSelection(editor, previous);
   return result;
 }
+
+let capturedBlocks = 0;
+
+/**
+ * Read the selected text as a new block draft, or `null` for a collapsed or empty selection.
+ * The id is new on each call, so the host can store the draft as it is.
+ * @internal
+ */
+export function textBlockFromSelection(
+  editor: Editor,
+  name: string,
+  options?: Pick<DocxTextBlock, 'kind' | 'category' | 'description'>
+): DocxTextBlock | null {
+  const text = editor.query({ type: 'selectedText' });
+  if (text.length === 0) return null;
+  capturedBlocks += 1;
+  const id = `text-block-${Date.now().toString(36)}-${capturedBlocks.toString(36)}`;
+  return {
+    id,
+    name,
+    text,
+    ...(options?.kind ? { kind: options.kind } : {}),
+    ...(options?.category !== undefined ? { category: options.category } : {}),
+    ...(options?.description !== undefined ? { description: options.description } : {}),
+  };
+}

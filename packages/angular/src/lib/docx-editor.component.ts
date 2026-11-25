@@ -36,6 +36,7 @@ import type {
 } from '@docx-editor.dev/core/contracts/editor';
 import {
   LOADING_SNAPSHOT,
+  editorHostDocument,
   type ChromeExportHandlers,
   type ContentLockPolicy,
   type DocumentSearchHighlight,
@@ -97,6 +98,19 @@ import {
   type DocxEditorRootMode,
   type DocxEditorTranslate,
 } from './root.directive';
+import {
+  insertDocxTextBlock,
+  insertDocxTextBlockAtPoint,
+  textBlockFromSelection,
+  type DocxTextBlock,
+  type DocxTextBlockInsertEvent,
+  type DocxTextBlockInsertResult,
+} from './text-blocks/text-block-insert';
+import {
+  DocxEditorTextBlocksComponent,
+  textBlocksOption,
+  type DocxEditorTextBlocksOptions,
+} from './text-blocks/text-blocks.component';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
 import { DocxEditorToolbarComponent } from './toolbar/toolbar.component';
 import { DocxEditorViewportComponent } from './viewport.component';
@@ -280,6 +294,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorContentComponent,
     DocxEditorContextMenuComponent,
     DocxEditorNavigationComponent,
+    DocxEditorTextBlocksComponent,
     DocxEditorHeaderFooterChromeComponent,
     DocxEditorNotesChromeComponent,
     DocxEditorPageNumberComponent,
@@ -423,6 +438,21 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                   (tabChange)="pane.onTabChange?.($event)"
                 />
               }
+              @if (textBlocks(); as blocksPane) {
+                <docx-editor-text-blocks
+                  [blocks]="blocksPane.blocks"
+                  [title]="blocksPane.title"
+                  [t]="blocksPane.t"
+                  [toggle]="blocksPane.toggle ?? true"
+                  [searchable]="blocksPane.searchable ?? true"
+                  [side]="blocksPane.side ?? 'end'"
+                  [paneWidth]="blocksPane.paneWidth"
+                  [defaultOpen]="blocksPane.defaultOpen"
+                  [open]="blocksPane.open"
+                  (openChange)="blocksPane.onOpenChange?.($event)"
+                  (insert)="onPaneTextBlockInsert(blocksPane, $event)"
+                />
+              }
               @if (chrome()) {
                 <docx-editor-header-footer-chrome />
                 <docx-editor-notes-chrome />
@@ -533,6 +563,17 @@ export class DocxEditorComponent {
   > = input(partOption<DocxEditorNavigationOptions>(true), {
     transform: partOption<DocxEditorNavigationOptions>,
   });
+
+  /**
+   * Host-supplied text blocks in a pane beside the pages. The user drags a card onto a page, or
+   * clicks it to insert at the caret. It shows with or without `chrome`. An array shows the pane
+   * with its defaults, an object sets the options of `<docx-editor-text-blocks>`, and `false` or
+   * `null` removes it. A new array updates the cards and keeps the engine.
+   */
+  readonly textBlocks: InputSignalWithTransform<
+    DocxEditorTextBlocksOptions | null,
+    readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | null | undefined
+  > = input(null, { transform: textBlocksOption });
 
   /**
    * The popups that the editor hosts, by id. Each entry replaces the same entry of a provided
@@ -700,6 +741,12 @@ export class DocxEditorComponent {
    */
   readonly revisionMarkupChange = output<ResolvedRevisionMarkup>();
 
+  /**
+   * Emits after a text block is inserted or refused: from a card of the `textBlocks` pane, or
+   * from `insertTextBlock` and `insertTextBlockAtPoint`.
+   */
+  readonly textBlockInsert = output<DocxTextBlockInsertEvent>();
+
   private readonly zone = inject(NgZone);
   private readonly root = viewChild(DocxEditorRootDirective);
 
@@ -812,4 +859,60 @@ export class DocxEditorComponent {
   getDocumentHandle(): DocumentHandle | null {
     return this.getEditor()?.getDocumentHandle() ?? null;
   }
+
+  /**
+   * Insert a text block at the current selection, and emit `textBlockInsert`. A `'textbox'`
+   * block becomes a floating text box; a `'flow'` block is pasted into the body text.
+   */
+  insertTextBlock(block: DocxTextBlock): DocxTextBlockInsertResult {
+    const editor = this.getEditor();
+    const result: DocxTextBlockInsertResult = editor
+      ? this.zone.runOutsideAngular(() => insertDocxTextBlock(editor, block))
+      : NO_EDITOR;
+    this.textBlockInsert.emit({ block, result });
+    return result;
+  }
+
+  /**
+   * Insert a text block at client pixels `(clientX, clientY)`, and emit `textBlockInsert`. An
+   * invalid target or a refusal changes neither the document nor the selection.
+   */
+  insertTextBlockAtPoint(
+    block: DocxTextBlock,
+    clientX: number,
+    clientY: number
+  ): DocxTextBlockInsertResult {
+    const editor = this.getEditor();
+    const result: DocxTextBlockInsertResult = editor
+      ? this.zone.runOutsideAngular(() =>
+          insertDocxTextBlockAtPoint(editor, block, clientX, clientY, editorHostDocument(editor))
+        )
+      : NO_EDITOR;
+    this.textBlockInsert.emit({ block, result, point: { x: clientX, y: clientY } });
+    return result;
+  }
+
+  /**
+   * Read the selected text as a new `DocxTextBlock` with a new `id`, for the host to store and
+   * pass back through `textBlocks`. Returns `null` for a collapsed selection or before the
+   * engine exists.
+   */
+  captureTextBlockFromSelection(
+    name: string,
+    options?: Pick<DocxTextBlock, 'kind' | 'category' | 'description'>
+  ): DocxTextBlock | null {
+    const editor = this.getEditor();
+    return editor ? textBlockFromSelection(editor, name, options) : null;
+  }
+
+  /** @internal */
+  protected onPaneTextBlockInsert(
+    pane: DocxEditorTextBlocksOptions,
+    event: DocxTextBlockInsertEvent
+  ): void {
+    pane.onInsert?.(event);
+    this.textBlockInsert.emit(event);
+  }
 }
+
+const NO_EDITOR: DocxTextBlockInsertResult = { ok: false, reason: 'no editor is mounted' };
