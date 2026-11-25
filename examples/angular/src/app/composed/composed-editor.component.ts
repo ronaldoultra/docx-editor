@@ -20,7 +20,9 @@ import {
   type DocxEditorDirection,
   type DocxEditorRootMode,
 } from '@docx-editor.dev/angular';
+import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
+import { EXAMPLE_REVIEW_MODULE } from '../review-module';
 import { EditorStatusComponent } from './editor-status.component';
 import { FormatBarComponent } from './format-bar.component';
 
@@ -93,8 +95,10 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
         [document]="document()"
         [mode]="mode()"
         [colorMode]="colorMode()"
+        [fonts]="fonts"
         [locale]="locale()"
         [author]="author()"
+        [modules]="modules"
         (ready)="ready.emit()"
         (change)="change.emit($event)"
       >
@@ -120,6 +124,8 @@ export class ComposedEditorComponent {
   protected readonly mode = signal<DocxEditorRootMode>('edit');
   protected readonly author = signal('Exemplo Angular');
   protected readonly colorMode = signal<DocxEditorColorMode>('system');
+  protected readonly fonts = packagedFonts();
+  protected readonly modules = [EXAMPLE_REVIEW_MODULE];
   protected readonly language = signal<Language>('pt-BR');
   protected readonly direction = signal<DocxEditorDirection | ''>('');
   protected readonly popout = signal(false);

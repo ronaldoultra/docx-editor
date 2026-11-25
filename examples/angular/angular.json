@@ -23,6 +23,11 @@
                 "glob": "harfbuzz.wasm",
                 "input": "node_modules/@docx-editor.dev/core/dist",
                 "output": "/"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@docx-editor.dev/core/dist/assets",
+                "output": "/assets"
               }
             ],
             "styles": ["src/styles.css"],

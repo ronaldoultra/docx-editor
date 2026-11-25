@@ -310,5 +310,31 @@ for (const mode of [
       await expect.poll(() => paragraphText(page, SECOND)).toBe(before.replace(/DOCUMENT$/, 'X'));
       expect(await changeCount(page)).toBeGreaterThan(loaded);
     });
+
+    test('Novo documento opens an editable blank document and suggesting mode tracks edits', async ({
+      page,
+    }) => {
+      await page.getByRole('button', { name: 'Novo documento' }).click();
+      await page.locator('.docx-page').first().waitFor();
+      await expect(page.getByTestId('status')).toContainText('última: load');
+
+      // Switch to Suggesting mode through the toolbar pill: the default author enables it.
+      const modeButton = page.locator(
+        'docx-editor [data-testid="docx-toolbar"] [data-slot="review.editingMode"] button'
+      );
+      await modeButton.click();
+      await page.getByRole('menuitemradio', { name: /Sugestão/i }).click();
+
+      // Type in the blank document and confirm the saved XML carries a tracked insertion.
+      await page.locator('docx-editor .docx-page').first().click();
+      await page.keyboard.type('Proposta');
+      await expect
+        .poll(() => page.locator('docx-editor .docx-pages').textContent())
+        .toContain('Proposta');
+      const xml = await savedDocumentXml(page);
+      expect(xml).toContain('w:ins');
+      expect(xml).toContain('Exemplo Angular');
+      expect(xml).toContain('Proposta');
+    });
   });
 }
