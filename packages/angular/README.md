@@ -464,7 +464,7 @@ export class ContractEditorComponent {
 }
 ```
 
-With `creatable` set to `true`, the pane shows a **New block** form under the cards. The form has a **Block name** field, a **Text** field, an **Add block** button, and a **Create from selection** button. **Add block** creates a block from the name and the text. **Create from selection** creates a block from the selected text, with the typed name or a numbered default name. Each new block gets a new `id` and the translated `textBlocks.create.category` category.
+With `creatable` set to `true`, the pane shows two buttons under the cards: **New block** and **Create from selection**. **Create from selection** creates a block from the selected text, with a numbered default name. **New block** opens a form with a **Block name** field, a **Text** field, a **Cancel** button, and an **Add block** button. **Add block**, or Ctrl+Enter in the text, creates a block from the name and the text and closes the form. **Cancel**, or Escape, closes the form and clears it. Each new block gets a new `id` and the translated `textBlocks.create.category` category.
 
 The pane keeps each new block and shows it after `blocks`. It also calls `onBlockCreate` and emits `textBlockCreate`, so you can store the block. When you pass the block back in `blocks`, the pane shows it once: a block of `blocks` replaces a created block with the same `id`. The created blocks stay only while the pane exists.
 

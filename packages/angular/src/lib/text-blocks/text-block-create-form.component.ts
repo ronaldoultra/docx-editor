@@ -1,18 +1,25 @@
-// The block creation form of `<docx-editor-text-blocks>`: a name, a text, a button that adds the
-// typed text as a block, and a button that adds the selected text of the document as a block.
+// The block creation form of `<docx-editor-text-blocks>`. Collapsed, it is one row: a button that
+// opens the form and a button that adds the selected text of the document as a block. Open, it
+// shows a name, a text, "Cancel" and "Add". Escape closes it, Ctrl+Enter in the text adds.
 // The form only builds the block. The pane keeps it and emits `blockCreate`, so the host can
 // store it.
 
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
+  Injector,
   input,
   output,
   signal,
   type Signal,
+  viewChild,
 } from '@angular/core';
 import { injectDocxEditor } from '../context';
+import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import type { DocxEditorTranslate } from '../root.directive';
 import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './text-block-insert';
 
@@ -22,7 +29,12 @@ import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './te
  */
 @Component({
   selector: 'docx-editor-text-block-create-form',
+  imports: [DocxChromeIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[attr.data-expanded]': 'expanded()',
+    '(keydown.escape)': 'collapse()',
+  },
   styles: `
     :host {
       display: flex;
@@ -30,24 +42,17 @@ import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './te
       flex: none;
       gap: 6px;
       box-sizing: border-box;
-      padding: 6px;
-      border: 1px solid var(--doc-border);
-      border-radius: 6px;
-      background: var(--doc-bg-input);
+      padding-block-start: 8px;
+      border-block-start: 1px solid var(--doc-border);
       font-size: 12px;
       color: var(--doc-text-muted);
     }
 
-    .docx-text-blocks__create-title {
-      margin: 0;
-      font-weight: 600;
-      color: var(--doc-text);
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    :host([data-expanded='true']) {
+      padding: 8px;
+      border: 1px solid var(--doc-border);
+      border-radius: 6px;
+      background: var(--doc-bg-input);
     }
 
     input,
@@ -64,23 +69,30 @@ import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './te
 
     textarea {
       resize: vertical;
-      min-block-size: 48px;
+      field-sizing: content;
+      min-block-size: 2.5em;
+      max-block-size: 10em;
     }
 
     .docx-text-blocks__create-actions {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
     }
 
     button {
+      display: inline-flex;
       flex: 1;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-inline-size: 0;
       padding: 4px 6px;
       border: 1px solid var(--doc-border);
       border-radius: 4px;
       background: var(--doc-bg);
       color: var(--doc-text);
       font: inherit;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -88,9 +100,25 @@ import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './te
       background: var(--doc-bg-hover);
     }
 
+    button[data-docx-text-blocks-create='add'] {
+      border-color: var(--doc-primary);
+      background: var(--doc-primary);
+      color: var(--doc-on-primary);
+    }
+
+    button[data-docx-text-blocks-create='add']:hover:not(:disabled) {
+      background: var(--doc-primary-hover);
+    }
+
     button:disabled {
       cursor: not-allowed;
       opacity: 0.5;
+    }
+
+    svg {
+      flex: none;
+      inline-size: 16px;
+      block-size: 16px;
     }
 
     input:focus-visible,
@@ -105,45 +133,62 @@ import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './te
     }
   `,
   template: `
-    <p
-      class="docx-text-blocks__create-title"
-      [textContent]="label()('textBlocks.create.title')"
-    ></p>
-    <label>
-      <span [textContent]="label()('textBlocks.create.name')"></span>
+    @if (expanded()) {
       <input
+        #nameField
         type="text"
         data-docx-text-blocks-create="name"
+        [attr.aria-label]="label()('textBlocks.create.name')"
+        [placeholder]="label()('textBlocks.create.name')"
         [value]="name()"
         (input)="name.set($any($event.target).value)"
       />
-    </label>
-    <label>
-      <span [textContent]="label()('textBlocks.create.text')"></span>
       <textarea
-        rows="3"
+        rows="2"
         data-docx-text-blocks-create="text"
+        [attr.aria-label]="label()('textBlocks.create.text')"
+        [placeholder]="label()('textBlocks.create.text')"
         [value]="text()"
         (input)="text.set($any($event.target).value)"
+        (keydown.control.enter)="add()"
+        (keydown.meta.enter)="add()"
       ></textarea>
-    </label>
-    <div class="docx-text-blocks__create-actions">
-      <button
-        type="button"
-        data-docx-text-blocks-create="add"
-        [disabled]="!canAdd()"
-        [textContent]="label()('textBlocks.create.add')"
-        (click)="add()"
-      ></button>
-      <button
-        type="button"
-        data-docx-text-blocks-create="fromSelection"
-        [disabled]="!editor()"
-        [textContent]="label()('textBlocks.create.fromSelection')"
-        (mousedown)="$event.preventDefault()"
-        (click)="capture()"
-      ></button>
-    </div>
+      <div class="docx-text-blocks__create-actions">
+        <button
+          type="button"
+          data-docx-text-blocks-create="cancel"
+          [textContent]="label()('common.cancel')"
+          (click)="collapse()"
+        ></button>
+        <button
+          type="button"
+          data-docx-text-blocks-create="add"
+          [disabled]="!canAdd()"
+          [textContent]="label()('textBlocks.create.add')"
+          (click)="add()"
+        ></button>
+      </div>
+    } @else {
+      <div class="docx-text-blocks__create-actions">
+        <button
+          type="button"
+          data-docx-text-blocks-create="open"
+          [attr.aria-label]="label()('textBlocks.create.title')"
+          (click)="expand()"
+        >
+          <svg [docxChromeIcon]="addIcon"></svg>
+          <span [textContent]="label()('textBlocks.create.title')"></span>
+        </button>
+        <button
+          type="button"
+          data-docx-text-blocks-create="fromSelection"
+          [disabled]="!editor()"
+          [textContent]="label()('textBlocks.create.fromSelection')"
+          (mousedown)="$event.preventDefault()"
+          (click)="capture()"
+        ></button>
+      </div>
+    }
     @if (status(); as message) {
       <p
         class="docx-text-blocks__create-status"
@@ -162,6 +207,12 @@ export class DocxTextBlockCreateFormComponent {
 
   /** @internal */
   protected readonly editor = injectDocxEditor();
+  /** Material Symbols `add`. @internal */
+  protected readonly addIcon: readonly string[] = [
+    'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z',
+  ];
+  /** Whether the form fields show. @internal */
+  protected readonly expanded = signal(false);
   /** @internal */
   protected readonly name = signal('');
   /** @internal */
@@ -174,6 +225,22 @@ export class DocxTextBlockCreateFormComponent {
   );
 
   private selections = 0;
+  private readonly injector = inject(Injector);
+  private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameField');
+
+  /** Show the form fields and focus the name. @internal */
+  protected expand(): void {
+    this.status.set('');
+    this.expanded.set(true);
+    afterNextRender(() => this.nameField()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Hide the form fields and clear the draft. @internal */
+  protected collapse(): void {
+    this.expanded.set(false);
+    this.name.set('');
+    this.text.set('');
+  }
 
   /** Add the typed name and text as a block. @internal */
   protected add(): void {
@@ -181,7 +248,7 @@ export class DocxTextBlockCreateFormComponent {
     const text = this.text().trim();
     if (!name || !text) return;
     this.emit({ id: newTextBlockId(), name, text, category: this.category() });
-    this.text.set('');
+    this.collapse();
   }
 
   /** Add the selected text of the document as a block. @internal */

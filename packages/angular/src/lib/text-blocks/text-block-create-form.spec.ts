@@ -58,11 +58,16 @@ async function mount() {
     field.dispatchEvent(new Event('input'));
     await settle(fixture);
   };
+  const open = async () => {
+    part<HTMLButtonElement>('open')!.click();
+    await settle(fixture);
+  };
   return {
     fixture,
     host: fixture.componentInstance,
     part,
     type,
+    open,
     cardIds: () =>
       Array.from(container.querySelectorAll('[data-docx-text-block-card]')).map((card) =>
         card.getAttribute('data-block-id')
@@ -76,14 +81,56 @@ describe('<docx-editor-text-blocks> block creation form', () => {
 
   test('the form shows only while creatable is set', async () => {
     const view = await mount();
-    expect(view.part('name')).not.toBeNull();
+    expect(view.part('open')).not.toBeNull();
     view.host.creatable.set(false);
     await settle(view.fixture);
+    expect(view.part('open')).toBeNull();
+  });
+
+  test('the form starts collapsed, and open shows the fields and focuses the name', async () => {
+    const view = await mount();
     expect(view.part('name')).toBeNull();
+    expect(view.part('fromSelection')).not.toBeNull();
+    await view.open();
+    expect(view.part('open')).toBeNull();
+    expect(view.part('fromSelection')).toBeNull();
+    expect(document.activeElement).toBe(view.part('name'));
+  });
+
+  test('cancel and Escape collapse the form and clear the draft', async () => {
+    const view = await mount();
+    await view.open();
+    await view.type('name', 'Rascunho');
+    view.part<HTMLButtonElement>('cancel')!.click();
+    await settle(view.fixture);
+    expect(view.part('name')).toBeNull();
+
+    await view.open();
+    expect(view.part<HTMLInputElement>('name')!.value).toBe('');
+    view
+      .part('text')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle(view.fixture);
+    expect(view.part('name')).toBeNull();
+    expect(view.host.created).toHaveLength(0);
+  });
+
+  test('Ctrl+Enter in the text adds the block', async () => {
+    const view = await mount();
+    await view.open();
+    await view.type('name', 'Assinatura');
+    await view.type('text', 'Atenciosamente,');
+    view
+      .part('text')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+    await settle(view.fixture);
+    expect(view.host.created).toHaveLength(1);
+    expect(view.host.created[0]).toMatchObject({ name: 'Assinatura', text: 'Atenciosamente,' });
   });
 
   test('a typed name and text become a new card and emit blockCreate', async () => {
     const view = await mount();
+    await view.open();
     const add = view.part<HTMLButtonElement>('add')!;
     expect(add.disabled).toBe(true);
     await view.type('name', 'Endereço');
@@ -97,7 +144,8 @@ describe('<docx-editor-text-blocks> block creation form', () => {
     const block = view.host.created[0]!;
     expect(block).toMatchObject({ name: 'Endereço', text: 'Rua:\nCEP:', category: 'My blocks' });
     expect(view.cardIds()).toEqual(['b1', block.id]);
-    expect(view.part<HTMLInputElement>('name')!.value).toBe('');
+    expect(view.part('name')).toBeNull();
+    expect(view.part('open')).not.toBeNull();
     expect(view.part('status')!.textContent).toBe('Block added: Endereço');
   });
 
@@ -125,6 +173,7 @@ describe('<docx-editor-text-blocks> block creation form', () => {
 
   test('a created block that the host passes back shows once', async () => {
     const view = await mount();
+    await view.open();
     await view.type('name', 'Nota');
     await view.type('text', 'Observações:');
     view.part<HTMLButtonElement>('add')!.click();
