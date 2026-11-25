@@ -80,9 +80,6 @@ type Variant = 'packaged' | 'composed';
           </select>
         </label>
       </div>
-      <div class="options" data-testid="text-block-host">
-        <span class="status" data-testid="text-block-status">{{ blockStatus() }}</span>
-      </div>
     }
     @if (bytes(); as document) {
       @if (variant() === 'packaged') {
@@ -109,8 +106,6 @@ type Variant = 'packaged' | 'composed';
           (revisionMarkupChange)="onRevisionMarkupChange($event)"
           (change)="onChange($event)"
           (openFailure)="lastSource.set('falha ao abrir')"
-          (textBlockInsert)="onTextBlockInsert($event)"
-          (textBlockCreate)="onTextBlockCreate($event)"
         />
       } @else {
         <app-composed-editor
@@ -165,7 +160,6 @@ export class AppComponent {
    * blocks that the user creates in it, and `textBlockCreate` gives each one to the host.
    */
   protected readonly textBlocks: readonly DocxTextBlock[] = SAMPLE_TEXT_BLOCKS;
-  protected readonly blockStatus = signal('');
 
   private readonly packaged = viewChild(DocxEditorComponent);
   private readonly composed = viewChild(ComposedEditorComponent);
@@ -233,19 +227,6 @@ export class AppComponent {
 
   protected text(event: Event): string {
     return (event.target as HTMLInputElement).value;
-  }
-
-  /** A real host stores the new block in its back end here. */
-  protected onTextBlockCreate(block: DocxTextBlock) {
-    this.blockStatus.set(`bloco criado: ${block.name}`);
-  }
-
-  protected onTextBlockInsert(event: DocxTextBlockInsertEvent) {
-    this.blockStatus.set(
-      event.result.ok
-        ? `bloco inserido: ${event.block.name}`
-        : `bloco recusado: ${event.block.name} (${event.result.reason ?? 'sem motivo'})`
-    );
   }
 
   protected onChange(change: DocumentChange) {
