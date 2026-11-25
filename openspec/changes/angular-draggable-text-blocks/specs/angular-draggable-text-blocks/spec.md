@@ -95,7 +95,7 @@ Clicking a card (or pressing Enter/Space) or calling `insertDocxTextBlock` SHALL
 
 ### Requirement: Rich-text blocks through the engine paste lane
 
-`DocxTextBlock` SHALL accept an optional `html` field with the block formatting. When `html` is a non-empty string, both modes SHALL insert with `exec({ type: 'paste', text: block.text, html: block.html })`, and `'text'` mode SHALL stay one undo step. When `html` is absent or empty, or the paste changes nothing, the block SHALL insert `text` with `pasteWithoutFormatting`. `text` SHALL stay required.
+`DocxTextBlock` SHALL accept an optional `html` field with the block formatting. When `html` is a non-empty string, both modes SHALL insert with `exec({ type: 'paste', text: block.text, html: block.html })`, and `'text'` mode SHALL stay one undo step. In `'textbox'` mode the engine SHALL degrade the paste to the plain flavor. When `html` is absent or empty, or the paste changes nothing, the block SHALL insert `text` with `pasteWithoutFormatting`. `text` SHALL stay required.
 
 #### Scenario: Text mode inserts a formatted block at the caret
 
@@ -105,11 +105,11 @@ Clicking a card (or pressing Enter/Space) or calling `insertDocxTextBlock` SHALL
 - **AND** one undo removes the whole insertion
 - **AND** `(textBlockInsert)` emits `{ block, mode: 'text', result: { ok: true } }`
 
-#### Scenario: Text box mode puts the formatted block in the new text box
+#### Scenario: Text box mode puts the plain flavor of a formatted block in the new text box
 
 - **GIVEN** an editable document with the caret in a body paragraph outside a table and the pane in `'textbox'` mode
 - **WHEN** the user clicks the same card
-- **THEN** the new floating text box holds the bold, red, and italic runs in two paragraphs
+- **THEN** the new floating text box holds `"Nome: obrigatório"` and `"Observação"` in two paragraphs, without run formatting, because the engine opens its rich paste lane only in the body story
 - **AND** the body text of the anchor paragraph does not change
 
 #### Scenario: A formatted list block keeps its list

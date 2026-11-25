@@ -1,8 +1,9 @@
 // Text-block insertion and drop-target checks for `<docx-editor-text-blocks>`.
 //
 // Every function here works over the public `Editor` contract only. The engine resolves the
-// pointer (`positionAtPoint`), moves the selection (`setSelection`), and inserts the text
-// (`pasteWithoutFormatting`, after `insertTextBox` in text box mode). Nothing here reads the
+// pointer (`positionAtPoint`), moves the selection (`setSelection`), and inserts the content
+// (`paste` for a block with `html`, otherwise `pasteWithoutFormatting`; after `insertTextBox` in
+// text box mode). Block HTML goes only to the engine, never into the DOM. Nothing here reads the
 // global `document`: a caller passes the host document of the editor, so pop-out windows and
 // iframes work.
 
@@ -29,8 +30,18 @@ export interface DocxTextBlock {
   readonly id: string;
   /** The card title. */
   readonly name: string;
-  /** Plain text inserted at the target or in the text box. Each `\n` starts a new paragraph. */
+  /**
+   * Plain text of the block. Each `\n` starts a new paragraph. It is inserted when `html` is
+   * absent, goes with `html` as the plain clipboard flavor, and is what the pane filter matches.
+   */
   readonly text: string;
+  /**
+   * Optional rich form of the block: bold, italic, underline, color, font, size, lists, and
+   * several paragraphs. It enters the document through the engine `paste` command, which
+   * sanitizes it like any pasted HTML. The pane never renders it; do not bind it to
+   * `[innerHTML]` in a custom card template either.
+   */
+  readonly html?: string;
   /** Optional short summary shown on the card instead of raw `text`. */
   readonly description?: string;
   /** Optional group label for filtering or grouping cards. */
@@ -161,13 +172,45 @@ function fromExec(result: ExecResult): DocxTextBlockInsertResult {
   return result.ok ? { ok: true } : { ok: false, reason: result.reason };
 }
 
+function richHtmlOf(block: DocxTextBlock): string | null {
+  return typeof block.html === 'string' && block.html.length > 0 ? block.html : null;
+}
+
+function hasContent(block: DocxTextBlock): boolean {
+  return block.text.length > 0 || richHtmlOf(block) !== null;
+}
+
+/**
+ * Insert the content of `block` at the selection. A block with `html` goes through the engine
+ * rich paste lane; a paste that changes nothing falls back to the plain text, so a block never
+ * inserts nothing without a reason. A block without `html` inserts its plain text.
+ */
+function insertContent(editor: Editor, block: DocxTextBlock): DocxTextBlockInsertResult {
+  const html = richHtmlOf(block);
+  const plain = (): DocxTextBlockInsertResult =>
+    fromExec(editor.exec({ type: 'pasteWithoutFormatting', text: block.text }));
+  if (html === null) return plain();
+  const pasted = editor.exec({ type: 'paste', text: block.text, html });
+  if (pasted.ok && !pasted.changed && block.text.length > 0) return plain();
+  return fromExec(pasted);
+}
+
 /**
  * Insert a block at the current selection in `mode`.
  *
- * `'text'` (default) runs `pasteWithoutFormatting` with `block.text`: one undo step, with the
- * formatting of the target paragraph. `'textbox'` runs `insertTextBox`, then
- * `pasteWithoutFormatting` into the new text box: two undo steps. Each `\n` starts a new
- * paragraph.
+ * A block with `html` runs the engine `paste` command with `block.text` and `block.html`, so it
+ * keeps its formatting and the engine sanitizes the HTML. A block without `html` runs
+ * `pasteWithoutFormatting` with `block.text`, with the formatting of the target paragraph, and
+ * each `\n` starts a new paragraph.
+ *
+ * `'text'` (default) inserts at the selection: one undo step. `'textbox'` runs `insertTextBox`,
+ * then inserts into the new text box: two undo steps. The engine opens its rich paste lane only
+ * in the body story, so in a text box an `html` block arrives as its plain flavor, `text`, with
+ * its paragraphs but without run formatting. When the engine refuses the content after
+ * `insertTextBox`, the empty text box stays and the result reports the refusal.
+ *
+ * A refused result carries `'readOnly'` or the engine refusal message, for example
+ * `'unsupported-content'` for HTML that the clipboard lane cannot use.
  * @public
  */
 export function insertDocxTextBlock(
@@ -179,11 +222,11 @@ export function insertDocxTextBlock(
     const allowed = editor.can({ type: 'insertTextBox' });
     if (!allowed.ok) return { ok: false, reason: allowed.reason };
     const box = fromExec(editor.exec({ type: 'insertTextBox' }));
-    if (!box.ok || block.text.length === 0) return box;
-    return fromExec(editor.exec({ type: 'pasteWithoutFormatting', text: block.text }));
+    if (!box.ok || !hasContent(block)) return box;
+    return insertContent(editor, block);
   }
   if (!editor.snapshot().editable) return { ok: false, reason: 'readOnly' };
-  const inserted = fromExec(editor.exec({ type: 'pasteWithoutFormatting', text: block.text }));
+  const inserted = insertContent(editor, block);
   if (inserted.ok) editor.focus();
   return inserted;
 }

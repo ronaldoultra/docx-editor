@@ -223,7 +223,7 @@ Add a `textBlocks` section to `packages/core/src/i18n/en.json`, mirror it with `
 
 ### 7. Insertion mode switch inside the pane
 
-The pane owns an **Insert as** switch (`role="radiogroup"`, two `role="radio"` buttons) with `DocxTextBlockInsertMode` values `'text'` and `'textbox'`. The mode belongs to the pane, not to each block, so the same host blocks work in both modes. An earlier draft had a per-block `kind` and a rich `'flow'` HTML lane; both are removed. Decision 8 brings rich text back as an optional `html` field that works in both modes.
+The pane owns an **Insert as** switch (`role="radiogroup"`, two `role="radio"` buttons) with `DocxTextBlockInsertMode` values `'text'` and `'textbox'`. The mode belongs to the pane, not to each block, so the same host blocks work in both modes. An earlier draft had a per-block `kind` and a rich `'flow'` HTML lane; both are removed. Decision 8 brings rich text back as an optional `html` field. It keeps its formatting in `'text'` mode and arrives as plain text in `'textbox'` mode.
 
 - `'text'` (default) inserts at the exact engine position under the drop point, in one undo step, and needs no table, story, or suggesting-mode refusal.
 - `'textbox'` keeps the earlier floating text box. `insertTextBox` places every box at offset `0` from the column and the anchor paragraph, so the drop point selects only the anchor paragraph. It needs two undo steps and the `suggestingMode`, `nonBodyStory`, and `insideTable` refusals.
@@ -236,6 +236,7 @@ A block can carry an optional `html` field with its formatting: bold, italic, un
 
 - `text` stays required. It goes with `html` as the plain clipboard flavor, it is the only content when `html` is absent or empty, and it is the filter source. The host keeps `text` close to the visible text of `html`.
 - In `'text'` mode the `paste` command is one undo step, as `pasteWithoutFormatting` is. In `'textbox'` mode the paste runs inside the new text box, after `insertTextBox`, so the mode stays two undo steps.
+- The engine opens its rich paste lane only in the body story (`storyScope().kind === 'body'` in `surface-clipboard-ops.ts`). Inside the new text box the scope is `frame`, so `paste` degrades to the plain flavor: the paragraphs of `text` arrive without run formatting. This change adds no engine code, so it records the limit. A later engine change can open the rich lane in a text box, with no adapter change.
 - A `paste` refusal (`unsupported-content`, or the chart reason) refuses the insertion. `insertDocxTextBlockAtPoint` then restores the previous selection, as for any engine refusal. In `'textbox'` mode a refusal after `insertTextBox` leaves the empty text box; the result reports the refusal, and the host can undo the box. Task 5.2 adds a `textBlocks.dropErrors.*` key only if a new reason needs a label.
 - A `paste` that changes nothing (`{ ok: true, changed: false }`) is not a refusal. When `html` is present and gives no content, the adapter falls back to `pasteWithoutFormatting` with `text`, so a block never inserts nothing without a reason.
 - `captureTextBlockFromSelection` keeps plain-text capture. No public engine contract gives the selection as HTML, and this change adds no engine code. The README documents that limit. If a public contract appears, capture fills `html` from it.

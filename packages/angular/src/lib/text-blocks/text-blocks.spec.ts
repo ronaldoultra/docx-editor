@@ -40,6 +40,14 @@ const REVIEW: EditorModule = {
   },
 };
 const SIGNATURE: DocxTextBlock = { id: 'b2', name: 'Assinatura', text: 'Assinatura e data' };
+const RICH: DocxTextBlock = {
+  id: 'rich',
+  name: 'Formatado',
+  text: 'Nome: obrigatório\nObservação',
+  html:
+    '<p><b>Nome:</b> <span style="color:#C00000">obrigatório</span></p>' +
+    '<p><i>Observação</i></p>',
+};
 
 type TextBlocksValue = readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | undefined;
 
@@ -288,6 +296,49 @@ describe('<docx-editor [textBlocks]>', () => {
     // The body text stays as it was: the text goes only into the text box.
     const body = xml.replace(/<w:txbxContent[\s\S]*?<\/w:txbxContent>/g, '');
     expect(paragraphTexts(body)[0]).toBe('Cláusula padrão');
+  });
+
+  test('an html block keeps bold, italic, color, and paragraphs at the caret', async () => {
+    const view = await mount();
+    caretAt(view.editor, 1, 0);
+    expect(view.host.packaged().insertTextBlock(RICH)).toEqual({ ok: true });
+    await settle(view.fixture);
+    const xml = await documentXml(view.editor);
+    expect(xml).not.toContain('<w:drawing');
+    expect(paragraphTexts(xml).slice(0, 3)).toEqual([
+      'Cláusula padrão',
+      'Nome: obrigatório',
+      'ObservaçãoSecond paragraph',
+    ]);
+    expect(xml).toMatch(/<w:b\/>[\s\S]*?<w:t[^>]*>Nome:<\/w:t>/);
+    expect(xml).toMatch(/<w:color w:val="C00000"\/>[\s\S]*?<w:t[^>]*>obrigatório<\/w:t>/);
+    expect(xml).toMatch(/<w:i\/>[\s\S]*?<w:t[^>]*>Observação<\/w:t>/);
+  });
+
+  test("'textbox' mode puts an html block in the text box as plain text", async () => {
+    // The engine opens its rich paste lane only in the body story. In a text box the paste
+    // degrades to the plain flavor, so the paragraphs arrive without the run formatting.
+    const view = await mount();
+    caretAt(view.editor, 0, 3);
+    expect(view.host.packaged().insertTextBlock(RICH, 'textbox')).toEqual({ ok: true });
+    await settle(view.fixture);
+    const xml = await documentXml(view.editor);
+    const box = xml.match(/<w:txbxContent[\s\S]*?<\/w:txbxContent>/)?.[0] ?? '';
+    expect(textBoxParagraphs(xml)).toEqual(['Nome: obrigatório', 'Observação']);
+    expect(box).not.toMatch(/<w:b\/>|<w:i\/>|<w:color /);
+    const body = xml.replace(/<w:txbxContent[\s\S]*?<\/w:txbxContent>/g, '');
+    expect(paragraphTexts(body)[0]).toBe('Cláusula padrão');
+  });
+
+  test('an empty html falls back to the plain text', async () => {
+    const view = await mount();
+    caretAt(view.editor, 1, 0);
+    const block: DocxTextBlock = { ...SIGNATURE, html: '' };
+    expect(view.host.packaged().insertTextBlock(block)).toEqual({ ok: true });
+    await settle(view.fixture);
+    expect(paragraphTexts(await documentXml(view.editor))[1]).toBe(
+      'Assinatura e dataSecond paragraph'
+    );
   });
 
   test('a viewing editor refuses the insertion', async () => {
