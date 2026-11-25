@@ -220,6 +220,26 @@ export type {
 } from './lib/navigation/navigation-context';
 export type { NavigationIntents } from './lib/navigation/navigation-focus';
 export type { GoToGroupView, GoToRowView } from './lib/navigation/navigation-goto.component';
+export {
+  DocxEditorTextBlocksComponent,
+  DocxTextBlockCardDirective,
+  TEXT_BLOCKS_PANE_WIDTH,
+  type DocxEditorTextBlocksOptions,
+  type DocxTextBlockCardContext,
+} from './lib/text-blocks/text-blocks.component';
+export { DocxEditorTextBlockDropOverlayComponent } from './lib/text-blocks/text-block-drop-overlay.component';
+export {
+  evaluateTextBlockDropTarget,
+  insertDocxTextBlock,
+  insertDocxTextBlockAtPoint,
+  type DocxTextBlock,
+  type DocxTextBlockDropReason,
+  type DocxTextBlockDropTarget,
+  type DocxTextBlockInsertEvent,
+  type DocxTextBlockInsertResult,
+  type DocxTextBlockInvalidRect,
+  type DocxTextBlockKind,
+} from './lib/text-blocks/text-block-insert';
 export type {
   ContextMenuEntry,
   ContextMenuRowOverride,
