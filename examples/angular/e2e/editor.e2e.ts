@@ -165,23 +165,6 @@ for (const mode of [
       await expect.poll(() => paragraphText(page, SECOND)).toMatch(/^Q ?TEST DOCUMENT$/);
     });
 
-    test('view mode refuses edits until edit mode returns', async ({ page }) => {
-      await open(page, SAMPLE);
-      await page.getByTestId('packaged-mode').selectOption('view');
-      await caretAtStart(page, HEADING);
-      const before = await changeCount(page);
-      await page.keyboard.type('X');
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(300);
-      expect(await paragraphText(page, HEADING)).toBe('DOCX-EDITOR.DEV');
-      expect(await changeCount(page)).toBe(before);
-
-      await page.getByTestId('packaged-mode').selectOption('edit');
-      await caretAtStart(page, HEADING);
-      await page.keyboard.type('X');
-      await expect.poll(() => paragraphText(page, HEADING)).toBe('XDOCX-EDITOR.DEV');
-    });
-
     test('a new file loads into the same component', async ({ page }) => {
       await open(page, SAMPLE);
       await page.evaluate(() => {
@@ -247,31 +230,6 @@ for (const mode of [
 
       await open(page, path);
       expect(await paragraphText(page, HEADING)).toBe('SALVO123 DOCX-EDITOR.DEV');
-    });
-
-    test('a zoom change repaints the pages without a reload', async ({ page }) => {
-      await open(page, SAMPLE);
-      await caretAtStart(page, HEADING);
-      await page.keyboard.type('Z ');
-      await expect.poll(() => paragraphText(page, HEADING)).toBe('Z DOCX-EDITOR.DEV');
-      const pageWidth = () =>
-        page.evaluate(() => document.querySelector('.docx-page')!.getBoundingClientRect().width);
-      const before = await pageWidth();
-      await page.evaluate(() => {
-        (window as unknown as { surface: Element }).surface =
-          document.querySelector('.docx-paginated-surface')!;
-      });
-
-      await page.getByRole('button', { name: 'Aumentar zoom' }).click();
-      await page.getByRole('button', { name: 'Aumentar zoom' }).click();
-      await expect(page.getByTestId('packaged-zoom')).toHaveText('150%');
-      await expect.poll(pageWidth).toBeCloseTo(before * 1.5, 0);
-
-      // The same surface and the edit stay: the engine was not created again.
-      expect(
-        await page.evaluate(() => (window as unknown as { surface: Element }).surface.isConnected)
-      ).toBe(true);
-      expect(await paragraphText(page, HEADING)).toBe('Z DOCX-EDITOR.DEV');
     });
 
     test('the toolbar bolds the selected word', async ({ page }) => {
@@ -351,48 +309,6 @@ for (const mode of [
       await page.keyboard.type('X');
       await expect.poll(() => paragraphText(page, SECOND)).toBe(before.replace(/DOCUMENT$/, 'X'));
       expect(await changeCount(page)).toBeGreaterThan(loaded);
-    });
-
-    test('suggesting mode saves typing as a tracked insertion by the author', async ({ page }) => {
-      await open(page, SAMPLE);
-      await page.getByLabel('Autor').fill('Ada');
-      await page.getByLabel('Autor').press('Tab');
-      await page.getByTestId('packaged-mode').selectOption('suggesting');
-      await caretAtStart(page, HEADING);
-      await page.keyboard.type('NOVO ');
-      await expect.poll(() => paragraphText(page, HEADING)).toContain('NOVO');
-      const inserted = page.locator(
-        `[data-paragraph-id="${HEADING}"][data-revision-kind="insert"]`
-      );
-      await expect(inserted.first()).toHaveCSS('text-decoration-line', 'underline');
-
-      // The `revisionMarkup` input repaints the insertion in place, with the same engine.
-      await page.getByTestId('packaged-insertion-mark').selectOption('bold');
-      await expect(inserted.first()).toHaveCSS('font-weight', '700');
-      await page.keyboard.type('MAIS ');
-      await expect.poll(() => paragraphText(page, HEADING)).toContain('NOVO MAIS');
-
-      const xml = await savedDocumentXml(page);
-      expect(xml).toMatch(/<w:ins [^>]*w:author="Ada"/);
-      expect(xml).toContain('NOVO MAIS');
-    });
-
-    test('reviewDisplayMode sets the first display of a new engine', async ({ page }) => {
-      await page.getByTestId('packaged-display').selectOption('proposed');
-      await open(page, SAMPLE);
-      await page.getByLabel('Autor').fill('Ada');
-      await page.getByLabel('Autor').press('Tab');
-      await page.getByTestId('packaged-mode').selectOption('suggesting');
-      await caretAtStart(page, HEADING);
-      await page.keyboard.type('NOVO ');
-      await expect.poll(() => paragraphText(page, HEADING)).toContain('NOVO');
-      // The proposed display shows the suggestion as plain text, without markup.
-      await expect(
-        page.locator(`[data-paragraph-id="${HEADING}"][data-revision-kind="insert"]`)
-      ).toHaveCount(0);
-
-      const xml = await savedDocumentXml(page);
-      expect(xml).toMatch(/<w:ins [^>]*w:author="Ada"/);
     });
   });
 }

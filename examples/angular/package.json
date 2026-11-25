@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "ng serve --port 4200",
+    "dev": "ng serve --port 4201",
     "build": "ng build",
     "typecheck": "ngc -p tsconfig.app.json --noEmit"
   },

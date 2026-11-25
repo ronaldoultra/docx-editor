@@ -5,20 +5,12 @@ import {
   type DocxEditorColorMode,
   type DocxEditorMode,
 } from '@docx-editor.dev/angular';
-import type {
-  ReviewDisplayMode,
-  RevisionMarkupMark,
-  RevisionMarkupOptions,
-} from '@docx-editor.dev/core/editor';
-import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
+import type { RevisionMarkupMark, RevisionMarkupOptions } from '@docx-editor.dev/core/editor';
+import { ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-type Language = 'en' | 'pt-BR';
-const CATALOGS: Record<Language, Translations> = { en, 'pt-BR': ptBR };
-const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 /** `packaged` shows `<docx-editor>`. `composed` shows the composition API. */
 type Variant = 'packaged' | 'composed';
@@ -51,14 +43,6 @@ type Variant = 'packaged' | 'composed';
     @if (variant() === 'packaged') {
       <div class="options">
         <label>
-          Modo
-          <select data-testid="packaged-mode" (change)="mode.set(pick($event))">
-            <option value="edit">Edição</option>
-            <option value="view">Somente leitura</option>
-            <option value="suggesting">Sugestão</option>
-          </select>
-        </label>
-        <label>
           Autor
           <input type="text" [value]="author()" (change)="author.set(text($event))" />
         </label>
@@ -71,18 +55,6 @@ type Variant = 'packaged' | 'composed';
           </select>
         </label>
         <label>
-          Exibição inicial
-          <select
-            data-testid="packaged-display"
-            title="Lida ao criar o editor. Depois, use o menu Revisão."
-            (change)="reviewDisplayMode.set(pick($event))"
-          >
-            <option value="all-markup">Todas as marcações</option>
-            <option value="proposed">Sem marcações</option>
-            <option value="original">Original</option>
-          </select>
-        </label>
-        <label>
           Tema
           <select data-testid="packaged-theme" (change)="colorMode.set(pick($event))">
             <option value="dark">Escuro</option>
@@ -90,33 +62,19 @@ type Variant = 'packaged' | 'composed';
             <option value="system">Sistema</option>
           </select>
         </label>
-        <label>
-          Idioma
-          <select data-testid="packaged-language" (change)="language.set(pick($event))">
-            <option value="pt-BR">Português</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <span class="zoom">
-          <button type="button" aria-label="Diminuir zoom" (click)="stepZoom(-1)">−</button>
-          <output data-testid="packaged-zoom">{{ zoomPercent() }}%</output>
-          <button type="button" aria-label="Aumentar zoom" (click)="stepZoom(1)">+</button>
-        </span>
       </div>
     }
     @if (bytes(); as document) {
       @if (variant() === 'packaged') {
         <docx-editor
           [document]="document"
-          [mode]="mode()"
           [author]="author() || undefined"
           [colorMode]="colorMode()"
-          [i18n]="catalog()"
-          [locale]="language()"
-          [zoom]="zoom()"
+          [i18n]="catalog"
+          [locale]="'pt-BR'"
           [modules]="modules"
           [revisionMarkup]="revisionMarkup()"
-          [reviewDisplayMode]="reviewDisplayMode()"
+          [reviewDisplayMode]="'all-markup'"
           (change)="onChange($event)"
           (openFailure)="lastSource.set('falha ao abrir')"
           [title]="fileName()"
@@ -139,13 +97,9 @@ export class AppComponent {
   protected readonly variant = signal<Variant>(
     new URLSearchParams(location.search).has('composed') ? 'composed' : 'packaged'
   );
-  protected readonly mode = signal<DocxEditorMode>('edit');
   protected readonly author = signal('');
   protected readonly colorMode = signal<DocxEditorColorMode>('dark');
-  protected readonly language = signal<Language>('pt-BR');
-  protected readonly catalog = computed(() => CATALOGS[this.language()]);
-  protected readonly zoom = signal(1);
-  protected readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
+  protected readonly catalog: Translations = ptBR;
   /** Construction-time input: one array for the life of the app, so the engine stays. */
   protected readonly modules = [EXAMPLE_REVIEW_MODULE];
   protected readonly insertionMark = signal<RevisionMarkupMark>('underline');
@@ -153,8 +107,6 @@ export class AppComponent {
   protected readonly revisionMarkup = computed<RevisionMarkupOptions>(() => ({
     insertions: { mark: this.insertionMark() },
   }));
-  /** Construction-time input: the engine reads it once, when the component creates it. */
-  protected readonly reviewDisplayMode = signal<ReviewDisplayMode>('all-markup');
   protected readonly saving = signal(false);
   protected readonly changes = signal(0);
   protected readonly lastSource = signal('');
@@ -199,16 +151,6 @@ export class AppComponent {
 
   protected text(event: Event): string {
     return (event.target as HTMLInputElement).value;
-  }
-
-  /** The next or previous zoom level. The `zoom` input applies it without a reload. */
-  protected stepZoom(direction: 1 | -1) {
-    const zoom = this.zoom();
-    const next =
-      direction > 0
-        ? ZOOM_LEVELS.find((level) => level > zoom + 0.001)
-        : [...ZOOM_LEVELS].reverse().find((level) => level < zoom - 0.001);
-    if (next !== undefined) this.zoom.set(next);
   }
 
   protected onChange(change: DocumentChange) {
