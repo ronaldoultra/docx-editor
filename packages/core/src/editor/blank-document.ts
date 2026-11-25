@@ -197,14 +197,14 @@ const STYLES =
   `</w:style>` +
   `</w:styles>`;
 
-// US Letter with one-inch margins — the geometry Word's own blank template carries.
+// A4 with one-inch margins.
 const DOCUMENT =
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
   `<w:document xmlns:w="${W}">` +
   `<w:body>` +
   `<w:p/>` +
   `<w:sectPr>` +
-  `<w:pgSz w:w="12240" w:h="15840"/>` +
+  `<w:pgSz w:w="11906" w:h="16838"/>` +
   `<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>` +
   `</w:sectPr>` +
   `</w:body>` +

@@ -961,9 +961,9 @@ describe('setMarkAttr (value-typed run formatting)', () => {
     // Layout measures the same 11pt the box shows (22 half-points through the cascade).
     const span = container.querySelector<HTMLElement>('[data-paragraph-id]');
     expect(span).not.toBeNull();
-    // US Letter at one-inch margins.
-    expect(editor.getPageSetup()?.pageWidthTwips).toBe(12240);
-    expect(editor.getPageSetup()?.pageHeightTwips).toBe(15840);
+    // A4 at one-inch margins.
+    expect(editor.getPageSetup()?.pageWidthTwips).toBe(11906);
+    expect(editor.getPageSetup()?.pageHeightTwips).toBe(16838);
     // Typing works and the saved bytes round-trip.
     editor.exec({ type: 'insertText', text: 'hello' });
     expect(editor.snapshot().pages?.length ?? editor.getTotalPages()).toBeGreaterThan(0);
