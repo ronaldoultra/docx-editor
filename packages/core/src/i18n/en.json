@@ -670,6 +670,27 @@
       }
     }
   },
+  "textBlocks": {
+    "title": "Text blocks",
+    "ariaLabel": "Text blocks pane",
+    "openPane": "Open text blocks",
+    "closePane": "Close text blocks",
+    "filterPlaceholder": "Filter blocks…",
+    "empty": "No text blocks available",
+    "noMatches": "No matching blocks",
+    "insertHint": "Drag onto a page or click to insert",
+    "kind": {
+      "textbox": "Text box",
+      "flow": "Inline text"
+    },
+    "dropErrors": {
+      "outsidePage": "Drop the block on a page",
+      "readOnly": "The document is read-only",
+      "suggestingMode": "You cannot insert blocks while suggesting changes",
+      "nonBodyStory": "You can only insert blocks in the document body",
+      "insideTable": "You cannot insert blocks inside a table"
+    }
+  },
   "viewer": {
     "pageIndicator": "{current} of {total}"
   },

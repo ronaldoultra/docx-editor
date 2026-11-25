@@ -17,7 +17,7 @@ Today `<docx-editor>` has no pane or input for host-supplied draggable text-bloc
   - Passing `[textBlocks]="blocks()"` (array shorthand) or `[textBlocks]="options"` (`DocxEditorTextBlocksOptions`) renders `<docx-editor-text-blocks>` inside `<docx-editor-viewport>`.
   - Also exposes `insertTextBlock`, `insertTextBlockAtPoint`, and `captureTextBlockFromSelection` on `DocxEditorComponent`, plus pure helpers (`evaluateTextBlockDropTarget`, `insertDocxTextBlock`, `insertDocxTextBlockAtPoint`) for advanced hosts.
 - Keep `packages/core` engine code untouched. Add only the required library UI i18n keys (`textBlocks.*`) to `packages/core/src/i18n/en.json` and mirror them across locales with `bun run i18n:fix` (plus Portuguese strings in `pt-BR.json`), following the repository i18n contract.
-- Add `@angular/cdk` (`^19.0.0 || ^20.0.0`) as a `peerDependency` of `@docx-editor.dev/angular` (and `~20.3.0` devDependency / `examples/angular` dependency).
+- Add `@angular/cdk` (`^19.0.0 || ^20.0.0`) as a `peerDependency` of `@docx-editor.dev/angular` (and `~20.2.0` devDependency / `examples/angular` dependency).
 - Update `examples/angular` to show how an external host passes its own form blocks array into `<docx-editor [textBlocks]="..." (textBlockInsert)="..." />` (and into `<docx-editor-text-blocks>` in the composed variant).
 
 ## Capabilities
@@ -34,5 +34,5 @@ None.
 
 - **Code**: new `packages/angular/src/lib/text-blocks/`, new `[textBlocks]` input and `(textBlockInsert)` output/methods on `packages/angular/src/lib/docx-editor.component.ts`, new exports in `packages/angular/src/public-api.ts`, new `textBlocks.*` keys in `packages/core/src/i18n/` only (zero `packages/core` engine code edits), documentation in `packages/angular/README.md`, and host usage demo in `examples/angular/src/app/`.
 - **Public API**: new `@public` exports and `DocxEditorComponent` members in `@docx-editor.dev/angular`. The API Extractor snapshot `docs/api/docx-editor-angular/index.api.md` changes.
-- **Dependencies**: `@angular/cdk` added as `peerDependency` (`^19.0.0 || ^20.0.0`) and `devDependency` (`~20.3.0`) in `packages/angular/package.json`, and as `dependency` (`~20.3.0`) in `examples/angular/package.json`.
+- **Dependencies**: `@angular/cdk` added as `peerDependency` (`^19.0.0 || ^20.0.0`) and `devDependency` (`~20.2.0`) in `packages/angular/package.json`, and as `dependency` (`~20.2.0`) in `examples/angular/package.json`.
 - **Tests**: Angular specs in `packages/angular/src/lib/text-blocks/text-blocks.spec.ts` and a Playwright test in `examples/angular/e2e/`.

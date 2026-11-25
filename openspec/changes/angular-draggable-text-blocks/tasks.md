@@ -2,8 +2,13 @@
 
 ## 1. Dependencies and i18n catalog keys
 
-- [ ] 1.1 Add `@angular/cdk` (`^19.0.0 || ^20.0.0` peerDependency and `~20.3.0` devDependency) to `packages/angular/package.json` and `~20.3.0` to `examples/angular/package.json`, run `bun install`, and verify `bun.lock` updates cleanly
-- [ ] 1.2 Add `textBlocks.*` keys (`title`, `ariaLabel`, `openPane`, `closePane`, `filterPlaceholder`, `empty`, `noMatches`, `insertHint`, `kind.*`, `dropErrors.*`) to `packages/core/src/i18n/en.json`, run `bun run i18n:fix`, fill Portuguese strings in `packages/core/src/i18n/pt-BR.json`, and verify `bun run i18n:validate` passes with zero engine code changes in `packages/core`
+- [x] 1.1 Add `@angular/cdk` to `packages/angular/package.json`: `^19.0.0 || ^20.0.0` in `peerDependencies` and `~20.2.0` in `devDependencies` (the latest CDK 20 line is 20.2)
+- [x] 1.2 Add `@angular/cdk` `~20.2.0` to `dependencies` in `examples/angular/package.json`
+- [x] 1.3 Run `bun install` and verify that the `bun.lock` diff adds only `@angular/cdk` and its own dependencies
+- [x] 1.4 Add the `textBlocks.*` keys (`title`, `ariaLabel`, `openPane`, `closePane`, `filterPlaceholder`, `empty`, `noMatches`, `insertHint`, `kind.*`, `dropErrors.*`) to `packages/core/src/i18n/en.json`
+- [x] 1.5 Run `bun run i18n:fix` to mirror the new keys as `null` into the other locales
+- [x] 1.6 Fill the Portuguese strings for the `textBlocks.*` keys in `packages/core/src/i18n/pt-BR.json`
+- [x] 1.7 Verify that `bun run i18n:validate` passes and that `git diff --stat packages/core` shows only the i18n JSON catalogs
 
 ## 2. Library primitives and `<docx-editor-text-blocks>` pane
 
