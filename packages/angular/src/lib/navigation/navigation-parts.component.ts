@@ -31,7 +31,6 @@ import { platformShortcut } from '@docx-editor.dev/core/i18n';
 import { injectEditorState } from '../editor-state';
 import { DocxNavigationContext, injectNavigationContext } from './navigation-context';
 import {
-  ARROW_BACK_PATH,
   ARROW_DOWN_PATH,
   ARROW_UP_PATH,
   CLOSE_PATH,
@@ -76,8 +75,8 @@ function injectNavigationLabel(context: DocxNavigationContext) {
 }
 
 /**
- * The close arrow of the navigation pane. It closes the pane and gives focus back to the element
- * that opened it. Content replaces the arrow icon.
+ * The close button of the navigation pane. It closes the pane and gives focus back to the element
+ * that opened it. Content replaces the close icon.
  *
  * @public
  */
@@ -92,7 +91,7 @@ function injectNavigationLabel(context: DocxNavigationContext) {
     '[attr.title]': "label()('navigation.closeTitle')",
     '(click)': 'context.value.intents.close()',
   },
-  template: `<ng-content><svg [docxNavigationIcon]="icon" [size]="20"></svg></ng-content>`,
+  template: `<ng-content><svg [docxNavigationIcon]="icon" [size]="18"></svg></ng-content>`,
 })
 export class DocxNavigationCloseComponent {
   /** @internal */
@@ -101,7 +100,7 @@ export class DocxNavigationCloseComponent {
   /** @internal */
   protected readonly label: Signal<(key: string) => string> = injectNavigationLabel(this.context);
   /** @internal */
-  protected readonly icon: string = ARROW_BACK_PATH;
+  protected readonly icon: string = CLOSE_PATH;
 }
 
 /**
@@ -123,7 +122,7 @@ export class DocxNavigationTitleComponent {
 }
 
 /**
- * The header of the navigation pane: the close arrow and the title by default. Content replaces
+ * The header of the navigation pane: the title and the close button by default. Content replaces
  * them.
  *
  * @public
@@ -134,8 +133,8 @@ export class DocxNavigationTitleComponent {
   imports: [DocxNavigationCloseComponent, DocxNavigationTitleComponent],
   host: { class: 'docx-nav__header' },
   template: `<ng-content
-    ><button docxNavigationClose></button>
-    <h2 docxNavigationTitle></h2
+    ><h2 docxNavigationTitle></h2>
+    <button docxNavigationClose></button
   ></ng-content>`,
 })
 export class DocxNavigationHeaderComponent {

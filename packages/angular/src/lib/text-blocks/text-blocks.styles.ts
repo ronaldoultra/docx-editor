@@ -67,15 +67,14 @@ export const TEXT_BLOCKS_STYLES = `
     gap: 8px;
     padding: 12px;
     background: var(--doc-bg);
-    border-inline-start: 1px solid var(--doc-border);
+    border: 1px solid var(--doc-border);
+    border-radius: 15px;
     box-shadow: 0 4px 16px var(--doc-shadow);
   }
 
   :host([data-side='start']) .docx-text-blocks__panel {
     inset-inline-start: 16px;
     inset-inline-end: auto;
-    border-inline-start: none;
-    border-inline-end: 1px solid var(--doc-border);
   }
 
   :host([data-open='true']) .docx-text-blocks__panel {

@@ -6202,8 +6202,13 @@ a.docx-hyperlink:focus-visible {
   inset-block: 0;
   inset-inline-start: var(--docx-nav-inset, 32px);
   width: var(--docx-nav-width, 280px);
+  box-sizing: border-box;
   flex-direction: column;
+  padding: 12px;
   background: var(--doc-bg);
+  border: 1px solid var(--doc-border);
+  border-radius: 15px;
+  box-shadow: 0 4px 16px var(--doc-shadow);
 }
 
 .docx-editor .docx-nav--open .docx-nav__panel-shell {
@@ -6259,11 +6264,9 @@ a.docx-hyperlink:focus-visible {
 .docx-editor .docx-nav--overlay .docx-nav__panel-shell {
   width: auto;
   inset-inline-end: var(--docx-nav-inset, 32px);
-  box-shadow: 0 4px 16px var(--doc-shadow);
 }
 
-/* The collapsed disc. Aligned with the page's top edge, not the viewport's, so it
- * sits where the panel's back arrow will appear, and inset past the vertical
+/* The collapsed disc. Aligned with the page's top edge, not the viewport's, and inset past the vertical
  * ruler's 20px tick column so it never covers the ticks. */
 .docx-editor .docx-nav__toggle {
   position: absolute;
@@ -6306,8 +6309,9 @@ a.docx-hyperlink:focus-visible {
 .docx-editor .docx-nav__header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 20px 12px 8px 0;
+  padding-block-end: 8px;
   flex: none;
 }
 
@@ -6315,8 +6319,9 @@ a.docx-hyperlink:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   flex: none;
   border: none;
   border-radius: 50%;
@@ -6332,7 +6337,7 @@ a.docx-hyperlink:focus-visible {
 
 .docx-editor .docx-nav__title {
   margin: 0;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--doc-text);

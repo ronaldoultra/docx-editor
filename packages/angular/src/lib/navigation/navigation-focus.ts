@@ -36,7 +36,7 @@ export interface NavigationIntents {
   readonly toggle: () => void;
   /** Open the pane on `tab` and focus its entry. Focus goes back to the opener on close. */
   readonly openTab: (tab: NavigationTab) => void;
-  /** The close arrow and Escape: close the pane and give focus back to its opener. */
+  /** The close button and Escape: close the pane and give focus back to its opener. */
   readonly close: () => void;
   /** A heading or a result was picked. An overlaying pane closes. A docked pane stays open. */
   readonly picked: () => void;
