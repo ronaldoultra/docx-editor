@@ -29,7 +29,7 @@ import {
   countBucket,
   createDiagnosticEmitter,
   type DiagnosticEmitter,
-} from '@docx-editor.dev/core/automation';
+} from './diagnostics/diagnostics.ts';
 import { HarfBuzzShapingError } from '@docx-editor.dev/core/layout';
 import {
   diagnosticCause,

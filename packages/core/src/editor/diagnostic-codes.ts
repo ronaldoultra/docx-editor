@@ -14,7 +14,7 @@ import type {
 import type { EditorFontErrorCode } from '../contracts/editor.ts';
 import type { ExecErrorCode } from '../contracts/types.ts';
 import type { TreeBindingRejection } from '@docx-editor.dev/core/binding';
-import { reviewDiagnosticCode, storeEditDiagnosticCode } from '@docx-editor.dev/core/automation';
+import { reviewDiagnosticCode, storeEditDiagnosticCode } from './diagnostics/diagnostics.ts';
 import { BINDING_CAUSES } from './diagnostics/diagnostic-context.ts';
 import {
   FORMS_WRITE_REASON,
@@ -54,7 +54,7 @@ export {
   openDiagnosticCode,
   reviewCodeOfSkip,
   reviewDiagnosticCode,
-} from '@docx-editor.dev/core/automation';
+} from './diagnostics/diagnostics.ts';
 
 /** The binding's reasons and the diagnostic causes list the same tokens, in both directions. */
 type BindingCause = (typeof BINDING_CAUSES)[number];

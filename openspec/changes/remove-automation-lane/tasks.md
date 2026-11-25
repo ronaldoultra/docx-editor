@@ -4,8 +4,8 @@
 
 - [x] 1.1 Move `automation/diagnostic-vocabulary.ts` and `automation/diagnostic-hints.ts` to `packages/core/src/contracts/diagnostics/` (design D1). Update the imports in `contracts/diagnostics.ts`.
 - [x] 1.2 Move `automation/diagnostic-context.ts`, `automation/diagnostics.ts`, and `automation/target-removed.ts` to `packages/core/src/editor/diagnostics/`. Copy the `ChangeTrackingRefusal` union into `diagnostics.ts` (design D2). Verify that the moved files import nothing from `automation/`.
-- [ ] 1.3 Move `automation/revision-date.ts` to `packages/core/src/store/store/revision-date.ts` (design D3). Update `paginated-surface.ts` and `docx-editor-review-writes.ts`.
-- [ ] 1.4 Replace each `@docx-editor.dev/core/automation` import in `editor-diagnostics.ts`, `diagnostic-codes.ts`, `editor-performance.ts`, and `editor-session.ts` with a relative import (design D4). Also update `document-open-failure.ts`. Verify that `grep -rn "core/automation\|\.\./automation/" packages/core/src --include=*.ts` returns only files in `editor/automation-host.ts`, `editor/editor-preview*.ts`, `editor/index.ts`, and the lane itself.
+- [x] 1.3 Move `automation/revision-date.ts` to `packages/core/src/store/store/revision-date.ts` (design D3). Update `paginated-surface.ts` and `docx-editor-review-writes.ts`.
+- [x] 1.4 Replace each `@docx-editor.dev/core/automation` import in `editor-diagnostics.ts`, `diagnostic-codes.ts`, `editor-performance.ts`, and `editor-session.ts` with a relative import (design D4). Also update `document-open-failure.ts`. Verify that `grep -rn "core/automation\|\.\./automation/" packages/core/src --include=*.ts` returns only files in `editor/automation-host.ts`, `editor/editor-preview*.ts`, `editor/index.ts`, and the lane itself.
 
 ## 2. Remove the editor automation adapters
 
