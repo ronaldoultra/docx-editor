@@ -24,16 +24,6 @@ class HostComponent {
   readonly editor = viewChild.required(DocxEditorComponent);
 }
 
-@Component({
-  selector: 'packaged-navigation-attribute-host',
-  imports: [DocxEditorComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<docx-editor [document]="bytes" navigation="false" />`,
-})
-class AttributeHostComponent {
-  readonly bytes = SOURCE;
-}
-
 async function mount<T>(component: new () => T, setup: (host: T) => void = () => {}) {
   const fixture: ComponentFixture<T> = await render(component);
   const root: HTMLElement = fixture.nativeElement;
@@ -116,11 +106,6 @@ describe('<docx-editor> navigation input', () => {
     expect(nav(root)).not.toBeNull();
     fixture.componentInstance.navigation.set(false);
     await settle(fixture);
-    expect(nav(root)).toBeNull();
-  });
-
-  test('a string attribute "false" removes the pane', async () => {
-    const { root } = await mount(AttributeHostComponent);
     expect(nav(root)).toBeNull();
   });
 

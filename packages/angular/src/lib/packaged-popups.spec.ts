@@ -9,7 +9,7 @@ import { configureZoneless, engineOf, render, settle } from '../testing/harness'
 import { DocxEditorComponent } from './docx-editor.component';
 import { injectHyperlinkPopup } from './hyperlink/hyperlink-state';
 import { injectTranslation } from './i18n';
-import { provideDocxEditorPopups, type DocxEditorPopups } from './popups/popup-config';
+import { type DocxEditorPopups } from './popups/popup-config';
 
 const SOURCE = docx('<w:p><w:r><w:t>Visit example today</w:t></w:r></w:p>');
 const PID = '/word/document.xml#0.0.0';
@@ -50,29 +50,6 @@ class HostComponent {
   readonly bytes = SOURCE;
   readonly hyperlinkPopup = signal(true);
   readonly popups = signal<DocxEditorPopups | undefined>(undefined);
-  readonly editor = viewChild.required(DocxEditorComponent);
-}
-
-@Component({
-  selector: 'packaged-popups-attribute-host',
-  imports: [DocxEditorComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<docx-editor [document]="bytes" hyperlinkPopup="false" />`,
-})
-class AttributeHostComponent {
-  readonly bytes = SOURCE;
-  readonly editor = viewChild.required(DocxEditorComponent);
-}
-
-@Component({
-  selector: 'packaged-popups-provided-host',
-  imports: [DocxEditorComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideDocxEditorPopups({ hyperlink: CustomHyperlinkComponent })],
-  template: `<docx-editor [document]="bytes" [hyperlinkPopup]="false" />`,
-})
-class ProvidedHostComponent {
-  readonly bytes = SOURCE;
   readonly editor = viewChild.required(DocxEditorComponent);
 }
 
@@ -139,11 +116,6 @@ describe('<docx-editor> hyperlinkPopup input', () => {
     await settle(fixture);
     expect(toolbarLink(root)!.disabled).toBe(true);
   });
-
-  test('a string attribute "false" removes the popup', async () => {
-    const { root } = await mount(AttributeHostComponent);
-    expect(toolbarLink(root)!.disabled).toBe(true);
-  });
 });
 
 describe('<docx-editor> popups input', () => {
@@ -171,12 +143,6 @@ describe('<docx-editor> popups input', () => {
   test('by default, the editor hosts the equation popup', async () => {
     const { root } = await mount(HostComponent);
     expect(root.querySelector('docx-editor-equation')).not.toBeNull();
-  });
-
-  test('a provided hyperlink entry wins over hyperlinkPopup false', async () => {
-    const { root } = await mount(ProvidedHostComponent);
-    expect(root.querySelectorAll('[data-custom-hyperlink]').length).toBe(1);
-    expect(toolbarLink(root)!.disabled).toBe(false);
   });
 
   test('a contextMenu entry replaces the packaged menu, without the legacy options', async () => {

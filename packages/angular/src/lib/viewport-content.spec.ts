@@ -28,6 +28,20 @@ class HostComponent {
 describe('docx-editor-viewport and docx-editor-content', () => {
   beforeEach(() => configureZoneless());
 
+  it('mounts the composed editor with no warning and no error', async () => {
+    const warn = vi.spyOn(console, 'warn');
+    const error = vi.spyOn(console, 'error');
+    try {
+      const fixture = await render(HostComponent);
+      fixture.destroy();
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+      error.mockRestore();
+    }
+  });
+
   it('renders the scroller with the classes and the region role that the engine expects', async () => {
     const fixture = await render(HostComponent);
     const scroller = (fixture.nativeElement as HTMLElement).querySelector('docx-editor-viewport')!;

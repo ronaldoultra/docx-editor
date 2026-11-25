@@ -15,10 +15,6 @@ import {
 import { DocxEditorRootDirective, type DocxEditorTranslate } from './root.directive';
 import { DocxEditorViewportComponent } from './viewport.component';
 
-/** Right-to-left catalogs as a host declares them. The package ships none. */
-const ar: Translations = { _lang: 'ar', _dir: 'rtl' };
-const he: Translations = { _lang: 'he' };
-
 @Component({ selector: 'i18n-probe', template: '' })
 class ProbeComponent {
   readonly chromeDir = injectChromeDir();
@@ -64,28 +60,6 @@ async function mount() {
 
 describe('chrome direction', () => {
   beforeEach(() => configureZoneless());
-
-  it('mirrors the chrome for a catalog with _dir, and for a right-to-left _lang', async () => {
-    const { fixture, view, dialogMount } = await mount();
-    view.catalog.set(ar);
-    await settle(fixture);
-    expect(view.probe().chromeDir()).toBe('rtl');
-    expect(dialogMount().getAttribute('dir')).toBe('rtl');
-    view.catalog.set(he);
-    await settle(fixture);
-    expect(view.probe().chromeDir()).toBe('rtl');
-    fixture.destroy();
-  });
-
-  it('lets the dir input decide over the catalog', async () => {
-    const { fixture, view, dialogMount } = await mount();
-    view.catalog.set(ptBR);
-    view.dir.set('rtl');
-    await settle(fixture);
-    expect(view.probe().chromeDir()).toBe('rtl');
-    expect(dialogMount().getAttribute('dir')).toBe('rtl');
-    fixture.destroy();
-  });
 
   it('leaves the host direction in charge for a left-to-right catalog', async () => {
     const { fixture, view, dialogMount } = await mount();

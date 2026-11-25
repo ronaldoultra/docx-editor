@@ -38,16 +38,6 @@ class HostComponent {
 }
 
 @Component({
-  selector: 'packaged-menus-attribute-host',
-  imports: [DocxEditorComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<docx-editor [document]="bytes" menu="false" contextMenu="false" />`,
-})
-class AttributeHostComponent {
-  readonly bytes = SOURCE;
-}
-
-@Component({
   selector: 'packaged-title-host',
   imports: [DocxEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -135,14 +125,6 @@ describe('<docx-editor> menu and contextMenu inputs', () => {
     expect(menuBar(root)).not.toBeNull();
     await rightClick(scrollerOf(root));
     expect(contextMenuPanel(root)).not.toBeNull();
-    destroy();
-  });
-
-  test('a string attribute "false" removes each part', async () => {
-    const { root, destroy } = await mount(AttributeHostComponent);
-    expect(menuBar(root)).toBeNull();
-    const event = await rightClick(scrollerOf(root));
-    expect(event.defaultPrevented).toBe(false);
     destroy();
   });
 

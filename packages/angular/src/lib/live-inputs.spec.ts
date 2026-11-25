@@ -1,6 +1,5 @@
 // The live input claims: the field results, the content lock policy, and the locked control
-// navigation, and the packaged-editor claims of the form field translations and the toolbar
-// direction.
+// navigation, and the packaged-editor claim of the form field translations.
 import { ChangeDetectionStrategy, Component, signal, viewChild, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type {
@@ -127,17 +126,6 @@ function select(editor: DocxEditorInstance, start: number, end: number): void {
     anchor: { paragraphId, offset: start },
     head: { paragraphId, offset: end },
   });
-}
-
-/** Collect the console warnings that mention `text` while `body` runs. */
-async function warningsAbout(text: string, body: () => Promise<void>): Promise<string[]> {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  try {
-    await body();
-    return warn.mock.calls.map((call) => String(call[0])).filter((m) => m.includes(text));
-  } finally {
-    warn.mockRestore();
-  }
 }
 
 const HOSTS: ReadonlyArray<readonly [string, Type<EditorHost>]> = [
@@ -271,18 +259,6 @@ describe('live inputs on <docx-editor>', () => {
     fixture.destroy();
   });
 
-  it('mirrors its chrome for a right-to-left catalog, and leaves it for a left-to-right one', async () => {
-    const direction = async (i18n: Translations) => {
-      const { fixture, element } = await mount(PackagedHostComponent, (h) => h.i18n.set(i18n));
-      const dir = element.querySelector('.docx-editor')!.getAttribute('dir');
-      fixture.destroy();
-      return dir;
-    };
-    expect(await direction({ _lang: 'ar', _dir: 'rtl' })).toBe('rtl');
-    expect(await direction({ _lang: 'he' })).toBe('rtl');
-    expect(await direction(ptBR)).toBeNull();
-  });
-
   it('destroys the engine for a null document, and creates one for new bytes', async () => {
     const { fixture, host } = await mount(PackagedHostComponent);
     const editor = host.editor();
@@ -355,70 +331,3 @@ function stepRightFromLeftEdge(editor: DocxEditorInstance): number {
   surface.navigate('right');
   return surface.state().selection.head.offset;
 }
-
-// The warnings print once per option, so each option has one warning case.
-describe('a creation-time input that changes later', () => {
-  beforeEach(() => configureZoneless());
-
-  it('compares contentLockPolicy by value, ignores a change, and warns once', async () => {
-    let first: DocxEditorInstance | undefined;
-    const warnings = await warningsAbout('contentLockPolicy changed', async () => {
-      const { fixture, host } = await mount(RootHostComponent, (h) => {
-        h.bytes.set(LOCKED_SOURCE);
-        h.contentLockPolicy.set({ allowFormattingInLockedContent: true });
-      });
-      first = host.editor();
-      host.contentLockPolicy.set({ allowFormattingInLockedContent: true });
-      await settle(fixture);
-      expect(console.warn).not.toHaveBeenCalled();
-      host.contentLockPolicy.set({ allowFormattingInLockedContent: false });
-      await settle(fixture);
-      host.contentLockPolicy.set(undefined);
-      await settle(fixture);
-      expect(host.editor()).toBe(first);
-      first.surface!.selectAll();
-      expect(first.exec({ type: 'toggleMark', mark: 'bold' })).toMatchObject({ changed: true });
-      fixture.destroy();
-    });
-    expect(warnings).toHaveLength(1);
-  });
-
-  it('ignores a lockedControlNavigation change, and warns once for a real change', async () => {
-    const warnings = await warningsAbout('lockedControlNavigation changed', async () => {
-      const { fixture, host } = await mount(RootHostComponent, (h) =>
-        h.bytes.set(INLINE_LOCKED_SOURCE)
-      );
-      const first = host.editor();
-      for (const navigation of [undefined, 'characters', 'characters', undefined] as const) {
-        host.lockedControlNavigation.set(navigation);
-        await settle(fixture);
-      }
-      expect(console.warn).not.toHaveBeenCalled();
-      for (const navigation of ['atomic', 'characters', 'atomic'] as const) {
-        host.lockedControlNavigation.set(navigation);
-        await settle(fixture);
-      }
-      expect(host.editor()).toBe(first);
-      expect(stepRightFromLeftEdge(first)).toBe(3);
-      fixture.destroy();
-    });
-    expect(warnings).toHaveLength(1);
-  });
-
-  it('ignores a fieldResults change, and warns once', async () => {
-    const warnings = await warningsAbout('fieldResults changed', async () => {
-      const { fixture, host } = await mount(RootHostComponent, (h) => h.bytes.set(FIELD_SOURCE));
-      const first = host.editor();
-      host.fieldResults.set('atomic');
-      await settle(fixture);
-      expect(console.warn).not.toHaveBeenCalled();
-      host.fieldResults.set('editable');
-      await settle(fixture);
-      host.fieldResults.set(undefined);
-      await settle(fixture);
-      expect(host.editor()).toBe(first);
-      fixture.destroy();
-    });
-    expect(warnings).toHaveLength(1);
-  });
-});

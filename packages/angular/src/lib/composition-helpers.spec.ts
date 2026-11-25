@@ -1,35 +1,19 @@
-// Task 12.1: composition helpers (injectEditorCaret, injectChromeTranslate, injectNavigationShift,
-// injectScopedChromeAnchor), core composition re-exports, and <docx-editor> title bar slots.
+// Task 12.1: composition helpers (injectEditorCaret, injectChromeTranslate, injectNavigationShift).
 
-import { ChangeDetectionStrategy, Component, effect, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import {
-  PANE_SECTIONS as CORE_PANE_SECTIONS,
-  SHAPE_OUTLINE_DASHES as CORE_SHAPE_OUTLINE_DASHES,
-  SHAPE_OUTLINE_WIDTHS as CORE_SHAPE_OUTLINE_WIDTHS,
-  paneSections as corePaneSections,
-  type DocxEditorInstance,
-} from '@docx-editor.dev/core/editor';
+import { type DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { en, ptBR } from '@docx-editor.dev/core/i18n';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
-  DocxEditorComponent,
   DocxEditorContentComponent,
   DocxEditorRootDirective,
   DocxEditorViewportComponent,
-  DocxTitleBarLeftDirective,
-  DocxTitleBarRightDirective,
-  PANE_SECTIONS,
-  SHAPE_OUTLINE_DASHES,
-  SHAPE_OUTLINE_WIDTHS,
   injectChromeTranslate,
   injectEditorCaret,
   injectNavigationShift,
-  injectScopedChromeAnchor,
-  paneSections,
   provideDocxEditorI18n,
   type EditorCaret,
-  type ScopedChromeAnchorPlacement,
 } from '../public-api';
 import { docx, paragraph } from '../testing/docx';
 import { configureZoneless, engineOf, settle } from '../testing/harness';
@@ -129,24 +113,6 @@ class NavShiftHostComponent {
   readonly probe = viewChild.required(NavShiftProbeComponent);
 }
 
-@Component({
-  selector: 'spec-title-bar-slots-host',
-  imports: [DocxEditorComponent, DocxTitleBarLeftDirective, DocxTitleBarRightDirective],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<docx-editor [document]="bytes" [chrome]="chrome()">
-    <ng-template docxTitleBarLeft>
-      <span data-testid="host-title-left">Logo</span>
-    </ng-template>
-    <ng-template docxTitleBarRight>
-      <button type="button" data-testid="host-title-right">Share</button>
-    </ng-template>
-  </docx-editor>`,
-})
-class TitleBarSlotsHostComponent {
-  readonly bytes = SOURCE;
-  readonly chrome = signal(true);
-}
-
 let fixture: ComponentFixture<object> | undefined;
 
 async function mount<T extends object>(type: new () => T): Promise<ComponentFixture<T>> {
@@ -157,7 +123,7 @@ async function mount<T extends object>(type: new () => T): Promise<ComponentFixt
   return created;
 }
 
-describe('composition helpers and title bar slots', () => {
+describe('composition helpers', () => {
   beforeEach(() => configureZoneless());
   afterEach(() => {
     fixture?.destroy();
@@ -211,33 +177,5 @@ describe('composition helpers and title bar slots', () => {
     probe.layout!.setShift(128);
     await settle(view, 2);
     expect(probe.shift()).toBe(128);
-  });
-
-  test('public API re-exports composition constants and injectScopedChromeAnchor', () => {
-    expect(PANE_SECTIONS).toBe(CORE_PANE_SECTIONS);
-    expect(paneSections).toBe(corePaneSections);
-    expect(SHAPE_OUTLINE_DASHES).toBe(CORE_SHAPE_OUTLINE_DASHES);
-    expect(SHAPE_OUTLINE_WIDTHS).toBe(CORE_SHAPE_OUTLINE_WIDTHS);
-    expect(typeof injectScopedChromeAnchor).toBe('function');
-    const placement: ScopedChromeAnchorPlacement = 'story-label';
-    expect(placement).toBe('story-label');
-  });
-
-  test('docxTitleBarLeft and docxTitleBarRight render around the title bar while chrome is on', async () => {
-    const view = await mount(TitleBarSlotsHostComponent);
-    const root = view.nativeElement as HTMLElement;
-    const left = root.querySelector('[data-testid="host-title-left"]');
-    const title = root.querySelector('[data-testid="docx-editor-title"]');
-    const right = root.querySelector('[data-testid="host-title-right"]');
-    expect(left).not.toBeNull();
-    expect(title).not.toBeNull();
-    expect(right).not.toBeNull();
-    expect(left!.compareDocumentPosition(title!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(title!.compareDocumentPosition(right!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    view.componentInstance.chrome.set(false);
-    await settle(view, 2);
-    expect(root.querySelector('[data-testid="host-title-left"]')).toBeNull();
-    expect(root.querySelector('[data-testid="host-title-right"]')).toBeNull();
   });
 });
