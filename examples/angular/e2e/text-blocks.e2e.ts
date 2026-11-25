@@ -120,6 +120,12 @@ for (const mode of [
       const afterTable = xml.slice(xml.indexOf('</w:tbl>'));
       expect(afterTable).toContain('<w:txbxContent');
       expect(afterTable).toContain('Closing generated paragraph.');
+      // The pane default of the app styles the box: a light fill and a 1.5 pt blue outline.
+      expect(xml).toContain('<a:solidFill><a:srgbClr val="FFF2CC"/></a:solidFill>');
+      expect(xml).toContain('<a:ln w="19050"><a:solidFill><a:srgbClr val="1F3864"/>');
+      const painted = page.locator('docx-editor .docx-drawing-textbox-box').first();
+      await expect(painted).toHaveCSS('background-color', 'rgb(255, 242, 204)');
+      await expect(painted).toHaveCSS('border-top-color', 'rgb(31, 56, 100)');
     });
 
     test('a card dragged off the page shows the invalid feedback, and a drop on a body paragraph inserts its text', async ({

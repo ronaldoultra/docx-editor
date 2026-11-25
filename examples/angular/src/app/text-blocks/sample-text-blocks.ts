@@ -1,10 +1,18 @@
-import type { DocxTextBlock } from '@docx-editor.dev/angular';
+import type { DocxTextBlock, DocxTextBlockBoxStyle } from '@docx-editor.dev/angular';
 
 /**
  * Starter form blocks of the example host. A real host loads its blocks from its own store and
  * passes them to `<docx-editor [textBlocks]>` or `<docx-editor-text-blocks [blocks]>`. A block with
  * `html` keeps its formatting in text mode; `text` is its plain form and the filter source.
  */
+/**
+ * The default style of the text box that text box mode inserts: a light fill and a solid blue
+ * outline. A block with `boxStyle` changes some fields of it.
+ */
+export const SAMPLE_TEXT_BOX_STYLE: DocxTextBlockBoxStyle = {
+  fill: { color: 'FFF' },
+};
+
 export const SAMPLE_TEXT_BLOCKS: readonly DocxTextBlock[] = [
   {
     id: 'solicitante',
@@ -50,5 +58,15 @@ export const SAMPLE_TEXT_BLOCKS: readonly DocxTextBlock[] = [
     text: 'Documentos anexos:\nRG\nComprovante de residência',
     html:
       '<p><b>Documentos anexos:</b></p>' + '<ul><li>RG</li><li>Comprovante de residência</li></ul>',
+  },
+  {
+    id: 'observacao-caixa',
+    name: 'Observação em destaque',
+    category: 'Caixa de texto',
+    description: 'Caixa verde com contorno tracejado',
+    text: 'Observação:',
+    boxStyle: {
+      fill: { color: 'A1a1a1' },
+    },
   },
 ];

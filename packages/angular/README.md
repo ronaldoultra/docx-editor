@@ -469,7 +469,7 @@ export class ContractEditorComponent {
 
 `captureTextBlockFromSelection` reads the selection as plain `text`. The block has no `html`, so the capture does not keep bold, italic, color, or other formatting. The public editor contract gives no HTML form of the selection. To store a formatted block, write its `html` in your application.
 
-A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, the insertion mode, and the `onOpenChange`, `onInsertModeChange`, and `onInsert` callbacks.
+A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, the insertion mode, the text box style, and the `onOpenChange`, `onInsertModeChange`, and `onInsert` callbacks.
 
 The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:
 
@@ -515,6 +515,49 @@ A block with `html` enters the document through the engine `paste` command, the 
 - In `'textbox'` mode the block arrives as its plain `text`, with its paragraphs but without run formatting. The engine keeps HTML formatting only in the body of the document.
 - When the engine refuses the HTML, for example with `unsupported-content`, the document does not change, the caret goes back, and `(textBlockInsert)` reports the reason.
 
+### Style the text box
+
+In `'textbox'` mode you can set the fill and the outline of the new text box with a `DocxTextBlockBoxStyle`. Set a default for the pane with `textBoxStyle`, and set the style of one block with `boxStyle`. Each field of `boxStyle` replaces the same field of `textBoxStyle`. `'text'` mode ignores both.
+
+The following options give every text box a light fill and a blue outline, and give one block a green dashed outline:
+
+```ts
+const options: DocxEditorTextBlocksOptions = {
+  blocks: [
+    { id: 'name', name: 'Name', text: 'Name:' },
+    {
+      id: 'note',
+      name: 'Note',
+      text: 'Note:',
+      boxStyle: { outline: { color: '00B050', widthPt: 2, dash: 'dash' } },
+    },
+  ],
+  textBoxStyle: {
+    fill: { color: 'FFF2CC' },
+    outline: { color: '1F3864', widthPt: 1.5 },
+  },
+};
+```
+
+The style takes the values of the engine `setShapeFill` and `setShapeOutline` commands:
+
+| Field | Values |
+| --- | --- |
+| `fill.color` | `RRGGBB`, `#RRGGBB`, or a theme color such as `{ theme: 'accent1', shift: 40 }`. |
+| `fill.transparency` | From 0 (opaque) to 1 (clear). |
+| `fill.visible` | `false` gives the box no fill. |
+| `outline.color` | The same values as `fill.color`. |
+| `outline.widthPt` | From 0.25 to 1584 points. |
+| `outline.dash` | A preset such as `'solid'`, `'dash'`, `'dot'`, or `'sysDot'`. |
+| `outline.visible` | `false` hides the outline. |
+
+Note the following:
+
+- A field that you leave out keeps the default box: a white fill and a 1 pt black outline.
+- A value that is not valid is skipped. The style never refuses the insertion of the text.
+- The fill and the outline are one more undo step each, after the two steps of the box and its text.
+- After the style, the caret goes back into the text box, so the user can type there.
+
 ### Compose the text-blocks pane
 
 In an editor of your own, put `<docx-editor-text-blocks>` inside `<docx-editor-viewport>`, beside the content. Without `[(open)]`, the pane keeps its own open state. To replace the content of each card, put an `<ng-template docxTextBlockCard>` inside the pane. The pane keeps the drag-and-drop, the insertion, and the invalid-target feedback around your template:
@@ -536,7 +579,7 @@ To insert blocks from a user interface of your own, call these functions with th
 - `insertDocxTextBlockAtPoint` inserts a block at client pixels. On a refusal, the document and the selection do not change.
 - `evaluateTextBlockDropTarget` checks a point without moving the caret, and gives the reason and the region to outline for an invalid target.
 
-Each function takes an optional `DocxTextBlockInsertMode` as its last argument. Without it, the mode is `'text'`.
+Each function takes an optional `DocxTextBlockInsertMode` after its other arguments. Without it, the mode is `'text'`. `insertDocxTextBlock` and `insertDocxTextBlockAtPoint` then take an optional `DocxTextBlockBoxStyle`, the default style of the text box. Bind `textBoxStyle` on `<docx-editor-text-blocks>` for the same default in the pane.
 
 `<docx-editor-text-block-drop-overlay>` draws the outline and the reason for a `DocxTextBlockDropTarget`.
 
