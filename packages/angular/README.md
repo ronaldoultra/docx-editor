@@ -423,10 +423,10 @@ Content replaces the packaged parts: `div[docxNavigationHeader]`, `div[docxNavig
 
 Text blocks are pieces of text that your application owns, such as form sections or standard clauses. The text-blocks pane shows them as cards. The user drags a card onto a page, or clicks a card to insert it at the caret. Enter and Space on a focused card also insert it. The pane uses Angular CDK drag-and-drop.
 
-Pass the blocks to `<docx-editor>` with the `textBlocks` input. The following component keeps the blocks in a signal, logs refused insertions, and saves the selected text as a new block:
+Pass the blocks to `<docx-editor>` with the `textBlocks` input. The following component loads the blocks, lets the user create blocks in the pane, stores each new block, and logs refused insertions:
 
 ```ts
-import { Component, signal, viewChild } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import {
   DocxEditorComponent,
   type DocxTextBlock,
@@ -437,12 +437,10 @@ import {
   selector: 'app-contract-editor',
   imports: [DocxEditorComponent],
   template: `
-    <button type="button" (mousedown)="$event.preventDefault()" (click)="saveSelection()">
-      Save the selection as a block
-    </button>
     <docx-editor
       [document]="bytes()"
-      [textBlocks]="{ blocks: blocks(), defaultOpen: true }"
+      [textBlocks]="{ blocks: blocks(), defaultOpen: true, creatable: true }"
+      (textBlockCreate)="onCreate($event)"
       (textBlockInsert)="onInsert($event)"
     />
   `,
@@ -453,23 +451,28 @@ export class ContractEditorComponent {
     { id: 'client', name: 'Client details', text: 'Name:\nTax ID:' },
     { id: 'clause', name: 'Standard clause', text: 'The parties agree.' },
   ]);
-  private readonly editor = viewChild.required(DocxEditorComponent);
+
+  onCreate(block: DocxTextBlock): void {
+    // Store the block in your back end here.
+    console.info(`${block.name} was created`);
+  }
 
   onInsert(event: DocxTextBlockInsertEvent): void {
     if (!event.result.ok)
       console.warn(`${event.block.name} was not inserted: ${event.result.reason}`);
   }
-
-  saveSelection(): void {
-    const block = this.editor().captureTextBlockFromSelection('New block');
-    if (block) this.blocks.update((blocks) => [...blocks, block]);
-  }
 }
 ```
 
-`captureTextBlockFromSelection` reads the selection as plain `text`. The block has no `html`, so the capture does not keep bold, italic, color, or other formatting. The public editor contract gives no HTML form of the selection. To store a formatted block, write its `html` in your application.
+With `creatable` set to `true`, the pane shows a **New block** form under the cards. The form has a **Block name** field, a **Text** field, an **Add block** button, and a **Create from selection** button. **Add block** creates a block from the name and the text. **Create from selection** creates a block from the selected text, with the typed name or a numbered default name. Each new block gets a new `id` and the translated `textBlocks.create.category` category.
 
-A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, the insertion mode, the text box style, and the `onOpenChange`, `onInsertModeChange`, and `onInsert` callbacks.
+The pane keeps each new block and shows it after `blocks`. It also calls `onBlockCreate` and emits `textBlockCreate`, so you can store the block. When you pass the block back in `blocks`, the pane shows it once: a block of `blocks` replaces a created block with the same `id`. The created blocks stay only while the pane exists.
+
+To create a block from your own control, call `captureTextBlockFromSelection(name)` on `<docx-editor>`. Add the block to `blocks`.
+
+`captureTextBlockFromSelection` and **Create from selection** read the selection as plain `text`. The block has no `html`, so the capture does not keep bold, italic, color, or other formatting. The public editor contract gives no HTML form of the selection. To store a formatted block, write its `html` in your application.
+
+A new `blocks` array updates the cards. The engine, the document, and the undo history stay. Without `textBlocks`, or with `false`, the editor shows no pane. An array shows the pane with its defaults. A `DocxEditorTextBlocksOptions` object also sets `title`, `side`, `paneWidth`, `searchable`, `toggle`, the open state, the insertion mode, the text box style, `creatable`, and the `onOpenChange`, `onInsertModeChange`, `onInsert`, and `onBlockCreate` callbacks.
 
 The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:
 
@@ -562,7 +565,7 @@ To let the user pick the default style, set `textBoxStyleControls` to `true`. In
 
 ### Compose the text-blocks pane
 
-In an editor of your own, put `<docx-editor-text-blocks>` inside `<docx-editor-viewport>`, beside the content. Without `[(open)]`, the pane keeps its own open state. To replace the content of each card, put an `<ng-template docxTextBlockCard>` inside the pane. The pane keeps the drag-and-drop, the insertion, and the invalid-target feedback around your template:
+In an editor of your own, put `<docx-editor-text-blocks>` inside `<docx-editor-viewport>`, beside the content. Without `[(open)]`, the pane keeps its own open state. Set `creatable` to show the **New block** form, and listen to `blockCreate` to store each new block. To replace the content of each card, put an `<ng-template docxTextBlockCard>` inside the pane. The pane keeps the drag-and-drop, the insertion, and the invalid-target feedback around your template:
 
 ```html
 <docx-editor-viewport>
@@ -844,6 +847,7 @@ The engine reads these inputs when it is created. A later change has no effect, 
 | `openFailure` | The reason when the engine refuses to open a document: damaged, not DOCX, or too large. |
 | `fontError` | A font that failed to load. The engine keeps measuring with its fallback. |
 | `textBlockInsert` | A `DocxTextBlockInsertEvent` after each text block insertion or refusal, from a card or from a method. |
+| `textBlockCreate` | The `DocxTextBlock` that the user creates in the `textBlocks` pane. |
 | `revisionMarkupChange` | The resolved revision markup after a change from the engine, such as the Track changes options dialog. The `revisionMarkup` input does not emit it. |
 
 ### Methods
