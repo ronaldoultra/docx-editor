@@ -184,7 +184,9 @@ The state functions are:
 | `injectEditorEvent(event, handler)` | Nothing. It listens to an engine event until Angular destroys the caller. |
 | `injectHistoryGroup(options)` | A binding that makes a run of changes from one control one undo step. |
 | `injectDocxEditor()` | A signal of the engine instance, or `null`. |
+| `injectEditorCaret()` | A signal of the current caret position (`blockId`, `offset`), or `null`. |
 | `injectEditorHostDocument()` | A signal of the document that the pages are in. Use it in place of the global `document`. |
+| `injectScopedChromeAnchor(chrome, findAnchor, placement)` | A style-map signal that positions custom contextual chrome beside a painted story. |
 
 All signals under one root share one set of engine listeners. They read the snapshot after the engine publishes its layout. Outside a root, they read the engine's empty values, and commands are disabled.
 
@@ -207,7 +209,7 @@ To change the catalog at run time, use the `docxEditorI18n` directive on an elem
 </section>
 ```
 
-In your own controls, `injectTranslation()` returns the `t`, `lang`, and `dir` signals of the active catalog.
+In your own controls, `injectTranslation()` returns the `t`, `lang`, and `dir` signals of the active catalog. `injectChromeTranslate(overrides?)` returns a signal of a lookup function that checks `overrides` first and falls back to `injectTranslation().t`.
 
 ### Match the color mode
 
@@ -301,6 +303,7 @@ Each part is a standalone component that you can also place yourself, for exampl
 | `div[docxToolbarAlignment]` | The alignment dropdown. |
 | `span[docxToolbarLineSpacing]` | `list.lineSpacing` |
 | `div[docxToolbarEditingMode]` | `review.editingMode` |
+| `docx-toolbar-add-comment` | `review.addComment`. Renders only while a review rail is mounted. |
 | `span[docxToolbarTableInsert]` | `table.insert` |
 | `button[docxToolbarImageInsert]` | `image.insert` |
 | `button[docxToolbarImageProperties]`, `div[docxToolbarImageWrap]`, `div[docxToolbarImageAltText]` | `image.properties`, `image.wrap`, `image.altText`. They act on the selected picture. |
@@ -407,6 +410,7 @@ While focus is in the editor, Ctrl+F (Cmd+F on macOS) opens the Find tab, and Ct
 Content replaces the packaged parts: `div[docxNavigationHeader]`, `div[docxNavigationTabs]`, `div[docxNavigationHeadings]`, `div[docxNavigationFind]`, and `div[docxNavigationGoTo]`. To build a pane of your own, use these functions in an injection context:
 
 - `injectNavigationPane` gives the open state, the tab, and the shift that moves the page clear of the pane.
+- `injectNavigationShift` gives the live inline-start padding, in px, that keeps pages clear of an open pane.
 - `injectDocumentSearch` gives the search of the root. The Find tab uses the same search.
 - `injectGoToBookmark` filters the bookmarks by name and jumps to one.
 - `injectDocumentOutline` gives the headings and puts the caret at a heading.
@@ -541,7 +545,7 @@ To set only some of the settings, put `<docx-editor-revision-markup>` inside the
 
 ## Compare documents
 
-With the review module, **Review > Compare documents** and the `openCompareDocumentsDialog` command open `<docx-editor-compare-documents-dialog>`. Choose another version of the open document, and **Compare** records the differences as tracked changes. One undo removes the result. A compare that finds no differences keeps the dialog open and says so. To render your own dialog, name it as the `compareDocuments` popup entry. It gets the engine session as its `session` input. A `false` entry cancels each session.
+With the review module, **Review > Compare documents** and the `openCompareDocumentsDialog` command open `<docx-editor-compare-documents-dialog>`. Choose another version of the open document, and **Compare** records the differences as tracked changes. One undo removes the result. A compare that finds no differences keeps the dialog open and says so. Customize parts with `docxDialogPart` templates (`header`, `title`, `trackedChanges`, `body`, `field:revised`, `field:authorName`, `field:detectFormatChanges`, `progress`, `error`, `notice`, `footer`, `cancel`, `apply`), or build a custom layout with `[preset]="false"`, `docxDialogOutlet`, and `injectCompareDocumentsDialog()`. To render your own dialog, name it as the `compareDocuments` popup entry. It gets the engine session as its `session` input. A `false` entry cancels each session.
 
 ## Refresh the document from a server
 
@@ -597,6 +601,8 @@ The `menu`, `contextMenu`, `navigation`, and `openFailure` inputs take `true`, `
   [contextMenu]="{ onOpenChange: log }"
 />
 ```
+
+To add custom content before or after the title and menu bar while `chrome` is `true`, put `<ng-template docxTitleBarLeft>` or `<ng-template docxTitleBarRight>` inside `<docx-editor>`.
 
 To add your own buttons to the open-failure dialog, put an `<ng-template docxOpenFailureActions>` inside the element. The template replaces the `actions` option. Put `docxOpenFailureAction` on each button or link to give it the dialog style:
 

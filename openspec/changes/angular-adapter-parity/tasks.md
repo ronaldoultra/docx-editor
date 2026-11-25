@@ -118,7 +118,7 @@ Rules for tasks 8.3 to 10.6, to spend fewer tokens:
 - Mark a Vue export that only a composing host uses as `dropped` with the note `Deferred: composition API, see task 12.1.` Task 10.6 then passes.
 - Test new parts in `examples/angular` through `<docx-editor>` and its optional inputs. Do not extend the composed variant.
 
-- [ ] 12.1 Add the composition API and the override mechanism to the parts that shipped without them after task 8.2, move the `Deferred: composition API` ledger rows back to `ported`, and port the composition and override claims of their Vue tests
+- [x] 12.1 Add the composition API and the override mechanism to the parts that shipped without them after task 8.2, move the `Deferred: composition API` ledger rows back to `ported`, and port the composition and override claims of their Vue tests (added `injectEditorCaret`/`EditorCaret`, `injectChromeTranslate`/`ChromeTranslate`, `injectNavigationShift`, `injectScopedChromeAnchor`/`ScopedChromeAnchorPlacement`, `PANE_SECTIONS`/`paneSections`/`SHAPE_OUTLINE_DASHES`/`SHAPE_OUTLINE_WIDTHS`, Compare documents `docxDialogPart`/`docxDialogOutlet`/`preset`/`injectCompareDocumentsDialog`, `<docx-toolbar-add-comment>`, `<ng-template docxTitleBarLeft>`/`docxTitleBarRight`, and their specs; the Vue parity ledger was removed in phase 11)
 
 ## Workflow follow-up
 

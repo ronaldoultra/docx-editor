@@ -99,6 +99,7 @@ class DirectHostComponent extends Host {
 }
 
 @Component({
+  selector: 'spec-menu-measured-host',
   imports: PARTS,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ng-container docxEditorRoot [document]="bytes()">
@@ -107,6 +108,45 @@ class DirectHostComponent extends Host {
   </ng-container>`,
 })
 class MeasuredHostComponent extends Host {}
+
+@Component({
+  selector: 'spec-menu-host-child-overflow',
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes()">
+    <div docxEditorMenu>
+      <button type="button" data-testid="share">Share</button>
+    </div>
+    <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
+  </ng-container>`,
+})
+class HostChildOverflowComponent extends Host {}
+
+@Component({
+  selector: 'spec-menu-class-override',
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes()">
+    <div docxEditorMenu [overflow]="false">
+      <docx-menu menu="file" className="custom-file" />
+    </div>
+    <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
+  </ng-container>`,
+})
+class FileClassOverrideHostComponent extends Host {}
+
+@Component({
+  selector: 'spec-menu-verbatim-host',
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes()">
+    <div docxEditorMenu [preset]="false" [overflow]="false">
+      <docx-menu menu="insert" />
+    </div>
+    <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
+  </ng-container>`,
+})
+class VerbatimMenuHostComponent extends Host {}
 
 const barOf = (root: Element) => root.querySelector<HTMLElement>('[data-testid="docx-menubar"]')!;
 const triggerOf = (root: Element, id: string) =>
@@ -404,6 +444,68 @@ describe('menu bar composition', () => {
     ].map((submenu) => submenu.querySelector('.docx-menubar__item-label')?.textContent?.trim());
     expect(labels.at(-1)).toBe('Review');
     fixture.destroy();
+  });
+
+  test('menu bar host children stay once, are measured, and the "⋯" panel is clamped', async () => {
+    useMockResizeObserver();
+    const fixture = await render(HostChildOverflowComponent);
+    const root: HTMLElement = fixture.nativeElement;
+    const bar = barOf(root);
+    const host = bar.querySelector('[data-testid="share"]')!.parentElement!;
+    expect(host.hasAttribute('data-toolbar-fixed')).toBe(true);
+    await measure(bar, 220, 60);
+    await settle(fixture, 2);
+    const more = triggerOf(bar, 'docx-menubar-more');
+    const rect = { left: 300, right: 334, top: 0, bottom: 30, width: 34, height: 30 } as DOMRect;
+    more.getBoundingClientRect = () => rect;
+    more.parentElement!.getBoundingClientRect = () => rect;
+    const innerWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    const offsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getAttribute('role') === 'menu' ? 240 : 60;
+      },
+    });
+    try {
+      await key(more, 'ArrowDown');
+      await settle(fixture, 2);
+      expect(bar.querySelectorAll('[data-testid="share"]').length).toBe(1);
+      const panel = bar.querySelector<HTMLElement>(
+        '[data-menu="docx-menubar-more"] > [role="menu"]'
+      )!;
+      expect(panel.style.left).toBe('-206px');
+      expect(panel.style.maxInlineSize).toBe('374px');
+    } finally {
+      if (offsetWidth) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth);
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: innerWidth });
+    }
+    fixture.destroy();
+  });
+
+  test('overflow=false wraps and does not measure', async () => {
+    const fixture = await render(DefaultHostComponent);
+    const bar = barOf(fixture.nativeElement);
+    expect(bar.hasAttribute('data-overflow')).toBe(false);
+    expect(bar.querySelector('[data-toolbar-group]')).toBeNull();
+    fixture.destroy();
+  });
+
+  test('File menu override lands in place with className, and preset=false renders verbatim', async () => {
+    const overridden = await render(FileClassOverrideHostComponent);
+    const bar = barOf(overridden.nativeElement);
+    expect(bar.querySelector('.custom-file')).not.toBeNull();
+    const ids = [...bar.querySelectorAll('[data-menu]')].map((m) => m.getAttribute('data-menu'));
+    expect(ids[0]).toBe('file');
+    overridden.destroy();
+
+    const verbatim = await render(VerbatimMenuHostComponent);
+    const verbatimIds = [...barOf(verbatim.nativeElement).querySelectorAll('[data-menu]')].map(
+      (m) => m.getAttribute('data-menu')
+    );
+    expect(verbatimIds).toEqual(['insert']);
+    verbatim.destroy();
   });
 });
 

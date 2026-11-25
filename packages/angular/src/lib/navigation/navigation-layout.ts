@@ -39,3 +39,16 @@ export class DocxNavigationLayout {
 export function injectNavigationLayout(): DocxNavigationLayout | null {
   return inject(DocxNavigationLayout, { optional: true });
 }
+
+const NO_SHIFT: Signal<number> = signal(0).asReadonly();
+
+/**
+ * The inline-start padding, in px, that keeps the pages clear of an open navigation pane.
+ * Returns `0` while the pane is closed, overlays the page, or outside a root. Call it in an
+ * injection context.
+ *
+ * @public
+ */
+export function injectNavigationShift(): Signal<number> {
+  return injectNavigationLayout()?.shift ?? NO_SHIFT;
+}

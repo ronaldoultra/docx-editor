@@ -10,8 +10,15 @@ import {
 } from '@angular/core';
 import { hostWindowOf, storyLabelTop } from '@docx-editor.dev/core/editor';
 
-/** Where scoped chrome sits relative to its story: before it, after it, or on its label. */
-export type ScopedChromePlacement = 'before' | 'after' | 'story-label';
+/**
+ * Where scoped chrome sits relative to its story: before it, after it, or on its label.
+ *
+ * @public
+ */
+export type ScopedChromeAnchorPlacement = 'before' | 'after' | 'story-label';
+
+/** @internal */
+export type ScopedChromePlacement = ScopedChromeAnchorPlacement;
 
 /** The placement of scoped chrome. Each value is a CSS string. */
 interface ScopedChromeStyle {
@@ -41,13 +48,15 @@ function sameStyle(a: ScopedChromeStyle, b: ScopedChromeStyle): boolean {
 /**
  * Attach contextual chrome to a painted story, such as the open header, instead of the top of
  * the viewport. `chrome` is the chrome element while it shows. `findAnchor` finds the story in
- * the scroll container. The signal is the style map to bind with `[style]` on the chrome. It stays hidden until the
- * story is in the DOM. Call it in an injection context.
+ * the scroll container. The signal is the style map to bind with `[style]` on the chrome. It
+ * stays hidden until the story is in the DOM. Call it in an injection context.
+ *
+ * @public
  */
 export function injectScopedChromeAnchor(
   chrome: Signal<HTMLElement | undefined>,
   findAnchor: (viewport: HTMLElement) => HTMLElement | null,
-  placement: ScopedChromePlacement
+  placement: ScopedChromeAnchorPlacement
 ): Signal<Readonly<Record<string, string>>> {
   const zone = inject(NgZone);
   const style = signal<ScopedChromeStyle>(HIDDEN);

@@ -17,6 +17,7 @@ import {
   en,
   type LocaleStrings,
   type TFunction,
+  type TranslationKey,
   type Translations,
 } from '@docx-editor.dev/core/i18n';
 
@@ -199,4 +200,34 @@ const NO_DIRECTION: Signal<DocxEditorDirection | undefined> = signal(undefined).
  */
 export function injectChromeDir(): Signal<DocxEditorDirection | undefined> {
   return inject(DocxEditorI18n, { optional: true })?.chromeDir ?? NO_DIRECTION;
+}
+
+/**
+ * A chrome label lookup function. Accepts any key string and optional interpolation parameters.
+ *
+ * @public
+ */
+export type ChromeTranslate = (key: string, params?: Record<string, string | number>) => string;
+
+/**
+ * A chrome translation function backed by the active catalog, with optional per-key overrides.
+ * Keys present in `overrides` return the override string; all other keys look up the active
+ * translations. Call it in an injection context.
+ *
+ * @example
+ * ```ts
+ * readonly label = injectChromeTranslate(new Map([['formattingBar.bold', 'Strong']]));
+ * ```
+ *
+ * @public
+ */
+export function injectChromeTranslate(
+  overrides?: ReadonlyMap<string, string>
+): Signal<ChromeTranslate> {
+  const { t } = injectTranslation();
+  return computed(() => {
+    const translate = t();
+    return (key: string, params?: Record<string, string | number>) =>
+      overrides?.get(key) ?? translate(key as TranslationKey, params);
+  });
 }

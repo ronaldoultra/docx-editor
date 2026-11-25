@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -96,6 +97,7 @@ import {
   type DocxEditorRootMode,
   type DocxEditorTranslate,
 } from './root.directive';
+import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
 import { DocxEditorToolbarComponent } from './toolbar/toolbar.component';
 import { DocxEditorViewportComponent } from './viewport.component';
 
@@ -270,6 +272,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [
+    NgTemplateOutlet,
     DocxEditorRootDirective,
     DocxEditorMenuComponent,
     DocxEditorToolbarComponent,
@@ -345,6 +348,9 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               <div
                 style="display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; color: var(--doc-text)"
               >
+                @if (titleBarLeft(); as left) {
+                  <ng-container [ngTemplateOutlet]="left.template" />
+                }
                 <div style="display: flex; flex-direction: row; flex: 1; min-width: 0; gap: 2px">
                   <input
                     type="text"
@@ -376,6 +382,9 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                     ></div>
                   }
                 </div>
+                @if (titleBarRight(); as right) {
+                  <ng-container [ngTemplateOutlet]="right.template" />
+                }
               </div>
               <div>
                 <fieldset docxEditorToolbar></fieldset>
@@ -711,6 +720,25 @@ export class DocxEditorComponent {
    */
   protected readonly openFailureActions: Signal<DocxOpenFailureActionsDirective | undefined> =
     contentChild(DocxOpenFailureActionsDirective);
+
+  /**
+   * A `docxTitleBarLeft` template inside `<docx-editor>`: custom content before the title and
+   * menu bar while `chrome` is `true`.
+   *
+   * @internal
+   */
+  protected readonly titleBarLeft: Signal<DocxTitleBarLeftDirective | undefined> =
+    contentChild(DocxTitleBarLeftDirective);
+
+  /**
+   * A `docxTitleBarRight` template inside `<docx-editor>`: custom content after the title and
+   * menu bar while `chrome` is `true`.
+   *
+   * @internal
+   */
+  protected readonly titleBarRight: Signal<DocxTitleBarRightDirective | undefined> = contentChild(
+    DocxTitleBarRightDirective
+  );
 
   /** @internal */
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();

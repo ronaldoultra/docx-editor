@@ -11,6 +11,10 @@ export {
   type DocxEditorOpenFailureOptions,
 } from './lib/docx-editor.component';
 export {
+  DocxTitleBarLeftDirective,
+  DocxTitleBarRightDirective,
+} from './lib/title-bar-slots.directive';
+export {
   DocxEditorRootDirective,
   type DocxEditorFonts,
   type DocxEditorRootMode,
@@ -32,6 +36,7 @@ export { DocxEditorContentComponent } from './lib/content.component';
 export { DocxEditorWindowComponent, type DocxEditorWindowStyles } from './lib/window.component';
 export { DocxEditorContext, injectDocxEditor } from './lib/context';
 export { injectEditorEvent, injectEditorHostDocument, injectEditorState } from './lib/editor-state';
+export { injectEditorCaret, type EditorCaret } from './lib/editor-caret';
 export {
   injectEditorCommand,
   injectEditorValueCommand,
@@ -47,8 +52,10 @@ export {
   DocxEditorI18n,
   DocxEditorI18nDirective,
   injectChromeDir,
+  injectChromeTranslate,
   injectTranslation,
   provideDocxEditorI18n,
+  type ChromeTranslate,
   type DocxEditorDirection,
   type DocxEditorI18nOptions,
   type DocxEditorTranslation,
@@ -72,6 +79,7 @@ export {
 } from './lib/toolbar/toolbar-steppers.component';
 export { DocxToolbarEditingModeComponent } from './lib/toolbar/toolbar-editing-mode.component';
 export { DocxToolbarReviewersComponent } from './lib/toolbar/toolbar-reviewers.component';
+export { DocxToolbarAddCommentComponent } from './lib/toolbar/toolbar-add-comment.component';
 export {
   DocxToolbarFontColorComponent,
   DocxToolbarHighlightComponent,
@@ -164,6 +172,7 @@ export {
   navigationShift,
   type NavigationShiftInput,
 } from './lib/navigation/navigation-geometry';
+export { injectNavigationShift } from './lib/navigation/navigation-layout';
 export {
   injectDocumentOutline,
   type DocumentOutlineResult,
@@ -411,6 +420,10 @@ export { DocxEditorHyperlinkComponent } from './lib/hyperlink/hyperlink.componen
 export { DocxEditorEquationComponent } from './lib/equation/equation.component';
 export { DocxEditorHeaderFooterChromeComponent } from './lib/header-footer/header-footer-chrome.component';
 export { injectHeaderFooterState } from './lib/header-footer/header-footer-state';
+export {
+  injectScopedChromeAnchor,
+  type ScopedChromeAnchorPlacement,
+} from './lib/header-footer/scoped-chrome-anchor';
 export { DocxEditorNotesChromeComponent } from './lib/notes/notes-chrome.component';
 export { DocxEditorNotesContextMenuComponent } from './lib/notes/notes-context-menu.component';
 export { DocxEditorNotePreviewComponent } from './lib/notes/note-preview.component';
@@ -497,7 +510,14 @@ export {
 } from './lib/objects/chart-parts.component';
 export { DocxEditorChartDataComponent } from './lib/objects/chart-data.component';
 export { DocxToolbarChartInsertComponent } from './lib/objects/toolbar-chart-insert.component';
-export { CHART_TYPE_CHOICES, chartTypeLabelKey } from '@docx-editor.dev/core/editor';
+export {
+  CHART_TYPE_CHOICES,
+  PANE_SECTIONS,
+  SHAPE_OUTLINE_DASHES,
+  SHAPE_OUTLINE_WIDTHS,
+  chartTypeLabelKey,
+  paneSections,
+} from '@docx-editor.dev/core/editor';
 export {
   DocxEditorPaneSectionsComponent,
   OBJECT_SLOT_PARTS,
@@ -676,6 +696,8 @@ export type {
 } from '@docx-editor.dev/core/editor';
 export {
   DocxEditorCompareDocumentsDialogComponent,
+  injectCompareDocumentsDialog,
+  type CompareDocumentsDialogState,
   type CompareDocumentsDialogValues,
 } from './lib/review/compare-documents-dialog.component';
 export type {

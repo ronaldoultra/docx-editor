@@ -17,8 +17,10 @@ import { DocxEditorViewportComponent } from '../viewport.component';
 import { injectContextMenuAnchor, injectContextMenuTarget } from './context-menu-state';
 import {
   DocxContextMenuItemComponent,
+  DocxContextMenuRowDirective,
   DocxContextMenuStartComponent,
 } from './context-menu-item.component';
+import { DocxContextMenuRowComponent } from './context-menu-row.component';
 import { DocxEditorContextMenuComponent } from './context-menu.component';
 
 const SOURCE = docx(
@@ -31,6 +33,8 @@ const PARTS = [
   DocxEditorContentComponent,
   DocxEditorContextMenuComponent,
   DocxContextMenuItemComponent,
+  DocxContextMenuRowComponent,
+  DocxContextMenuRowDirective,
   DocxContextMenuStartComponent,
 ];
 
@@ -151,6 +155,54 @@ class VerbatimStartHostComponent extends Host {}
   </ng-container>`,
 })
 class IndirectStartHostComponent extends Host {}
+
+@Component({
+  selector: 'hidden-row-host',
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes()">
+    <docx-editor-viewport>
+      <docx-editor-content />
+      <div docxEditorContextMenu>
+        <ng-template docxContextMenuRow="edit.cut" docxContextMenuRowHidden />
+        <ng-template docxContextMenuRow="script.super" docxContextMenuRowHidden />
+      </div>
+    </docx-editor-viewport>
+  </ng-container>`,
+})
+class HiddenRowHostComponent extends Host {}
+
+@Component({
+  selector: 'preset-false-row-host',
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes()">
+    <docx-editor-viewport>
+      <docx-editor-content />
+      <div docxEditorContextMenu [preset]="false">
+        <docx-context-menu-row row="edit.selectAll" />
+      </div>
+    </docx-editor-viewport>
+  </ng-container>`,
+})
+class PresetFalseRowHostComponent extends Host {}
+
+@Component({
+  selector: 'duplicate-start-row-host',
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes()">
+    <docx-editor-viewport>
+      <docx-editor-content />
+      <div docxEditorContextMenu>
+        <docx-context-menu-start>
+          <docx-context-menu-row row="edit.copy" />
+        </docx-context-menu-start>
+      </div>
+    </docx-editor-viewport>
+  </ng-container>`,
+})
+class DuplicateStartRowHostComponent extends Host {}
 
 async function mount<T extends Host>(component: new () => T) {
   const fixture = await render(component);
@@ -297,5 +349,38 @@ describe('docx-context-menu-start (context-menu-start.test.ts)', () => {
     const outline = await outlineOf(IndirectStartHostComponent);
     expect(notDirect(messages)).toBe(true);
     expect(outline.at(-1)).toBe('suggestion');
+  });
+
+  test('docxContextMenuRowHidden removes a packaged row and warns for an unknown id', async () => {
+    const messages = warnings();
+    const view = await mount(HiddenRowHostComponent);
+    await rightClick(pages(view.root));
+    const panel = contextMenuPanel(view.root)!;
+    expect(panel.querySelector('[data-slot="edit.cut"]')).toBeNull();
+    expect(panel.querySelector('[data-slot="edit.copy"]')).not.toBeNull();
+    expect(messages.some((text) => text.includes('"script.super"'))).toBe(true);
+    view.destroy();
+  });
+
+  test('preset=false renders composed context menu rows verbatim', async () => {
+    const view = await mount(PresetFalseRowHostComponent);
+    await rightClick(pages(view.root));
+    const panel = contextMenuPanel(view.root)!;
+    const rows = panel.querySelectorAll('[role="menuitem"]');
+    expect(rows.length).toBe(1);
+    expect(rows[0]!.getAttribute('data-slot')).toBe('edit.selectAll');
+    view.destroy();
+  });
+
+  test('a packaged row inside Start warns that it renders twice', async () => {
+    const messages = warnings();
+    const view = await mount(DuplicateStartRowHostComponent);
+    await rightClick(pages(view.root));
+    expect(
+      messages.some(
+        (text) => text.includes('"edit.copy"') && text.includes('docx-context-menu-start')
+      )
+    ).toBe(true);
+    view.destroy();
   });
 });

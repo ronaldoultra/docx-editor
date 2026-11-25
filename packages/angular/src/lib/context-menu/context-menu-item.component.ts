@@ -13,6 +13,7 @@ import {
 import type { ChromeSlotId } from '@docx-editor.dev/core/editor';
 import { DocxMenuRowComponent } from '../menu/menu-row.component';
 import { toolbarDevWarning } from '../toolbar/toolbar-registry';
+import { isPackagedContextMenuRow } from './context-menu-row.component';
 import { DocxContextMenuState, type ContextMenuRowId } from './context-menu-state';
 
 /**
@@ -111,6 +112,21 @@ export class DocxContextMenuStartComponent {
     afterEveryRender(() => {
       const parent = this.host.parentElement;
       if (!parent || !this.menu?.preset()) return;
+      for (const node of this.host.querySelectorAll('[data-slot]')) {
+        const slot = node.getAttribute('data-slot');
+        if (
+          slot &&
+          (isPackagedContextMenuRow(slot) ||
+            slot === 'text.link' ||
+            slot === 'review.addComment' ||
+            slot === 'table.cellVerticalAlignment')
+        ) {
+          toolbarDevWarning(
+            `"${slot}" inside docx-context-menu-start renders twice while preset is true. ` +
+              'Replace or hide it with docxContextMenuRow instead.'
+          );
+        }
+      }
       // A start in a start moves up with its parent.
       if (parent.getAttribute('role') === 'menu') return;
       if (parent.closest('docx-context-menu-start')) return;
