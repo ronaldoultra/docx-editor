@@ -120,12 +120,71 @@ for (const mode of [
       const afterTable = xml.slice(xml.indexOf('</w:tbl>'));
       expect(afterTable).toContain('<w:txbxContent');
       expect(afterTable).toContain('Closing generated paragraph.');
-      // The pane default of the app styles the box: a light fill and a 1.5 pt blue outline.
-      expect(xml).toContain('<a:solidFill><a:srgbClr val="FFF2CC"/></a:solidFill>');
-      expect(xml).toContain('<a:ln w="19050"><a:solidFill><a:srgbClr val="1F3864"/>');
+      // A block without a style gives a transparent box without an outline.
+      expect(xml).toMatch(/<\/a:prstGeom><a:noFill\/>/);
+      expect(xml).toMatch(/<a:ln[^>]*><a:noFill\/>/);
+      await expect(page.locator('docx-editor .docx-drawing-textbox-box')).toHaveCount(0);
+    });
+
+    test('in text box mode, a styled card paints its fill without an outline', async ({ page }) => {
+      await open(page, TABLE);
+      const pane = page.locator('docx-editor docx-editor-text-blocks');
+      await pane.getByRole('radio', { name: 'Caixa de texto' }).click();
+      const closing = page
+        .locator('[data-paragraph-id][data-start]')
+        .filter({ hasText: 'Closing' })
+        .first();
+      const card = page.locator(
+        'docx-editor [data-docx-text-block-card][data-block-id="observacao-caixa"]'
+      );
+      await card.scrollIntoViewIfNeeded();
+      await startDrag(page, card);
+      await dragTo(page, await centerOf(closing));
+      await page.mouse.up();
+
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco inserido: Observação em destaque'
+      );
+      // The block sets only a fill: the box is gray and has no outline.
+      const xml = await savedDocumentXml(page);
+      expect(xml).toContain('<a:solidFill><a:srgbClr val="A1A1A1"/></a:solidFill>');
+      expect(xml).toMatch(/<a:ln[^>]*><a:noFill\/>/);
       const painted = page.locator('docx-editor .docx-drawing-textbox-box').first();
-      await expect(painted).toHaveCSS('background-color', 'rgb(255, 242, 204)');
-      await expect(painted).toHaveCSS('border-top-color', 'rgb(31, 56, 100)');
+      await expect(painted).toHaveCSS('background-color', 'rgb(161, 161, 161)');
+      await expect(painted).toHaveCSS('border-top-style', 'none');
+    });
+
+    test('in text box mode, the pane style controls set the fill and the outline of the next box', async ({
+      page,
+    }) => {
+      await open(page, TABLE);
+      const pane = page.locator('docx-editor docx-editor-text-blocks');
+      await expect(pane.getByLabel('Preenchimento', { exact: true })).toHaveCount(0);
+      await pane.getByRole('radio', { name: 'Caixa de texto' }).click();
+      await expect(pane.getByText('Estilo da caixa de texto')).toBeVisible();
+      await pane.getByLabel('Preenchimento', { exact: true }).check();
+      await pane.getByLabel('Cor do preenchimento').fill('#fce4d6');
+      await pane.getByLabel('Contorno', { exact: true }).check();
+      await pane.getByLabel('Cor do contorno').fill('#c00000');
+      await pane.getByLabel('Espessura do contorno (pt)').fill('3');
+      await pane.getByLabel('Espessura do contorno (pt)').press('Enter');
+
+      const closing = page
+        .locator('[data-paragraph-id][data-start]')
+        .filter({ hasText: 'Closing' })
+        .first();
+      await startDrag(page, page.locator(CARD));
+      await dragTo(page, await centerOf(closing));
+      await page.mouse.up();
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco inserido: Dados do solicitante'
+      );
+      const painted = page.locator('docx-editor .docx-drawing-textbox-box').first();
+      await expect(painted).toHaveCSS('background-color', 'rgb(252, 228, 214)');
+      await expect(painted).toHaveCSS('border-top-color', 'rgb(192, 0, 0)');
+      const xml = await savedDocumentXml(page);
+      expect(xml).toContain('<a:solidFill><a:srgbClr val="FCE4D6"/></a:solidFill>');
+      expect(xml).toContain('<a:ln w="38100"><a:solidFill><a:srgbClr val="C00000"/>');
     });
 
     test('a card dragged off the page shows the invalid feedback, and a drop on a body paragraph inserts its text', async ({
@@ -216,6 +275,13 @@ for (const mode of [
         'bloco inserido: Dados do solicitante'
       );
       const xml = await savedDocumentXml(page);
+      console.log('DEBUG', (xml.match(/<wps:spPr>[\s\S]*?<\/wps:spPr>/g) ?? []).join(' || '));
+      console.log(
+        'DEBUG',
+        await page
+          .locator('docx-editor .docx-page svg')
+          .evaluateAll((n) => n.map((e) => e.outerHTML.slice(0, 400)).join(' || '))
+      );
       const table = xml.slice(xml.indexOf('<w:tbl>'), xml.indexOf('</w:tbl>'));
       for (const line of LINES) expect(table).toContain(line);
     });

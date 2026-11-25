@@ -20,7 +20,7 @@ import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
-import { SAMPLE_TEXT_BLOCKS, SAMPLE_TEXT_BOX_STYLE } from './text-blocks/sample-text-blocks';
+import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -133,7 +133,7 @@ type Variant = 'packaged' | 'composed';
           [popups]="popups"
           [revisionMarkup]="revisionMarkup()"
           [reviewDisplayMode]="'all-markup'"
-          [textBlocks]="{ blocks: textBlocks(), defaultOpen: true, textBoxStyle: textBoxStyle }"
+          [textBlocks]="{ blocks: textBlocks(), defaultOpen: true, textBoxStyleControls: true }"
           [title]="fileName()"
           (titleChange)="onTitleChange($event)"
           (revisionMarkupChange)="onRevisionMarkupChange($event)"
@@ -191,8 +191,6 @@ export class AppComponent {
   protected readonly ready = signal(false);
   /** The host owns its blocks. A new array updates the cards and keeps the engine. */
   protected readonly textBlocks = signal<readonly DocxTextBlock[]>(SAMPLE_TEXT_BLOCKS);
-  /** The default fill and outline of a text box from the text-blocks pane. */
-  protected readonly textBoxStyle = SAMPLE_TEXT_BOX_STYLE;
   protected readonly blockName = signal('');
   protected readonly blockText = signal('');
   protected readonly blockStatus = signal('');
