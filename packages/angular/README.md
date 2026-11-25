@@ -474,7 +474,7 @@ A new `blocks` array updates the cards. The engine, the document, and the undo h
 The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:
 
 - `'text'` (default) inserts the block at the drop point or at the caret. The insertion is one undo step. A table cell is a valid target.
-- `'textbox'` inserts a floating text box anchored to the target paragraph, with the block in it. The text box starts at the left edge of the column and the top of the paragraph. The insertion is two undo steps.
+- `'textbox'` inserts a floating text box anchored to the target paragraph, with the block in it. The text box starts at the left edge of the column and the top of the paragraph. The insertion is four undo steps. See [Style the text box](#style-the-text-box).
 
 A block without `html` inserts its plain `text`. The text takes the formatting of the target paragraph, and each `\n` starts a new paragraph. Markup in `text` stays literal text, so `text` cannot add HTML, scripts, or links to the document. To keep formatting, see [Add formatted text blocks](#add-formatted-text-blocks). Set `defaultInsertMode` for the first mode, or bind `insertMode` to control it. Set `insertModeToggle` to `false` to hide the switch.
 
@@ -553,10 +553,12 @@ The style takes the values of the engine `setShapeFill` and `setShapeOutline` co
 
 Note the following:
 
-- A field that you leave out keeps the default box: a white fill and a 1 pt black outline.
+- Without `fill`, the box is transparent. Without `outline`, the box has no outline. In a section that sets a value, a field that you leave out keeps the engine default: a white fill or a 1 pt black outline.
 - A value that is not valid is skipped. The style never refuses the insertion of the text.
-- The fill and the outline are one more undo step each, after the two steps of the box and its text.
+- Text box mode is four undo steps: the box, the text, the fill, and the outline.
 - After the style, the caret goes back into the text box, so the user can type there.
+
+To let the user pick the default style, set `textBoxStyleControls` to `true`. In text box mode, the pane then shows a **Fill** switch with a color, and an **Outline** switch with a color and a width in points. The controls start from `textBoxStyle` and change the default for the next text boxes. Each change calls `onTextBoxStyleChange` with the new style, or emits `textBoxStyleChange` on `<docx-editor-text-blocks>`. A new `textBoxStyle` replaces the pick. The `boxStyle` of a block stays over the pick.
 
 ### Compose the text-blocks pane
 

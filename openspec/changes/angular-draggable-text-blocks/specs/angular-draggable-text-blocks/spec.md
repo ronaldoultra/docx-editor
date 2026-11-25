@@ -149,19 +149,19 @@ Clicking a card (or pressing Enter/Space) or calling `insertDocxTextBlock` SHALL
 - **WHEN** the host inserts a block with `boxStyle: { fill: { color: { theme: 'accent1', shift: 40 } }, outline: { widthPt: 4 } }` in `'textbox'` mode
 - **THEN** the box has the fill of the block, a 4 pt outline, and the outline color and dash of the pane default
 
-#### Scenario: No style keeps the engine default box
+#### Scenario: No style gives a transparent box without an outline
 
 - **GIVEN** no `textBoxStyle` and a block without `boxStyle`
 - **WHEN** the host inserts the block in `'textbox'` mode
-- **THEN** the box has the engine default white fill and 1 pt black outline
-- **AND** two undo steps remove the box and its text
+- **THEN** the box has no fill and no outline
+- **AND** four undo steps remove the outline, the fill, the text, and the box
 
 #### Scenario: A fill without an outline
 
 - **GIVEN** a block with `boxStyle: { fill: { color: 'E2EFDA', transparency: 0.5 } }`
 - **WHEN** the host inserts the block in `'textbox'` mode
-- **THEN** the box has a half-transparent fill `E2EFDA` and keeps the default outline
-- **AND** one undo removes the fill and keeps the box and its text
+- **THEN** the box has a half-transparent fill `E2EFDA` and no outline
+- **AND** one undo gives the outline back and keeps the fill and the text
 
 #### Scenario: Text mode ignores the style
 
@@ -171,14 +171,14 @@ Clicking a card (or pressing Enter/Space) or calling `insertDocxTextBlock` SHALL
 
 ### Requirement: Text box style values are checked at the Angular boundary
 
-The adapter SHALL skip a style value that is not valid, and the style SHALL NOT refuse the insertion of the text. A color SHALL be `RRGGBB`, `#RRGGBB`, or a theme color; `transparency` SHALL run from 0 to 1; `widthPt` SHALL run from 0.25 to 1584; `dash` SHALL be a known preset.
+The adapter SHALL skip a style value that is not valid, and the style SHALL NOT refuse the insertion of the text. A color SHALL be `RRGGBB`, `#RRGGBB`, or a theme color; `transparency` SHALL run from 0 to 1; `widthPt` SHALL run from 0.25 to 1584; `dash` SHALL be a known preset. A style without a fill or an outline value SHALL give a transparent box without an outline.
 
 #### Scenario: An invalid value is skipped
 
 - **GIVEN** a block with `boxStyle: { fill: { color: 'red', transparency: 2 }, outline: { color: '00B050', widthPt: 0.1, dash: 'zigzag' } }`
 - **WHEN** the host inserts the block in `'textbox'` mode
 - **THEN** the insertion result is `{ ok: true }` and the box holds the text
-- **AND** the box keeps the default fill, and its outline takes only the valid color `00B050`
+- **AND** the box has no fill, because the fill has no valid value, and its outline takes only the valid color `00B050`
 
 ### Requirement: Rich-text block HTML stays inert outside the engine paste lane
 
