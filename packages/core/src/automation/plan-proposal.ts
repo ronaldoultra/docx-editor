@@ -1,6 +1,6 @@
 // Tracked inline planning shares the canonical story transaction and snapshot anchors.
 import { lineBreakRefusal } from './line-break-text.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import type { AutomationHandleTable } from './handles.ts';
 import type { AutomationOperation } from './operations.ts';
 import type { PlannedOperation } from './plan.ts';

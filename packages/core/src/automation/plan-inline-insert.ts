@@ -12,7 +12,7 @@ import { findNode } from '../store/package/ooxml-edit.ts';
 import { segmentsOf } from '../store/store/tree-op-segments.ts';
 import type { RevisionAttributionInput } from '../store/store/tree-op-types.ts';
 import type { TreeDocOp } from '../store/store/tree-ops.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import type { PlannedOperation } from './plan.ts';
 import type { AutomationErrorCode } from './protocol.ts';
 import type { AutomationStoryReads } from './reads.ts';

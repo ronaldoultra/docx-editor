@@ -1,7 +1,7 @@
 // Host-local tracking state is staged with each batch and published only after success.
 import { isAutomationCommand, type AutomationOperation } from './operations.ts';
 import type { PlannedOperation } from './plan.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { isValidXmlText } from '../store/package/sinks.ts';
 
 /** Which change-tracking rule refused an operation, carried as the error `detail`. */

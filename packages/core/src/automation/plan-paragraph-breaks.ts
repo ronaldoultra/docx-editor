@@ -4,7 +4,7 @@ import type { AutomationOperation } from './operations.ts';
 import type { PlannedOperation } from './plan-types.ts';
 import type { AutomationValue } from './protocol.ts';
 import type { AutomationPackageReads, AutomationStoryReads } from './reads.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { resolveSpanRef } from './spans.ts';
 import type { TreeDocOp } from '../store/store/tree-ops.ts';
 import { findNode } from '../store/package/ooxml-edit.ts';

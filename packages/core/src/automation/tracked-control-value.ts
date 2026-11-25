@@ -5,7 +5,7 @@ import { findNode } from '../store/package/ooxml-edit.ts';
 import type { OoxmlPart } from '../store/package/ooxml-tree.ts';
 import { retractedLengthOf } from '../store/store/tree-op-retraction.ts';
 import type { RevisionAttributionInput, TreeDocOp } from '../store/store/tree-op-types.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 
 /** The attribution of a tracked control value, or nothing when tracking is off. */
 export function controlValueRevision(author: string | undefined): {

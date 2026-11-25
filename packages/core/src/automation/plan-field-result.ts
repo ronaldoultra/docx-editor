@@ -17,7 +17,7 @@ import type { AutomationOperation } from './operations.ts';
 import type { PlannedOperation } from './plan.ts';
 import type { AutomationErrorCode } from './protocol.ts';
 import type { AutomationStoryReads } from './reads.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 
 type SetFieldResultOperation = Extract<AutomationOperation, { op: 'setFieldResult' }>;
 

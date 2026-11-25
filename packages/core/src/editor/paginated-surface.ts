@@ -322,7 +322,7 @@ import type { TableCommandPlan } from './table-command-plan.ts';
 import { wholeTableDeletionPlan } from './table-select-plan.ts';
 // Deep import, not the store barrel: re-exporting a bound from there pulls the whole store
 // namespace into the published editor-api surface for one number.
-import { revisionDateNow } from '../automation/revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { runWithTransactionActor } from '../store/package/actor-scoped-ids.ts';
 import { fontTableSerifHangulFace } from '../store/package/font-table-alternates.ts';
 import { settingsPartOf } from '../store/package/note-properties.ts';

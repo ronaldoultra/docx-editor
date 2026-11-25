@@ -31,7 +31,7 @@ import {
   isTrackedEdit,
   trackedReplacementLanding,
 } from './surface-tracked-ops.ts';
-import { revisionDateNow } from '../automation/revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 
 const REVIEW_REQUIRED = 'review-module-required';
 const UNSUPPORTED = 'preview-operation-unsupported';

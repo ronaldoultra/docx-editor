@@ -3,7 +3,7 @@ import { LINE_BREAK_CHAR } from './line-break-text.ts';
 import type { AutomationHandleTable } from './handles.ts';
 import type { AutomationPackageReads, AutomationStoryReads } from './reads.ts';
 import type { PlannedOperation } from './plan.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { resolveSpanRef } from './spans.ts';
 import {
   governingSectionAt,

@@ -1,6 +1,6 @@
 import { PackageEditRefusal } from '../store/store/package-edit-refusal.ts';
 import { isProposedList } from './tracked-list.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { withPart } from '../store/package/ooxml-package.ts';
 import {
   WML_NAMESPACE_URI as W,

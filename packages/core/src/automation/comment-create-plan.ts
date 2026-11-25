@@ -14,7 +14,7 @@ import type { PlannedOperation } from './plan.ts';
 import type { AutomationErrorCode, AutomationValue } from './protocol.ts';
 import type { AutomationPackageReads, AutomationStoryReads } from './reads.ts';
 import { resolveSpanRef, storyOfSpanRef } from './spans.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 
 const PARAGRAPH_BREAKING = /[\r\n\u2028\u2029]/u;
 const APPLIED: AutomationValue = Object.freeze({ kind: 'applied' as const });

@@ -1,7 +1,7 @@
 import { canTrackContentControl } from '../store/store/tracked-content-control-insert.ts';
 import { CONTENT_CONTROL_SUBTYPES, allControlsUnder } from './content-control-input.ts';
 import { proposalRevisionError } from './proposals.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { resolveSpanRef, storyOfSpanRef } from './spans.ts';
 import type { AutomationHandleTable } from './handles.ts';
 import type { AutomationOperation } from './operations.ts';

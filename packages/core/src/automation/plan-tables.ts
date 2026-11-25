@@ -1,6 +1,6 @@
 // Table protocol dispatch. Handles never expose canonical node identities.
 import { findNode } from '../store/package/ooxml-edit.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { stylesPartOf } from '../store/package/ooxml-indexes.ts';
 import { isWritableStyleName, styleDefinitionsOf } from './style-definitions.ts';
 import { answered, refused } from './plan-results.ts';

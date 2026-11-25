@@ -2,7 +2,7 @@ import { planFieldInsert } from './plan-field-insert.ts';
 import { planFieldResultWrite } from './plan-field-result.ts';
 import { planOoxmlInsert } from './plan-ooxml-insert.ts';
 import { insideOwnPendingInsertion } from '../store/store/tree-op-field-result-write.ts';
-import { revisionDateNow } from './revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 import { TARGET_REMOVED } from '../editor/diagnostics/target-removed.ts';
 import type { TreeDocOp } from '../store/store/tree-ops.ts';
 import { effectiveContentLockAt, isBoundAt } from '../store/store/tree-op-nodes.ts';
