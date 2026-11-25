@@ -110,7 +110,11 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
           <ng-template>
             <docx-editor-viewport>
               <docx-editor-content />
-              <docx-editor-text-blocks [blocks]="textBlocks()" [(open)]="textBlocksOpen" />
+              <docx-editor-text-blocks
+                [blocks]="textBlocks()"
+                [(open)]="textBlocksOpen"
+                creatable
+              />
             </docx-editor-viewport>
           </ng-template>
         </docx-editor-window>

@@ -303,5 +303,34 @@ for (const mode of [
       await expect(page.locator('docx-editor [data-docx-text-block-drop-status]')).toBeHidden();
       expect(await savedDocumentXml(page)).toBe(before);
     });
+
+    test('the pane form creates a block that the host receives, and the card inserts it', async ({
+      page,
+    }) => {
+      await open(page, TABLE);
+      const pane = page.locator('docx-editor docx-editor-text-blocks');
+      await pane.getByRole('textbox', { name: 'Nome do bloco' }).fill('Bloco do teste');
+      await pane
+        .getByRole('textbox', { name: 'Texto', exact: true })
+        .fill('Texto criado no painel');
+      await pane.getByRole('button', { name: 'Adicionar bloco' }).click();
+
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco criado: Bloco do teste'
+      );
+      const card = pane.locator('[data-docx-text-block-card]', { hasText: 'Bloco do teste' });
+      await expect(card).toContainText('Meus blocos');
+
+      await page
+        .locator('[data-paragraph-id][data-start]')
+        .filter({ hasText: 'Closing' })
+        .first()
+        .click();
+      await card.click();
+      await expect(page.getByTestId('text-block-status')).toHaveText(
+        'bloco inserido: Bloco do teste'
+      );
+      expect(await savedDocumentXml(page)).toContain('Texto criado no painel');
+    });
   });
 }
