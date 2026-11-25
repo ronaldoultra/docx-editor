@@ -1467,6 +1467,17 @@
     },
     "noMatches": "Nenhum bloco encontrado",
     "openPane": "Abrir blocos de texto",
-    "title": "Blocos de texto"
+    "title": "Blocos de texto",
+    "create": {
+      "add": "Adicionar bloco",
+      "added": "Bloco adicionado: {name}",
+      "category": "Meus blocos",
+      "defaultName": "Seleção {number}",
+      "fromSelection": "Criar bloco da seleção",
+      "name": "Nome do bloco",
+      "selectionEmpty": "Selecione um texto no documento",
+      "text": "Texto",
+      "title": "Novo bloco"
+    }
   }
 }

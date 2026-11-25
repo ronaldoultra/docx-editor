@@ -289,6 +289,12 @@ export function insertDocxTextBlockAtPoint(
 
 let capturedBlocks = 0;
 
+/** A new block id, unique in this page session. @internal */
+export function newTextBlockId(): string {
+  capturedBlocks += 1;
+  return `text-block-${Date.now().toString(36)}-${capturedBlocks.toString(36)}`;
+}
+
 /**
  * Read the selected text as a new block draft, or `null` for a collapsed or empty selection.
  * The id is new on each call, so the host can store the draft as it is. The draft has no `html`:
@@ -304,10 +310,8 @@ export function textBlockFromSelection(
 ): DocxTextBlock | null {
   const text = editor.query({ type: 'selectedText' });
   if (text.length === 0) return null;
-  capturedBlocks += 1;
-  const id = `text-block-${Date.now().toString(36)}-${capturedBlocks.toString(36)}`;
   return {
-    id,
+    id: newTextBlockId(),
     name,
     text,
     ...(options?.category !== undefined ? { category: options.category } : {}),

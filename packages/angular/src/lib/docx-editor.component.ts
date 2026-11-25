@@ -461,7 +461,9 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                   (textBoxStyleChange)="onPaneTextBoxStyle(blocksPane, $event)"
                   (openChange)="blocksPane.onOpenChange?.($event)"
                   (insertModeChange)="blocksPane.onInsertModeChange?.($event)"
+                  [creatable]="blocksPane.creatable ?? false"
                   (insert)="onPaneTextBlockInsert(blocksPane, $event)"
+                  (blockCreate)="onPaneTextBlockCreate(blocksPane, $event)"
                 />
               }
               @if (chrome()) {
@@ -758,6 +760,9 @@ export class DocxEditorComponent {
    */
   readonly textBlockInsert = output<DocxTextBlockInsertEvent>();
 
+  /** Emits each block that the user creates in the `textBlocks` pane, for the host to store. */
+  readonly textBlockCreate = output<DocxTextBlock>();
+
   private readonly zone = inject(NgZone);
   private readonly root = viewChild(DocxEditorRootDirective);
 
@@ -954,6 +959,12 @@ export class DocxEditorComponent {
   ): void {
     pane.onInsert?.(event);
     this.textBlockInsert.emit(event);
+  }
+
+  /** @internal */
+  protected onPaneTextBlockCreate(pane: DocxEditorTextBlocksOptions, block: DocxTextBlock): void {
+    pane.onBlockCreate?.(block);
+    this.textBlockCreate.emit(block);
   }
 }
 

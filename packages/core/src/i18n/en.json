@@ -692,6 +692,17 @@
       "outlineColor": "Outline color",
       "outlineWidth": "Outline width (pt)"
     },
+    "create": {
+      "title": "New block",
+      "name": "Block name",
+      "text": "Text",
+      "add": "Add block",
+      "fromSelection": "Create from selection",
+      "defaultName": "Selection {number}",
+      "category": "My blocks",
+      "selectionEmpty": "Select text in the document first",
+      "added": "Block added: {name}"
+    },
     "dropErrors": {
       "outsidePage": "Drop the block on a page",
       "readOnly": "The document is read-only",

@@ -40,6 +40,7 @@ import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import type { DocxTextBlockBoxStyle } from './text-block-box-style';
 import { DocxTextBlockBoxStyleControlsComponent } from './text-block-box-style-controls.component';
+import { DocxTextBlockCreateFormComponent } from './text-block-create-form.component';
 import { DocxEditorTextBlockDropOverlayComponent } from './text-block-drop-overlay.component';
 import {
   evaluateTextBlockDropTarget,
@@ -102,6 +103,13 @@ export interface DocxEditorTextBlocksOptions {
   readonly textBoxStyleControls?: boolean;
   /** Receives the pane default style that the user sets with the controls. */
   readonly onTextBoxStyleChange?: (style: DocxTextBlockBoxStyle) => void;
+  /**
+   * Show the form that creates a block from a typed text or from the selection. Defaults to
+   * `false`. The pane keeps each new block and shows it after `blocks`.
+   */
+  readonly creatable?: boolean;
+  /** Receives each block that the user creates in the pane, for the host to store. */
+  readonly onBlockCreate?: (block: DocxTextBlock) => void;
 }
 
 /**
@@ -207,6 +215,7 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
     DocxChromeIconComponent,
     DocxEditorTextBlockDropOverlayComponent,
     DocxTextBlockBoxStyleControlsComponent,
+    DocxTextBlockCreateFormComponent,
     NgTemplateOutlet,
   ],
   styles: TEXT_BLOCKS_STYLES,
@@ -354,6 +363,9 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
           ></p>
         }
       </div>
+      @if (creatable()) {
+        <docx-editor-text-block-create-form [label]="label()" (create)="addCreated($event)" />
+      }
     </aside>
     <docx-editor-text-block-drop-overlay
       [target]="dropTarget()"
@@ -405,6 +417,14 @@ export class DocxEditorTextBlocksComponent {
   readonly textBoxStyleControls = input(false, { transform: booleanAttribute });
   /** The user sets the pane default style with the controls. */
   readonly textBoxStyleChange = output<DocxTextBlockBoxStyle>();
+  /**
+   * Show the form that creates a block from a typed text or from the selection. Defaults to
+   * `false`. The pane keeps each new block and shows it after `blocks`. A block of `blocks` with
+   * the same `id` replaces it, so the host can store the block and pass it back.
+   */
+  readonly creatable = input(false, { transform: booleanAttribute });
+  /** The user creates a block in the pane. */
+  readonly blockCreate = output<DocxTextBlock>();
 
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly zone = inject(NgZone);
@@ -444,14 +464,23 @@ export class DocxEditorTextBlocksComponent {
   );
   /** The filter text. @internal */
   protected readonly query = signal('');
+  /** The blocks that the user created in the pane. */
+  private readonly created = signal<readonly DocxTextBlock[]>([]);
+  /** `blocks`, then each created block whose `id` is not in `blocks`. */
+  readonly allBlocks: Signal<readonly DocxTextBlock[]> = computed(() => {
+    const blocks = this.blocks();
+    const ids = new Set(blocks.map((block) => block.id));
+    const extra = this.created().filter((block) => !ids.has(block.id));
+    return extra.length === 0 ? blocks : [...blocks, ...extra];
+  });
   /** The cards that pass the filter. @internal */
   protected readonly visible: Signal<readonly DocxTextBlock[]> = computed(() => {
     const query = this.query().trim().toLocaleLowerCase();
-    return this.blocks().filter((block) => matches(block, query));
+    return this.allBlocks().filter((block) => matches(block, query));
   });
   /** @internal */
   protected readonly emptyText: Signal<string> = computed(() =>
-    this.label()(this.blocks().length === 0 ? 'textBlocks.empty' : 'textBlocks.noMatches')
+    this.label()(this.allBlocks().length === 0 ? 'textBlocks.empty' : 'textBlocks.noMatches')
   );
   /** True while the document takes edits. @internal */
   protected readonly canInsert: Signal<boolean> = injectEditorState(
@@ -531,6 +560,12 @@ export class DocxEditorTextBlocksComponent {
   setInsertMode(next: DocxTextBlockInsertMode): void {
     if (untracked(this.insertMode) === undefined) this.ownInsertMode.set(next);
     this.insertModeChange.emit(next);
+  }
+
+  /** Keep a block that the user created, and emit `blockCreate`. @internal */
+  protected addCreated(block: DocxTextBlock): void {
+    this.created.update((blocks) => [...blocks, block]);
+    this.blockCreate.emit(block);
   }
 
   /** @internal */
