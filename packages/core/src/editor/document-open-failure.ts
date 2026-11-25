@@ -9,8 +9,8 @@ import type {
   DocumentOpenFailureReason,
   DocumentSource,
 } from '@docx-editor.dev/core/contracts/editor';
-import type { DocumentOpenDiagnosticCode } from '../automation/diagnostic-vocabulary.ts';
-import { openDiagnosticCode } from '../automation/diagnostics.ts';
+import type { DocumentOpenDiagnosticCode } from '../contracts/diagnostics/diagnostic-vocabulary.ts';
+import { openDiagnosticCode } from './diagnostics/diagnostics.ts';
 import { unloadableSourceReason } from './docx-editor-support.ts';
 
 /** Exhaustive by type: a new open code fails the type check here until it has a reason. */

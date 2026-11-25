@@ -11,7 +11,7 @@ import { parentNodeOf } from '../store/package/ooxml-edit.ts';
 import { namedChild } from '../store/store/tree-op-nodes.ts';
 import { revisionSiteNodeIdsOf } from '../store/store/review-items.ts';
 import { foreignTextRefusal } from './proposal-foreign-revisions.ts';
-import type { EditDiagnosticCode } from './diagnostic-vocabulary.ts';
+import type { EditDiagnosticCode } from '../contracts/diagnostics/diagnostic-vocabulary.ts';
 
 type Proposal = Extract<
   AutomationOperation,

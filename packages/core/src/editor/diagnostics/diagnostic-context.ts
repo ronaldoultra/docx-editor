@@ -6,7 +6,7 @@
  * tracked change. Every value comes from a closed list in this file or from the engine's own
  * tables, so a part name, an element name or a message from the file can never pass through.
  */
-import type { RevisionBatchSkipDetail, ReviewRevisionKind } from '../store/store/index.ts';
+import type { RevisionBatchSkipDetail, ReviewRevisionKind } from '../../store/store/index.ts';
 import { knownReasonTokens, reviewDiagnosticCode } from './diagnostics.ts';
 import type {
   DiagnosticErrorName,
@@ -14,7 +14,7 @@ import type {
   FormattingChangeKind,
   ReviewChangeKind,
   ReviewDiagnosticCode,
-} from './diagnostic-vocabulary.ts';
+} from '../../contracts/diagnostics/diagnostic-vocabulary.ts';
 
 /**
  * The browser binding's reasons. This lane runs headless and imports nothing from the binding,

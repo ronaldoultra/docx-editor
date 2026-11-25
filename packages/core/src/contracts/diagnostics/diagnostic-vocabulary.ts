@@ -3,7 +3,7 @@
  * in. It lives in this neutral lane so a headless runtime can name a refusal without the editor
  * contracts; `contracts/diagnostics.ts` re-exports it for the editor's own types.
  */
-import type { CollaborationFailureCode } from '../collaboration/index.ts';
+import type { CollaborationFailureCode } from '../../collaboration/index.ts';
 
 /** Why a document could not be opened. @public */
 export type DocumentOpenDiagnosticCode =

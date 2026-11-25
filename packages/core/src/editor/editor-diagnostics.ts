@@ -38,12 +38,12 @@ import {
   exceptionCause,
   formattingChangeKind,
   reviewChangeKind,
-} from '../automation/diagnostic-context.ts';
+} from './diagnostics/diagnostic-context.ts';
 import type {
   FailureStage,
   ReviewDiagnosticCode,
   ReviewOperation,
-} from '../automation/diagnostic-vocabulary.ts';
+} from '../contracts/diagnostics/diagnostic-vocabulary.ts';
 import type { ReviewRevisionItem } from '../store/store/index.ts';
 import { READ_ONLY_REVISION_REASON } from './opening-editing-mode.ts';
 

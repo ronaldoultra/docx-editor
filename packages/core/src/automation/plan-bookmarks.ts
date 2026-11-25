@@ -21,7 +21,7 @@ import type { AutomationHandleTable } from './handles.ts';
 import { bookmarkIn, bookmarkReads, type AutomationBookmarkRead } from './links.ts';
 import type { AutomationOperation } from './operations.ts';
 import type { PlannedOperation } from './plan-types.ts';
-import { TARGET_REMOVED } from './target-removed.ts';
+import { TARGET_REMOVED } from '../editor/diagnostics/target-removed.ts';
 import type { AutomationHandle, AutomationValue } from './protocol.ts';
 import type { AutomationPackageReads, AutomationStoryReads } from './reads.ts';
 import { resolveSpanRef, spanParagraphIds, spanValue, storyOfSpanRef } from './spans.ts';

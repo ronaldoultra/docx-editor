@@ -1,7 +1,7 @@
 /**
  * Internal refusal reasons → public {@link DiagnosticCode}s, the browser half.
  *
- * The store and host reasons map in `automation/diagnostics.ts`, which the headless runtime
+ * The store and host reasons map in `editor/diagnostics/diagnostics.ts`, which the headless runtime
  * shares. This file adds what only the browser editor raises: binding refusals, where the
  * browser moved the DOM in a way no op explains, and the surface's own refusal sentences.
  * Only the RESULT of a lookup leaves the engine; the raw reason never does.
@@ -15,7 +15,7 @@ import type { EditorFontErrorCode } from '../contracts/editor.ts';
 import type { ExecErrorCode } from '../contracts/types.ts';
 import type { TreeBindingRejection } from '@docx-editor.dev/core/binding';
 import { reviewDiagnosticCode, storeEditDiagnosticCode } from '@docx-editor.dev/core/automation';
-import { BINDING_CAUSES } from '../automation/diagnostic-context.ts';
+import { BINDING_CAUSES } from './diagnostics/diagnostic-context.ts';
 import {
   FORMS_WRITE_REASON,
   TRACKED_CHANGES_AUTHOR_REASON,

@@ -13,15 +13,21 @@ import type {
   DocumentOpenDiagnosticCode,
   EditDiagnosticCode,
   ReviewDiagnosticCode,
-} from './diagnostic-vocabulary.ts';
-import { isEditDiagnosticCode } from './diagnostic-hints.ts';
-import type { ChangeTrackingRefusal } from './change-tracking.ts';
-import type { OoxmlPackageRejection } from '../store/package/index.ts';
+} from '../../contracts/diagnostics/diagnostic-vocabulary.ts';
+import { isEditDiagnosticCode } from '../../contracts/diagnostics/diagnostic-hints.ts';
+import type { OoxmlPackageRejection } from '../../store/package/index.ts';
 import type {
   RevisionBatchSkipReason,
   StoryTargetRejection,
   TreeOpRejection,
-} from '../store/store/index.ts';
+} from '../../store/store/index.ts';
+
+/** Why runtime-local change tracking refused a request. */
+type ChangeTrackingRefusal =
+  | 'change-tracking-unsupported-host'
+  | 'change-tracking-mode-unsupported'
+  | 'change-tracking-author-required'
+  | 'change-tracking-operation-unsupported';
 
 /** Version of the diagnostic shape; mirrors `DIAGNOSTIC_SCHEMA_VERSION` in the contract. */
 const SCHEMA_VERSION = 1;

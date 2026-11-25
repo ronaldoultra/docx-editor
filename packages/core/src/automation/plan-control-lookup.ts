@@ -7,7 +7,7 @@ import { refused as refuse } from './plan-results.ts';
 import type { AutomationHandle } from './protocol.ts';
 import type { AutomationPackageReads, AutomationStoryReads } from './reads.ts';
 import { storyOfHandle } from './spans.ts';
-import { TARGET_REMOVED } from './target-removed.ts';
+import { TARGET_REMOVED } from '../editor/diagnostics/target-removed.ts';
 import {
   contentControlNodeOf,
   contentControlReadOf,

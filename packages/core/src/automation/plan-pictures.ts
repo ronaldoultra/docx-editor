@@ -1,5 +1,5 @@
 import { findNode } from '../store/package/ooxml-edit.ts';
-import { TARGET_REMOVED } from './target-removed.ts';
+import { TARGET_REMOVED } from '../editor/diagnostics/target-removed.ts';
 import { projectDrawingsInPart } from '../store/package/drawing-projection.ts';
 import { segmentsOf } from '../store/store/tree-op-segments.ts';
 import type { TreeDocOp } from '../store/store/tree-ops.ts';

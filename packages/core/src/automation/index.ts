@@ -181,12 +181,12 @@ export {
   storeEditDiagnosticCode,
   type DiagnosticEmitter,
   type DiagnosticPayload,
-} from './diagnostics.ts';
+} from '../editor/diagnostics/diagnostics.ts';
 export {
   diagnosticCodes,
   explainDiagnostic,
   type DiagnosticExplanation,
-} from './diagnostic-hints.ts';
+} from '../contracts/diagnostics/diagnostic-hints.ts';
 export {
   diagnosticCause,
   diagnosticCauses,
@@ -194,7 +194,7 @@ export {
   documentPartKind,
   exceptionCause,
   reviewSkipOfReason,
-} from './diagnostic-context.ts';
+} from '../editor/diagnostics/diagnostic-context.ts';
 export type {
   ByteSizeBucket,
   CollaborationDiagnosticCode,
@@ -214,7 +214,7 @@ export type {
   HistoryDiagnosticCode,
   PerformanceDiagnosticCode,
   ReviewDiagnosticCode,
-} from './diagnostic-vocabulary.ts';
+} from '../contracts/diagnostics/diagnostic-vocabulary.ts';
 
 // The editor's history group handle, by type only, so an automation runtime can name it
 // without depending on the editor lane.

@@ -20,7 +20,7 @@ import { shapeFillInput, shapeFillRead } from './shape-fill.ts';
 import type { AutomationShapeEntry } from './shapes.ts';
 import type { AutomationStoryId } from './stories.ts';
 import { storyKey } from './stories.ts';
-import { TARGET_REMOVED } from './target-removed.ts';
+import { TARGET_REMOVED } from '../editor/diagnostics/target-removed.ts';
 
 type FillOperation = Extract<AutomationOperation, { op: 'getShapeFill' | 'setShapeFill' }>;
 

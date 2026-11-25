@@ -35,7 +35,7 @@ import type {
   FormattingChangeKind,
   ReviewChangeKind,
   ReviewOperation,
-} from '../automation/diagnostic-vocabulary.ts';
+} from './diagnostics/diagnostic-vocabulary.ts';
 
 export type {
   DocumentOpenDiagnosticCode,
@@ -56,8 +56,8 @@ export type {
   FormattingChangeKind,
   ReviewChangeKind,
   ReviewOperation,
-} from '../automation/diagnostic-vocabulary.ts';
-export type { DiagnosticExplanation } from '../automation/diagnostic-hints.ts';
+} from './diagnostics/diagnostic-vocabulary.ts';
+export type { DiagnosticExplanation } from './diagnostics/diagnostic-hints.ts';
 
 /** The bucketed shape of an opened document. @public */
 export interface DocumentShape {

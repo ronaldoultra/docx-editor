@@ -1,0 +1,47 @@
+# Tasks
+
+## 1. Move the shared code out of the lane
+
+- [x] 1.1 Move `automation/diagnostic-vocabulary.ts` and `automation/diagnostic-hints.ts` to `packages/core/src/contracts/diagnostics/` (design D1). Update the imports in `contracts/diagnostics.ts`.
+- [x] 1.2 Move `automation/diagnostic-context.ts`, `automation/diagnostics.ts`, and `automation/target-removed.ts` to `packages/core/src/editor/diagnostics/`. Copy the `ChangeTrackingRefusal` union into `diagnostics.ts` (design D2). Verify that the moved files import nothing from `automation/`.
+- [ ] 1.3 Move `automation/revision-date.ts` to `packages/core/src/store/store/revision-date.ts` (design D3). Update `paginated-surface.ts` and `docx-editor-review-writes.ts`.
+- [ ] 1.4 Replace each `@docx-editor.dev/core/automation` import in `editor-diagnostics.ts`, `diagnostic-codes.ts`, `editor-performance.ts`, and `editor-session.ts` with a relative import (design D4). Also update `document-open-failure.ts`. Verify that `grep -rn "core/automation\|\.\./automation/" packages/core/src --include=*.ts` returns only files in `editor/automation-host.ts`, `editor/editor-preview*.ts`, `editor/index.ts`, and the lane itself.
+
+## 2. Remove the editor automation adapters
+
+- [ ] 2.1 Delete `editor/automation-host.ts`, `editor/editor-preview.ts`, `editor/editor-preview-port.ts`, and `editor/editor-automation-registry.ts`. Remove `registerEditorPreviewHost`, `endEditorPreview`, and `registerEditorAutomation` from `editor/docx-editor.ts`. Verify that `bun run build:packages` passes.
+- [ ] 2.2 Remove the automation exports from `editor/index.ts`: `BROWSER_AUTOMATION_CAPABILITIES`, `createBrowserAutomationHost`, `BrowserAutomationHost`, `HistoryGroupRun`, the `Automation*` types, the preview exports, and the `reportAutomation*` reporters. Keep `ReviewDiagnosticCode` and `ReviewOperation` exports, from their new path. Verify that `bun run build:packages` passes.
+- [ ] 2.3 Remove `automationWriteRefusal` from `paginated-surface-contract.ts` and the surface, and `automationFrames` from `editor-history-groups.ts` and `editor-history-group-registry.ts` (design D6). Verify with a search that no file names them.
+- [ ] 2.4 In `editor-diagnostics.ts`, remove the automation scope, the automation reporter, and `automationDepth`. Verify that `bun run build:packages` passes.
+
+## 3. Remove the automation origin and the agent identity
+
+- [ ] 3.1 Remove `'automation'` from `EditRejectionOrigin` in `contracts/diagnostics.ts` and from `SessionEditOrigin` in `editor-session.ts`. Remove the `automationEdits` counter. Verify that `bun run build:packages` passes.
+- [ ] 3.2 Remove `'agent'` from the identity `role` in `collaboration/index.ts`. Remove the `role` field if no other value remains and no code reads it. Verify that `bun run build:packages` passes.
+- [ ] 3.3 Add a comment to `ORIGIN_IDS.mutationAgent` in `store/registry/frozen-ids.ts` that marks it reserved and not emitted (design D5). Verify that `grep -rn "mutationAgent" packages/core/src` finds only `frozen-ids.ts`.
+- [ ] 3.4 Search for diagnostic codes that only automation emitted. Remove a code only when no editor path emits it. Update `docs/guides/diagnostics.mdx` to match and remove its automation origin and `editor-api` text. Verify that each removed code has no match in `packages/core/src`.
+
+## 4. Delete the lane and its subpath
+
+- [ ] 4.1 Delete `packages/core/src/automation/`. Remove `./automation` from `packages/core/package.json` `exports`, the `automation` entry and alias from `packages/core/tsup.config.ts`, and the path alias from `packages/core/tsconfig.json`. Verify that `bun run build:packages` passes and that `packages/core/dist/automation.js` is not produced.
+- [ ] 4.2 Update `docs/architecture/production-engine-packages.md`: remove the `automation` row and paragraph, remove `automation` from the `editor` edges, and update the DOM-free lane list. Verify that the table matches the lane imports.
+- [ ] 4.3 Remove `automation/` from the `core` row of the package table in `AGENTS.md`. Verify that `AGENTS.md` does not name the lane.
+- [ ] 4.4 Add a breaking-change entry to `packages/core/CHANGELOG.md` that lists the removed subpath and exports. Verify that the entry names each export from proposal "What Changes".
+- [ ] 4.5 Update the `core` API snapshots with `node scripts/api-extractor.mjs --package @docx-editor.dev/core --local`, then check them without `--local`. Verify that the snapshot diff removes only automation exports (`git diff --stat` plus a `grep` for the removed names).
+- [ ] 4.6 Run `bun run lint`. If `scripts/check-max-lines-caps.mjs` reports cap drift for `paginated-surface.ts` or another file, lower its cap in `.oxlintrc.json`. Verify that `bun run lint` passes.
+
+## 5. Update the other specs
+
+- [ ] 5.1 In `openspec/changes/typed-ooxml-paragraph-editor/deferred-features.md`, change "Editor API, plugins, and MCP expansion" from deferred to out of scope. Update the automation text in `design.md` and `baseline.md`. Verify with `openspec validate typed-ooxml-paragraph-editor --strict`.
+- [ ] 5.2 Add a note that withdraws the agent and automation requirements to the affected specs of `peer-to-peer-yjs-collaboration-demo`, `typed-revisions-and-comments`, `typed-content-controls`, `sub-frame-large-document-typing`, and `full-document-yjs-collaboration` (design D7). Verify that `openspec validate <change>` gives the same result as before for each change.
+
+## 6. Integration checks
+
+- [ ] 6.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `bun run i18n:validate`. Verify that each passes, or matches the non-clean baseline of the active change.
+- [ ] 6.2 Run `openspec validate remove-automation-lane --strict`. Verify that it passes.
+- [ ] 6.3 Run `grep -rnE "automation|editor-api" packages --include=*.ts | grep -v CHANGELOG`. Verify that each match is unrelated to the removed lane (for example, a comment about a different meaning), and fix any that is not.
+- [ ] 6.4 Build `examples/angular` and open it with `bun run dev`. Verify that a document loads, accepts typing, and saves.
+
+## Workflow follow-up
+
+- Archive the change with `/opsx:archive` after review.
