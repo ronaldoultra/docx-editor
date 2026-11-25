@@ -241,6 +241,11 @@ export {
   type DocxTextBlockInvalidRect,
 } from './lib/text-blocks/text-block-insert';
 export type {
+  DocxTextBlockBoxFill,
+  DocxTextBlockBoxOutline,
+  DocxTextBlockBoxStyle,
+} from './lib/text-blocks/text-block-box-style';
+export type {
   ContextMenuEntry,
   ContextMenuRowOverride,
 } from './lib/context-menu/context-menu.component';

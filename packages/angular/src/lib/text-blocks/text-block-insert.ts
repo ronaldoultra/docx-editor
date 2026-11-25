@@ -13,6 +13,11 @@ import type {
   EditorSelectionRange,
   ExecResult,
 } from '@docx-editor.dev/core/contracts/editor';
+import {
+  applyTextBlockBoxStyle,
+  mergeTextBlockBoxStyle,
+  type DocxTextBlockBoxStyle,
+} from './text-block-box-style';
 
 /**
  * How a text block enters the document. `'text'` inserts only the plain text at the target.
@@ -46,6 +51,11 @@ export interface DocxTextBlock {
   readonly description?: string;
   /** Optional group label for filtering or grouping cards. */
   readonly category?: string;
+  /**
+   * Optional fill and outline of the text box that `'textbox'` mode inserts. Each field is over
+   * the same field of the pane default (`textBoxStyle`). `'text'` mode ignores it.
+   */
+  readonly boxStyle?: DocxTextBlockBoxStyle;
 }
 
 /**
@@ -204,7 +214,10 @@ function insertContent(editor: Editor, block: DocxTextBlock): DocxTextBlockInser
  * each `\n` starts a new paragraph.
  *
  * `'text'` (default) inserts at the selection: one undo step. `'textbox'` runs `insertTextBox`,
- * then inserts into the new text box: two undo steps. The engine opens its rich paste lane only
+ * then inserts into the new text box: two undo steps. When a box style applies (`block.boxStyle`
+ * over `textBoxStyle`, the pane default), `setShapeFill` and `setShapeOutline` then style the
+ * box: one more undo step for each, and the caret goes back into the box. A style value that is
+ * not valid, or that the engine refuses, is skipped and never refuses the text. The engine opens its rich paste lane only
  * in the body story, so in a text box an `html` block arrives as its plain flavor, `text`, with
  * its paragraphs but without run formatting. When the engine refuses the content after
  * `insertTextBox`, the empty text box stays and the result reports the refusal.
@@ -216,14 +229,18 @@ function insertContent(editor: Editor, block: DocxTextBlock): DocxTextBlockInser
 export function insertDocxTextBlock(
   editor: Editor,
   block: DocxTextBlock,
-  mode: DocxTextBlockInsertMode = 'text'
+  mode: DocxTextBlockInsertMode = 'text',
+  textBoxStyle?: DocxTextBlockBoxStyle | null
 ): DocxTextBlockInsertResult {
   if (mode === 'textbox') {
     const allowed = editor.can({ type: 'insertTextBox' });
     if (!allowed.ok) return { ok: false, reason: allowed.reason };
     const box = fromExec(editor.exec({ type: 'insertTextBox' }));
-    if (!box.ok || !hasContent(block)) return box;
-    return insertContent(editor, block);
+    if (!box.ok) return box;
+    const filled = hasContent(block) ? insertContent(editor, block) : box;
+    if (filled.ok)
+      applyTextBlockBoxStyle(editor, mergeTextBlockBoxStyle(textBoxStyle, block.boxStyle));
+    return filled;
   }
   if (!editor.snapshot().editable) return { ok: false, reason: 'readOnly' };
   const inserted = insertContent(editor, block);
@@ -240,6 +257,7 @@ function restoreSelection(editor: Editor, previous: EditorSelectionRange | null)
  *
  * An invalid target returns its reason and changes neither the document nor the selection.
  * When the engine refuses after the selection moved, the previous selection comes back.
+ * `textBoxStyle` is the default box style in `'textbox'` mode; see {@link insertDocxTextBlock}.
  * @public
  */
 export function insertDocxTextBlockAtPoint(
@@ -248,7 +266,8 @@ export function insertDocxTextBlockAtPoint(
   clientX: number,
   clientY: number,
   hostDocument?: Document | null,
-  mode: DocxTextBlockInsertMode = 'text'
+  mode: DocxTextBlockInsertMode = 'text',
+  textBoxStyle?: DocxTextBlockBoxStyle | null
 ): DocxTextBlockInsertResult {
   const target = evaluateTextBlockDropTarget(editor, clientX, clientY, hostDocument, mode);
   if (!target.valid) return { ok: false, reason: target.reason };
@@ -262,7 +281,7 @@ export function insertDocxTextBlockAtPoint(
     return { ok: false, reason: moved.reason };
   }
 
-  const result = insertDocxTextBlock(editor, block, mode);
+  const result = insertDocxTextBlock(editor, block, mode, textBoxStyle);
   if (!result.ok) restoreSelection(editor, previous);
   return result;
 }

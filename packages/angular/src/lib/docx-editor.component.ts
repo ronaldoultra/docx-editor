@@ -453,6 +453,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                   [insertModeToggle]="blocksPane.insertModeToggle ?? true"
                   [defaultInsertMode]="blocksPane.defaultInsertMode"
                   [insertMode]="blocksPane.insertMode"
+                  [textBoxStyle]="blocksPane.textBoxStyle"
                   (openChange)="blocksPane.onOpenChange?.($event)"
                   (insertModeChange)="blocksPane.onInsertModeChange?.($event)"
                   (insert)="onPaneTextBlockInsert(blocksPane, $event)"
@@ -867,7 +868,8 @@ export class DocxEditorComponent {
 
   /**
    * Insert a text block at the current selection, and emit `textBlockInsert`. `'text'` (default)
-   * inserts only the plain text; `'textbox'` inserts a floating text box with the text.
+   * inserts only the plain text; `'textbox'` inserts a floating text box with the text, styled by
+   * the `boxStyle` of the block over the `textBoxStyle` of the `textBlocks` options.
    */
   insertTextBlock(
     block: DocxTextBlock,
@@ -875,7 +877,9 @@ export class DocxEditorComponent {
   ): DocxTextBlockInsertResult {
     const editor = this.getEditor();
     const result: DocxTextBlockInsertResult = editor
-      ? this.zone.runOutsideAngular(() => insertDocxTextBlock(editor, block, mode))
+      ? this.zone.runOutsideAngular(() =>
+          insertDocxTextBlock(editor, block, mode, this.textBlocks()?.textBoxStyle)
+        )
       : NO_EDITOR;
     this.textBlockInsert.emit({ block, mode, result });
     return result;
@@ -895,7 +899,15 @@ export class DocxEditorComponent {
     const host = editor ? editorHostDocument(editor) : null;
     const result: DocxTextBlockInsertResult = editor
       ? this.zone.runOutsideAngular(() =>
-          insertDocxTextBlockAtPoint(editor, block, clientX, clientY, host, mode)
+          insertDocxTextBlockAtPoint(
+            editor,
+            block,
+            clientX,
+            clientY,
+            host,
+            mode,
+            this.textBlocks()?.textBoxStyle
+          )
         )
       : NO_EDITOR;
     this.textBlockInsert.emit({ block, mode, result, point: { x: clientX, y: clientY } });

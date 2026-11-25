@@ -37,6 +37,7 @@ import { injectNavigationLayout } from '../navigation/navigation-layout';
 import type { DocxEditorTranslate } from '../root.directive';
 import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
+import type { DocxTextBlockBoxStyle } from './text-block-box-style';
 import { DocxEditorTextBlockDropOverlayComponent } from './text-block-drop-overlay.component';
 import {
   evaluateTextBlockDropTarget,
@@ -90,6 +91,11 @@ export interface DocxEditorTextBlocksOptions {
   readonly insertMode?: DocxTextBlockInsertMode;
   /** Receives the mode that the user picks in the pane switch. */
   readonly onInsertModeChange?: (mode: DocxTextBlockInsertMode) => void;
+  /**
+   * Default fill and outline of the text box that `'textbox'` mode inserts. The `boxStyle` of a
+   * block is over it, field by field.
+   */
+  readonly textBoxStyle?: DocxTextBlockBoxStyle;
 }
 
 /**
@@ -376,6 +382,11 @@ export class DocxEditorTextBlocksComponent {
   readonly insertMode = input<DocxTextBlockInsertMode | undefined>(undefined);
   /** The user picks an insertion mode in the pane switch. */
   readonly insertModeChange = output<DocxTextBlockInsertMode>();
+  /**
+   * Default fill and outline of the text box that `'textbox'` mode inserts. The `boxStyle` of a
+   * block is over it, field by field. `'text'` mode ignores it.
+   */
+  readonly textBoxStyle = input<DocxTextBlockBoxStyle | undefined>(undefined);
 
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly zone = inject(NgZone);
@@ -505,7 +516,8 @@ export class DocxEditorTextBlocksComponent {
     const editor = this.editor();
     if (!editor) return;
     const mode = this.activeInsertMode();
-    this.emit({ block, mode, result: insertDocxTextBlock(editor, block, mode) });
+    const result = insertDocxTextBlock(editor, block, mode, this.textBoxStyle());
+    this.emit({ block, mode, result });
   }
 
   /** @internal */
@@ -545,7 +557,8 @@ export class DocxEditorTextBlocksComponent {
       point.x,
       point.y,
       this.hostDocument(),
-      mode
+      mode,
+      this.textBoxStyle()
     );
     this.emit({ block, mode, result, point });
   }
