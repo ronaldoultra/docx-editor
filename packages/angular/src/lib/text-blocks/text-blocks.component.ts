@@ -54,7 +54,7 @@ import {
 import { TEXT_BLOCKS_STYLES } from './text-blocks.styles';
 
 /** The default width of the text-blocks panel, in px. @public */
-export const TEXT_BLOCKS_PANE_WIDTH = 260;
+export const TEXT_BLOCKS_PANE_WIDTH = 300;
 
 /** Three lines with a short last line: the pane icon. */
 const TEXT_BLOCKS_PATH = 'M120-240v-80h480v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z';
@@ -76,7 +76,7 @@ export interface DocxEditorTextBlocksOptions {
   readonly searchable?: boolean;
   /** Which edge of the viewport the pane docks to. Defaults to `'end'`. */
   readonly side?: 'start' | 'end';
-  /** Width of the pane in px. Defaults to `260`. */
+  /** Width of the pane in px. Defaults to `300`. */
   readonly paneWidth?: number;
   /** Initial open state for an uncontrolled pane. Defaults to `false`. */
   readonly defaultOpen?: boolean;

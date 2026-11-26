@@ -122,7 +122,7 @@ export interface DocxEditorTextBlocksOptions {
   readonly searchable?: boolean;
   /** Which edge of the viewport the pane docks to. Defaults to `'end'`. */
   readonly side?: 'start' | 'end';
-  /** Width of the pane in px. Defaults to `260`. */
+  /** Width of the pane in px. Defaults to `300`. */
   readonly paneWidth?: number;
   /** Initial open state for an uncontrolled pane. Defaults to `false`. */
   readonly defaultOpen?: boolean;
