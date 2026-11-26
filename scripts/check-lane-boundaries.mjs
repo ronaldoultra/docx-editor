@@ -19,13 +19,15 @@ import { fileURLToPath } from 'node:url';
 const CORE = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'core');
 
 /** Lanes whose RUNTIME must not assume a DOM. Kept in step with the lane DAG. */
-const NEUTRAL_LANES = ['store', 'layout', 'export', 'automation', 'collaboration'];
+const NEUTRAL_LANES = ['store', 'layout', 'export', 'collaboration'];
 
 let failed = 0;
 for (const lane of NEUTRAL_LANES) {
   const project = join('src', lane, 'tsconfig.json');
   if (!existsSync(join(CORE, project))) {
-    console.error(`FAIL ${lane}: no ${project}. A neutral lane without its own project has no boundary.`);
+    console.error(
+      `FAIL ${lane}: no ${project}. A neutral lane without its own project has no boundary.`
+    );
     failed += 1;
     continue;
   }

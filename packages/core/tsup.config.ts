@@ -122,7 +122,6 @@ const shared = {
   // package.json: a subpath with no entry here resolves to a missing file.
   entry: {
     index: 'src/index.ts',
-    automation: 'src/automation/index.ts',
     binding: 'src/binding/index.ts',
     collaboration: 'src/collaboration/index.ts',
     'collaboration/replication': 'src/collaboration/replication.ts',
@@ -167,7 +166,6 @@ const shared = {
   esbuildOptions(options) {
     options.alias = {
       '@docx-editor.dev/core': resolve(here, 'src/index.ts'),
-      '@docx-editor.dev/core/automation': resolve(here, 'src/automation/index.ts'),
       '@docx-editor.dev/core/binding': resolve(here, 'src/binding/index.ts'),
       '@docx-editor.dev/core/collaboration/replication': resolve(
         here,

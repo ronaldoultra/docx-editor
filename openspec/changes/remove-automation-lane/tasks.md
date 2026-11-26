@@ -27,7 +27,7 @@
 
 ## 4. Delete the lane and its subpath
 
-- [ ] 4.1 Delete `packages/core/src/automation/`. Remove `./automation` from `packages/core/package.json` `exports`, the `automation` entry and alias from `packages/core/tsup.config.ts`, and the path alias from `packages/core/tsconfig.json`. Verify that `bun run build:packages` passes and that `packages/core/dist/automation.js` is not produced.
+- [x] 4.1 Delete `packages/core/src/automation/`. Remove `./automation` from `packages/core/package.json` `exports`, the `automation` entry and alias from `packages/core/tsup.config.ts`, and the path alias from `packages/core/tsconfig.json`. Also remove `automation` from `NEUTRAL_LANES` in `scripts/check-lane-boundaries.mjs` and the `automation/plan.ts` line cap from `.oxlintrc.json`. Verify that `bun run build:packages` passes and that `packages/core/dist/automation.js` is not produced.
 - [ ] 4.2 Update `docs/architecture/production-engine-packages.md`: remove the `automation` row and paragraph, remove `automation` from the `editor` edges, and update the DOM-free lane list. Verify that the table matches the lane imports.
 - [ ] 4.3 Remove `automation/` from the `core` row of the package table in `AGENTS.md`. Verify that `AGENTS.md` does not name the lane.
 - [ ] 4.4 Add a breaking-change entry to `packages/core/CHANGELOG.md` that lists the removed subpath and exports. Verify that the entry names each export from proposal "What Changes".

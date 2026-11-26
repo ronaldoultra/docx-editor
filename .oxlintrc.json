@@ -323,12 +323,6 @@
         "max-lines": ["error", { "max": 2600, "skipBlankLines": false, "skipComments": false }]
       }
     },
-    {
-      "files": ["packages/core/src/automation/plan.ts"],
-      "rules": {
-        "max-lines": ["error", { "max": 2950, "skipBlankLines": false, "skipComments": false }]
-      }
-    },
     // semantic-records.ts is the record VOCABULARY: one interface per thing layout publishes,
     // each with the note on what paint may and may not re-derive from it. Mostly comment.
     {

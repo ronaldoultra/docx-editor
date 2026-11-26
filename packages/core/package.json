@@ -14,10 +14,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./automation": {
-      "types": "./dist/automation.d.ts",
-      "import": "./dist/automation.js"
-    },
     "./binding": {
       "types": "./dist/binding.d.ts",
       "import": "./dist/binding.js"
