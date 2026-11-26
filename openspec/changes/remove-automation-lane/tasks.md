@@ -30,11 +30,14 @@
 ## 4. Delete the lane and its subpath
 
 - [x] 4.1 Delete `packages/core/src/automation/`. Remove `./automation` from `packages/core/package.json` `exports`, the `automation` entry and alias from `packages/core/tsup.config.ts`, and the path alias from `packages/core/tsconfig.json`. Also remove `automation` from `NEUTRAL_LANES` in `scripts/check-lane-boundaries.mjs` and the `automation/plan.ts` line cap from `.oxlintrc.json`. Verify that `bun run build:packages` passes and that `packages/core/dist/automation.js` is not produced.
-- [ ] 4.2 Update `docs/architecture/production-engine-packages.md`: remove the `automation` row and paragraph, remove `automation` from the `editor` edges, and update the DOM-free lane list. Verify that the table matches the lane imports.
-- [ ] 4.3 Remove `automation/` from the `core` row of the package table in `AGENTS.md`. Verify that `AGENTS.md` does not name the lane.
-- [ ] 4.4 Add a breaking-change entry to `packages/core/CHANGELOG.md` that lists the removed subpath and exports. Verify that the entry names each export from proposal "What Changes".
-- [ ] 4.5 Update the `core` API snapshots with `node scripts/api-extractor.mjs --package @docx-editor.dev/core --local`, then check them without `--local`. Verify that the snapshot diff removes only automation exports (`git diff --stat` plus a `grep` for the removed names).
-- [ ] 4.6 Run `bun run lint`. If `scripts/check-max-lines-caps.mjs` reports cap drift for `paginated-surface.ts` or another file, lower its cap in `.oxlintrc.json`. Verify that `bun run lint` passes.
+- [x] 4.2 Update `docs/architecture/production-engine-packages.md`: remove the `automation` row and paragraph, remove `automation` from the `editor` edges, and update the DOM-free lane list. Verify that the table matches the lane imports.
+  - The DOM-free lane list now names `export` in place of `automation`, to match `NEUTRAL_LANES` in `scripts/check-lane-boundaries.mjs`.
+- [x] 4.3 Remove `automation/` from the `core` row of the package table in `AGENTS.md`. Verify that `AGENTS.md` does not name the lane.
+- [x] 4.4 Add a breaking-change entry to `packages/core/CHANGELOG.md` that lists the removed subpath and exports. Verify that the entry names each export from proposal "What Changes".
+  - `SessionEditOrigin` is not exported, so the entry names only its public effect, the `automationEdits` counter of `SessionActivity`.
+- [x] 4.5 Update the `core` API snapshots with `node scripts/api-extractor.mjs --package @docx-editor.dev/core --local`, then check them without `--local`. Verify that the snapshot diff removes only automation exports (`git diff --stat` plus a `grep` for the removed names).
+  - Commit `56a9dea8` deleted `scripts/api-extractor.mjs` and the `docs/api/` snapshots, so this step has no snapshot to update. In its place, a search of `packages/core/dist` after `bun run build:packages` finds none of the removed export names, diagnostic codes, or `'automation'` and `'agent'` values.
+- [x] 4.6 Run `bun run lint`. If `scripts/check-max-lines-caps.mjs` reports cap drift for `paginated-surface.ts` or another file, lower its cap in `.oxlintrc.json`. Verify that `bun run lint` passes.
 
 ## 5. Update the other specs
 

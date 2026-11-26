@@ -26,10 +26,9 @@ The DAG was kept identical to the package graph it replaced. A lane quietly gain
 | `layout` | `src/layout` | `./layout` | contracts, store | — | neutral |
 | `output` | `src/output` | `./output` | contracts, store, layout | — | browser |
 | `export` | `src/export` | `./export` | contracts, store, layout | — | neutral |
-| `automation` | `src/automation` | `./automation` | contracts, store, collaboration, layout, export | — | neutral |
 | `i18n` | `src/i18n` | `./i18n` | — | — | browser |
 | `fonts` | `src/fonts` | `./fonts` | — | — | browser |
-| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, automation, i18n | — | browser |
+| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, i18n | — | browser |
 
 Responsibilities:
 
@@ -41,7 +40,6 @@ Responsibilities:
 - **`output`** — the painter over those records. Never rederives geometry or interprets CSS.
 - **`i18n`** — the UI strings, locale types, and translation helpers. It was the `@docx-editor.dev/i18n` package. It reads `navigator` for the platform shortcut labels, so it is a browser lane.
 - **`fonts`** — metric-compatible substitutes for Word's default faces, and the Google Fonts catalog at `./fonts/google`. It was the `@docx-editor.dev/fonts` package. No lane imports it. An app opts in when it passes its resolvers to the `fonts` option. The core build copies its faces from `src/fonts/assets/` to `dist/assets/`.
-- **`automation`** — the transport-neutral host port an automation object model programs against (`@docx-editor.dev/editor-api`). It reaches the store, collaboration, layout and export lanes, and contracts only for DOM-free public types such as the editor's `HistoryGroup` handle. A server has to be able to run it, so reaching into binding, output or editor would put a DOM in a headless host.
 - **`editor`** — the browser composition root. Composes the tree session, pagination and the paginated surface into the `Editor`/`EditorHost` contract.
 
 Layout, output, and export share revision markup settings through the runtime-neutral contracts lane. This keeps settings validation and defaults consistent.
@@ -54,7 +52,7 @@ Edges point downward only. A lane that acquires a new dependency declares it in 
 
 **ProseMirror is contained to `binding`.** `contracts`, `store`, `collaboration`, `layout` and `output` may not name a PM type or reach a PM view. An identifier scan enforces this rule. A structural type can leak without an import. Nothing on a headless or server path pulls in ProseMirror.
 
-**Runtime-neutral lanes are DOM-free.** `store`, `collaboration`, `layout`, and `automation` each have a `tsconfig.json` with a DOM-free `lib`. A `document` or `window` reference fails type checking. The shared core configuration includes DOM types for browser lanes. The per-lane projects stop DOM references in runtime-neutral lanes. `contracts` includes runtime-neutral code and public types. Its public host accessors use the `HTMLElement` type.
+**Runtime-neutral lanes are DOM-free.** `store`, `collaboration`, `layout`, and `export` each have a `tsconfig.json` with a DOM-free `lib`. A `document` or `window` reference fails type checking. The shared core configuration includes DOM types for browser lanes. The per-lane projects stop DOM references in runtime-neutral lanes. `contracts` includes runtime-neutral code and public types. Its public host accessors use the `HTMLElement` type.
 
 **A browser bundle stays a browser bundle.** `yjs`, `y-protocols`, `pdfkit`, `node:fs`, `node:net` and `node:http` must not reach a default browser import. The bundle-graph test follows real `import` statements through re-export barrels to prove it, because one `export *` is enough to put a transport stack in every consumer's bundle while every manifest still looks correct.
 

@@ -29,7 +29,7 @@ One engine. Thin chrome on top.
 | Package | What | Status |
 | --- | --- | --- |
 | `angular` | The Angular adapter: one standalone `<docx-editor>` component (load, pages, text editing, save). Built with `ng-packagr`. | publishable |
-| `core` | **The engine.** `store/` (canonical tree, ops, OPC read/write), `layout/` (DOM-free), `output/` (paint), `editor/` (facade, surface, chrome registry), `contracts/`, `binding/`, `automation/`, `i18n/` (shared strings, `@docx-editor.dev/core/i18n`), `fonts/` (metric-compatible substitutes for Word's defaults, `@docx-editor.dev/core/fonts`) | published |
+| `core` | **The engine.** `store/` (canonical tree, ops, OPC read/write), `layout/` (DOM-free), `output/` (paint), `editor/` (facade, surface, chrome registry), `contracts/`, `binding/`, `i18n/` (shared strings, `@docx-editor.dev/core/i18n`), `fonts/` (metric-compatible substitutes for Word's defaults, `@docx-editor.dev/core/fonts`) | published |
 
 This fork removed the upstream `pro`, `editor-api`, `docx-to-pdf`, and `telemetry` packages (EigenPal Pro License), the other framework adapters, `docx-to-markdown`, and `fonts-cjk`. The former `i18n` and `fonts` packages are now the `i18n` and `fonts` lanes of `core`. Never copy code from those upstream packages into this repository.
 
