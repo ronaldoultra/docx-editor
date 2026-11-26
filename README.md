@@ -25,7 +25,6 @@ bun run build:packages
 | `bun run test:changed` | Runs only the tests that a change affects. |
 | `bun run test:angular` | Runs the Angular specs. Run `build:packages` first. |
 | `bun run test:e2e:angular` | Runs the Playwright tests. Build the example first. |
-| `bun run i18n:validate` | Checks the translation catalogs. |
 
 Add `?zone` to the example URL to start it with zone.js.
 

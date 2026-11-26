@@ -74,7 +74,6 @@ bun run typecheck
 bun run lint
 bun run build:packages
 bun run test:angular
-bun run i18n:validate
 openspec validate typed-ooxml-paragraph-editor --strict
 ```
 
@@ -115,7 +114,7 @@ Fix sibling sinks when you fix one. The HTML sinks in that grep are also lint er
 
 ## i18n
 
-`packages/core/src/i18n/en.json` is source of truth; other locales mirror its shape with `null` = fall back to English. A missing key fails `bun run i18n:validate`.
+`packages/core/src/i18n/en.json` is source of truth. `pt-BR.json` mirrors its shape, and `null` falls back to English. No script checks the catalogs, so add each key to both files by hand.
 
 The published catalogs cover only UI shipped by the library packages. Files under `examples/` must not add translation keys to `packages/core/src/i18n`. Keep example-only text in the example or `examples/shared/example-text.ts`. Examples may reuse existing keys for shipped editor controls. Examples use English unless the task explicitly requires local translations.
 
@@ -125,7 +124,7 @@ t('formattingBar.bold');
 t('navigation.find.counter', { current: 3, total: 15 });
 ```
 
-New library UI string: add to `en.json`, use `t('key')`, `bun run i18n:fix`. New language: `bun run i18n:new <code>`, fill nulls, `bun run i18n:status`. Never hardcode user-facing English in shipped library components. This restriction does not apply to example-only text.
+New library UI string: add it to `en.json` and `pt-BR.json`, then use `t('key')`. Never hardcode user-facing English in shipped library components. This restriction does not apply to example-only text.
 
 ## Documentation style
 

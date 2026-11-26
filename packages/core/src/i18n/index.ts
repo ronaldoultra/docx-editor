@@ -24,13 +24,6 @@
  * @public
  */
 
-// ─── GENERATED START — `bun run i18n:codegen` ───
-// DO NOT EDIT — this block is rewritten from the on-disk
-// `packages/core/src/i18n/*.json` filenames whenever `bun run i18n:codegen`
-// runs (and `bun run i18n:new <lang>` runs it automatically).
-// `bun run i18n:validate` fails CI if hand-edits drift from the
-// JSON files. Edit the JSON, not this block.
-
 import enJson from './en.json';
 import ptBRJson from './pt-BR.json';
 
@@ -78,13 +71,10 @@ export const locales: Record<LocaleCode, PartialLocaleStrings> = {
   en,
   'pt-BR': ptBR,
 };
-// ─── GENERATED END ───
 
 /**
  * Recursive Partial that allows `null` at leaves to signal "not yet
- * translated, fall back to English." Community translations use this shape;
- * `bun run i18n:fix` keeps every locale aligned to `en.json` with `null`
- * placeholders for missing keys.
+ * translated, fall back to English." Partial catalogs from a host use this shape.
  *
  * @public
  */
@@ -104,12 +94,6 @@ export type PartialLocaleStrings = DeepPartial<LocaleStrings> & {
   // `string & {}` keeps the literal-union completions for `LocaleCode`
   // while still accepting arbitrary strings at runtime.
   _lang?: LocaleCode | (string & {});
-  /**
-   * The writing direction of the interface strings. `'rtl'` mirrors the editor chrome for a
-   * right-to-left catalog that a host supplies. Without it, the direction
-   * follows `_lang` (see {@link localeDirection}).
-   */
-  _dir?: 'ltr' | 'rtl' | (string & {});
 };
 
 /**
@@ -236,7 +220,6 @@ function formatMessage(
 export type TFunction = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
 export { localizeDisabledReason } from './disabled-reasons';
-export { catalogDirection, chromeDirection, localeDirection } from './direction';
 export { isApplePlatform, platformShortcut } from './platform-shortcuts';
 
 /**

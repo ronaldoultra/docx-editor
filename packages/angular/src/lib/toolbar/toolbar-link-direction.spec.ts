@@ -3,12 +3,12 @@
 import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { serializeOoxmlPart } from '@docx-editor.dev/core/store';
-import { en, type Translations } from '@docx-editor.dev/core/i18n';
+import { en } from '@docx-editor.dev/core/i18n';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { docx } from '../../testing/docx';
 import { configureZoneless, engineOf, render, settle } from '../../testing/harness';
 import { DocxEditorContentComponent } from '../content.component';
-import { DocxEditorI18nDirective } from '../i18n';
+import { DocxEditorI18nDirective, type DocxEditorDirection } from '../i18n';
 import { DocxEditorRootDirective } from '../root.directive';
 import { DocxEditorViewportComponent } from '../viewport.component';
 import { DocxToolbarButtonComponent } from './toolbar-button.component';
@@ -55,7 +55,7 @@ class ExplicitHostComponent extends Host {}
 @Component({
   imports: PARTS,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<section [docxEditorI18n]="catalog()">
+  template: `<section [docxEditorI18n]="undefined" [docxEditorDir]="dir()">
     <ng-container docxEditorRoot [document]="bytes()">
       <fieldset docxEditorToolbar></fieldset>
       <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
@@ -63,7 +63,7 @@ class ExplicitHostComponent extends Host {}
   </section>`,
 })
 class DefaultHostComponent extends Host {
-  readonly catalog = signal<Translations | undefined>(undefined);
+  readonly dir = signal<DocxEditorDirection | undefined>(undefined);
 }
 
 const platformDescriptor = Object.getOwnPropertyDescriptor(navigator, 'platform');
@@ -190,16 +190,14 @@ describe('the paragraph direction buttons', () => {
     expect(ltr.getAttribute('aria-pressed')).toBe('true');
   });
 
-  test('the default toolbar omits them for a left-to-right interface language', async () => {
+  test('the default toolbar omits them for a left-to-right interface', async () => {
     const { element } = await mount(DefaultHostComponent);
     expect(element.querySelector(`button[aria-label="${en.toolbar.leftToRight}"]`)).toBeNull();
     expect(element.querySelector(`button[aria-label="${en.toolbar.rightToLeft}"]`)).toBeNull();
   });
 
-  test('a right-to-left interface language shows them after alignment', async () => {
-    const { element, button } = await mount(DefaultHostComponent, (host) =>
-      host.catalog.set({ _lang: 'ar', _dir: 'rtl' })
-    );
+  test('a right-to-left interface shows them after alignment', async () => {
+    const { element, button } = await mount(DefaultHostComponent, (host) => host.dir.set('rtl'));
     const rtl = button(en.toolbar.rightToLeft);
     const ltr = button(en.toolbar.leftToRight);
     const alignment = element.querySelector('[data-slot="alignment"]')!;

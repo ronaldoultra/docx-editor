@@ -117,16 +117,16 @@ The adapter SHALL provide suggesting mode, review author styles, revision markup
 
 ### Requirement: Localized and direction-aware chrome
 
-Every user-facing string in the chrome SHALL come from `@docx-editor.dev/i18n` keys. Missing translations SHALL fall back to English. A right-to-left catalog or direction input SHALL mirror the chrome and SHALL NOT change paragraph direction in the document.
+Every user-facing string in the chrome SHALL come from `@docx-editor.dev/i18n` keys. Missing translations SHALL fall back to English. A right-to-left direction input SHALL mirror the chrome and SHALL NOT change paragraph direction in the document.
 
 #### Scenario: Portuguese catalog
 
 - **WHEN** a host provides the `pt-BR` catalog
 - **THEN** the toolbar labels show Portuguese text
 
-#### Scenario: Right-to-left catalog
+#### Scenario: Right-to-left direction
 
-- **WHEN** a host provides a catalog with `_dir` set to `rtl`
+- **WHEN** a host sets the direction input to `rtl`
 - **THEN** the chrome has `dir="rtl"` and the document paragraphs keep their own direction
 
 ### Requirement: Chrome styling comes from the core stylesheet

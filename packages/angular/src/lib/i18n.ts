@@ -10,16 +10,27 @@ import {
   type Signal,
 } from '@angular/core';
 import {
-  catalogDirection,
-  chromeDirection,
   createT,
   deepMerge,
   en,
+  ptBR,
   type LocaleStrings,
   type TFunction,
   type TranslationKey,
   type Translations,
 } from '@docx-editor.dev/core/i18n';
+
+/**
+ * The language of the chrome and the BCP-47 locale of the engine when the host does not choose
+ * one.
+ */
+const DEFAULT_LANG = 'pt-BR';
+
+/** The default catalog: Portuguese (Brazil), with English for the keys that it does not have. */
+const DEFAULT_CATALOGUE = deepMerge(
+  en as Record<string, unknown>,
+  ptBR as Record<string, unknown>
+) as LocaleStrings;
 
 /** A writing direction of the editor chrome. @public */
 export type DocxEditorDirection = 'ltr' | 'rtl';
@@ -27,7 +38,7 @@ export type DocxEditorDirection = 'ltr' | 'rtl';
 /**
  * The active translations of the editor chrome. Each provider merges its catalog over the
  * catalog of the provider above it, so a partial catalog falls back to the outer one, then to
- * English.
+ * the default Portuguese (Brazil) catalog, then to English.
  *
  * Provide it with `provideDocxEditorI18n()` for fixed translations, or with the
  * `docxEditorI18n` directive for translations that change. Read it with `injectTranslation()`.
@@ -43,30 +54,27 @@ export class DocxEditorI18n {
   }>({ i18n: () => undefined, dir: () => undefined });
 
   /**
-   * The direction that a provider decided for the chrome: its `dir`, the catalog's `_dir`, or a
-   * right-to-left `_lang`. `undefined` when no provider decided, so the chrome keeps the
-   * direction of the host page.
+   * The direction that a provider decided for the chrome with its `dir`. `undefined` when no
+   * provider decided, so the chrome keeps the direction of the host page.
    */
-  readonly chromeDir: Signal<DocxEditorDirection | undefined> = computed(() =>
-    chromeDirection(this.source().dir(), this.source().i18n(), this.parent?.chromeDir())
+  readonly chromeDir: Signal<DocxEditorDirection | undefined> = computed(
+    () => this.source().dir() ?? this.parent?.chromeDir()
   );
 
   /** The direction of the translations: the decided direction, otherwise `'ltr'`. */
-  readonly dir: Signal<DocxEditorDirection> = computed(
-    () => this.chromeDir() ?? catalogDirection(this.source().i18n()) ?? this.parent?.dir() ?? 'ltr'
-  );
+  readonly dir: Signal<DocxEditorDirection> = computed(() => this.chromeDir() ?? 'ltr');
 
-  /** The language tag of the catalog (`_lang`), `en` by default. */
+  /** The language tag of the catalog (`_lang`), `pt-BR` by default. */
   readonly lang: Signal<string> = computed(() => {
     const lang = this.source().i18n()?._lang;
-    return typeof lang === 'string' ? lang : (this.parent?.lang() ?? 'en');
+    return typeof lang === 'string' ? lang : (this.parent?.lang() ?? DEFAULT_LANG);
   });
 
   /** The merged catalog. */
   readonly catalogue: Signal<LocaleStrings> = computed(
     () =>
       deepMerge(
-        (this.parent?.catalogue() ?? en) as Record<string, unknown>,
+        (this.parent?.catalogue() ?? DEFAULT_CATALOGUE) as Record<string, unknown>,
         this.source().i18n() as Record<string, unknown> | undefined
       ) as LocaleStrings
   );
@@ -89,8 +97,8 @@ export class DocxEditorI18n {
 /** Options for {@link provideDocxEditorI18n}. @public */
 export interface DocxEditorI18nOptions {
   /**
-   * The writing direction of the chrome. It decides over the catalog's `_dir` and `_lang`.
-   * `'ltr'` keeps a left-to-right chrome on a right-to-left host page.
+   * The writing direction of the chrome. `'ltr'` keeps a left-to-right chrome on a right-to-left
+   * host page. Without it, the chrome keeps the direction of the host page.
    */
   readonly dir?: DocxEditorDirection;
 }
@@ -100,9 +108,9 @@ export interface DocxEditorI18nOptions {
  *
  * @example
  * ```ts
- * import { ptBR } from '@docx-editor.dev/core/i18n';
+ * import { en } from '@docx-editor.dev/core/i18n';
  *
- * @Component({ providers: [provideDocxEditorI18n(ptBR)], … })
+ * @Component({ providers: [provideDocxEditorI18n(en)], … })
  * ```
  *
  * @public
@@ -143,7 +151,7 @@ export function provideDocxEditorI18n(
   providers: [DocxEditorI18n],
 })
 export class DocxEditorI18nDirective {
-  /** The catalog. Missing keys fall back to the outer provider, then to English. */
+  /** The catalog. Missing keys fall back to the outer provider, then to the default catalog. */
   readonly docxEditorI18n: InputSignal<Translations | undefined> = input<Translations | undefined>(
     undefined
   );
@@ -165,21 +173,21 @@ export interface DocxEditorTranslation {
   readonly t: Signal<TFunction>;
   /** The merged catalog. */
   readonly catalogue: Signal<LocaleStrings>;
-  /** The language tag of the catalog, `en` by default. */
+  /** The language tag of the catalog, `pt-BR` by default. */
   readonly lang: Signal<string>;
   /** The direction of the translations. Use `injectChromeDir()` for the `dir` attribute. */
   readonly dir: Signal<DocxEditorDirection>;
 }
 
 const DEFAULT_I18N: DocxEditorTranslation = {
-  t: signal(createT(en, 'en')).asReadonly(),
-  catalogue: signal(en as LocaleStrings).asReadonly(),
-  lang: signal('en').asReadonly(),
+  t: signal(createT(DEFAULT_CATALOGUE, DEFAULT_LANG)).asReadonly(),
+  catalogue: signal(DEFAULT_CATALOGUE).asReadonly(),
+  lang: signal(DEFAULT_LANG).asReadonly(),
   dir: signal<DocxEditorDirection>('ltr').asReadonly(),
 };
 
 /**
- * The active translations, as signals. Without a provider, the English catalog. Call it in an
+ * The active translations, as signals. Without a provider, the Portuguese (Brazil) catalog. Call it in an
  * injection context.
  *
  * @public
