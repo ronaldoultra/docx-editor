@@ -61,7 +61,7 @@ export const TEXT_BLOCKS_STYLES = `
     inset-block-start: 0;
     inset-inline-end: 16px;
     box-sizing: border-box;
-    width: min(var(--docx-text-blocks-width, 260px), calc(var(--docx-nav-inline-size, 100%) - 32px));
+    width: min(var(--docx-text-blocks-width, 300px), calc(var(--docx-nav-inline-size, 100%) - 32px));
     height: var(--docx-nav-block-size, 100vh);
     flex-direction: column;
     gap: 8px;

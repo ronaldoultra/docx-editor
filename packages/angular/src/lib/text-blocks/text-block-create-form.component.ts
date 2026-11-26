@@ -15,12 +15,12 @@ import {
   input,
   output,
   signal,
-  type Signal,
   viewChild,
+  type Signal,
 } from '@angular/core';
 import { injectDocxEditor } from '../context';
-import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import type { DocxEditorTranslate } from '../root.directive';
+import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './text-block-insert';
 
 /**
@@ -40,7 +40,6 @@ import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './te
       display: flex;
       flex-direction: column;
       flex: none;
-      gap: 6px;
       box-sizing: border-box;
       padding-block-start: 8px;
       border-block-start: 1px solid var(--doc-border);
@@ -144,7 +143,7 @@ import { newTextBlockId, textBlockFromSelection, type DocxTextBlock } from './te
         (input)="name.set($any($event.target).value)"
       />
       <textarea
-        rows="2"
+        rows="4"
         data-docx-text-blocks-create="text"
         [attr.aria-label]="label()('textBlocks.create.text')"
         [placeholder]="label()('textBlocks.create.text')"
