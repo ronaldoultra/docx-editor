@@ -1,8 +1,7 @@
 // What counts as a match, and how many of them are allowed to exist.
 //
-// Shared by the navigation pane's Find tab (`binding/document-search.ts`) and by the
-// automation lane's story search, because a match reported by one and acted on by the other
-// must be the same match. The limits are shared for the same reason they exist at all: a
+// Shared by the navigation pane's Find tab (`binding/document-search.ts`) and by every other
+// story search, because a match reported by one and acted on by the other must be the same match. The limits are shared for the same reason they exist at all: a
 // query is host input, a haystack is file content, and both are bounded HERE rather than at
 // each caller's discretion.
 //

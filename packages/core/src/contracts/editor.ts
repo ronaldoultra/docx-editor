@@ -200,8 +200,8 @@ export type {
 /**
  * An opaque handle to a loaded document — its stable identity and current
  * revision. The canonical authored state is the engine's `PackageModel`, NOT a
- * simplified tree; advanced automation (`DocxEditor.run(handle, …)`) addresses a
- * document through this handle rather than a serialized structure. Kept
+ * simplified tree, so a caller addresses a document through this handle rather
+ * than a serialized structure. Kept
  * deliberately minimal and open so it can carry more identity later without a
  * breaking change.
  */
@@ -427,8 +427,7 @@ export interface Editor
    *
    * Pass a match to `exec({ type: 'replaceMatch', match, text })` to replace it, which records a
    * tracked replacement in suggesting mode, or to {@link selectMatch} and then
-   * {@link addComment} to comment on it. For headless or server use, see `body.search` in
-   * `@docx-editor.dev/editor-api`.
+   * {@link addComment} to comment on it.
    *
    * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/tracked-replacement | Replace as a tracked change}
    */
@@ -604,8 +603,7 @@ export interface Editor
    * ```
    *
    * To comment on found text, select it first with {@link findMatches} and
-   * {@link selectMatch}. For headless or server use, see `Range.insertComment` in
-   * `@docx-editor.dev/editor-api`.
+   * {@link selectMatch}.
    *
    * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/comment-on-found-text | Comment on found text}
    */
@@ -688,8 +686,7 @@ export interface Editor
    * `locked-content:`; one in a data-bound control with `code: 'bound'` and `bound-content:`.
    * `reviewCodeOfRefusal(result.reason)` names the review code of each.
    *
-   * Neither call scrolls. For headless or server use, see `Revision.accept()`
-   * and `Revision.reject()` in `@docx-editor.dev/editor-api`.
+   * Neither call scrolls.
    *
    * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/accept-reject-without-scrolling | Accept or reject without scrolling}
    */
@@ -752,8 +749,6 @@ export interface Editor
    * source it — and the argument overrides it for one call. `CT_Comment` makes `@w:author`
    * required, so a reply with neither is refused rather than written as an empty attribute.
    * Other refusals name their cause, as {@link addComment} describes.
-   *
-   * For headless or server use, see `Comment.reply` in `@docx-editor.dev/editor-api`.
    */
   replyToReviewItem(key: string, text: string, options?: HistoryGroupOptions): ExecResult;
   /** {@link replyToReviewItem} with an author for this call, overriding the configured author. */
@@ -1200,8 +1195,6 @@ export interface EditorCommands
    * `invalidArgs`. A text box, or tracked deleted or moved text, returns `unsupported`. Expected
    * text (`expectedText`, else `text`) that the offsets no longer hold, or an unknown `blockId`,
    * returns `notFound` and changes nothing; find it again.
-   *
-   * On a server, use `range.insertText(text, 'Replace')` from `@docx-editor.dev/editor-api`.
    *
    * @example
    * ```ts

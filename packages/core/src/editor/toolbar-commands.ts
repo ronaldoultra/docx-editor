@@ -814,7 +814,7 @@ export function runToolbarCommand(
     const surface = surfaceOf(editor);
     if (!surface) return { ok: false, code: 'unsupported', reason: 'editor is not ready' };
     // CAN BEFORE EXEC, the same probe the enabled state above uses. A caller that dispatches
-    // by slot id without reading that state — a host's own keybinding, an automation — would
+    // by slot id without reading that state — a host's own keybinding, for example — would
     // otherwise arm a painter on a document that refuses the write: the cursor changes, and
     // every following release builds ops the session then rejects.
     //

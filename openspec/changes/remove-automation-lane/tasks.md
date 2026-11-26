@@ -49,10 +49,19 @@
 
 ## 6. Integration checks
 
-- [ ] 6.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `bun run i18n:validate`. Verify that each passes, or matches the non-clean baseline of the active change.
-- [ ] 6.2 Run `openspec validate remove-automation-lane --strict`. Verify that it passes.
-- [ ] 6.3 Run `grep -rnE "automation|editor-api" packages --include=*.ts | grep -v CHANGELOG`. Verify that each match is unrelated to the removed lane (for example, a comment about a different meaning), and fix any that is not.
-- [ ] 6.4 Build `examples/angular` and open it with `bun run dev`. Verify that a document loads, accepts typing, and saves.
+- [x] 6.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `bun run i18n:validate`. Verify that each passes, or matches the non-clean baseline of the active change.
+  - All five pass: `bun run typecheck`, `bun run lint` (0 errors), `bun run build:packages`, `bun run test:angular` (717 of 717 specs), and `bun run i18n:validate`.
+  - `bun run check:lane-boundaries` cannot start on Windows, because `spawnSync('bunx')` fails with `ENOENT`. This is older than this change. Each DOM-free lane compiles without errors when you run `bunx tsc --noEmit -p src/<lane>/tsconfig.json` in `packages/core`.
+- [x] 6.2 Run `openspec validate remove-automation-lane --strict`. Verify that it passes.
+- [x] 6.3 Run `grep -rnE "automation|editor-api" packages --include=*.ts | grep -v CHANGELOG`. Verify that each match is unrelated to the removed lane (for example, a comment about a different meaning), and fix any that is not.
+  - The comments that described the removed lane, the editor API, or agent and LLM callers now describe the editor. Two matches stay: `output/semantic-paint.ts` means browser test automation, and `store/registry/frozen-ids.ts` names this change to explain the reserved id.
+  - Design D6 left the names to this task. `PaginatedSurface.applyAutomationOps` is now `applyCommandOps`, `automationWriteRefusal` is now `commandWriteRefusal`, the `automation` commit option is now `ungrouped`, and the `Automation*` table types in `table-authoring-plan.ts` are now `TableMutation`, `TableRead`, `TableCellRead`, and `TableStoryReads`. The changelog entry names the public rename.
+  - Three helpers had no user after the lane went, so they are deleted: `publicRefusal` in `editor/diagnostic-codes.ts`, `commentBodyModelText` in `store/store/review-text.ts`, and `layout/paragraph-direction-inheritance.ts`.
+  - Follow-up: no code emits the `authorTable` op now, because only the lane built it. Design non-goals forbid a `TreeDocOp` change here, so a later change must remove it.
+- [x] 6.4 Build `examples/angular` and open it with `bun run dev`. Verify that a document loads, accepts typing, and saves.
+  - The check ran through `bun run test:e2e:angular` after the example build. Commit `21aae9bc` deleted `packages/core/src/editor/__tests__/fixtures/sample.docx`, which the e2e tests load, so the fixture was restored from git for the run and deleted after it.
+  - All 30 tests in `editor.e2e.ts` and `composed.e2e.ts` pass, with and without zone.js. They cover the load, typing, and save with reopen.
+  - The 16 tests in `text-blocks.e2e.ts` fail before and after this change. They wait for a `text-block-status` element that commit `4423169a` removed from the example.
 
 ## Workflow follow-up
 

@@ -226,7 +226,7 @@ export function execReplaceAllMatches(
     }
     // The mode rules for this match alone: a table of contents or a suggesting rule refuses
     // one match without refusing its neighbours.
-    const refusal = live.automationWriteRefusal?.(plan.ops, false) ?? null;
+    const refusal = live.commandWriteRefusal?.(plan.ops, false) ?? null;
     if (refusal !== null) {
       firstRefusal ??= { raw: refusal, reason: refusal };
       skipped += 1;
@@ -245,7 +245,7 @@ export function execReplaceAllMatches(
     const ops = planned.flatMap((entry) => entry.ops);
     const carry = selectionCarry(surface, planned);
     return runWithHistoryGroup(surface, group, () =>
-      surface.applyAutomationOps(() => ops, scope, undefined, false, carry)
+      surface.applyCommandOps(() => ops, scope, undefined, false, carry)
     );
   };
   let replaced = 0;

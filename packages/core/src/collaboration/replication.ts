@@ -51,7 +51,7 @@ export type CollaborationApplyResult =
  * Narrow canonical document capability handed to a collaboration implementation.
  *
  * It deliberately exposes no mutable package or tree store. Every write returns through the
- * same validated transaction path as browser and automation edits.
+ * same validated transaction path as browser edits.
  *
  * @public
  */

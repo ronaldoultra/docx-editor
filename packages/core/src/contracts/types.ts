@@ -128,14 +128,14 @@ export type SelectionPin = symbol;
 // ─── Addressing ──────────────────────────────────────────────────────────────
 
 /**
- * The LLM- and JSON-facing address for a piece of a document.
+ * The JSON-facing address for a piece of a document.
  *
  * `paraId` is the 8-hex `w14:paraId`, matched case-insensitively. `search` is a
  * phrase that must match EXACTLY ONCE inside that paragraph; ambiguous or
  * missing matches fail with `'ambiguous'` / `'notFound'` rather than falling
  * back to first-match.
  *
- * Offset-based addressing was tried and abandoned: an agent cannot compute a
+ * Offset-based addressing was tried and abandoned: a caller cannot compute a
  * character offset it has not seen, and offsets do not survive concurrent
  * edits. Do not reintroduce `{ blockId, offset }`.
  */
@@ -505,9 +505,7 @@ export type ContentControlType =
  * kinds this cannot create.
  *
  * `dropDownList` is the same kind as `dropdown`, spelt as OOXML spells it. Both are accepted,
- * so a type read off a control can be handed back without translating it — and the OOXML
- * spelling is the one the automation protocol takes, so a caller who uses both surfaces can
- * write that one everywhere.
+ * so a type read off a control can be handed back without translating it.
  */
 export type InsertableContentControlType =
   | Extract<ContentControlType, 'richText' | 'plainText' | 'dropdown' | 'comboBox' | 'date'>

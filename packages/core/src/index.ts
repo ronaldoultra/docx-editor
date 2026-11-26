@@ -16,7 +16,7 @@
  *
  * THIS ENTRY IS THE 80% PATH. Everything needed to stand up an editor over DOCX bytes,
  * measure it with real fonts, and drive it from chrome is here, so the common case is one
- * import. The subpaths (`./store`, `./layout`, `./output`, `./automation`, and the
+ * import. The subpaths (`./store`, `./layout`, `./output`, and the
  * `./contracts/*` declarations) stay available for the deeper work — walking the canonical
  * tree, running layout by hand, painting — and nothing here hides them.
  * If you want the editor already wired to a UI, use `@docx-editor.dev/angular`.

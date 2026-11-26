@@ -14,9 +14,8 @@ const MAX_FALLBACK_DEPTH = 256;
  * of a standalone legacy VML shape (`v:textbox/w:txbxContent`). A VML copy under `mc:Fallback`
  * is not a story of its own: it is decided with the DrawingML story it copies.
  *
- * This checks structure only. Automation scopes a decision to a VML box only when the shape
- * listing names that box (`automation/textbox-revision-scope.ts`); a wider structural scope here
- * still decides exactly the changes inside the root it names.
+ * This checks structure only. A wider structural scope here still decides exactly the changes
+ * inside the root it names.
  *
  * A `w:footnote`-named generic node elsewhere in a hostile part is not a note root: it must be a
  * direct child of the matching typed notes-part root. Keeping this predicate shared makes validation, protection reach,

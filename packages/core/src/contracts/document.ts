@@ -1,8 +1,8 @@
 /**
  * `@docx-editor.dev/core/contracts/document` — the document-level edit and query vocabulary.
  *
- * The subset that means something without a live editor: what an automation host or an LLM tool
- * can ask for and change.
+ * The subset that means something without a live editor: what a caller can ask for and change
+ * in the document itself.
  *
  * A CONTRACT module, not a barrel. `contracts/editor` builds the `Editor` command and query
  * surfaces on top of these, so they cannot live in the package root: the root re-exports
@@ -45,8 +45,8 @@ export type {
 } from './types';
 
 // Re-exported because the signatures below hand every one of them to a caller. This entry
-// point is meant to be usable on its own — an automation host or a tool layer names it
-// without touching the editor contract — so a name it returns and does not export is a
+// point is meant to be usable on its own — a caller names it without touching the editor
+// contract — so a name it returns and does not export is a
 // result the caller cannot type.
 export type {
   Block,
@@ -259,8 +259,7 @@ export interface DocEdits {
    * whole, so nothing has to detect and undo text the caller never asked for.
    *
    * `title` is Word's `w:alias` — the label a user sees — and `tag` is `w:tag`, the
-   * machine-readable identity a host looks the control back up by. Named as the automation
-   * protocol names them, so a caller who reaches for both surfaces writes one vocabulary.
+   * machine-readable identity a host looks the control back up by.
    *
    * One paragraph only. A control that starts in one paragraph and ends in another is a BLOCK
    * wrapper over both, a different element than the inline one this authors — refused rather

@@ -161,10 +161,10 @@ import {
   applyContentControlValueOp,
   trackedTextAtControlEdge,
 } from './tracked-content-control-value.ts';
-import { applyInsertContentControl as applyAutomationInsertContentControl } from './tree-op-content-control-insert.ts';
+import { applyInsertContentControl as applyInsertContentControlOp } from './tree-op-content-control-insert.ts';
 import {
-  applyRemoveContentControl as applyAutomationRemoveContentControl,
-  applySetContentControlProperties as applyAutomationSetContentControlProperties,
+  applyRemoveContentControl as applyRemoveContentControlOp,
+  applySetContentControlProperties as applySetContentControlPropertiesOp,
   clearPlaceholder,
   placeholderControlForInsertion,
 } from './tree-op-content-controls.ts';
@@ -266,18 +266,18 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
   if (op.op === 'setContentControlValue')
     return applyContentControlValueOp(part, op, options, applySetContentControlValue);
   if (op.op === 'setContentControlProperties') {
-    return applyAutomationSetContentControlProperties(part, op, options);
+    return applySetContentControlPropertiesOp(part, op, options);
   }
   if (op.op === 'removeContentControl' && op.keepContent !== undefined) {
-    return applyAutomationRemoveContentControl(part, op, options);
+    return applyRemoveContentControlOp(part, op, options);
   }
   if (op.op === 'insertContentControl') {
     return op.revision
       ? applyTrackedContentControl(part, op, options)
-      : applyAutomationInsertContentControl(part, op, options);
+      : applyInsertContentControlOp(part, op, options);
   }
   // Typing into a prompt REPLACES it. The transition belongs here rather than beside the
-  // caret: an automation call and a paste insert text too, and a prompt that survived them
+  // caret: a command and a paste insert text too, and a prompt that survived them
   // would leave the typed characters appended to "Click here to enter text.".
   if (op.op === 'insertText' && !op.revision) {
     const prompt = placeholderControlForInsertion(part, op.paragraphId, op.offset);

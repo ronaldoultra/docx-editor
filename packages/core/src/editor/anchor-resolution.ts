@@ -1,6 +1,6 @@
 // DocAnchor → surface-selection resolution (editor seam).
 //
-// A `DocAnchor` is the LLM- and JSON-facing paragraph address: a `w14:paraId` plus an
+// A `DocAnchor` is the JSON-facing paragraph address: a `w14:paraId` plus an
 // optional `search` phrase that must match EXACTLY ONCE inside that paragraph. This
 // module resolves anchors against the current tree — pure functions of (part, anchor
 // index, anchor), no surface, no DOM — so `exec`/`can` and any later consumer share one
@@ -96,7 +96,7 @@ export function resolveDocAnchor(
     // `w14:paraId` is minted unique per PART and the contract's uniqueness is per document, so
     // an authored file may repeat one across a header and the body. Preferring the caller's own
     // part looks like a way out, and is not: every caller here passes the MAIN part, so the
-    // preference can only ever land on the body twin. An automation caller that read a header
+    // preference can only ever land on the body twin. A host that read a header
     // paragraph's paraId out of `snapshot()` and passed it straight back would be told `ok`
     // with the caret in the body, and its next write would go to the wrong story.
     //

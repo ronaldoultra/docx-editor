@@ -1,8 +1,7 @@
 /**
  * Internal refusal reasons → public {@link DiagnosticCode}s, the browser half.
  *
- * The store and host reasons map in `editor/diagnostics/diagnostics.ts`, which the headless runtime
- * shares. This file adds what only the browser editor raises: binding refusals, where the
+ * The store and host reasons map in `editor/diagnostics/diagnostics.ts`. This file adds what only the browser editor raises: binding refusals, where the
  * browser moved the DOM in a way no op explains, and the surface's own refusal sentences.
  * Only the RESULT of a lookup leaves the engine; the raw reason never does.
  */
@@ -109,15 +108,6 @@ const EDIT_SENTENCES: ReadonlyMap<string, EditDiagnosticCode> = new Map([
   [READ_ONLY_REVISION_REASON, 'edit.revision-unsupported'],
   ['note not found', 'edit.stale-target'],
 ]);
-
-/**
- * A surface refusal as the automation lane reads it: a sentence the tables know becomes its
- * public code, which `storeEditDiagnosticCode` accepts, and a store token passes unchanged.
- */
-export function publicRefusal(reason: unknown): string {
-  const text = String(reason ?? 'refused');
-  return EDIT_SENTENCES.get(text) ?? text;
-}
 
 /**
  * The public code for a refused edit. A raw reason the tables do not know, such as a sentence

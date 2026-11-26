@@ -64,7 +64,7 @@ export interface ParagraphDigest {
   readonly path: string;
   /**
    * `w14:paraId`, uppercase-normalized (matching is case-insensitive), or null. This is
-   * MANAGED identity — the agent contract anchors on it and comment threading references
+   * MANAGED identity — the `DocAnchor` contract anchors on it and comment threading references
    * it — so a serializer silently dropping it must be a digest difference. Other paragraph
    * attributes (`w:rsidR` …) stay deliberately undigested: they are revision noise.
    */

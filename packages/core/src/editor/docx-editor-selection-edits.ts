@@ -271,7 +271,7 @@ export function execSelectionEdit(
       }));
       const carry = joinedCarry(surface, targets.ids, targets.scope);
       const result = grouped(surface)(() =>
-        surface.applyAutomationOps(() => ops, targets.scope, undefined, false, carry)
+        surface.applyCommandOps(() => ops, targets.scope, undefined, false, carry)
       );
       if (!result.rejected) return null;
       const raw = String(result.reason ?? 'the paragraphs could not be joined');

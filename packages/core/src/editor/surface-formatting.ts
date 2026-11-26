@@ -134,8 +134,7 @@ export function paragraphIndentOf(
 
 /*
  * What a node itself AUTHORS, and how a property write splits per run, live in the store lane
- * (`store/direct-properties.ts`): the automation lane's object model writes formatting on a
- * server with no layout in it, and it must reach the same answers this lane's toolbar does. They
+ * (`store/direct-properties.ts`), because they need no layout and layout reads them too. They
  * are re-exported here under the names the editor lane already used.
  */
 export {

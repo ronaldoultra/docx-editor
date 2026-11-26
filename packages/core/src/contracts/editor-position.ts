@@ -5,8 +5,8 @@ import type { TextPosition } from './editor-selection-range.ts';
 /**
  * A selection endpoint, in either vocabulary the engine resolves.
  *
- * {@link DocAnchor} addresses a paragraph by its `w14:paraId`, which is what an LLM or an
- * automation script can name in a payload. {@link SemanticPosition} addresses it by the
+ * {@link DocAnchor} addresses a paragraph by its `w14:paraId`, which a host can store and
+ * name in a payload. {@link SemanticPosition} addresses it by the
  * paragraph id the painted surface and the ops already use, with a UTF-16 offset inside it.
  *
  * Neither subsumes the other. A paraId survives being written to a file and read back, so it

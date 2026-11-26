@@ -65,8 +65,8 @@ export function revisionKey(id: string, author: string, date: string | undefined
  * THE ONE ANSWER, for the applier that places the words and for the surface that has to say
  * where they went before the transaction runs. The two computed it separately once, and
  * disagreed exactly when the strike joined a deletion already standing beside it: the store
- * put the words after the joined chain and the object model answered a span over the struck
- * ones, so a script that formatted what it had just written formatted the strike instead.
+ * put the words after the joined chain and the surface answered a span over the struck
+ * ones, so a caller that formatted what it had just written formatted the strike instead.
  */
 export function trackedInsertionLanding(
   paragraph: OoxmlParagraphNode,

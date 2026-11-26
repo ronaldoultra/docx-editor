@@ -105,7 +105,7 @@ export interface DocxEditorConfig {
   /**
    * Opt-in relaxation of content-control `w:lock`: with `allowFormattingInLockedContent`,
    * `contentLocked` / `sdtContentLocked` controls refuse typing, pasting and deleting their
-   * text as always, but accept run formatting (toolbar, shortcuts, automation `setFont`) —
+   * text as always, but accept run formatting (toolbar and shortcuts) —
    * for hosts that protect WHAT a control says and let authors style it. Default: Word's
    * behaviour, where a content lock refuses every edit including formatting.
    */

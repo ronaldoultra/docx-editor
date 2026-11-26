@@ -663,9 +663,9 @@ export class TreeDocumentStore {
           // in a document protected read-only.
           // `documentProtectionRefusal`, NOT the lifecycle one: forms protection is not
           // document-scoped here. A story transaction carries a package edit whenever it
-          // touches resources, and the collaboration and automation lanes append one
-          // unconditionally — judging those document-scoped refused every collaborative and
-          // scripted fill of the very fields forms protection exists to permit.
+          // touches resources, and the collaboration lane appends one
+          // unconditionally — judging those document-scoped refused every collaborative
+          // fill of the very fields forms protection exists to permit.
           const settings = this.settingsPartOverride?.() ?? settingsPartOf(working);
           const packageProtection = isCommentPackageEdit(edit)
             ? lifecycleProtectionRefusal(settings, { op: 'comment' })

@@ -1,5 +1,5 @@
-// The document compare engine contract. DOM-free and behavior-free, so the headless
-// automation lane can name it.
+// The document compare engine contract. DOM-free and behavior-free, so a DOM-free lane can
+// name it.
 import type { OoxmlPackage } from '@docx-editor.dev/core/store';
 
 /** Options of one document compare. @public */

@@ -1,9 +1,8 @@
 // What a node ITSELF authors, and how a property write is split per run.
 //
 // These are pure tree reads with no layout, no DOM and no session in them, and they live in the
-// store lane because TWO lanes need the same answers: the editor's toolbar writes formatting
-// through them, and the automation lane's object model writes formatting through them on a server
-// where there is no layout at all. They used to live beside the surface, which put them out of
+// store lane because more than one lane needs the same answers: the editor's toolbar writes
+// formatting through them, and layout reads them too. They used to live beside the surface, which put them out of
 // reach of a DOM-free lane — and a second copy of "what does this run author" is exactly the kind
 // of duplicate that ends with two lanes disagreeing about a run inside a hyperlink.
 //
@@ -297,8 +296,8 @@ export type ComplexScriptContext = (
  *
  * The mark carries a `w:rPr` like any run, so a font change has to keep its other font slots
  * for the same reason a run does — without this the marker of a CJK list item lost its East
- * Asian face while the text beside it kept one. Lives here because BOTH lanes write the mark:
- * the editor's toolbar and the automation object model.
+ * Asian face while the text beside it kept one. The editor's toolbar writes the mark through
+ * this.
  */
 
 export function mergedParagraphMarkProperties(

@@ -115,8 +115,8 @@ export interface SectionMetrics {
   readonly gutterTwips: number;
 }
 
-// The same reads and clamps as the layout lane's `parseSectionProperties`, so automation
-// reports the page that layout paginates.
+// The same reads and clamps as the layout lane's `parseSectionProperties`, so a section
+// address reports the page that layout paginates.
 const clampedTwips = (raw: string | undefined, fallback: number, max: number): number => {
   const value = readTwipsMeasure(raw);
   if (value === null || value <= 0 || value > max) return fallback;

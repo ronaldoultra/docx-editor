@@ -402,8 +402,8 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     // Every replacing lane reads `replaceAt` from the plan it already holds, so the landing
     // rule cannot be skipped by a lane that never heard of it — that is how tabs, breaks and
     // the PAGE field each kept landing in FRONT of the words a suggestion strikes.
-    // `trackedAuthor` is the automation lane's: its deletion is tracked whatever the editing
-    // mode is, and under an author who may not be the configured one. Normalized here so
+    // `trackedAuthor` tracks the deletion whatever the editing mode is, under an author who
+    // may not be the configured one. Normalized here so
     // every reader below sees either a non-empty author or undefined, never a blank.
     const author = trackedAuthor?.trim() || undefined;
     const plan = withEnclosedBookmarks(
@@ -570,8 +570,8 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     to: SemanticPosition,
     trackedAuthor?: string
   ): number {
-    // `trackedAuthor` marks a deletion that is tracked regardless of the editing mode — the
-    // automation lane's — so the after-the-strike rule applies under that author instead.
+    // `trackedAuthor` marks a deletion that is tracked regardless of the editing mode, so
+    // the after-the-strike rule applies under that author instead.
     const tracked = trackedAuthor !== undefined || deps.editingMode() === 'suggest';
     if (!tracked || from.paragraphId !== to.paragraphId) return from.offset;
     // NOTHING TO REPLACE, nothing to land after. A zero-width range strikes no words, and

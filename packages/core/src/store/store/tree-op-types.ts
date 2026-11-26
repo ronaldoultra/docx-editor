@@ -744,7 +744,7 @@ export type TreeDocOp =
         | {
             readonly kind: 'existing';
             readonly tableId: string;
-            readonly mutation: import('./table-authoring-plan.ts').AutomationTableMutation;
+            readonly mutation: import('./table-authoring-plan.ts').TableMutation;
           }
         | {
             readonly kind: 'insert';
@@ -910,7 +910,7 @@ export type TreeDocOp =
        */
       readonly op: 'setContentControlValue';
       readonly controlId: string;
-      /** String is the editor-facing v2 form; structured input is the automation form. */
+      /** String is the editor-facing v2 form; structured input is the typed form. */
       readonly value: string | ContentControlValueInput;
       /**
        * Propose the value instead of writing it: the shown value is struck (`w:del`) and the

@@ -156,7 +156,7 @@ export interface CollaborationEditorPosition {
 }
 
 /**
- * Optional replication session attached to an editor or headless automation host.
+ * Optional replication session attached to an editor.
  *
  * Implementations own replication state only. The attached document port remains the authored
  * authority for reads, layout, paint, and save.

@@ -66,7 +66,7 @@ function returnHistoryGroup(owner: object, group: HistoryGroup): void {
 export class CommitHistoryGroup {
   private current: HistoryGroup | undefined;
 
-  /** The group the commit carries, or `undefined` for ungrouped automation. */
+  /** The group the commit carries, or `undefined` for an ungrouped `applyCommandOps` commit. */
   get value(): HistoryGroup | undefined {
     return this.current;
   }
@@ -74,7 +74,7 @@ export class CommitHistoryGroup {
   around<T>(owner: object, run: () => T, landed: (result: T) => boolean, separate = true): T {
     const outer = this.current;
     const group = takeHistoryGroup(owner);
-    // Surface commands have explicit boundaries; automation retains its own capture policy.
+    // Surface commands have explicit boundaries; an ungrouped commit keeps the capture policy.
     this.current = group ?? (separate ? Symbol('command') : undefined);
     let result: T;
     try {

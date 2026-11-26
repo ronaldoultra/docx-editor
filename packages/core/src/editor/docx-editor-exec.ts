@@ -602,7 +602,7 @@ export function execEditorCommand(
       mounted.insertPlainText(command.text);
       break;
     case 'setSelection': {
-      // Every successful branch REVEALS its head. This command is host/automation-facing
+      // Every successful branch REVEALS its head. This command is host-facing
       // — "select this paragraph" means "show it to me" — and the caret-follow scroll
       // inside `setSelection` cannot serve it: it sits out for range selections and for
       // callers whose focus is outside the pages layer, which is the normal state for a

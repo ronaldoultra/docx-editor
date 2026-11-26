@@ -83,8 +83,8 @@ export type ViewScope = Exclude<EditorScope, { kind: 'all' }>;
 /**
  * Options for a review write that can join an explicit history group.
  *
- * Every write that names one open handle becomes part of one undo step, across commands,
- * review methods, and browser automation runs. A closed handle, or a handle from another
+ * Every write that names one open handle becomes part of one undo step, across commands and
+ * review methods. A closed handle, or a handle from another
  * editor, refuses the write with `code: 'unsupported'` and changes nothing.
  *
  * @example

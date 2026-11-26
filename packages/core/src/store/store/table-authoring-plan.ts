@@ -18,13 +18,13 @@ import { DEFAULT_TABLE_TOPOLOGY_LIMITS } from './table-constraints.ts';
 import { readTwipsMeasure } from '../units.ts';
 import { wmlAttributeValue, wmlChildNamed } from './tree-op-table-shared.ts';
 import { applyTreeOp, type TreeDocOp, type TreeOpEffect } from './tree-ops.ts';
-interface AutomationStoryReads {
+interface TableStoryReads {
   readonly part: OoxmlPart;
   readonly root: OoxmlNode;
   rawText(id: string): string | null;
 }
 
-export type AutomationTableMutation =
+export type TableMutation =
   | {
       readonly kind: 'insertRows';
       readonly rowId: string;
@@ -68,7 +68,7 @@ export type AutomationTableMutation =
       readonly shadingColor?: string;
       readonly verticalAlignment?: 'Top' | 'Center' | 'Bottom';
     };
-export interface AutomationTableRead {
+export interface TableRead {
   readonly nodeId: string;
   readonly rowIds: readonly string[];
   readonly cellIds: readonly (readonly string[])[];
@@ -77,7 +77,7 @@ export interface AutomationTableRead {
   readonly headerRowCount: number;
   readonly columnCount: number;
 }
-export interface AutomationTableCellRead {
+export interface TableCellRead {
   readonly nodeId: string;
   readonly tableId: string;
   readonly value: string;
@@ -122,10 +122,7 @@ function prop(
   const p = c && wmlChildNamed(c, name);
   return p && wmlAttributeValue(p, attribute);
 }
-export function tableRead(
-  reads: AutomationStoryReads,
-  tableId: string
-): AutomationTableRead | null {
+export function tableRead(reads: TableStoryReads, tableId: string): TableRead | null {
   const result = readEditableTableTopology(reads.root as OoxmlElement, tableId);
   if (!result.ok) return null;
   const { table, rows, gridColumns } = result.topology;
@@ -148,7 +145,7 @@ export function tableRead(
   };
 }
 function gridWidthUnder(
-  reads: AutomationStoryReads,
+  reads: TableStoryReads,
   topology: EditableTableTopology,
   tableId: string,
   cellId: string,
@@ -167,10 +164,10 @@ function gridWidthUnder(
 }
 
 export function tableCellRead(
-  reads: AutomationStoryReads,
+  reads: TableStoryReads,
   tableId: string,
   cellId: string
-): AutomationTableCellRead | null {
+): TableCellRead | null {
   const result = readEditableTableTopology(reads.root as OoxmlElement, tableId);
   if (!result.ok) return null;
   for (const { cells } of result.topology.rows) {
@@ -224,7 +221,7 @@ function matrix(
   return true;
 }
 
-function validMutation(value: AutomationTableMutation): boolean {
+function validMutation(value: TableMutation): boolean {
   if (!value || typeof value !== 'object') return false;
   const allowed: Record<string, readonly string[]> = {
     values: ['kind', 'values'],
@@ -304,9 +301,9 @@ export function isOwnPendingTableInsertion(
 
 /** Simulate ordered canonical operations privately so newly allocated cells can receive values atomically. */
 export function planTableMutation(
-  reads: AutomationStoryReads,
+  reads: TableStoryReads,
   tableId: string,
-  mutation: AutomationTableMutation,
+  mutation: TableMutation,
   revision?: RevisionAttributionInput
 ): TableMutationPlan {
   if (!validMutation(mutation)) return { ok: false, reason: 'invalid-table-mutation' };
@@ -667,7 +664,7 @@ function nextParagraphSibling(part: OoxmlPart, paragraphId: string): string | un
 
 /** Insert beside a range endpoint, splitting its paragraph when needed. */
 export function planInsertTable(
-  reads: AutomationStoryReads,
+  reads: TableStoryReads,
   paragraphId: string,
   offset: number,
   rowCount: number,

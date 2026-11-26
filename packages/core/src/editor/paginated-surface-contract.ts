@@ -562,13 +562,14 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   /** Call the installed highlight painter against the current frame. */
   repaintHighlights(): void;
   /**
-   * Commit ops that came from automation, through the gate a keystroke goes through.
+   * Commit ops that a command built, through the gate a keystroke goes through.
    *
-   * The narrow entry an automation host writes with, and the reason it needs one: reaching
-   * `session.applyTreeOps` past this skips the editing-mode gate entirely — a document open for
-   * viewing accepts a scripted edit, and a suggesting document records one as a permanent
-   * change with no proposal and no author. Here, viewing refuses, suggesting attributes, the
-   * refusal reason is reported like any other, and the pages repaint from the commit.
+   * The narrow entry a command that builds its own ops writes with, and the reason it needs
+   * one: reaching `session.applyTreeOps` past this skips the editing-mode gate entirely — a
+   * document open for viewing accepts the edit, and a suggesting document records it as a
+   * permanent change with no proposal and no author. Here, viewing refuses, suggesting
+   * attributes, the refusal reason is reported like any other, and the pages repaint from the
+   * commit.
    *
    * The ops address the story the CALLER named, whatever story the reader is in: the caller
    * identified its target before calling, so following the caret into a header would write
@@ -580,7 +581,7 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
    * planned left its target in a read-only document's `.rels`. A builder answering null means the
    * target is one this engine will not author, and the write is refused having changed nothing.
    */
-  applyAutomationOps(
+  applyCommandOps(
     staged: (relate: (url: string) => string | null) => readonly TreeDocOp[] | null,
     scope?: StoryScope,
     packageEdits?: readonly ((
@@ -596,10 +597,9 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   /**
    * Which revision halves this surface is SHOWING.
    *
-   * Read by the automation adapter so the object model's formatting reaches the same runs the
-   * toolbar does. A range's offsets cover every revision half whatever the view does with
-   * them, so with markup on, a selection over a struck word means one thing to a reader and
-   * would mean another to a script that assumed the resolved result.
+   * A range's offsets cover every revision half whatever the view does with them, so with
+   * markup on, a selection over a struck word means one thing to a reader and would mean
+   * another to a caller that assumed the resolved result.
    */
   revisionDisplayMode(): ReviewDisplayMode;
   /** Change the review display without accepting, rejecting, or changing author filters. */
@@ -610,8 +610,8 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
    *
    * Non-null exactly when suggesting: the struck words stay, so the replacement goes past
    * them, minus whatever of the range was this author's own pending insertion, which leaves.
-   * The SAME rule every replacing lane of the keyboard reads, exposed so the automation object
-   * model aims a scripted `Replace` where typing does and can answer the span it wrote.
+   * The SAME rule every replacing lane of the keyboard reads, exposed so a command that
+   * replaces text aims where typing does and can answer the span it wrote.
    */
   replacementLanding(paragraphId: string, start: number, end: number): number | null;
   /**
@@ -944,11 +944,11 @@ export type {
 export type ScaleMutableSurface = PaginatedSurface & {
   setScale(nextScale: number): boolean;
   /**
-   * Why the mode rules would refuse these automation ops now, or null: the check
-   * `applyAutomationOps` makes, without writing. Replace-all asks it for each match, so one
+   * Why the mode rules would refuse these command ops now, or null: the check
+   * `applyCommandOps` makes, without writing. Replace-all asks it for each match, so one
    * refused match does not refuse its neighbors.
    */
-  automationWriteRefusal(ops: readonly TreeDocOp[], packageEdits: boolean): string | null;
+  commandWriteRefusal(ops: readonly TreeDocOp[], packageEdits: boolean): string | null;
   /**
    * The gated, attributed session write for command lanes that live OUTSIDE this file —
    * today the content-control commands. Same collaboration gate and actor attribution as

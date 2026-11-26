@@ -18,11 +18,6 @@ export function commentBodyText(comment: CommentRecord): string {
   return withDisplayedHyphens(commentBodyTextOf(comment, true));
 }
 
-/** A comment body in paragraph-text characters, as automation reads it (U+001E, U+001F, "("). */
-export function commentBodyModelText(comment: CommentRecord): string {
-  return commentBodyTextOf(comment, false);
-}
-
 /**
  * Text per comment block, per reading. Comment blocks are immutable nodes of the comments part,
  * so a rail that lists every comment on each update reads each block once.

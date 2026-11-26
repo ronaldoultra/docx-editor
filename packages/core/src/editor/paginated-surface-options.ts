@@ -143,7 +143,7 @@ export interface PaginatedSurfaceOptions {
   readonly reviewModel?: ReviewModuleContribution;
   /**
    * Opt-in relaxation of `w:lock` for run-property writes: `contentLocked` / `sdtContentLocked`
-   * controls can be restyled (toolbar, shortcuts, automation `setFont`) but not retyped.
+   * controls can be restyled (toolbar and shortcuts) but not retyped.
    * Absent, they refuse both, as ECMA-376 / Word do.
    */
   readonly contentLockPolicy?: ContentLockPolicy;

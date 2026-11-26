@@ -44,7 +44,7 @@ function scriptFlagsContext(
   return context;
 }
 
-/** Internal, shared by selection, caret, and automation writes. */
+/** Internal, shared by selection and caret writes. */
 export function complexScriptFormattingContext(
   styles: OoxmlElement | null,
   settings: OoxmlElement | null = null,

@@ -126,7 +126,7 @@ function referenceOf(node: OoxmlElement, localName: string): string | null {
 
 /**
  * Read only what identifies a style, or null where its id is not valid. Layout's own definitions
- * and automation's style listing both read through this, so they agree on which definitions exist.
+ * read through this.
  * `nameCap` is the longest name the caller keeps: layout never looks a style up by name.
  */
 export function readStyleIdentity(node: OoxmlElement, nameCap: number): StyleIdentity | null {

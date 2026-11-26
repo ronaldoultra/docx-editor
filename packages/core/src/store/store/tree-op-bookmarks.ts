@@ -7,7 +7,7 @@
 // NAMES ARE CASE-INSENSITIVE AND UNIQUE. Adding a name the part already declares, in any case,
 // moves that bookmark: the old pair goes and the new one takes the name as written. Uniqueness
 // across the parts of a package is the caller's half, because a tree op addresses one part:
-// the editor and the automation API remove the name from the other part in the same package
+// the editor removes the name from the other part in the same package
 // transaction (`withoutBookmarkInPart`), so the move is one undo step.
 //
 // A bookmark is not a revision. Its markers carry no author and no date, so adding or removing

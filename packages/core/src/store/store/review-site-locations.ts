@@ -42,8 +42,8 @@ function locateSitesWithPolicy(
   retainAcrossReads: boolean
 ): ReadonlyMap<string, SiteLocation> {
   // Memoized on the immutable root: the merged index is a pure function of the tree, and
-  // every caller in one derivation pass — the revision cards, the pro custom-node cards, an
-  // automation read — asks for the same one. Rebuilding it merged 80k+ entries per call on
+  // every caller in one derivation pass — the revision cards and the pro custom-node cards —
+  // asks for the same one. Rebuilding it merged 80k+ entries per call on
   // a long document. The instance is SHARED, so the return type is ReadonlyMap: a caller
   // mutating it would poison every later reader of this root, undo included.
   const merged = retainAcrossReads

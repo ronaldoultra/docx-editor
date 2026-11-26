@@ -145,7 +145,7 @@ export function pageSetupOf(surface: PaginatedSurface | null): PageSetup | null 
  * Paragraph-granular by design: endpoints are bare `DocAnchor`s (`{ paraId }`), so a
  * caret and any selection inside one paragraph both read as
  * `{from: {paraId: X}, to: {paraId: X}}`. Offsets are deliberately not representable —
- * `DocAnchor` carries none (an agent cannot compute an offset it has not seen), and
+ * `DocAnchor` carries none (a caller cannot compute an offset it has not seen), and
  * emitting offsetful positional endpoints would reintroduce the addressing the contract
  * forbids. `from`/`to` are document-ordered regardless of drag direction. The result
  * round-trips: feeding it back to `setSelection` selects the same paragraphs.

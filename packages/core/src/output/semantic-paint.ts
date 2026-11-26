@@ -1048,8 +1048,8 @@ function paintHyperlinkAnchor(
   // A plain `display: inline` anchor measures ZERO HIGH here: the line is a `font-size: 0`
   // flow, so the inline box's own height is nothing and its rect never grows to cover the
   // inline-block runs within it. A person could still click the link (the run takes the
-  // click and it bubbles), but nothing that MEASURES could: automation refused it as
-  // invisible, and accessibility and hit-testing saw a link with no extent.
+  // click and it bubbles), but nothing that MEASURES could: browser test automation refused
+  // it as invisible, and accessibility and hit-testing saw a link with no extent.
   //
   // `inline-block` gives it a box that shrink-wraps its children; `vertical-align: baseline`
   // keeps that box on the same baseline they were already on, because an inline-block's

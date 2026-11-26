@@ -321,7 +321,7 @@ import { defaultTableLabel, type TableInteractionLabelKey } from './table-chrome
 import type { TableCommandPlan } from './table-command-plan.ts';
 import { wholeTableDeletionPlan } from './table-select-plan.ts';
 // Deep import, not the store barrel: re-exporting a bound from there pulls the whole store
-// namespace into the published editor-api surface for one number.
+// namespace into the published editor surface for one number.
 import { revisionDateNow } from '../store/store/revision-date.ts';
 import { runWithTransactionActor } from '../store/package/actor-scoped-ids.ts';
 import { fontTableSerifHangulFace } from '../store/package/font-table-alternates.ts';
@@ -1346,8 +1346,8 @@ export function mountPaginatedSurface(
     if (editingMode !== 'suggest') return null;
     // A POSITIONAL READ, and it does not settle anything itself: flushing here would commit
     // buffered typing in the middle of a caller that had already captured the offsets it
-    // builds ops from. Both callers settle first — the hyperlink lane through
-    // `orderedRange()`, an automation batch at its own entry — which is where a flush belongs.
+    // builds ops from. Every caller settles first — the hyperlink lane through
+    // `orderedRange()`, a replace command at its own entry — which is where a flush belongs.
     return replacementOffset({ paragraphId, offset: start }, { paragraphId, offset: end });
   }
 
@@ -1682,7 +1682,7 @@ export function mountPaginatedSurface(
     // review pane must carry with no content to show. A replacement that only removes is
     // a deletion. A newline is not a paragraph mark: written into `w:t` it renders as
     // whitespace while claiming to be a break. The facade's support gate refuses the same
-    // SHAPES (docx-editor-support.ts), so the automation `can` and this `exec` agree; the
+    // SHAPES (docx-editor-support.ts), so `can` and this `exec` agree; the
     // messages differ only in naming the kind versus the command.
     if (kind !== 'deletion' && text.length === 0)
       return publishRefusal(`${kind} requires non-empty text`);
@@ -1693,7 +1693,7 @@ export function mountPaginatedSurface(
     const collapsed =
       range.from.paragraphId === range.to.paragraphId && range.from.offset === range.to.offset;
     // A rectangle over a single EMPTY cell mirrors a collapsed text range, but it still
-    // covers a cell the user selected — the keyboard replaces over it, so automation must.
+    // covers a cell the user selected — the keyboard replaces over it, so this command must.
     // REPLACEMENT only: it always carries its insert op. A deletion over an all-empty
     // rectangle would commit zero ops, so it keeps the refusal `can` gives it.
     if (kind !== 'insertion' && collapsed && !(kind === 'replacement' && cellSelection))
@@ -1713,7 +1713,7 @@ export function mountPaginatedSurface(
     let caret = plan.collapseTo;
     if (kind === 'insertion' || kind === 'replacement') {
       // The plan's `replaceAt` owns the landing rule — after the struck words, in the last
-      // surviving paragraph of the range — so the automation object model and the keyboard
+      // surviving paragraph of the range — so this command and the keyboard
       // agree, spanning selections included.
       const target = kind === 'replacement' ? (plan.replaceAt ?? plan.collapseTo) : plan.collapseTo;
       ops.push({
@@ -2912,7 +2912,7 @@ export function mountPaginatedSurface(
   /** The host's own `setEditable` wish, kept apart from the mode's — see `applyEditableChrome`. */
   let hostEditable = true;
 
-  /** The main story. Named once so the automation entry cannot drift from the session default. */
+  /** The main story. Named once so `applyCommandOps` cannot drift from the session default. */
   const BODY_STORY: StoryScope = Object.freeze({ kind: 'body' as const });
 
   /**
@@ -2933,8 +2933,8 @@ export function mountPaginatedSurface(
     selectionBefore?: Parameters<TreeDocxSession['applyTreeOps']>[1],
     selectionAfter?: Parameters<TreeDocxSession['applyTreeOps']>[2],
     // Defaulted, and therefore evaluated per call: every input path wants the story the
-    // reader is in. Only a caller that ALREADY knows which story its ops address — an
-    // automation handle names one — passes this, and then the reader's position is irrelevant.
+    // reader is in. Only a caller that ALREADY knows which story its ops address — such as
+    // `applyCommandOps` — passes this, and then the reader's position is irrelevant.
     scope: StoryScope = storyScope(),
     checkSelection = true,
     packageEdits?: NonNullable<Parameters<TreeDocxSession['applyTreeOps']>[4]>['packageEdits']
@@ -2980,8 +2980,8 @@ export function mountPaginatedSurface(
   /**
    * Why a write would be refused right now, or null when it would be allowed.
    *
-   * ONE statement of the mode rules, asked by `applyOps` for every lane and asked once more by the
-   * automation path — which has to know the answer BEFORE it builds its ops, because building them
+   * ONE statement of the mode rules, asked by `applyOps` for every lane and asked once more by
+   * `applyCommandOps` — which has to know the answer BEFORE it builds its ops, because building them
    * can mint a hyperlink relationship, and a relationship survives a refusal. `edits` says whether
    * the write changes the document, which is the only thing the second rule needs from the ops.
    */
@@ -3161,7 +3161,7 @@ export function mountPaginatedSurface(
     options:
       | {
           readonly keepCellSelection?: boolean;
-          readonly automation?: boolean;
+          readonly ungrouped?: boolean;
           /**
            * Re-anchor this armed typing format at the POST-edit caret instead of retiring
            * it. Word's rule: Backspace, Delete and Enter keep the typing format — bold
@@ -3197,7 +3197,7 @@ export function mountPaginatedSurface(
     // Ops go through the session, so the tree stays the only state. A refusal is surfaced
     // rather than silently dropped: the view is repainted from what the model actually
     // holds, so the user never keeps looking at an edit that will not be saved.
-    // Open until the post-edit caret is installed: the review, automation and undo selection
+    // Open until the post-edit caret is installed: the review, command and undo selection
     // thunks read layout too. A throw skips `publishAfterCommit`, so it pays an owed paint.
     commitRunDepth += 1;
     // Returned rather than read back from `lastRejection`, which a listener can move.
@@ -3207,7 +3207,7 @@ export function mountPaginatedSurface(
         surface,
         run,
         (r) => (typeof r === 'boolean' ? r : r.committed),
-        !options?.automation
+        !options?.ungrouped
       );
       const rejection = typeof result === 'boolean' || !result.rejected ? null : result;
       if (rejection) {
@@ -4448,7 +4448,7 @@ export function mountPaginatedSurface(
       return caret ? caret.pageIndex + 1 : 1;
     },
 
-    automationWriteRefusal: (ops, edits) =>
+    commandWriteRefusal: (ops, edits) =>
       writeRefusal(ops.some(isDocumentEdit) || edits, ops, false),
     setScale(nextScale) {
       if (!(nextScale > 0) || !Number.isFinite(nextScale)) return false;
@@ -5001,7 +5001,7 @@ export function mountPaginatedSurface(
     setSelection: (next) => {
       clearPromptBoundary();
       // An explicit host write that MOVES the caret is an intentional selection — a test or
-      // an automation host addressing a drawing's anchor means the drawing. A same-position
+      // a host addressing a drawing's anchor means the drawing. A same-position
       // write stays inert: the font-load remount restores the saved caret through here
       // during a plain open, and that restore must not select a drawing the user never did
       // (the carried initialDrawingSelectionIntent already preserves a real one).
@@ -5199,7 +5199,7 @@ export function mountPaginatedSurface(
             // and the flush above consumed it — so the render that follows read the stale DOM
             // selection back over the clamp and the caret jumped to the paragraph start.
             selectionSync.noteModelMoved();
-            // Clamped within the story the READER is in, for the reason `applyAutomationOps`
+            // Clamped within the story the READER is in, for the reason `applyCommandOps`
             // states below: the body's paragraph list is the wrong ruler while a header or a
             // note is open, and clamping to it moved the caret into the document while the
             // scope stayed on the furniture — after which every keystroke was refused as
@@ -5221,8 +5221,8 @@ export function mountPaginatedSurface(
 
     revisionDisplayMode: reviewDisplayMode,
     replacementLanding,
-    applyAutomationOps: (staged, scope, packageEdits, requiresReview = false, carry) => {
-      // Automation shares edit gates and repainting but retains its capture policy.
+    applyCommandOps: (staged, scope, packageEdits, requiresReview = false, carry) => {
+      // A command batch shares edit gates and repainting but keeps the capture policy.
       // Its explicit story remains independent of the reader's active story.
       let result: ReturnType<TreeDocxSession['applyTreeOps']> | null = null;
       const story = scope ?? BODY_STORY;
@@ -5288,7 +5288,7 @@ export function mountPaginatedSurface(
           if (order.length === 0) return null;
           return clampedToDocument(editingLayout(), order, carry?.(selection) ?? selection);
         },
-        { automation: true }
+        { ungrouped: true }
       );
       // Null only when the refresh guard skipped the commit before the thunk ran.
       const reason = refusal ?? UNEXPLAINED_WRITE_REFUSAL;
@@ -5711,7 +5711,7 @@ export function mountPaginatedSurface(
       flushPendingInputAndLayout();
       const entered = hfScope!.enterHeaderFooter(args);
       if (!entered) return entered;
-      // A PROGRAMMATIC enter (review card, automation) must bring the band into view —
+      // A PROGRAMMATIC enter (review card, host call) must bring the band into view —
       // `followCaretIntoView` deliberately sits out while a furniture scope is open, and
       // the pointer path enters from a double-click that is by definition already on
       // screen. 'nearest' makes this a no-op in that already-visible case.
