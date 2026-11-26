@@ -18,6 +18,7 @@ import {
 } from '@docx-editor.dev/core/editor';
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
+import { KeywordsPanelComponent } from './keywords/keywords-panel.component';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
 import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
 
@@ -28,7 +29,7 @@ type Variant = 'packaged' | 'composed';
 
 @Component({
   selector: 'app-root',
-  imports: [DocxEditorComponent, ComposedEditorComponent],
+  imports: [DocxEditorComponent, ComposedEditorComponent, KeywordsPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="toolbar">
@@ -50,6 +51,16 @@ type Variant = 'packaged' | 'composed';
       </label>
       <button type="button" [disabled]="!bytes() || saving()" (click)="save()">Salvar</button>
       <button type="button" [disabled]="!bytes()" (click)="close()">Fechar</button>
+      <button
+        type="button"
+        data-testid="keywords-toggle"
+        aria-controls="keywords-panel"
+        [attr.aria-expanded]="keywordsOpen()"
+        [disabled]="!bytes()"
+        (click)="keywordsOpen.set(!keywordsOpen())"
+      >
+        Palavras-chave
+      </button>
       <span class="status" data-testid="status">{{ status() }}</span>
     </div>
     @if (variant() === 'packaged') {
@@ -81,36 +92,41 @@ type Variant = 'packaged' | 'composed';
       </div>
     }
     @if (bytes(); as document) {
-      @if (variant() === 'packaged') {
-        <docx-editor
-          [document]="document"
-          [author]="author() || undefined"
-          [colorMode]="colorMode()"
-          [fonts]="fonts"
-          [menu]="menuOptions"
-          [modules]="modules"
-          [popups]="popups"
-          [revisionMarkup]="revisionMarkup()"
-          [reviewDisplayMode]="'all-markup'"
-          [textBlocks]="{
-            blocks: textBlocks,
-            textBoxStyleControls: true,
-            creatable: true,
-          }"
-          [title]="fileName()"
-          (titleChange)="onTitleChange($event)"
-          (revisionMarkupChange)="onRevisionMarkupChange($event)"
-          (change)="onChange($event)"
-          (openFailure)="lastSource.set('falha ao abrir')"
-        />
-      } @else {
-        <app-composed-editor
-          [document]="document"
-          [textBlocks]="textBlocks"
-          (ready)="ready.set(true)"
-          (change)="onChange($event)"
-        />
-      }
+      <div class="workspace">
+        @if (variant() === 'packaged') {
+          <docx-editor
+            [document]="document"
+            [author]="author() || undefined"
+            [colorMode]="colorMode()"
+            [fonts]="fonts"
+            [menu]="menuOptions"
+            [modules]="modules"
+            [popups]="popups"
+            [revisionMarkup]="revisionMarkup()"
+            [reviewDisplayMode]="'all-markup'"
+            [textBlocks]="{
+              blocks: textBlocks,
+              textBoxStyleControls: true,
+              creatable: true,
+            }"
+            [title]="fileName()"
+            (titleChange)="onTitleChange($event)"
+            (revisionMarkupChange)="onRevisionMarkupChange($event)"
+            (change)="onChange($event)"
+            (openFailure)="lastSource.set('falha ao abrir')"
+          />
+        } @else {
+          <app-composed-editor
+            [document]="document"
+            [textBlocks]="textBlocks"
+            (ready)="ready.set(true)"
+            (change)="onChange($event)"
+          />
+        }
+        @if (keywordsOpen()) {
+          <app-keywords-panel id="keywords-panel" [editor]="engine()" />
+        }
+      </div>
     } @else {
       <div class="empty">Escolha um arquivo .docx ou clique em Novo documento.</div>
     }
@@ -150,6 +166,8 @@ export class AppComponent {
   protected readonly changes = signal(0);
   protected readonly lastSource = signal('');
   protected readonly ready = signal(false);
+  /** Whether the keywords panel shows beside the editor. The toolbar button toggles it. */
+  protected readonly keywordsOpen = signal(false);
   /**
    * The blocks that the host loads. A real host reads them from its back end. The pane keeps the
    * blocks that the user creates in it, and `textBlockCreate` gives each one to the host.
@@ -158,6 +176,12 @@ export class AppComponent {
 
   private readonly packaged = viewChild(DocxEditorComponent);
   private readonly composed = viewChild(ComposedEditorComponent);
+  /** The engine of the visible variant, for the keywords panel. */
+  protected readonly engine = computed(() =>
+    this.variant() === 'packaged'
+      ? (this.packaged()?.getEditor() ?? null)
+      : (this.composed()?.getEditor() ?? null)
+  );
   private readonly zone = 'Zone' in globalThis ? 'com zone.js' : 'sem zone.js';
 
   protected readonly status = computed(() => {

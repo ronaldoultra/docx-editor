@@ -163,6 +163,21 @@ export {
 } from './lib/highlights/highlights';
 export { injectHighlightAt } from './lib/highlights/highlight-at';
 export {
+  findDocxKeywords,
+  insertDocxKeyword,
+  replaceDocxKeywords,
+  type DocxKeywordMatch,
+  type DocxKeywordOptions,
+  type DocxKeywordRefusal,
+  type DocxKeywordReplaceOutcome,
+  type DocxKeywordValues,
+} from './lib/keywords/keyword-replace';
+export {
+  injectDocxKeywords,
+  type DocxKeywordsInjectOptions,
+  type DocxKeywordsState,
+} from './lib/keywords/keywords';
+export {
   NAVIGATION_PANE_GAP,
   NAVIGATION_PANE_INSET,
   NAVIGATION_PANE_MIN_PAGE_ROOM,

@@ -686,6 +686,71 @@ The component renders the same arrangement as the engine, from the same styleshe
 
 With `[preset]="false"`, only your content renders. Compose it from `<docx-editor-content-control-widget-part name="…">`, the `docxContentControlWidget*` wiring directives, and `injectContentControlWidget()`. Name the same component as the `contentControlCheckbox` or `contentControlPicture` entry to handle checkbox and picture presses: without your content, it toggles a checkbox at once and opens the file dialog for a picture.
 
+## Replace keyword placeholders
+
+A template can hold keyword placeholders, such as `{{ person }}` or `{{person}}`. Four functions find them, replace them with values, and insert new ones:
+
+- `findDocxKeywords(editor)` returns each placeholder of the body, tables, content controls, headers, footers, notes, and supported text boxes. A placeholder that Word splits across runs counts as one.
+- `replaceDocxKeywords(editor, values)` replaces each placeholder that has a value, in one undo step. Each value takes the formatting of the first character of its placeholder.
+- `insertDocxKeyword(editor, key)` inserts a placeholder, such as `{{ person }}`, at the selection.
+- `injectDocxKeywords()` gives the placeholders of an editor root as signals.
+
+The following component replaces `{{ person }}` with `JOÃO` in the packaged editor:
+
+```ts
+import { Component, signal, viewChild } from '@angular/core';
+import { DocxEditorComponent, replaceDocxKeywords } from '@docx-editor.dev/angular';
+
+@Component({
+  selector: 'app-letter-editor',
+  imports: [DocxEditorComponent],
+  template: `
+    <button type="button" (click)="fill()">Fill in the name</button>
+    <docx-editor [document]="bytes()" />
+  `,
+})
+export class LetterEditorComponent {
+  readonly bytes = signal<Uint8Array | null>(null);
+  readonly docxEditor = viewChild.required(DocxEditorComponent);
+
+  fill(): void {
+    const editor = this.docxEditor().getEditor();
+    if (!editor) return;
+    const outcome = replaceDocxKeywords(editor, { person: 'JOÃO' });
+    if (outcome.missingKeys.length > 0)
+      console.info(`No value for ${outcome.missingKeys.join(', ')}`);
+  }
+}
+```
+
+One `undo` restores every replaced placeholder. The scan runs once before the first write, so a value that holds a placeholder stays as written. A placeholder without a value stays, and its key is in `missingKeys`. In `'suggesting'` mode, each replacement is a tracked change.
+
+`replaceDocxKeywords` skips a placeholder in locked content, and a value with a line break or U+FFFC. In `'view'` mode, it changes nothing. Each skipped placeholder is in `refused`, with a `code` and a `reason`. Only own properties of the `values` object count, so a placeholder such as `{{ constructor }}` never reads `Object.prototype`. You can also pass a `Map`.
+
+In a composed editor, call `injectDocxKeywords` in a component inside the editor root. The following component lists the keys, marks the placeholders on the pages, and replaces them:
+
+```ts
+import { Component } from '@angular/core';
+import { injectDocxKeywords } from '@docx-editor.dev/angular';
+
+@Component({
+  selector: 'app-keywords',
+  template: `
+    <p>Keys: {{ keywords.keys().join(', ') }}</p>
+    <button type="button" [disabled]="!keywords.canReplace()" (click)="replace()">Replace</button>
+  `,
+})
+export class KeywordsComponent {
+  readonly keywords = injectDocxKeywords(() => ({ highlight: true }));
+
+  replace(): void {
+    this.keywords.replaceAll({ person: 'JOÃO' });
+  }
+}
+```
+
+`matches` and `keys` update after each document change. With `highlight: true`, the placeholders are marked as the `docx-keywords` highlight set until the component is destroyed. Set `highlightName` and `highlightOptions` to change the set. `select(match)` selects one placeholder, and `insert(key)` inserts one at the selection. Set `open` and `close` for other delimiters, such as `[[` and `]]`, and `caseSensitive: false` to match keys in any case.
+
 ## Set the revision markup
 
 The revision markup sets how insertions, deletions, moves, format changes, and changed table cells look. These settings belong to the viewer. They never go into the file.

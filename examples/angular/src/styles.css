@@ -29,8 +29,16 @@ app-root {
   font-size: 13px;
 }
 
+/* The editor and the keywords panel, side by side. */
+.workspace {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
 docx-editor {
   flex: 1 1 auto;
+  min-width: 0;
 }
 
 .empty {
@@ -45,6 +53,7 @@ docx-editor {
 
 app-composed-editor {
   flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;

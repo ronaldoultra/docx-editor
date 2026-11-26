@@ -22,6 +22,7 @@ import {
   type DocxEditorRootMode,
   type DocxTextBlock,
 } from '@docx-editor.dev/angular';
+import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { EXAMPLE_REVIEW_MODULE } from '../review-module';
@@ -147,12 +148,17 @@ export class ComposedEditorComponent {
   protected readonly locale = computed(() => LOCALES[this.language()]);
   protected readonly dir = computed(() => this.direction() || undefined);
 
-  private readonly root = viewChild.required(DocxEditorRootDirective);
+  private readonly root = viewChild(DocxEditorRootDirective);
   private readonly zone = inject(NgZone);
+
+  /** The engine of the root, or `null` before it exists. Reads signals. */
+  getEditor(): DocxEditorInstance | null {
+    return this.root()?.context.editor() ?? null;
+  }
 
   /** Write the current document to DOCX bytes. */
   save(): Promise<ArrayBuffer> {
-    const editor = this.root().context.editor();
+    const editor = this.getEditor();
     if (!editor) return Promise.reject(new Error('The editor has no document.'));
     return this.zone.runOutsideAngular(() => editor.save());
   }
