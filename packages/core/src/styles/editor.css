@@ -1,43 +1,6 @@
-/**
- * DOCX Editor Styles — SINGLE SOURCE OF TRUTH.
- *
- * This file is the one canonical chrome stylesheet for the editor UI. The
- * Angular adapter `@import`s it from its own styles.css, so the color-token
- * palette and all UI styling have one source — do NOT fork UI styling into an
- * adapter, add it here.
- *
- * Contains:
- * - CSS custom properties / color tokens (shadcn-compatible + --doc-* chrome
- *   palette) and the .docx-editor.dark scaffold
- * - Cursor/caret, selection, content-control, popup/menu chrome, etc.
- *
- * NOTE: `@tailwind utilities` lives here so the directive is shared. The CORE
- * BUILD expands it (scripts/build-core-styles.mjs + tailwind.dist.config.cjs):
- * dist/editor.css ships fully compiled, every utility scoped under `.docx-editor`,
- * with no Tailwind directive left for a host pipeline to reinterpret — a host
- * app's own Tailwind must never expand our directive against ITS config, and a
- * host with no Tailwind still needs the chrome styled. In-repo examples that
- * import this SOURCE file keep expanding it with their own Tailwind build for
- * dev. We intentionally do NOT include @tailwind base (preflight) here to
- * avoid resetting the host application; the dist build prepends it with
- * preflight disabled purely for the `--tw-*` custom-property defaults.
- */
-
 @tailwind utilities;
 
-/* ============================================================================
-  * CSS CUSTOM PROPERTIES (shadcn theme)
-  * ============================================================================ */
-
-/* Scoped to .docx-editor to avoid clashing with host application CSS variables */
 .docx-editor {
-  /* ----------------------------------------------------------------------
-    * shadcn / Tailwind tokens (HSL triples). These back the Tailwind utility
-    * classes (bg-primary, text-foreground, bg-muted, ...). These are the
-    * canonical values (the slate-tinted shadcn palette) — DO NOT change
-    * them. The `/
-    * <alpha-value>` form in the Tailwind preset lets opacity modifiers work.
-    * -------------------------------------------------------------------- */
   --background: 0 0% 100%;
   --foreground: 222.2 84% 4.9%;
   --card: 0 0% 100%;
@@ -58,15 +21,6 @@
   --input: 214.3 31.8% 91.4%;
   --ring: 221.2 83.2% 53.3%;
   --radius: 0.5rem;
-
-  /* ======================================================================
-    * Document-editor chrome palette — the single source of truth for UI
-    * colors. Components reference these via var(--doc-*); component styles
-    * carry no raw hex/rgba. Override the whole set under .docx-editor.dark to
-    * theme the UI. The document canvas is painted from the .docx and is
-    * intentionally NOT themed here (it stays Word-faithful, like a page in
-    * Word/Google Docs that stays white regardless of app chrome).
-    * ==================================================================== */
 
   /* Surfaces */
   --doc-surface: #ffffff;
@@ -3831,8 +3785,7 @@ a.docx-hyperlink:focus-visible {
   flex-wrap: wrap;
   flex-shrink: 0;
   gap: 2px;
-  min-height: 36px;
-  padding: 4px 8px;
+  padding: 0px 8px;
   /* The bar fill is the spec's `bg-muted` — hsl(210 40% 96.1%),
    * a faint blue-gray, NOT the neutral #f1f3f4 hover gray. The --muted bridge var
    * is defined in this sheet for light and dark, so this tracks dark mode too. */
@@ -4223,7 +4176,7 @@ a.docx-hyperlink:focus-visible {
   width: 1px;
   height: 24px;
   flex: none;
-  margin: 0 6px;
+  margin: 0 4px;
   background: var(--doc-border);
 }
 
@@ -4256,9 +4209,9 @@ a.docx-hyperlink:focus-visible {
   color: var(--doc-text-muted);
 }
 
-/* The font-family compound: the trigger is the transparent picker trigger
- * ("Arial ∨"); the popup is the shared dropdown card. The root is the
- * positioning context the absolute popup anchors to. */
+/* The font-family and style compounds share one look: a bordered trigger with the
+ * value and a ▾, and the same popup card. The root is the positioning context the
+ * absolute popup anchors to. */
 .docx-toolbar__font-family,
 .docx-toolbar__style {
   position: relative;
@@ -4266,40 +4219,20 @@ a.docx-hyperlink:focus-visible {
   flex: none;
 }
 
-/* The STYLE trigger is fixed width, not content width: the label changes with every
- * caret move ("Normal" -> "Heading 1" -> "List Paragraph"), and a box that resizes with it
+/* The width is fixed, not content width: the label changes with every caret move
+ * ("Normal" -> "Heading 1", "Arial" -> "Times New Roman"), and a box that resizes with it
  * shunts the whole toolbar sideways as the user clicks around the document. Word and Docs
- * both hold this box at a constant width and ellipsise. */
-.docx-toolbar__style-trigger {
-  width: 132px;
-  flex: none;
-}
-
-/* The truncating label needs a line box TALLER than the glyphs.
- *
- * The toolbar sets `13px/1`, so an `overflow: hidden` box inherits a line box exactly as
- * tall as the font size — and a descender sits below that, so "Heading 1" lost the tail of
- * its g. The trigger is a 32px flex row centring this span, so the extra leading costs no
- * layout; it just stops the clip. Same reason on the font-family trigger, where it went
- * unnoticed only because "Arial" and "Calibri" have no descenders. */
-.docx-toolbar__style-trigger>span:first-child,
-.docx-toolbar__font-family-trigger>span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1.4;
-}
-
+ * both hold these boxes at a constant width and ellipsise. */
 .docx-toolbar__font-family-trigger,
 .docx-toolbar__style-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  height: 32px;
-  min-width: 64px;
-  max-width: 180px;
+  width: 150px;
+  height: 24px;
   padding: 0 8px;
+  flex: none;
   border: 1px solid var(--doc-border);
   border-radius: 4px;
   background: var(--doc-surface);
@@ -4307,25 +4240,22 @@ a.docx-hyperlink:focus-visible {
   font: inherit;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
 
-/* Shared font picker appearance for default toolbars and composed hosts. */
-.docx-toolbar__font-family-trigger {
-  min-width: 150px;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--doc-border);
-  border-radius: 4px;
-  background: var(--doc-surface);
-  font-size: 13px;
-  transition: background 0.15s;
-}
-
-.docx-toolbar__font-family-trigger:hover:not(:disabled) {
-  background: var(--doc-bg-hover, var(--doc-bg-subtle));
+/* The truncating label needs a line box TALLER than the glyphs.
+ *
+ * The toolbar sets `13px/1`, so an `overflow: hidden` box inherits a line box exactly as
+ * tall as the font size — and a descender sits below that, so "Heading 1" lost the tail of
+ * its g. The trigger is a flex row centring this span, so the extra leading costs no
+ * layout; it just stops the clip. */
+.docx-toolbar__font-family-trigger>span:first-child,
+.docx-toolbar__style-trigger>span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .docx-toolbar__font-family-trigger::after,
@@ -4335,6 +4265,7 @@ a.docx-hyperlink:focus-visible {
   color: var(--doc-text-muted);
 }
 
+.docx-toolbar__font-family-trigger:hover:not(:disabled),
 .docx-toolbar__style-trigger:hover:not(:disabled) {
   background: var(--doc-border);
 }
@@ -4426,20 +4357,16 @@ a.docx-hyperlink:focus-visible {
   inset-inline-start: 0;
   z-index: var(--doc-z-overlay);
   margin-top: 4px;
-  min-width: 100%;
+  min-width: 220px;
   max-height: 300px;
   overflow-y: auto;
 }
 
-.docx-toolbar__font-family-content {
-  min-width: 220px;
-}
-
+/* The font popup adds a search box above the list: the list scrolls, the box stays. */
 .docx-toolbar__font-family-content:has(> .docx-toolbar__font-search) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-width: 220px;
 }
 
 .docx-toolbar__font-search {
@@ -4478,7 +4405,7 @@ a.docx-hyperlink:focus-visible {
   transition: background-color 0.1s ease;
 }
 
-/* The current font gets the right-edge ✓ only — no filled slab; hover stays
+/* The current row gets the right-edge ✓ only — no filled slab; hover stays
  * the ordinary subtle wash. */
 .docx-toolbar__font-family-item:hover,
 .docx-toolbar__style-item:hover {
