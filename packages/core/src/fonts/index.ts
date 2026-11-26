@@ -45,8 +45,7 @@
 // when `families` is omitted. Century Gothic is not a document default and most files never
 // name it, so its four ~175 KB assets are opt-in: use `packagedFonts()`, which loads the
 // packaged bytes for any of the six only when a document asks — no network either way — or
-// pass `families` explicitly to the eager loader. `googleFonts()` serves it from the same
-// bundled bytes too, for an app already opted into the catalog.
+// pass `families` explicitly to the eager loader.
 //
 // `loadDefaultFonts()` fetches the packaged font files (lazily, only the families asked for)
 // and returns a configuration FRAGMENT — sources plus the Word-name→substitute map —
@@ -244,8 +243,7 @@ export const DEFAULT_FONT_FAMILIES: readonly DefaultFontFamily[] = Object.freeze
  *
  * {@link packagedFonts} covers the extra families on demand instead, so a document that
  * never names Century Gothic never pays for its assets — from these same bundled bytes,
- * with no network involved. `googleFonts()` covers them too, for an app already opted into
- * the catalog.
+ * with no network involved.
  */
 export const ALL_DEFAULT_FONT_FAMILIES: readonly DefaultFontFamily[] = Object.freeze([
   ...DEFAULT_FONT_FAMILIES,
@@ -641,12 +639,8 @@ const aliasesByFoldedName: ReadonlyMap<string, DefaultFontFamily> = new Map(
  * the families a document turns out to name, plus its default face, rather than every
  * family this package ships.
  *
- * Same call shape as `googleFonts()` from `@docx-editor.dev/core/fonts/google`, so the two
- * compose by sitting next to each other rather than by being combined differently:
- *
  * ```ts
- * const fonts = useFonts(packagedFonts());                  // bundled faces only
- * const fonts = useFonts(packagedFonts(), googleFonts());   // and the Google catalog
+ * const fonts = useFonts(packagedFonts());
  * ```
  *
  * Prefer this to {@link defaultFonts} unless you need the eager guarantee. `defaultFonts()`
@@ -672,7 +666,7 @@ const aliasesByFoldedName: ReadonlyMap<string, DefaultFontFamily> = new Map(
  *
  * The families are file-derived, so they are matched case-insensitively against the closed
  * {@link ALL_DEFAULT_FONT_FAMILIES} list and {@link PACKAGED_FAMILY_ALIASES}, and never used
- * to build a path. A name outside both resolves to nothing here; pair with `googleFonts()`
+ * to build a path. A name outside both resolves to nothing here; pair with `customFonts()`
  * to cover more.
  */
 export function packagedFonts(options: PackagedFontsOptions = {}): PackagedFontsResolver {

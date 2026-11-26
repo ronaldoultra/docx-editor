@@ -38,7 +38,7 @@ const readOrigin = (origin: FontOriginInput): FontOrigin =>
  *
  * @example
  * ```ts
- * readonly fonts = injectFonts(packagedFonts(), googleFonts());
+ * readonly fonts = injectFonts(packagedFonts());
  * ```
  *
  * @public

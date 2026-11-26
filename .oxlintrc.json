@@ -11,9 +11,7 @@
     "**/node_modules/**",
     // Root-level config files only, as in the ESLint configuration this replaces.
     "/*.config.js",
-    "/*.config.ts",
-    // Generated font catalog data; `bun run google:check` and the catalog tests guard it.
-    "packages/core/src/fonts/google-catalog.generated.ts"
+    "/*.config.ts"
   ],
   "overrides": [
     {

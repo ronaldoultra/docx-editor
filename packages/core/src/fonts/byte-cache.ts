@@ -1,5 +1,5 @@
-// The font bytes this package has fetched, shared by `loadDefaultFonts`, `packagedFonts()`, and
-// `googleFonts()`, and the idle wait before the faces that load in the background.
+// The font bytes this package has fetched, shared by `loadDefaultFonts` and `packagedFonts()`,
+// and the idle wait before the faces that load in the background.
 
 /** One font file to fetch: its URL, its expected size, and the word that names its source. */
 export interface FontFile {

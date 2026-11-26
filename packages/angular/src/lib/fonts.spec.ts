@@ -223,12 +223,12 @@ describe('injectFonts takes each origin in the same shape', () => {
     expect(calls).toBe(1);
   });
 
-  it('composes two resolvers, the packaged-plus-Google shape', async () => {
+  it('composes two resolvers, the first one first', async () => {
     const compose = injectFonts(
       defineFontResolver(async () => ({ sources: [source('Calibri', 'packaged')] })),
-      defineFontResolver(async () => ({ sources: [source('Montserrat', 'google')] }))
+      defineFontResolver(async () => ({ sources: [source('Montserrat', 'custom')] }))
     );
-    expect(ids(await compose(REQUEST))).toEqual(['packaged', 'google']);
+    expect(ids(await compose(REQUEST))).toEqual(['packaged', 'custom']);
   });
 
   it('returns a marked resolver, so it can be an origin of another list', async () => {

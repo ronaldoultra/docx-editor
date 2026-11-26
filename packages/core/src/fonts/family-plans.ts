@@ -1,9 +1,5 @@
 // Which packaged face stands in for which Word family, and how each one is named on disk.
 //
-// This lives apart from `index.ts` so the CI width-fidelity gate can IMPORT the table
-// rather than restate its numbers. A gate that repeats a `lineMetrics` literal asserts
-// that its own literal round-trips; only reading the shipped plan can catch a wrong one.
-
 /** The common Word families this package can stand in for. */
 export type DefaultFontFamily =
   | 'Calibri'
@@ -119,19 +115,6 @@ export const planSourceFace = (
 /** The asset filename for one face of one plan. */
 export const planFaceFile = (plan: FamilyPlan, suffix: string): string =>
   `${plan.filePrefix}-${suffix}.${plan.extension ?? 'ttf'}`;
-
-/**
- * Families this package substitutes for that the pinned Google catalog CANNOT serve, so
- * `googleFonts()` loads their packaged bytes rather than leaving them unresolved.
- *
- * Calibri, Cambria, Times New Roman and Courier New are absent because the catalog has
- * metric-compatible answers for them (Carlito, Caladea, Tinos, Cousine). Arial's would be
- * Arimo, which google/fonts now ships variable-only.
- */
-export const PACKAGED_ONLY_FAMILIES: readonly DefaultFontFamily[] = Object.freeze([
-  'Century Gothic',
-  'Segoe UI',
-]);
 
 /** One of the four packaged faces for each requested weight and style, in `FACES` order. */
 export function packagedFaces(

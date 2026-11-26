@@ -70,10 +70,6 @@
       "types": "./dist/fonts.d.ts",
       "import": "./dist/fonts.js"
     },
-    "./fonts/google": {
-      "types": "./dist/fonts/google.d.ts",
-      "import": "./dist/fonts/google.js"
-    },
     "./styles/editor.css": "./dist/editor.css",
     "./harfbuzz.wasm": "./dist/harfbuzz.wasm",
     "./package.json": "./package.json"
