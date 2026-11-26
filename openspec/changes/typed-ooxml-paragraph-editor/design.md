@@ -83,6 +83,7 @@ Performance conformance uses full-vs-incremental differential output, stable-ref
 - Restoring any archived proposal as active authority.
 - Making ProseMirror save/history or DOM-derived geometry authoritative.
 - Claiming tables, drawings, page furniture, notes, fields, collaboration, deterministic PDF/print, or server rendering complete — except the bounded Word-like table-editing slice recorded in D14.
+- AI editing, agent editing, script-driven automation, an editor API, plugins, and MCP. These are out of scope, not deferred: the `remove-automation-lane` change removed the `automation` lane, and edits enter the engine only through the interactive editor, its commands, undo and redo, and collaboration replicas.
 
 ## Decisions
 
@@ -197,7 +198,7 @@ Alternative rejected: treating requestAnimationFrame deferral, post-layout bridg
 
 ### D13: Production engine source and publication converge on one core package
 
-All production `packages/engine-*` source moves physically into `packages/core/src/` under enforced internal lanes: `contracts`, `store`, `binding`, `layout`, `output`, `editor`, `sync`, `server`, and `clients`. The repository publishes one engine package, `@docx-editor.dev/core`; the framework adapter, the `@docx-editor.dev/editor-api` product package, and i18n remain separate adapter/product packages.
+All production `packages/engine-*` source moves physically into `packages/core/src/` under enforced internal lanes: `contracts`, `store`, `binding`, `layout`, `output`, `editor`, `sync`, `server`, and `clients`. The repository publishes one engine package, `@docx-editor.dev/core`, and the framework adapter as a separate package. The `@docx-editor.dev/editor-api` product package is not part of this fork, and the `remove-automation-lane` change removed the `automation` lane that served it.
 
 The physical merge does not create one unrestricted barrel. Intentional subpath exports expose environment-specific entry points such as `.`, `/editor`, `/layout`, `/sync`, and `/server`. The default semantic-core graph remains DOM-free, ProseMirror-free, Yjs-free, transport-neutral, and PDF-free. Lane-specific TypeScript projects, import-graph tests, conditional exports, and bundle-graph checks prevent browser entry points from pulling server code or optional runtime dependencies. The framework adapter imports the PM-free `/editor` composition boundary.
 

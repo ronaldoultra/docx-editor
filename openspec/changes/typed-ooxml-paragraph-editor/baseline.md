@@ -1,5 +1,7 @@
 # Baseline evidence
 
+> **Note:** Each record below is evidence from its capture date. Some records name `packages/editor-api` and `@docx-editor.dev/agents`, which this fork no longer has. The `remove-automation-lane` change also removed the `automation` lane, so AI editing, agent editing, the editor API, plugins, and MCP are out of scope. A run that lacks these packages does not regress against the records below.
+
 ## Re-recorded after the drift repair (106 failures → 0)
 
 The suite had drifted to **106 failures** against the 0 this file records. Nothing hid it:

@@ -41,8 +41,11 @@
 
 ## 5. Update the other specs
 
-- [ ] 5.1 In `openspec/changes/typed-ooxml-paragraph-editor/deferred-features.md`, change "Editor API, plugins, and MCP expansion" from deferred to out of scope. Update the automation text in `design.md` and `baseline.md`. Verify with `openspec validate typed-ooxml-paragraph-editor --strict`.
-- [ ] 5.2 Add a note that withdraws the agent and automation requirements to the affected specs of `peer-to-peer-yjs-collaboration-demo`, `typed-revisions-and-comments`, `typed-content-controls`, `sub-frame-large-document-typing`, and `full-document-yjs-collaboration` (design D7). Verify that `openspec validate <change>` gives the same result as before for each change.
+- [x] 5.1 In `openspec/changes/typed-ooxml-paragraph-editor/deferred-features.md`, change "Editor API, plugins, and MCP expansion" from deferred to out of scope. Update the automation text in `design.md` and `baseline.md`. Verify with `openspec validate typed-ooxml-paragraph-editor --strict`.
+- [x] 5.2 Add a note that withdraws the agent and automation requirements to the affected specs of `peer-to-peer-yjs-collaboration-demo`, `typed-revisions-and-comments`, `typed-content-controls`, `sub-frame-large-document-typing`, and `full-document-yjs-collaboration` (design D7). Verify that `openspec validate <change>` gives the same result as before for each change.
+  - The note is an HTML comment above the first `## ` header. Plain text there adds an `openspec validate` warning, because archive does not carry it into the main spec. The comment keeps each result the same.
+  - The note is in nine files: `headless-collaboration-client` and `yjs-collaboration-session` of `peer-to-peer-yjs-collaboration-demo`, `revision-model` of `typed-revisions-and-comments`, `content-control-layout-and-lock` of `typed-content-controls`, `large-document-typing-acceptance`, `semantic-paragraph-layout`, and `staged-typing-presentation` of `sub-frame-large-document-typing`, and `collaboration-server-runtime` and `full-document-yjs-replication` of `full-document-yjs-collaboration`.
+  - `typed-revisions-and-comments` failed `openspec validate` before this task, and it fails with the same output after it.
 
 ## 6. Integration checks
 
