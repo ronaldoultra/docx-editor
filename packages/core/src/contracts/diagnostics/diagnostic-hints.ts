@@ -86,30 +86,14 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
     'This operation cannot record a drawing deletion as a tracked change, so nothing was deleted. Leave the drawing and report it, or ask a person to delete it in the editor, which records the deletion as a tracked change.',
   'edit.tracked-structure-unsupported':
     'This structural edit cannot be recorded as a tracked change. Edit the text inside the structure instead, or ask a person to make the change with tracking off.',
-  'edit.tracked-operation-unsupported':
-    'This editing API operation cannot be recorded as a tracked change, so nothing was applied. Use text edits such as range.insertText or range.delete, which tracking records. Never switch tracking off to make the edit succeed.',
-  'edit.tracking-mode-unsupported':
-    'TrackAll needs every collaborator to enforce tracking, which this runtime cannot guarantee. Use TrackMineOnly instead.',
-  'edit.tracking-author-required':
-    'TrackMineOnly needs an author for each tracked change. Pass the author option to createServer or createBrowser. The author set on the editor does not apply to an editing API batch.',
-  'edit.comment-author-mismatch':
-    'Only the configured runtime author can edit their comment or reply. Read authorName and configure the runtime with the matching author identity.',
-  'edit.comment-author-required':
-    'A comment or reply from the editing API needs an author. Pass the author option to createServer or createBrowser.',
-  'edit.tracking-unsupported-host':
-    'This automation host does not support change tracking. The runtimes from createServer and from a mounted editor both support TrackMineOnly.',
   'edit.revision-unsupported':
     'The edit, accept, or reject touches a tracked change of a kind the editor cannot change yet. Edit around it, and leave that change for a person to review.',
   'edit.tracking-required':
     'Document protection allows edits only as tracked changes. Switch to suggesting mode, or set document.changeTrackingMode to TrackMineOnly in an editing API batch, then edit again.',
   'edit.tracked-image-replace-unsupported':
     'Replacing a picture cannot be recorded as a tracked change, so the picture did not change. Insert the new picture as a tracked insertion, or ask a person to replace it with tracking off.',
-  'edit.tracked-deleted-text-only':
-    'The tracked deletion or replacement covers only text that is already deleted, so nothing was applied. Include live text in the range, or insert next to the deleted text instead.',
   'edit.tracked-foreign-revision-unsupported':
     'The tracked edit touches a pending change of another author in a way this editor cannot record: their paragraph mark, formatting, move, or structural change, or a link or content control inside their insertion. Nothing was applied. Edit outside that change, or leave it for a person to review first. A formatting change that leaves the formatting unchanged has no review card but still counts; Accept All or Reject All over the story clears it.',
-  'edit.tracked-own-pending-change':
-    "The tracked edit covers or borders your own pending change and would merge with that decision, so nothing was applied. Read the proposed text with getReviewedText('Current'), then edit a range outside your pending change. To change your proposal itself, reject it and propose again.",
   'edit.picture-selected':
     'A picture is selected, so the new picture has no place to go and nothing was inserted. Place the caret in text next to the picture, then insert again.',
   'edit.cross-structure-join':
@@ -118,16 +102,8 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
     'The edit would split content that must stay whole, such as an equation or a field, or a paragraph break would land inside an inline content control. Select the whole item, or make the edit outside the control.',
   'edit.field-structure':
     'The edit would break the structure of a field. Edit the field result as a whole, or remove the whole field.',
-  'edit.field-unsupported':
-    'The field type or instruction is not one the editing API writes. Fields that fetch, embed, link, run, or prompt always refuse. Use Page, NumPages, Ref, PageRef, NoteRef, Seq, StyleRef, Date, Time, or TOC with supported arguments. The instruction is written as text and never run.',
-  'edit.field-result-unsupported':
-    "The operation is not one a field result supports. A field result reads its text and takes insertText(text, 'Replace') with plain text; its other range members refuse. A result write also refuses when the result holds content other than plain runs. Read or write the result with those members only.",
   'edit.ooxml-unsupported':
     'The OOXML is not the one shape insertOoxml inserts: a Flat OPC package (pkg:package) whose document part holds one paragraph with exactly one inline m:oMath and, around it, plain runs. Other parts, relationships, images, fields, paragraph properties, display equations, and unknown elements refuse. Send only that shape.',
-  'edit.style-not-defined':
-    'The style name is not defined in this document, or it names a style of another type. List the defined styles with document.getStyles(), then assign the nameLocal of a listed style of the right type: a paragraph style for paragraph, range, and body styles, and a table style for a table.',
-  'edit.no-styles-defined':
-    'The document has no styles part, so it defines no styles and no style name applies. Leave the style as it is, or start from a document whose styles part defines the style you need.',
   'edit.section-mark':
     'The edit would remove a section break that holds page layout settings. Remove the section break on its own.',
   'edit.content-required':
@@ -158,8 +134,6 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
     'The edit would exceed a size or nesting limit. Split the change into smaller edits.',
   'edit.refresh-in-progress':
     'An external document refresh is in progress. Retry the edit after the refresh completes.',
-  'edit.read-after-commit':
-    'The writes in this sync are applied, and a load that followed them failed. Read the document again before you decide; do not apply the same edit again.',
   'edit.collaboration-not-ready':
     'The collaboration session is not ready to replicate edits, so this one was refused. Wait for the ready status, then retry; a destroyed session needs a rejoin.',
   'edit.collaboration-text-limit':

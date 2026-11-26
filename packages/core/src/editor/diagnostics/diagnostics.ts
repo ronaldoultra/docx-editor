@@ -1,12 +1,10 @@
 /**
  * Anonymous diagnostics, the neutral half: store reasons → public codes, size and count
- * buckets, and one delivery path. The browser editor and the headless automation runtime both
- * build their diagnostics here, so a refusal gets the same public code on either host.
+ * buckets, and one delivery path.
  *
  * Only the RESULT of a lookup leaves the engine. A raw reason can be a sentence, and a package
  * `detail` can name parts of the file, so neither is ever copied into a diagnostic.
  */
-import { TARGET_REMOVED } from './target-removed.ts';
 import type {
   ByteSizeBucket,
   CountBucket,
@@ -21,13 +19,6 @@ import type {
   StoryTargetRejection,
   TreeOpRejection,
 } from '../../store/store/index.ts';
-
-/** Why runtime-local change tracking refused a request. */
-type ChangeTrackingRefusal =
-  | 'change-tracking-unsupported-host'
-  | 'change-tracking-mode-unsupported'
-  | 'change-tracking-author-required'
-  | 'change-tracking-operation-unsupported';
 
 /** Version of the diagnostic shape; mirrors `DIAGNOSTIC_SCHEMA_VERSION` in the contract. */
 const SCHEMA_VERSION = 1;
@@ -82,43 +73,25 @@ export function openDiagnosticCode(reason: string, limit?: string): DocumentOpen
   return own<DocumentOpenDiagnosticCode>(OPEN_CODES, reason) ?? 'open.failed';
 }
 
-/** Reasons the hosts write themselves, beside the store's. */
+/** Reasons the editor writes itself, beside the store's. */
 type HostRejectionToken =
-  | 'automation-structural-tracking-unsupported'
   | 'unsupported-tracked-table-operation'
   | 'unsupported-story'
   | 'experimental-collaboration-body-text-only'
-  | 'comment-author-mismatch'
   | 'unsupported-comment-body'
   | 'review-module-required'
-  | 'no-document'
   | 'table-insert-refused'
   | 'table-of-contents-refused'
-  | 'field-unsupported'
-  | 'field-result-range-unsupported'
   | 'ooxml-unsupported'
-  | 'style-not-defined'
-  | 'no-styles-defined'
-  | 'refresh-in-progress'
   | 'collaboration-session-not-ready'
   | 'collaboration-session-not-attached'
   | 'collaboration-session-destroyed'
   | 'collaboration-text-limit'
-  // Automation handles whose object an edit removed. See `target-removed.ts`.
-  | typeof TARGET_REMOVED
-  | 'paragraph-not-in-body'
-  | 'no-such-story'
-  | 'cell-not-in-story'
-  | 'deleted-table-object'
-  | 'missing-parent-table'
-  | 'missing-table-story';
+  | 'paragraph-not-in-body';
 
 /** Exhaustive over the store and story reasons, like {@link OPEN_CODES}. */
 const STORE_EDIT_CODES: Readonly<
-  Record<
-    TreeOpRejection | StoryTargetRejection | HostRejectionToken | ChangeTrackingRefusal,
-    EditDiagnosticCode
-  >
+  Record<TreeOpRejection | StoryTargetRejection | HostRejectionToken, EditDiagnosticCode>
 > = {
   locked: 'edit.protected-content',
   bound: 'edit.protected-content',
@@ -127,11 +100,7 @@ const STORE_EDIT_CODES: Readonly<
   'indivisible-content': 'edit.indivisible-content',
   'field-structure': 'edit.field-structure',
   'field-result-unsupported': 'edit.field-structure',
-  'field-unsupported': 'edit.field-unsupported',
-  'field-result-range-unsupported': 'edit.field-result-unsupported',
   'ooxml-unsupported': 'edit.ooxml-unsupported',
-  'style-not-defined': 'edit.style-not-defined',
-  'no-styles-defined': 'edit.no-styles-defined',
   'carries-section-mark': 'edit.section-mark',
   'story-end-paragraph': 'edit.operation-unsupported',
   // Not a stale target: the block exists, and the story, cell, or table must keep it.
@@ -148,7 +117,6 @@ const STORE_EDIT_CODES: Readonly<
   'unsupported-cell-content': 'edit.unsupported-content',
   trackedDrawingDeletionUnsupported: 'edit.tracked-drawing-delete-unsupported',
   packageTransactionRequired: 'edit.tracked-structure-unsupported',
-  'automation-structural-tracking-unsupported': 'edit.tracked-structure-unsupported',
   'unsupported-tracked-table-operation': 'edit.tracked-structure-unsupported',
   'unsupported-revision': 'edit.revision-unsupported',
   'unsupported-revision:foreign-insertion': 'edit.tracked-foreign-revision-unsupported',
@@ -174,15 +142,7 @@ const STORE_EDIT_CODES: Readonly<
   typeMismatch: 'edit.invalid-argument',
   invalidArgs: 'edit.invalid-argument',
   'unknown-paragraph': 'edit.stale-target',
-  // A handle the document no longer resolves: an edit, a peer, or an undo removed or merged
-  // its object. A handle that never named a valid target keeps its own reason, or none.
-  [TARGET_REMOVED]: 'edit.stale-target',
   'paragraph-not-in-body': 'edit.stale-target',
-  'no-such-story': 'edit.stale-target',
-  'cell-not-in-story': 'edit.stale-target',
-  'deleted-table-object': 'edit.stale-target',
-  'missing-parent-table': 'edit.stale-target',
-  'missing-table-story': 'edit.stale-target',
   'not-a-paragraph': 'edit.stale-target',
   'unknown-block': 'edit.stale-target',
   'not-a-block': 'edit.stale-target',
@@ -209,20 +169,13 @@ const STORE_EDIT_CODES: Readonly<
   'unsupported-story': 'edit.unsupported-story',
   'experimental-collaboration-body-text-only': 'edit.unsupported-story',
   'review-module-required': 'edit.review-module-required',
-  'comment-author-mismatch': 'edit.comment-author-mismatch',
   'unsupported-comment-body': 'edit.unsupported-content',
-  'no-document': 'edit.stale-target',
   'table-insert-refused': 'edit.table-insert-refused',
   'table-of-contents-refused': 'edit.table-of-contents-refused',
-  'refresh-in-progress': 'edit.refresh-in-progress',
   'collaboration-session-not-ready': 'edit.collaboration-not-ready',
   'collaboration-session-not-attached': 'edit.collaboration-not-ready',
   'collaboration-session-destroyed': 'edit.collaboration-not-ready',
   'collaboration-text-limit': 'edit.collaboration-text-limit',
-  'change-tracking-unsupported-host': 'edit.tracking-unsupported-host',
-  'change-tracking-mode-unsupported': 'edit.tracking-mode-unsupported',
-  'change-tracking-author-required': 'edit.tracking-author-required',
-  'change-tracking-operation-unsupported': 'edit.tracked-operation-unsupported',
 };
 
 /**
