@@ -101,7 +101,7 @@ describe('<docx-editor> menu and contextMenu inputs', () => {
     expect(bar).not.toBeNull();
     const toolbar = root.querySelector('[data-testid="docx-toolbar"]')!;
     expect(bar!.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(menuIds(root)).toEqual(expect.arrayContaining(['file', 'format', 'insert', 'help']));
+    expect(menuIds(root)).toEqual(expect.arrayContaining(['file', 'format', 'insert']));
 
     const event = await rightClick(scrollerOf(root));
     expect(event.defaultPrevented).toBe(true);

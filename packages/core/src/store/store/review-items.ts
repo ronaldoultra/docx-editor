@@ -209,7 +209,7 @@ export interface ReviewCustomItem {
   /**
    * The payload the node's control binds to, after the definition validated it.
    *
-   * Undefined when the node carries none or the payload did not match — see the pro package's
+   * Undefined when the node carries none or the payload did not match — see the review module's
    * `RecognizedCustomNode.data`, which this is carried from.
    */
   readonly data?: unknown;
@@ -246,7 +246,7 @@ export interface ReviewCustomItem {
  * custom-node card. Discriminate on `kind`.
  *
  * The store's own derivation (`collectReviewItems`) only ever produces the first two; the
- * `kind: 'custom'` card is contributed by the pro review module, which recognizes the node.
+ * `kind: 'custom'` card is contributed by a review module, which recognizes the node.
  */
 export type ReviewItem = ReviewRevisionItem | ReviewCommentItem | ReviewCustomItem;
 

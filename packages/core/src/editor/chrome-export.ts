@@ -48,7 +48,7 @@ export interface ChromePrintSettings {
 export interface ChromeExportHandlers {
   /** Returns continuous document Markdown. Page output is not downloaded. */
   readonly markdown?: (source: Uint8Array) => Promise<{ readonly markdown: string }>;
-  /** Returns PDF bytes from `@docx-editor.dev/docx-to-pdf` on Node.js. */
+  /** Returns PDF bytes from a converter that the host supplies, such as a server endpoint. */
   readonly pdf?: (
     source: Uint8Array,
     view?: ChromeExportView
@@ -66,10 +66,7 @@ export interface ChromeExportResult {
 export class ChromeExportError extends Error {
   readonly code = 'missing-exporter';
   constructor(readonly format: ChromeExportFormat) {
-    super(
-      `Install @docx-editor.dev/docx-to-${format} and configure menu.exporters.${format}.` +
-        (format === 'pdf' ? ' PDF conversion requires a Node.js server.' : '')
-    );
+    super(`No ${format} converter is configured. Configure menu.exporters.${format}.`);
     this.name = 'ChromeExportError';
   }
 }

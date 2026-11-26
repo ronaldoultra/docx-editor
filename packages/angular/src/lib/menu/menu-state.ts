@@ -46,9 +46,6 @@ export interface MenuHandlers {
   readonly pageSetup?: (trigger: HTMLElement | null) => void;
   readonly paragraphDialog?: (trigger: HTMLElement | null) => void;
   readonly watermarkDialog?: (trigger: HTMLElement | null) => void;
-  readonly reportIssue?: () => void;
-  /** `false` removes Help > Report issue, and the Help menu when it has no other content. */
-  readonly reportIssueRow: boolean;
 }
 
 /** One menu of the bar, for the "⋯" menu: its label and its rows. @internal */
@@ -58,7 +55,7 @@ export interface MenuRegistration {
   readonly rows: Signal<TemplateRef<unknown> | undefined>;
 }
 
-const NO_HANDLERS: MenuHandlers = { reportIssueRow: true };
+const NO_HANDLERS: MenuHandlers = {};
 
 /** @internal */
 @Injectable()
@@ -138,42 +135,4 @@ export function injectMenuLabel(): Signal<(key: string) => string> {
     const translate = t();
     return (key: string) => own?.(key) ?? translate(key as TranslationKey);
   });
-}
-
-const ISSUE_URL = 'https://github.com/eigenpal/docx-editor/issues/new';
-
-/**
- * The prefilled issue form of Help > Report issue. The page URL has no query string and no
- * fragment, because hosts keep tokens and ids there, and the issue form is public.
- */
-export function reportIssueUrl(view: Window): string {
-  let page = '';
-  try {
-    const url = new URL(view.location.href);
-    page = `${url.origin}${url.pathname}`;
-  } catch {
-    page = '';
-  }
-  const body = [
-    '### What happened',
-    '',
-    '### Steps to reproduce',
-    '1. ',
-    '2. ',
-    '3. ',
-    '',
-    '### Expected',
-    '',
-    '### Actual',
-    '',
-    '### Attach the DOCX',
-    'Please drag the `.docx` file that reproduces this onto the issue (below this text box). Bugs are much faster to fix with a real file.',
-    '',
-    '### Environment',
-    `- URL: ${page}`,
-    `- Viewport: ${view.innerWidth} x ${view.innerHeight}`,
-    `- User agent: ${view.navigator.userAgent}`,
-    '',
-  ].join('\n');
-  return `${ISSUE_URL}?${new URLSearchParams({ title: '[Bug] ', body }).toString()}`;
 }

@@ -27,7 +27,7 @@ const BUNDLED_FACE_BASE = 'https://bundled.invalid/';
  * faces, since the bundler moved them. And consumers pass this to
  * `createPackagedFileFetch` as `trustedRoot`, which rejects a broad filesystem root by
  * THROWING: a bundle whose assets sit at the path root would resolve to `file:///` and
- * crash `@docx-editor.dev/docx-to-markdown` at module scope, which is the very failure
+ * crash a consumer at module scope, which is the very failure
  * this module exists to prevent. A non-`file:` answer instead reads correctly as "no
  * trusted local directory", while the loaders keep fetching each face by the emitted
  * path.

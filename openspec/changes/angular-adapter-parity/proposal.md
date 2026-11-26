@@ -2,7 +2,7 @@
 
 ## Why
 
-This fork ships Angular as its framework adapter, but `@docx-editor.dev/angular` covers only load, edit, mode, and save. Everything a user sees around the pages — toolbar, menus, context menu, dialogs, popups, navigation pane, rulers, review — exists only in `packages/vue`, which the repository keeps solely as a reference for the port. Until the Angular adapter reaches parity, the Vue package cannot leave, and the repository carries a second adapter with its own build, lint rules, test preload, and API snapshot.
+This project ships Angular as its framework adapter, but `@docx-editor.dev/angular` covers only load, edit, mode, and save. Everything a user sees around the pages — toolbar, menus, context menu, dialogs, popups, navigation pane, rulers, review — exists only in `packages/vue`, which the repository keeps solely as a reference for the port. Until the Angular adapter reaches parity, the Vue package cannot leave, and the repository carries a second adapter with its own build, lint rules, test preload, and API snapshot.
 
 ## What Changes
 
@@ -28,7 +28,7 @@ This fork ships Angular as its framework adapter, but `@docx-editor.dev/angular`
 
 ### Modified Capabilities
 
-- `header-footer-editing`: The requirement "React and Vue adapter parity" names two adapters that this fork does not ship. It is removed; the Angular header/footer chrome requirement in `angular-adapter-chrome` replaces it.
+- `header-footer-editing`: The requirement "React and Vue adapter parity" names two adapters that this project does not ship. It is removed; the Angular header/footer chrome requirement in `angular-adapter-chrome` replaces it.
 
 ## Impact
 

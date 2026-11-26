@@ -302,7 +302,7 @@ export type {
   ReviewOperation,
 } from '../contracts/diagnostics/diagnostic-vocabulary.ts';
 // The capability seam: what `createDocxEditor({ modules })` accepts and what a
-// capability package (the pro review module) implements.
+// capability module (such as a review module) implements.
 export {
   resolveEditorModules,
   type CollectReviewItems,

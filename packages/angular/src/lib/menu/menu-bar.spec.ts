@@ -103,7 +103,7 @@ class DirectHostComponent extends Host {
   imports: PARTS,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ng-container docxEditorRoot [document]="bytes()">
-    <div docxEditorMenu [reportIssue]="false"></div>
+    <div docxEditorMenu></div>
     <docx-editor-viewport><docx-editor-content /></docx-editor-viewport>
   </ng-container>`,
 })
@@ -186,7 +186,7 @@ describe('menu bar composition', () => {
   beforeEach(() => configureZoneless());
   afterEach(() => restoreResizeObserver());
 
-  test('renders the registry menus on the default bar, in registry order', async () => {
+  test('renders the registry menus with rows on the default bar, in registry order', async () => {
     const fixture = await render(DefaultHostComponent);
     const bar = barOf(fixture.nativeElement);
     expect(bar.getAttribute('role')).toBe('menubar');
@@ -194,9 +194,10 @@ describe('menu bar composition', () => {
     const ids = [...bar.querySelectorAll('[data-menu]')].map((menu) =>
       menu.getAttribute('data-menu')
     );
-    expect(ids).toEqual(CHROME_MENUS.map((menu) => menu.id));
+    // The packaged Help menu has no row, so it leaves the bar.
+    expect(ids).toEqual(CHROME_MENUS.map((menu) => menu.id).filter((id) => id !== 'help'));
     // One tab stop for the bar: the first trigger.
-    expect(triggers(bar).map((trigger) => trigger.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    expect(triggers(bar).map((trigger) => trigger.tabIndex)).toEqual([0, -1, -1, -1]);
     fixture.destroy();
   });
 
@@ -360,7 +361,7 @@ describe('menu bar composition', () => {
     const ids = [...bar.querySelectorAll('[data-menu]')].map((menu) =>
       menu.getAttribute('data-menu')
     );
-    expect(ids).toEqual(['file', 'format', 'insert', 'help', 'tools']);
+    expect(ids).toEqual(['file', 'format', 'insert', 'tools']);
     const host = bar.querySelector('.docx-menubar__host')!;
     expect(host.querySelector('.host-badge')).not.toBeNull();
     expect(bar.lastElementChild?.tagName).toBe('INPUT');
@@ -425,7 +426,7 @@ describe('menu bar composition', () => {
     const fixture = await render(MeasuredHostComponent);
     const root: HTMLElement = fixture.nativeElement;
     const bar = barOf(root);
-    // Help has no row without Report issue, so it leaves the bar.
+    // The packaged Help menu has no row, so it leaves the bar.
     expect(bar.querySelector('[data-menu="help"]')).toBeNull();
     expect(bar.hasAttribute('data-overflow')).toBe(true);
     await measure(bar, 200, 60);

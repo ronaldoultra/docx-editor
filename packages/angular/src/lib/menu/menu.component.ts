@@ -31,7 +31,6 @@ import { DocxMenuItemComponent } from './menu-item.component';
 import { focusBy, focusEdge, panelItems } from './menu-keyboard';
 import {
   DocxMenuChartPickerComponent,
-  DocxMenuReportIssueComponent,
   DocxMenuReviewersComponent,
   DocxMenuTablePickerComponent,
 } from './menu-pickers.component';
@@ -101,7 +100,6 @@ function entrySlots(entries: readonly ChromeMenuEntry[], into = new Set<string>(
     DocxMenuTablePickerComponent,
     DocxMenuChartPickerComponent,
     DocxMenuReviewersComponent,
-    DocxMenuReportIssueComponent,
   ],
   providers: [
     { provide: DOCX_MENU_ROW_TABINDEX, useValue: -1 },
@@ -156,8 +154,6 @@ function entrySlots(entries: readonly ChromeMenuEntry[], into = new Set<string>(
           >
             <docx-menu-reviewers className="docx-menubar__reviewers-submenu" />
           </docx-menu-submenu>
-        } @else if (menu() === 'help') {
-          <docx-menu-report-issue />
         }
         @for (slot of appended(); track slot) {
           <ng-container [ngTemplateOutlet]="slot.template" />
@@ -285,13 +281,12 @@ export class DocxMenuComponent implements OnInit {
   );
 
   /**
-   * Help with no rows renders nothing: without Report issue, the packaged Help menu is empty,
-   * and a trigger that opens an empty panel helps no one.
+   * Help with no rows renders nothing: the packaged Help menu is empty, and a trigger that
+   * opens an empty panel helps no one.
    */
   private readonly empty = computed(
     () =>
       this.menu() === 'help' &&
-      this.bar.handlers().reportIssueRow === false &&
       this.slotTemplates().length === 0 &&
       this.ownRows().length + this.ownButtons().length === 0 &&
       this.ownSubmenus().length + this.ownGroups().length === 0

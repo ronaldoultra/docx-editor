@@ -33,7 +33,7 @@ import {
 } from '../packages/core/src/store/index.ts';
 
 const STORY = '/word/document.xml';
-const NS = 'https://docx-editor.dev/custom-nodes/test';
+const NS = 'urn:docx-editor:custom-nodes:test';
 const ROOT = 'nodes';
 const PREFIX = 'ns0';
 const NODE_ID = 'cx1';

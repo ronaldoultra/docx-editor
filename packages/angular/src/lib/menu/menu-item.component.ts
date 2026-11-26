@@ -128,7 +128,7 @@ export class DocxMenuItemComponent implements OnInit {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly bar = inject(DocxMenuBarState, { optional: true });
   private readonly label = injectMenuLabel();
-  private readonly handlers = computed(() => this.bar?.handlers() ?? { reportIssueRow: true });
+  private readonly handlers = computed(() => this.bar?.handlers() ?? {});
   private readonly command = injectEditorCommand(() => {
     const slot = this.slotId() ?? ('' as ChromeSlotId);
     return DIALOG_ROWS[slot] ? (chromeProbeForSlot(slot) ?? slot) : slot;

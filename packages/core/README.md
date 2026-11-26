@@ -1,6 +1,6 @@
 # @docx-editor.dev/core
 
-Use the [docx-editor.dev](https://docx-editor.dev) engine to read, edit, render, and save DOCX files. The engine stores document content in a canonical tree. It has no framework dependency.
+Use this engine to read, edit, render, and save DOCX files. The engine stores document content in a canonical tree. It has no framework dependency.
 
 Install this package alongside an adapter, such as the Angular adapter. Adapters require it as a peer dependency. You can also use its public contracts to build your own adapter.
 
@@ -12,10 +12,10 @@ Node.js requires `^20.16.0 || >=22.3.0`.
 
 ## Features
 
-- [Read and save DOCX files](https://www.docx-editor.dev/docs/2.x/guides/loading-and-saving).
-- [Lay out and render document pages](https://www.docx-editor.dev/docs/2.x/docx-fidelity). Charts, DrawingML diagrams saved without their drawing, shape effects, and VML text paths need a drawing module, which this fork does not include.
-- [Build an editor with shared commands and controls](https://www.docx-editor.dev/docs/2.x/guides/chrome-slots).
-- [Configure fonts for text measurement](https://www.docx-editor.dev/docs/2.x/guides/fonts).
+- Read and save DOCX files.
+- Lay out and render document pages. Charts, DrawingML diagrams saved without their drawing, shape effects, and VML text paths need a drawing module, which this package does not include.
+- Build an editor with shared commands and controls.
+- Configure fonts for text measurement.
 
 ## Entry points
 
@@ -67,9 +67,9 @@ Anything you render from document data (a font name, a hyperlink target, a comme
 
 ## Documentation
 
-- [Core overview](https://www.docx-editor.dev/docs/2.x/core)
-- [Architecture](https://www.docx-editor.dev/docs/2.x/core/architecture)
-- [Feature support and fidelity](https://www.docx-editor.dev/docs/2.x/docx-fidelity)
+- [Architecture](../../docs/architecture/production-engine-packages.md)
+- [Diagnostics](../../docs/guides/diagnostics.mdx)
+- [Languages](../../docs/i18n.md)
 
 ## License
 

@@ -163,10 +163,6 @@ export interface DocxEditorMenuOptions {
   readonly exporters?: ChromeExportHandlers;
   /** Whether File > Print first asks which markup prints and whether comments print. */
   readonly printSettings?: boolean;
-  /** Replaces Help > Report issue. */
-  readonly reportIssueHandler?: () => void;
-  /** Show Help > Report issue. Defaults to `true`. */
-  readonly reportIssue?: boolean;
   /** Receives the file that the user picks in File > Open, before the editor loads it. */
   readonly onOpenFile?: (file: File) => void;
 }
@@ -395,8 +391,6 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                       [watermarkDialogHandler]="bar.watermarkDialogHandler"
                       [exporters]="bar.exporters"
                       [printSettings]="bar.printSettings"
-                      [reportIssueHandler]="bar.reportIssueHandler"
-                      [reportIssue]="bar.reportIssue ?? true"
                       (openFile)="bar.onOpenFile?.($event)"
                     ></div>
                   }

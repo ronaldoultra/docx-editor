@@ -33,9 +33,8 @@ export {
  * placeholder ("Chart not shown"), so the chrome leaves out Insert > Chart and Edit chart: a
  * user does not insert or edit what the page cannot show. @public
  */
-// TODO(charts): this fork has no chart renderer since the `pro` package left. Write one in
-// `core` (no code from `pro`), install it with `installDrawingRenderers`, and the chart chrome
-// comes back without an adapter change.
+// TODO(charts): this project has no chart renderer. Write one in `core`, install it with
+// `installDrawingRenderers`, and the chart chrome comes back without an adapter change.
 export const chartsRenderable = (): boolean => chartRendererInstalled();
 
 /**

@@ -428,8 +428,6 @@ export interface Editor
    * Pass a match to `exec({ type: 'replaceMatch', match, text })` to replace it, which records a
    * tracked replacement in suggesting mode, or to {@link selectMatch} and then
    * {@link addComment} to comment on it.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/tracked-replacement | Replace as a tracked change}
    */
   findMatches(
     query: string,
@@ -604,8 +602,6 @@ export interface Editor
    *
    * To comment on found text, select it first with {@link findMatches} and
    * {@link selectMatch}.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/comment-on-found-text | Comment on found text}
    */
   addComment(text: string, options?: HistoryGroupOptions): ExecResult;
   /** {@link addComment} with an author for this call, overriding the configured author. */
@@ -626,8 +622,6 @@ export interface Editor
    *
    * Pass `{ reveal: false }` to open the item without scrolling, for a host whose own list
    * drives the scroll. `useReview().setActive` calls this.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/accept-reject-without-scrolling | Accept or reject without scrolling}
    */
   setActiveReviewItem(key: string | null, options?: ReviewActivationOptions): ExecResult;
 
@@ -687,8 +681,6 @@ export interface Editor
    * `reviewCodeOfRefusal(result.reason)` names the review code of each.
    *
    * Neither call scrolls.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/accept-reject-without-scrolling | Accept or reject without scrolling}
    */
   acceptReviewItem(key: string, options?: HistoryGroupOptions): ExecResult;
   /** The rejecting half of {@link acceptReviewItem}, with the same rules and options. */
@@ -1204,8 +1196,6 @@ export interface EditorCommands
    * const result = editor.exec({ type: 'replaceMatch', match: range, text: 'goes to' });
    * if (!result.ok && result.code === 'notFound') refreshSuggestions();
    * ```
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/tracked-replacement | Replace as a tracked change}
    */
   replaceMatch: { match: TextMatch | HighlightRange; text: string };
 
@@ -1216,7 +1206,6 @@ export interface EditorCommands
    * Replace every match of `query` with `text` (empty deletes) in one undo step, across the
    * stories {@link Editor.findMatches} searches; tracked in suggesting mode. Skips and refusals:
    * {@link ReplaceAllMatchesOutcome}. Refused past the search limit (`unsupported`).
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/tracked-replacement | Replace as a tracked change}
    */
   replaceAllMatches: {
     query: string;
@@ -1613,8 +1602,7 @@ export interface EditorSnapshot {
    * Lifecycle of the attached collaboration replica, or `'inactive'` when no
    * collaboration module is registered.
    *
-   * The free tier's honest upsell signal: a host can render from this value
-   * without importing `@docx-editor.dev/pro`. When a module is registered the
+   * A host can render from this value without a collaboration module. When a module is registered the
    * field follows the session's `status()`.
    */
   readonly collaborationStatus: CollaborationStatus | 'inactive';

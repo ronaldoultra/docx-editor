@@ -6,7 +6,7 @@ The engine currently expresses user intent as typed `TreeDocOp` values, but thos
 
 The shared representation must cover typed nodes and lossless generic OOXML. It must also cover package parts, relationships, content types, and binary resources. Remote materialization must keep object identity for unaffected subtrees because store and layout caches use that identity.
 
-The product remains a library. Consumers may use peer-to-peer transport, a hosted Yjs provider, or an optional deployable server module. EigenPal does not operate a required collaboration service.
+The product remains a library. Consumers may use peer-to-peer transport, a hosted Yjs provider, or an optional deployable server module. The project does not operate a required collaboration service.
 
 ## Goals / Non-Goals
 
@@ -27,7 +27,7 @@ The product remains a library. Consumers may use peer-to-peer transport, a hoste
 - A second wire protocol for every `TreeDocOp`.
 - ProseMirror-owned collaboration.
 - A server that serializes every client keystroke before local display.
-- An EigenPal-operated signaling, TURN, persistence, or collaboration service.
+- A project-operated signaling, TURN, persistence, or collaboration service.
 - End-to-end encrypted rooms in the first production version. The server may inspect content for validation and export.
 - Automatic three-way merge of a DOCX edited outside an active room.
 - Interoperability with Microsoft Word's proprietary live coauthoring protocol.

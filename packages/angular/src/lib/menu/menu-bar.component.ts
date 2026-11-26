@@ -219,10 +219,6 @@ export class DocxEditorMenuComponent {
    * prints the current view without asking.
    */
   readonly printSettings = input<boolean | undefined>(undefined);
-  /** Replaces Help > Report issue, which opens this project's issue form. */
-  readonly reportIssueHandler = input<(() => void) | undefined>(undefined);
-  /** Show Help > Report issue. With `false`, Help has no packaged row, and an empty Help leaves. */
-  readonly reportIssue = input(true, { transform: booleanAttribute });
   /** Emits the file that the user picks in File > Open, before the editor loads it. */
   readonly openFile = output<File>();
 
@@ -351,8 +347,6 @@ export class DocxEditorMenuComponent {
       watermarkDialog: ready
         ? (this.watermarkDialogHandler() ?? this.rootDialog('watermark'))
         : undefined,
-      reportIssue: this.reportIssueHandler(),
-      reportIssueRow: this.reportIssue(),
     };
   });
 

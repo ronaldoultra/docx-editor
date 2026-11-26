@@ -17,8 +17,7 @@ import { DocxEditorPrintDialogComponent } from './print-dialog.component';
 const SOURCE = docx(paragraph('hello world'));
 // Built with this realm's Uint8Array: the engine checks the PDF bytes with `instanceof`.
 const PDF = Uint8Array.from('%PDF-1.7\n', (character) => character.charCodeAt(0));
-const PDF_MISSING =
-  'Install @docx-editor.dev/docx-to-pdf on your Node.js server and configure menu.exporters.pdf.';
+const PDF_MISSING = 'No PDF converter is configured. Configure menu.exporters.pdf.';
 
 let popups: DocxEditorPopups = {};
 let exporters: ChromeExportHandlers | undefined;

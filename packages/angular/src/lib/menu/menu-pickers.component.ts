@@ -1,10 +1,9 @@
 // The menu rows that are more than one command: the insert-table grid, the chart types, the
-// reviewers, and Help > Report issue.
+// reviewers.
 
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   NgZone,
   booleanAttribute,
   computed,
@@ -19,7 +18,6 @@ import {
   chartTypeIconPaths,
   chartTypeLabelKey,
   chartsRenderable,
-  hostWindowOf,
   type ChartType,
   type ReviewAuthorInfo,
 } from '@docx-editor.dev/core/editor';
@@ -34,7 +32,7 @@ import { chromeControlForSlot } from '../toolbar/toolbar-registry';
 import { DocxTableSizeGridComponent } from '../toolbar/toolbar-table-insert.component';
 import { DocxMenuItemComponent } from './menu-item.component';
 import { DocxMenuRowComponent, DocxMenuSeparatorComponent } from './menu-row.component';
-import { DocxMenuBarState, injectMenuLabel, reportIssueUrl } from './menu-state';
+import { DocxMenuBarState, injectMenuLabel } from './menu-state';
 import { DocxMenuSubmenuComponent } from './menu-submenu.component';
 import { injectReviewAuthors } from '../review/review-authors';
 
@@ -239,43 +237,5 @@ export class DocxMenuReviewersComponent {
     this.zone.runOutsideAngular(() =>
       untracked(this.editor)?.setReviewAuthorVisible(author, hidden)
     );
-  }
-}
-
-/**
- * Help > Report issue. The bar's `reportIssueHandler` replaces the packaged action, which opens
- * this project's issue form in a new tab. The bar's `reportIssue` input set to `false` removes
- * the row.
- *
- * @internal
- */
-@Component({
-  selector: 'docx-menu-report-issue',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DocxMenuRowComponent],
-  host: { style: 'display: contents' },
-  template: `@if (bar?.handlers()?.reportIssueRow !== false) {
-    <button docxMenuRow="help.reportIssue" (activate)="run()">
-      {{ label()('toolbar.reportIssue') }}
-    </button>
-  }`,
-})
-export class DocxMenuReportIssueComponent {
-  /** @internal */
-  protected readonly bar = inject(DocxMenuBarState, { optional: true });
-  /** @internal */
-  protected readonly label = injectMenuLabel();
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-
-  /** @internal */
-  protected run(): void {
-    const own = this.bar?.handlers().reportIssue;
-    this.bar?.setOpenMenu(null);
-    if (own) {
-      own();
-      return;
-    }
-    const view = hostWindowOf(this.host);
-    view.open(reportIssueUrl(view), '_blank', 'noopener,noreferrer');
   }
 }

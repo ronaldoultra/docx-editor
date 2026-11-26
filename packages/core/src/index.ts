@@ -194,7 +194,7 @@ export type {
   ReplaceDocumentRequest,
 } from './contracts/replace-document.ts';
 
-// ─── Capability modules (what `@docx-editor.dev/pro` implements) ─────────────
+// ─── Capability modules ──────────────────────────────────────────────────────
 export type {
   CollectReviewItems,
   CompareDocumentsBackgroundEngine,

@@ -122,7 +122,6 @@ Rules for tasks 8.3 to 10.6, to spend fewer tokens:
 
 ## Workflow follow-up
 
-- TODO(charts): this fork has no chart renderer since the `pro` package left, so the pages show each chart as a placeholder ("Chart not shown"). Until a renderer is installed, `chartsRenderable()` in `packages/core/src/editor/chart-chrome.ts` hides Insert > Chart and Edit chart, and the double press on a chart opens no pane. The `insertChart` command and the chart edits still work. Write a chart renderer in `core`, without code from `pro`, and install it with `installDrawingRenderers`. Then the chart chrome comes back without an adapter change.
+- TODO(charts): this project has no chart renderer, so the pages show each chart as a placeholder ("Chart not shown"). Until a renderer is installed, `chartsRenderable()` in `packages/core/src/editor/chart-chrome.ts` hides Insert > Chart and Edit chart, and the double press on a chart opens no pane. The `insertChart` command and the chart edits still work. Write a chart renderer in `core` and install it with `installDrawingRenderers`. Then the chart chrome comes back without an adapter change.
 
 - Archive this change after phase 11 merges, so that the `header-footer-editing` removal and the four new capability specs move into `openspec/specs/`.
-- Publish a final `@docx-editor.dev/vue` release note that names `@docx-editor.dev/angular` as the replacement, if the Vue package was ever published from this fork.

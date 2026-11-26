@@ -38,8 +38,8 @@ Responsibilities:
 - **`binding`** — the ONLY ProseMirror-aware lane: projects a tree revision into a PM doc, and maps an edited doc back into tree ops or refuses.
 - **`layout`** — resolved caches, shaping, convergent pagination, positioned semantic layout records. Emits geometry, never paints.
 - **`output`** — the painter over those records. Never rederives geometry or interprets CSS.
-- **`i18n`** — the UI strings, locale types, and translation helpers. It was the `@docx-editor.dev/i18n` package. It reads `navigator` for the platform shortcut labels, so it is a browser lane.
-- **`fonts`** — metric-compatible substitutes for Word's default faces. It was the `@docx-editor.dev/fonts` package. No lane imports it. An app opts in when it passes its resolvers to the `fonts` option. The core build copies its faces from `src/fonts/assets/` to `dist/assets/`.
+- **`i18n`** — the UI strings, locale types, and translation helpers. It reads `navigator` for the platform shortcut labels, so it is a browser lane.
+- **`fonts`** — metric-compatible substitutes for Word's default faces. No lane imports it. An app opts in when it passes its resolvers to the `fonts` option. The core build copies its faces from `src/fonts/assets/` to `dist/assets/`.
 - **`editor`** — the browser composition root. Composes the tree session, pagination and the paginated surface into the `Editor`/`EditorHost` contract.
 
 Layout, output, and export share revision markup settings through the runtime-neutral contracts lane. This keeps settings validation and defaults consistent.

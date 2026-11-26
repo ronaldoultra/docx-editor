@@ -1041,9 +1041,8 @@ export const CHROME_MENUS: readonly ChromeMenu[] = [
     ],
   },
   {
-    // Help is host territory — a product's own docs, its own support channel. The one row
-    // the library can honestly own is a link to THIS project's issue tracker, which is
-    // what `openReportIssue` builds. A host replaces the menu by name like any other part.
+    // Help is host territory — a product's own docs, its own support channel. The library
+    // puts no row in it. A host replaces the menu by name like any other part.
     id: 'help',
     labelKey: 'toolbar.help',
     entries: [],
