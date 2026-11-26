@@ -77,7 +77,7 @@ examples/*/package-lock.json
 examples/plugins/*/bun.lockb
 examples/plugins/*/package-lock.json
 
-# ECMA-376 PDFs and supplementary ZIPs; run `bun run reference:fetch` to populate.
+# ECMA-376 PDFs and supplementary ZIPs;
 reference/ecma-376/**/*.pdf
 reference/ecma-376/**/*.zip
 
