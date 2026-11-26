@@ -1,13 +1,82 @@
 import type { ExecResult } from '../contracts/editor.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import { allocateDrawingPropertyId } from '../store/package/drawing-package-edit.ts';
-import { buildTextboxDrawing } from '../store/package/textbox-drawing-builder.ts';
+import {
+  buildTextboxDrawing,
+  TEXTBOX_HEIGHT_POINTS,
+  type TextboxPagePosition,
+} from '../store/package/textbox-drawing-builder.ts';
 import { textboxStoriesInPart } from '../store/package/textbox-stories.ts';
 import { findNode } from '../store/package/ooxml-edit.ts';
 import { paragraphLength } from '../store/store/tree-op-segments.ts';
 
+/** The client point of an `insertTextBox` drop. */
+export interface TextboxClientPoint {
+  readonly clientX: number;
+  readonly clientY: number;
+}
+
+const TEXTBOX_MAX_WIDTH_POINTS = 300;
+
+/** Where a textbox dropped at a client point goes. */
+interface TextboxPointTarget {
+  readonly paragraphId: string;
+  readonly offset: number;
+  readonly pageIndex: number;
+  /** The pointer, in points from the content box origin of the page. */
+  readonly x: number;
+  /** The top of the line under the pointer, in points from the content box origin. */
+  readonly lineTop: number;
+}
+
+function pointTarget(surface: PaginatedSurface, at: TextboxClientPoint): TextboxPointTarget | null {
+  if (!Number.isFinite(at.clientX) || !Number.isFinite(at.clientY)) return null;
+  const point = surface.pointAt(at.clientX, at.clientY);
+  if (!point) return null;
+  const { hit } = point;
+  const pointerX = point.pointer ? point.pointer.x - point.x : 0;
+  return {
+    paragraphId: hit.position.paragraphId,
+    offset: hit.position.offset,
+    pageIndex: hit.pageIndex,
+    x: hit.caret.x + pointerX,
+    lineTop: hit.caret.y,
+  };
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(min, max));
+}
+
+/** The page offset of a box whose top-left corner goes at `target`, kept on the page. */
+function pagePositionOf(
+  surface: PaginatedSurface,
+  target: TextboxPointTarget,
+  width: number
+): TextboxPagePosition | null {
+  const page = surface.layout().pages[target.pageIndex];
+  if (!page) return null;
+  const x = target.x + page.contentBox.x - page.box.x;
+  const y = target.lineTop + page.contentBox.y - page.box.y;
+  return {
+    xPoints: clamp(x, 0, page.box.width - width),
+    yPoints: clamp(y, 0, page.box.height - TEXTBOX_HEIGHT_POINTS),
+  };
+}
+
+function bodyParagraphLaidOut(surface: PaginatedSurface, id: string): boolean {
+  return surface
+    .layout()
+    .pages.some((page) =>
+      page.fragments.some(
+        (fragment) => fragment.kind === 'paragraph' && fragment.paragraphId === id
+      )
+    );
+}
+
 export function textboxInsertionRefusal(
-  surface: PaginatedSurface
+  surface: PaginatedSurface,
+  at?: TextboxClientPoint
 ): Exclude<ExecResult, { ok: true }> | null {
   const scope = surface.activeScope();
   if (surface.editingMode() !== 'edit' || (scope.kind !== 'body' && scope.kind !== 'frame'))
@@ -16,17 +85,19 @@ export function textboxInsertionRefusal(
       code: 'unsupported',
       reason: 'Textboxes can only be inserted in body editing mode',
     };
+  if (at) {
+    const target = pointTarget(surface, at);
+    if (!target || !bodyParagraphLaidOut(surface, target.paragraphId))
+      return {
+        ok: false,
+        code: 'unsupported',
+        reason: 'Drop the textbox on a body paragraph outside a table',
+      };
+    return null;
+  }
   const id =
     scope.kind === 'frame' ? scope.hostParagraphId : surface.state().selection.head.paragraphId;
-  if (
-    !surface
-      .layout()
-      .pages.some((page) =>
-        page.fragments.some(
-          (fragment) => fragment.kind === 'paragraph' && fragment.paragraphId === id
-        )
-      )
-  )
+  if (!bodyParagraphLaidOut(surface, id))
     return {
       ok: false,
       code: 'unsupported',
@@ -35,12 +106,21 @@ export function textboxInsertionRefusal(
   return null;
 }
 
-export function insertTextbox(surface: PaginatedSurface): ExecResult {
-  const refusal = textboxInsertionRefusal(surface);
+/**
+ * Insert a textbox. Without `at`, it anchors at the end of the paragraph at the caret. With
+ * `at`, it anchors at the text position under the point, its left edge at the pointer and its
+ * top at the top of the line there, kept on the page.
+ */
+export function insertTextbox(surface: PaginatedSurface, at?: TextboxClientPoint): ExecResult {
+  const refusal = textboxInsertionRefusal(surface, at);
   if (refusal) return refusal;
   const scope = surface.activeScope();
-  const paragraphId =
-    scope.kind === 'frame' ? scope.hostParagraphId : surface.state().selection.head.paragraphId;
+  const target = at ? pointTarget(surface, at) : null;
+  const paragraphId = target
+    ? target.paragraphId
+    : scope.kind === 'frame'
+      ? scope.hostParagraphId
+      : surface.state().selection.head.paragraphId;
   const part = surface.session.part();
   const paragraph = findNode(part, paragraphId);
   if (!paragraph || paragraph.kind !== 'paragraph')
@@ -56,13 +136,16 @@ export function insertTextbox(surface: PaginatedSurface): ExecResult {
     .layout()
     .pages.flatMap((page) => page.fragments)
     .find((fragment) => fragment.kind === 'paragraph' && fragment.paragraphId === paragraphId);
-  const width = Math.min(300, fragment?.box.width ?? 300);
+  const width = Math.min(TEXTBOX_MAX_WIDTH_POINTS, fragment?.box.width ?? TEXTBOX_MAX_WIDTH_POINTS);
+  const position = target ? pagePositionOf(surface, target, width) : null;
+  if (target && !position)
+    return { ok: false, code: 'notFound', reason: 'The page under the point is missing' };
   if (scope.kind === 'frame') surface.setActiveScope({ kind: 'body' });
-  const offset = paragraphLength(paragraph);
+  // A dropped box anchors where it lands, so the anchor stays on that page.
+  const offset = target ? target.offset : paragraphLength(paragraph);
   surface.setSelection({ anchor: { paragraphId, offset }, head: { paragraphId, offset } });
-  const result = surface.applyDrawingOps([
-    { op: 'insertDrawing', paragraphId, offset, drawing: buildTextboxDrawing(allocated.id, width) },
-  ]);
+  const drawing = buildTextboxDrawing(allocated.id, width, position ?? undefined);
+  const result = surface.applyDrawingOps([{ op: 'insertDrawing', paragraphId, offset, drawing }]);
   if (result.rejected)
     return {
       ok: false,

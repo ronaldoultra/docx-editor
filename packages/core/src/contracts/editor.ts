@@ -1294,8 +1294,17 @@ export interface EditorCommands
    * `snapshot().image` or `getSelectedImage()`; use `setImageProperties` to enlarge past
    * the fit afterwards.
    */
-  /** Insert a rectangular body textbox and enter its text. */
-  insertTextBox: Record<never, never>;
+  /**
+   * Insert a rectangular body textbox and enter its text.
+   *
+   * Without `at`, the box anchors at the end of the paragraph at the caret, at the column and
+   * paragraph origin. With `at`, the box anchors at the body text position under that client
+   * point. Its left edge is at the point, its top edge aligns with the top of the nearest line,
+   * and the whole box stays on the page. A point that is not on body text refuses the insert.
+   */
+  insertTextBox: {
+    at?: { readonly clientX: number; readonly clientY: number };
+  };
 
   insertImage: {
     /** Exact result from `positionAtPoint` or a drop event; stale targets refuse the insert. */

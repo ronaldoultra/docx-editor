@@ -369,7 +369,7 @@ export function gateCommand(
   );
   if (paragraphLocked) return { ok: false, refusal: paragraphLocked };
   if (command.type === 'insertTextBox') {
-    const refusal = textboxInsertionRefusal(surface);
+    const refusal = textboxInsertionRefusal(surface, command.at);
     return refusal ? { ok: false, refusal } : { ok: true };
   }
   // History commands are gated on the HISTORY, not just the mode: `can` drives the

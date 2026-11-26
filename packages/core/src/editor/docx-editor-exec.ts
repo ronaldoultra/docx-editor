@@ -373,7 +373,7 @@ export function execEditorCommand(
       }
       break;
     case 'insertTextBox':
-      return insertTextbox(mounted);
+      return insertTextbox(mounted, command.at);
     case 'insertChart':
     case 'setChartData':
     case 'setChartType':

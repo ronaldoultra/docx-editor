@@ -188,6 +188,8 @@ export interface SurfacePointHit {
   /** Caret origin in unscaled sheet coordinates. */
   readonly x: number;
   readonly y: number;
+  /** The pointer itself in unscaled sheet coordinates, before the caret snaps it to text. */
+  readonly pointer?: { readonly x: number; readonly y: number };
 }
 
 export interface PointerController {

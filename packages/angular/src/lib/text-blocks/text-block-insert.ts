@@ -233,10 +233,23 @@ export function insertDocxTextBlock(
   mode: DocxTextBlockInsertMode = 'text',
   textBoxStyle?: DocxTextBlockBoxStyle | null
 ): DocxTextBlockInsertResult {
+  return insertBlock(editor, block, mode, textBoxStyle, undefined);
+}
+
+function insertBlock(
+  editor: Editor,
+  block: DocxTextBlock,
+  mode: DocxTextBlockInsertMode,
+  textBoxStyle: DocxTextBlockBoxStyle | null | undefined,
+  at: { readonly clientX: number; readonly clientY: number } | undefined
+): DocxTextBlockInsertResult {
   if (mode === 'textbox') {
-    const allowed = editor.can({ type: 'insertTextBox' });
+    const command = at
+      ? { type: 'insertTextBox' as const, at }
+      : { type: 'insertTextBox' as const };
+    const allowed = editor.can(command);
     if (!allowed.ok) return { ok: false, reason: allowed.reason };
-    const box = fromExec(editor.exec({ type: 'insertTextBox' }));
+    const box = fromExec(editor.exec(command));
     if (!box.ok) return box;
     const filled = hasContent(block) ? insertContent(editor, block) : box;
     if (filled.ok)
@@ -255,6 +268,10 @@ function restoreSelection(editor: Editor, previous: EditorSelectionRange | null)
 
 /**
  * Insert a text block at client pixels `(clientX, clientY)` in `mode`.
+ *
+ * In `'text'` mode the text goes in at the text position under the point. In `'textbox'` mode
+ * the box anchors there too: its left edge is at the point, its top edge aligns with the top of
+ * the nearest line, and the box stays on the page.
  *
  * An invalid target returns its reason and changes neither the document nor the selection.
  * When the engine refuses after the selection moved, the previous selection comes back.
@@ -282,7 +299,8 @@ export function insertDocxTextBlockAtPoint(
     return { ok: false, reason: moved.reason };
   }
 
-  const result = insertDocxTextBlock(editor, block, mode, textBoxStyle);
+  const at = mode === 'textbox' ? { clientX, clientY } : undefined;
+  const result = insertBlock(editor, block, mode, textBoxStyle, at);
   if (!result.ok) restoreSelection(editor, previous);
   return result;
 }

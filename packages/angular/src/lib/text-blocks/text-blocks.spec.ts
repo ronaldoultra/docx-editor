@@ -625,6 +625,40 @@ describe('insertDocxTextBlockAtPoint', () => {
     expect(anchor).toBeLessThan(xml.indexOf('<w:tbl>'));
   });
 
+  test('a text box drop puts the box at the pointer, aligned to the top of its line', async () => {
+    const offsets = async (point: { x: number; y: number }) => {
+      const view = await mount((host) =>
+        host.textBlocks.set({ blocks: [FORM], defaultOpen: true, defaultInsertMode: 'textbox' })
+      );
+      paneHandlers(view.fixture).onDragEnded({ dropPoint: point }, FORM);
+      await settle(view.fixture);
+      expect(view.host.events[0]?.result).toEqual({ ok: true });
+      const xml = await documentXml(view.editor);
+      const read = (axis: 'H' | 'V') => {
+        const match = xml.match(
+          new RegExp(`<wp:position${axis} relativeFrom="page"><wp:posOffset>(-?\\d+)<`)
+        );
+        expect(match).not.toBeNull();
+        return Number(match![1]) / 12_700;
+      };
+      document.body.replaceChildren();
+      return { x: read('H'), y: read('V') };
+    };
+    const line = pointInParagraph((await mount()).editor, 1);
+    document.body.replaceChildren();
+    // Past the end of the short line: the box follows the pointer, not the last character.
+    const pointerX = PAGE_LEFT + (250 * 4) / 3;
+    const first = await offsets({ x: pointerX, y: line.y });
+    expect(first.x).toBeCloseTo(250, 0);
+    // A lower point on the same line gives the same top: the box aligns to the line.
+    const lower = await offsets({ x: pointerX + 40, y: line.y + 4 });
+    expect(lower.y).toBeCloseTo(first.y, 3);
+    expect(lower.x).toBeCloseTo(250 + 30, 0);
+    // The box stays on the page: a drop near the right edge moves it left.
+    const edge = await offsets({ x: PAGE_LEFT + (500 * 4) / 3, y: line.y });
+    expect(edge.x).toBeLessThanOrEqual(612 - 300 + 0.01);
+  });
+
   test('options can hide the switch and start in text box mode', async () => {
     const view = await mount((host) =>
       host.textBlocks.set({
