@@ -348,10 +348,7 @@ export function packageStorePort(
     if (!collaboration) return {};
     operationCounter += 1;
     return {
-      origin:
-        collaboration.identity.role === 'agent'
-          ? ORIGIN_IDS.mutationAgent
-          : ORIGIN_IDS.mutationHuman,
+      origin: ORIGIN_IDS.mutationHuman,
       actorId: collaboration.identity.actorId,
       operationId: `${collaboration.identity.actorId}:${collaboration.sessionId}:automation:${operationCounter}`,
       recordsHistory: false,

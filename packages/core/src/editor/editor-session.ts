@@ -15,7 +15,7 @@ const WINDOW_MS = 60_000;
 export const SESSION_IDLE_MS = 30_000;
 
 /** Where a committed edit came from. */
-export type SessionEditOrigin = 'input' | 'command' | 'automation';
+export type SessionEditOrigin = 'input' | 'command';
 
 /** The scheduling the tracker needs; tests pass their own. */
 export interface SessionClock {
@@ -53,12 +53,11 @@ function browserClock(): SessionClock {
 
 type Counts = { -readonly [K in keyof Omit<SessionActivity, 'durationMs'>]: number };
 
-const empty = (): Counts => ({ activeMs: 0, inputEdits: 0, commandEdits: 0, automationEdits: 0 });
+const empty = (): Counts => ({ activeMs: 0, inputEdits: 0, commandEdits: 0 });
 
 const EDIT_FIELD = {
   input: 'inputEdits',
   command: 'commandEdits',
-  automation: 'automationEdits',
 } as const satisfies Record<SessionEditOrigin, keyof Counts>;
 
 /**

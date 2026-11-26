@@ -242,9 +242,8 @@ export type FormattingChangeKind =
 
 /**
  * Where an exception the engine did not expect was caught: the mount of an open, a later layout
- * slice of an open, a command, a single review action, or an editing API batch.
+ * slice of an open, a command, a single review action, or a save.
  *
  * @public
  */
-export type FailureStage =
-  'open-mount' | 'open-layout' | 'command' | 'review-item' | 'automation' | 'save';
+export type FailureStage = 'open-mount' | 'open-layout' | 'command' | 'review-item' | 'save';

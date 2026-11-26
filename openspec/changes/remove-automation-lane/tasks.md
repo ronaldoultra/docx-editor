@@ -17,10 +17,13 @@
 
 ## 3. Remove the automation origin and the agent identity
 
-- [ ] 3.1 Remove `'automation'` from `EditRejectionOrigin` in `contracts/diagnostics.ts` and from `SessionEditOrigin` in `editor-session.ts`. Remove the `automationEdits` counter. Verify that `bun run build:packages` passes.
-- [ ] 3.2 Remove `'agent'` from the identity `role` in `collaboration/index.ts`. Remove the `role` field if no other value remains and no code reads it. Verify that `bun run build:packages` passes.
-- [ ] 3.3 Add a comment to `ORIGIN_IDS.mutationAgent` in `store/registry/frozen-ids.ts` that marks it reserved and not emitted (design D5). Verify that `grep -rn "mutationAgent" packages/core/src` finds only `frozen-ids.ts`.
-- [ ] 3.4 Search for diagnostic codes that only automation emitted. Remove a code only when no editor path emits it. Update `docs/guides/diagnostics.mdx` to match and remove its automation origin and `editor-api` text. Verify that each removed code has no match in `packages/core/src`.
+- [x] 3.1 Remove `'automation'` from `EditRejectionOrigin` in `contracts/diagnostics.ts` and from `SessionEditOrigin` in `editor-session.ts`. Remove the `automationEdits` counter and the `'automation'` value of `FailureStage`. Verify that `bun run build:packages` passes.
+- [x] 3.2 Remove `'agent'` from the identity `role` in `collaboration/index.ts`. Remove the `role` field if no other value remains and no code reads it. Verify that `bun run build:packages` passes.
+- [x] 3.3 Add a comment to `ORIGIN_IDS.mutationAgent` in `store/registry/frozen-ids.ts` that marks it reserved and not emitted (design D5). Verify that `grep -rn "mutationAgent" packages/core/src` finds only `frozen-ids.ts`. (Task 3.2 removed the last reader, in the lane's `server-host.ts`.)
+- [ ] 3.4 Do this task after 4.1. Until then, the lane imports `TARGET_REMOVED` from `editor/diagnostics/target-removed.ts` and emits three of the codes below, so the build fails without it. Search for diagnostic codes that only automation emitted. Remove a code only when no editor path emits it. Update `docs/guides/diagnostics.mdx` to match and remove its automation origin, `automationEdits`, `automation` stage, and `editor-api` text. Verify that each removed code has no match in `packages/core/src`.
+  - The first search found no live emitter for these codes: `edit.tracked-operation-unsupported`, `edit.tracking-mode-unsupported`, `edit.tracking-author-required`, `edit.tracking-unsupported-host`, `edit.comment-author-required`, `edit.comment-author-mismatch`, `edit.tracked-deleted-text-only`, `edit.tracked-own-pending-change`, `edit.field-unsupported`, `edit.field-result-unsupported`, `edit.style-not-defined`, `edit.no-styles-defined`, and `edit.read-after-commit`.
+  - In `STORE_EDIT_CODES` in `editor/diagnostics/diagnostics.ts`, only the lane writes these reasons: `automation-structural-tracking-unsupported`, `TARGET_REMOVED`, `no-such-story`, `cell-not-in-story`, `deleted-table-object`, `missing-parent-table`, `missing-table-story`, `no-document`, `refresh-in-progress`, `comment-author-mismatch`, `field-unsupported`, `field-result-range-unsupported`, `style-not-defined`, `no-styles-defined`, and the four `ChangeTrackingRefusal` kinds. Remove them, the `ChangeTrackingRefusal` type, and `target-removed.ts`.
+  - The `history.*` and `custom-node.*` codes and `review.stale-revision` look unused to a literal search, but template strings and `REVIEW_CODES` emit them. Keep them.
 
 ## 4. Delete the lane and its subpath
 

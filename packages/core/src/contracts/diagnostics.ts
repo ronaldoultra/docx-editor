@@ -179,8 +179,6 @@ export interface SessionActivity {
   readonly inputEdits: number;
   /** Editor commands, from `exec(...)` or the toolbar, that changed the document. */
   readonly commandEdits: number;
-  /** Editing API batches that changed the document. */
-  readonly automationEdits: number;
 }
 
 /**
@@ -203,16 +201,13 @@ export type SessionDiagnostic = DiagnosticBase & {
 } & ({ readonly phase: 'start' } | (SessionActivity & { readonly phase: 'active' | 'end' }));
 
 /** Where a refused edit came from. @public */
-export type EditRejectionOrigin = 'command' | 'input' | 'automation';
+export type EditRejectionOrigin = 'command' | 'input';
 
 /** An edit, a command or a tracked change was refused. @public */
 export interface EditRejectedDiagnostic extends DiagnosticBase, DiagnosticFailureDetail {
   readonly kind: 'edit.rejected';
   readonly code: EditDiagnosticCode;
-  /**
-   * `'command'` for `exec(...)`, `'input'` for typing, clipboard, drag and pointer edits, and
-   * `'automation'` for a batch from the editing API.
-   */
+  /** `'command'` for `exec(...)`, and `'input'` for typing, clipboard, drag and pointer edits. */
   readonly origin: EditRejectionOrigin;
   /** True when the editor was suggesting (tracking changes) at the time. */
   readonly tracked: boolean;
