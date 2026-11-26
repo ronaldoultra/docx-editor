@@ -72,9 +72,14 @@ An edit rejection diagnostic SHALL report its origin as `command` or `input`. Se
 
 ### Requirement: Existing diagnostic codes keep their meaning
 
-Diagnostic codes that interactive editing emits SHALL keep their identifiers, messages, and hints after the automation lane is removed.
+Diagnostic codes that interactive editing emits SHALL keep their identifiers and meanings after the automation lane is removed. A hint SHALL change only to remove a reference to an API that the packages no longer export.
 
 #### Scenario: A document fails to open
 
 - **WHEN** a host opens a corrupt package
 - **THEN** the editor reports the same open diagnostic code as before the change
+
+#### Scenario: A hint names only exported APIs
+
+- **WHEN** a host reads `explainDiagnostic(code).hint` for any code
+- **THEN** the hint names no removed API, such as `createServer`, `insertOoxml`, or an editing API batch

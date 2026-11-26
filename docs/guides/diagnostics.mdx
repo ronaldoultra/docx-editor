@@ -168,7 +168,7 @@ The size and count limits are fixed security refusals.
 | <a id="edit-table-insert-refused" />`edit.table-insert-refused` | A table cannot go at the selection, such as inside a field. | Move the caret. |
 | <a id="edit-table-of-contents-refused" />`edit.table-of-contents-refused` | The table of contents cannot be inserted or updated here. | Place the selection in the main body. |
 | <a id="edit-unsupported-content" />`edit.unsupported-content` | The edit touches content the editor shows but cannot change. | The content is kept as is. |
-| <a id="edit-operation-unsupported" />`edit.operation-unsupported` | The edit would leave a body, note, or text box that ends with a table. | Keep a paragraph after the table. |
+| <a id="edit-operation-unsupported" />`edit.operation-unsupported` | The editor does not support this operation here, such as an edit that leaves a body, note, or text box ending with a table. | Keep a paragraph after the table. |
 | <a id="edit-unsupported-story" />`edit.unsupported-story` | This header, footer, or note does not support the edit. | None. |
 | <a id="edit-unmapped-change" />`edit.unmapped-change` | A browser change could not map to a document edit. | None. The editor undid the change. |
 | <a id="edit-stale-target" />`edit.stale-target` | The target no longer exists, often after a remote or undone change. | Read again and reconsider before you retry. |
@@ -186,7 +186,7 @@ The size and count limits are fixed security refusals.
 | --- | --- | --- |
 | <a id="review-revision-unsupported" />`review.revision-unsupported` | The change kind cannot be accepted or rejected, so it stays. A change with no `w:id` or author has cause `unaddressed`. | Keep it, or edit directly with tracking off. |
 | <a id="review-incomplete-group" />`review.incomplete-group` | The decision would also resolve a change it leaves out. The `cause` names it, such as `paired-change`. | Clear the filter, decide that change first, or decide both. |
-| <a id="review-retained-structure" />`review.retained-structure` | The row holds an untracked nested table (cause `nested-table`). | Use **Accept All**. |
+| <a id="review-retained-structure" />`review.retained-structure` | The row holds an untracked nested table (cause `nested-table`). | Use **Accept All** or **Reject All**. |
 | <a id="review-locked-content" />`review.locked-content` | A content control locks the content. | Clear the lock of the content control, then decide. |
 | <a id="review-bound-content" />`review.bound-content` | The control is bound to a custom XML part. | Keep the change. The decision stays blocked while the binding exists, so remove the binding outside the editor first. |
 | <a id="review-stale-revision" />`review.stale-revision` | The change no longer exists. | Read the review items again. |

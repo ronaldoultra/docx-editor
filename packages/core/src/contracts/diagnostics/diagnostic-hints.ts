@@ -38,23 +38,23 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
   'open.zip-invalid-entry-name':
     'The archive contains an entry with an unsafe path, such as ".." or a leading "/". The editor refuses it for safety.',
   'open.zip-entry-limit':
-    'The archive has more entries than the open limit allows. For a trusted file, the server API accepts a higher limit: limits.zip.maxEntries in createServer.',
+    'The archive has more entries than the open limit allows. The limit is fixed, so the editor cannot open this file.',
   'open.zip-size-limit':
-    'The archive expands to more than the total size limit. For a trusted file, the server API accepts a higher limit: limits.zip.maxTotalBytes in createServer.',
+    'The archive expands to more than the total size limit. The limit is fixed, so the editor cannot open this file.',
   'open.zip-ratio-limit':
-    'The file expands to many times its compressed size, which is how a decompression bomb looks. For a trusted file, the server API accepts a higher limit: limits.zip.maxRatio in createServer.',
+    'The file expands to many times its compressed size, which is how a decompression bomb looks. The limit is fixed, so the editor cannot open this file.',
   'open.xml-malformed':
     'An XML part of the document is not well formed. Opening and saving the file in a desktop editor usually repairs it.',
   'open.xml-dtd-forbidden':
     'An XML part declares a DTD or an entity. The editor refuses these to block XML entity attacks.',
   'open.xml-part-size-limit':
-    'One XML part is larger than the per-part size limit. For a trusted file, the server API accepts a higher limit: limits.xml.maxBytes in createServer.',
+    'One XML part is larger than the per-part size limit. The limit is fixed, so the editor cannot open this file.',
   'open.xml-depth-limit':
     'An XML part nests deeper than the depth limit, often through deeply nested tables. This limit is fixed; flatten the nesting to open the file.',
   'open.xml-element-limit':
-    'An XML part has more elements than the element limit. For a trusted file, the server API accepts a higher limit: limits.xml.maxElements in createServer.',
+    'An XML part has more elements than the element limit. The limit is fixed, so the editor cannot open this file.',
   'open.invalid-limits':
-    'The limits passed to createServer are not valid numbers. Check the limits option.',
+    'The package reader received limits that are not valid numbers. This is an engine defect: report the code with the engine version.',
   'open.content-types-invalid':
     'The file has no valid [Content_Types].xml part, so it is not a usable Office package. Save it again as .docx.',
   'open.missing-main-document':
@@ -62,9 +62,9 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
   'open.relationships-invalid':
     'A relationship in the package is invalid or duplicated. Opening and saving the file in a desktop editor usually repairs it.',
   'open.relationship-limit':
-    'The package has more relationships than the open limit allows. For a trusted file, the server API accepts a higher limit: limits.maxRelationships in createServer.',
+    'The package has more relationships than the open limit allows. The limit is fixed, so the editor cannot open this file.',
   'open.part-limit':
-    'The package has more XML parts than the open limit allows. For a trusted file, the server API accepts a higher limit: limits.maxXmlParts in createServer.',
+    'The package has more XML parts than the open limit allows. The limit is fixed, so the editor cannot open this file.',
   'open.failed':
     'The document could not be opened for a reason without a specific code. Report it with the engine version.',
   'save.no-document':
@@ -89,7 +89,7 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
   'edit.revision-unsupported':
     'The edit, accept, or reject touches a tracked change of a kind the editor cannot change yet. Edit around it, and leave that change for a person to review.',
   'edit.tracking-required':
-    'Document protection allows edits only as tracked changes. Switch to suggesting mode, or set document.changeTrackingMode to TrackMineOnly in an editing API batch, then edit again.',
+    'Document protection allows edits only as tracked changes. Switch to suggesting mode, then edit again.',
   'edit.tracked-image-replace-unsupported':
     'Replacing a picture cannot be recorded as a tracked change, so the picture did not change. Insert the new picture as a tracked insertion, or ask a person to replace it with tracking off.',
   'edit.tracked-foreign-revision-unsupported':
@@ -103,7 +103,7 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
   'edit.field-structure':
     'The edit would break the structure of a field. Edit the field result as a whole, or remove the whole field.',
   'edit.ooxml-unsupported':
-    'The OOXML is not the one shape insertOoxml inserts: a Flat OPC package (pkg:package) whose document part holds one paragraph with exactly one inline m:oMath and, around it, plain runs. Other parts, relationships, images, fields, paragraph properties, display equations, and unknown elements refuse. Send only that shape.',
+    'The OOXML is not the one shape an equation insertion accepts: a Flat OPC package (pkg:package) whose document part holds one paragraph with exactly one inline m:oMath and, around it, plain runs. Other parts, relationships, images, fields, paragraph properties, display equations, and unknown elements refuse. Insert only that shape.',
   'edit.section-mark':
     'The edit would remove a section break that holds page layout settings. Remove the section break on its own.',
   'edit.content-required':
@@ -121,7 +121,7 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
   'edit.unsupported-content':
     'The edit touches content the editor shows but cannot change yet. The content is kept as it is.',
   'edit.operation-unsupported':
-    'This editing API operation or option is not supported by this runtime or host. Check the compatibility notes for the member you called.',
+    'The editor does not support this operation here. For example, the edit would leave a body, note, or text box that ends with a table, and each of them must end with a paragraph. Keep a paragraph after the table.',
   'edit.unsupported-story':
     'This part of the document, such as a header, a footer or a note, does not support this edit.',
   'edit.unmapped-change':
@@ -129,7 +129,7 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
   'edit.stale-target':
     'The operation addresses content that no longer exists, usually after a remote or undone change. Read the document again and retry.',
   'edit.invalid-argument':
-    'The arguments are not valid for this target, such as text with a character the call does not take, a value out of range, or a range that spans more than the call allows. Check each argument against the method or editor command you called.',
+    'The arguments are not valid for this target, such as text with a character the command does not take, a value out of range, or a range that spans more than the command allows. Check each argument against the editor command you called.',
   'edit.resource-limit':
     'The edit would exceed a size or nesting limit. Split the change into smaller edits.',
   'edit.refresh-in-progress':
@@ -148,9 +148,9 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
   'review.incomplete-group':
     'The tracked change resolves only together with a change the decision leaves out, such as the deleted row that holds it or a change the filter hides. Decide that change first, or clear the filter to review it.',
   'review.retained-structure':
-    'The row stays because it holds a table whose rows are not tracked. To resolve the changes in its cells, use resolve(), or Accept All or Reject All in the editor; acceptAll() and rejectAll() refuse whole. Delete the row with change tracking off to remove it.',
+    'The row stays because it holds a table whose rows are not tracked. To resolve the changes in its cells, use Accept All or Reject All in the editor. Delete the row with change tracking off to remove it.',
   'review.locked-content':
-    'A content control locks the content, so the decision would change locked text. Remove the lock (set `ContentControl.cannotEdit` to false, or ask the document owner), then decide the change.',
+    'A content control locks the content, so the decision would change locked text. Remove the lock of the content control, or ask the document owner, then decide the change.',
   'review.bound-content':
     'The change is in a content control bound to a custom XML part, which the editor cannot keep in step. Keep the change, or update the bound data and remove the binding outside the editor, then decide it.',
   'review.stale-revision':
