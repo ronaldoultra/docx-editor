@@ -15,6 +15,12 @@ async function open(page: Page, file: string) {
   await page.setInputFiles('input[type=file]', file);
   await page.locator('.docx-page').first().waitFor();
   await expect(page.getByTestId('status')).toContainText('última: load');
+  // The pane starts closed. Open it with its toggle.
+  await page.locator('docx-editor [data-docx-text-blocks-toggle]').click();
+  await expect(page.locator('docx-editor docx-editor-text-blocks')).toHaveAttribute(
+    'data-open',
+    'true'
+  );
 }
 
 /** Saves through the app's Salvar button and returns the saved `word/document.xml`. */

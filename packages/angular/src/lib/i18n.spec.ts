@@ -1,11 +1,20 @@
 // The base-layer claims of the toolbar direction and the form field translations. The toolbar
 // claims are with the toolbar (phase 4).
-import { ChangeDetectionStrategy, Component, signal, viewChild, viewChildren } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  runInInjectionContext,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { blankDocumentBytes } from '@docx-editor.dev/core/editor';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { configureZoneless, engineOf, render, settle } from '../testing/harness';
 import { DocxEditorContentComponent } from './content.component';
 import {
+  DocxEditorI18n,
   DocxEditorI18nDirective,
   injectChromeDir,
   injectTranslation,
@@ -57,6 +66,32 @@ async function mount() {
   const viewport = () => host.querySelector('docx-editor-viewport')!;
   return { fixture, view, dialogMount, viewport };
 }
+
+// `src/test-providers.ts` provides English to every test, so these claims use an injector
+// without it.
+describe('default language', () => {
+  it('translates to Portuguese (Brazil) without a provider', () => {
+    const translation = runInInjectionContext(Injector.create({ providers: [] }), () =>
+      injectTranslation()
+    );
+    expect(translation.lang()).toBe('pt-BR');
+    expect(translation.t()('editor.documentViewport')).toBe(ptBR.editor!.documentViewport);
+  });
+
+  it('puts a provider without a catalog on Portuguese (Brazil), with English for missing keys', () => {
+    const i18n = Injector.create({ providers: [DocxEditorI18n] }).get(DocxEditorI18n);
+    expect(i18n.lang()).toBe('pt-BR');
+    expect(i18n.t()('editor.documentViewport')).toBe(ptBR.editor!.documentViewport);
+    expect(Object.keys(i18n.catalogue())).toEqual(Object.keys(en));
+  });
+
+  it('replaces Portuguese (Brazil) with a full catalog', () => {
+    const i18n = Injector.create({ providers: [DocxEditorI18n] }).get(DocxEditorI18n);
+    i18n.use(() => en);
+    expect(i18n.lang()).toBe('en');
+    expect(i18n.t()('editor.documentViewport')).toBe(en.editor.documentViewport);
+  });
+});
 
 describe('chrome direction', () => {
   beforeEach(() => configureZoneless());
@@ -123,6 +158,19 @@ describe('engine labels and locale', () => {
     await settle(fixture);
     expect(latest()('textFormField.maxLength')).toBe('Explicit');
     expect(view.roots()[0]!.context.editor()).toBe(editor);
+    fixture.destroy();
+  });
+
+  it('uses the language of the catalog as the locale until the host gives one', async () => {
+    const { fixture, view } = await mount();
+    const editor = engineOf(view.roots()[0]!.context.editor());
+    const setLocale = vi.spyOn(editor, 'setLocale');
+    view.catalog.set(ptBR);
+    await settle(fixture);
+    expect(setLocale).toHaveBeenLastCalledWith('pt-BR');
+    view.locale.set('pl-PL');
+    await settle(fixture);
+    expect(setLocale).toHaveBeenLastCalledWith('pl-PL');
     fixture.destroy();
   });
 

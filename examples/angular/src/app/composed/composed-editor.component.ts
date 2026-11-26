@@ -141,7 +141,7 @@ export class ComposedEditorComponent {
   protected readonly language = signal<Language>('pt-BR');
   protected readonly direction = signal<DocxEditorDirection | ''>('');
   protected readonly popout = signal(false);
-  protected readonly textBlocksOpen = signal(true);
+  protected readonly textBlocksOpen = signal(false);
 
   protected readonly catalog = computed(() => CATALOGS[this.language()]);
   protected readonly locale = computed(() => LOCALES[this.language()]);

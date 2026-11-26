@@ -193,16 +193,16 @@ All signals under one root share one set of engine listeners. They read the snap
 
 ### Translate the chrome
 
-The chrome uses the English strings from `@docx-editor.dev/i18n` by default. To use another catalog, add `provideDocxEditorI18n()` to the providers of a component:
+The chrome uses the Portuguese (Brazil) strings from `@docx-editor.dev/core/i18n` by default. Keys that the Portuguese catalog does not have fall back to English. To use another catalog, add `provideDocxEditorI18n()` to the providers of a component:
 
 ```ts
-import { ptBR } from '@docx-editor.dev/i18n';
+import { en } from '@docx-editor.dev/core/i18n';
 import { provideDocxEditorI18n } from '@docx-editor.dev/angular';
 
-@Component({ providers: [provideDocxEditorI18n(ptBR)], … })
+@Component({ providers: [provideDocxEditorI18n(en)], … })
 ```
 
-To change the catalog at run time, use the `docxEditorI18n` directive on an element around the root. Missing keys fall back to the outer provider, then to English. A right-to-left catalog mirrors the chrome. The `docxEditorDir` input sets the direction explicitly:
+To change the catalog at run time, use the `docxEditorI18n` directive on an element around the root. Missing keys fall back to the outer provider, then to Portuguese (Brazil), then to English. The `docxEditorDir` input sets the direction of the chrome:
 
 ```html
 <section [docxEditorI18n]="catalog()" docxEditorDir="rtl">
@@ -806,9 +806,9 @@ A change to one of these inputs applies to the open document without a reload. T
 | `mode` | `'edit'` (default), `'view'`, or `'suggesting'`. Suggesting needs a review module in `modules` and an `author`. Without an author, the editor stays in editing until `author` has a value. |
 | `author` | The author of later comments, replies, and tracked changes. |
 | `colorMode` | `'light'` (default), `'dark'`, or `'system'`, which follows the operating system. |
-| `i18n` | A translation catalog. Missing keys fall back to an outer `docxEditorI18n` provider, then to English. A right-to-left catalog mirrors the chrome. |
+| `i18n` | A translation catalog. Missing keys fall back to an outer `docxEditorI18n` provider, then to Portuguese (Brazil), then to English. |
 | `translate` | A function for the labels that the engine paints. Defaults to the active catalog. |
-| `locale` | The BCP-47 locale for date input and the labels that the engine makes. Defaults to `en-US`. |
+| `locale` | The BCP-47 locale for date input and the labels that the engine makes. Defaults to the language (`_lang`) of the active catalog, which is `pt-BR` without `i18n`. |
 | `zoom` | The zoom factor, where `1` is 100 percent. |
 | `zoomMode` | A fixed zoom, or a zoom that fits the page or its width to the viewport. |
 | `fonts` | Font sources: a configuration, fragments, or a resolver. A new value replaces the fonts of the same engine. See `injectFonts` and `injectDocxSource`. |

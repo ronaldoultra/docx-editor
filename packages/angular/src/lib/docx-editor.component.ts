@@ -15,10 +15,10 @@ import {
   output,
   viewChild,
   type InputSignal,
-  type TemplateRef,
   type InputSignalWithTransform,
   type ModelSignal,
   type Signal,
+  type TemplateRef,
   type WritableSignal,
 } from '@angular/core';
 import type {
@@ -54,14 +54,25 @@ import {
 } from '@docx-editor.dev/core/editor';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import type { DocxEditorColorMode } from './color-mode';
+import { DocxEditorContentControlComponent } from './content-control/content-control.component';
 import { DocxEditorContentComponent } from './content.component';
-import { DocxEditorPageNumberComponent } from './page-number/page-number.component';
 import { DOCX_EDITOR_SCOPED } from './context';
 import { DocxEditorContextMenuComponent } from './context-menu/context-menu.component';
 import { DocxEditorEquationComponent } from './equation/equation.component';
-import { DocxEditorContentControlComponent } from './content-control/content-control.component';
+import { DocxEditorHeaderFooterChromeComponent } from './header-footer/header-footer-chrome.component';
 import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
+import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorFontNoticeComponent } from './loading/font-notice.component';
+import {
+  DocxEditorLoadingComponent,
+  DocxLoadingIndicatorDirective,
+  warnLoadingIndicatorWithoutChrome,
+} from './loading/loading.component';
+import { DocxEditorMenuComponent } from './menu/menu-bar.component';
+import type { DocxMenuTranslate } from './menu/menu-state';
+import type { NavigationTab } from './navigation/navigation-pane';
+import { DocxEditorNavigationComponent } from './navigation/navigation.component';
+import { DocxEditorNotesChromeComponent } from './notes/notes-chrome.component';
 import {
   DocxEditorOpenFailureComponent,
   DocxOpenFailureActionsDirective,
@@ -69,37 +80,23 @@ import {
   type DocxEditorOpenFailureMessage,
   type DocxOpenFailureTemplateContext,
 } from './open-failure/open-failure.component';
-import {
-  DocxEditorHorizontalRulerComponent,
-  DocxEditorVerticalRulerComponent,
-} from './ruler/rulers.component';
+import { DocxEditorPageNumberComponent } from './page-number/page-number.component';
+import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
 import {
   PACKAGED_REVISION_STYLE_REGISTRY,
   RevisionStyleRegistry,
 } from './review/revision-style-registry';
-import {
-  PACKAGED_UNSUPPORTED_REGISTRY,
-  UnsupportedElementRegistry,
-} from './unsupported/unsupported-element-registry';
-import {
-  DocxEditorLoadingComponent,
-  DocxLoadingIndicatorDirective,
-  warnLoadingIndicatorWithoutChrome,
-} from './loading/loading.component';
-import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
-import { DocxEditorMenuComponent } from './menu/menu-bar.component';
-import type { DocxMenuTranslate } from './menu/menu-state';
-import type { NavigationTab } from './navigation/navigation-pane';
-import { DocxEditorNavigationComponent } from './navigation/navigation.component';
-import { DocxEditorHeaderFooterChromeComponent } from './header-footer/header-footer-chrome.component';
-import { DocxEditorNotesChromeComponent } from './notes/notes-chrome.component';
-import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
 import {
   DocxEditorRootDirective,
   type DocxEditorFonts,
   type DocxEditorRootMode,
   type DocxEditorTranslate,
 } from './root.directive';
+import {
+  DocxEditorHorizontalRulerComponent,
+  DocxEditorVerticalRulerComponent,
+} from './ruler/rulers.component';
+import type { DocxTextBlockBoxStyle } from './text-blocks/text-block-box-style';
 import {
   insertDocxTextBlock,
   insertDocxTextBlockAtPoint,
@@ -109,7 +106,6 @@ import {
   type DocxTextBlockInsertMode,
   type DocxTextBlockInsertResult,
 } from './text-blocks/text-block-insert';
-import type { DocxTextBlockBoxStyle } from './text-blocks/text-block-box-style';
 import {
   DocxEditorTextBlocksComponent,
   textBlocksOption,
@@ -117,6 +113,10 @@ import {
 } from './text-blocks/text-blocks.component';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
 import { DocxEditorToolbarComponent } from './toolbar/toolbar.component';
+import {
+  PACKAGED_UNSUPPORTED_REGISTRY,
+  UnsupportedElementRegistry,
+} from './unsupported/unsupported-element-registry';
 import { DocxEditorViewportComponent } from './viewport.component';
 
 /**
@@ -365,7 +365,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               style="flex: none; display: flex; flex-direction: column; position: relative; z-index: var(--doc-z-overlay); background-color: var(--doc-surface); border-bottom: 1px solid var(--doc-border); box-shadow: 0 1px 3px var(--doc-shadow-subtle)"
             >
               <div
-                style="display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; color: var(--doc-text)"
+                style="display: flex; align-items: center; gap: 8px; padding: 4px 12px 0; color: var(--doc-text)"
               >
                 @if (titleBarLeft(); as left) {
                   <ng-container [ngTemplateOutlet]="left.template" />
@@ -672,14 +672,17 @@ export class DocxEditorComponent {
 
   /**
    * The translation catalog of the chrome. Missing keys fall back to an outer
-   * `docxEditorI18n` provider, then to English. A right-to-left catalog mirrors the chrome.
+   * `docxEditorI18n` provider, then to Portuguese (Brazil), then to English.
    */
   readonly i18n: InputSignal<Translations | undefined> = input<Translations | undefined>(undefined);
 
   /** Labels that the engine paints. Defaults to the active translations. */
   readonly translate = input<DocxEditorTranslate | undefined>(undefined);
 
-  /** The BCP-47 locale for date input and labels that the engine makes. Defaults to `en-US`. */
+  /**
+   * The BCP-47 locale for date input and labels that the engine makes. Defaults to the language
+   * of the catalog, which is `pt-BR` without `i18n`.
+   */
   readonly locale = input<string | undefined>(undefined);
 
   /** The author of later comments, replies, and tracked changes. */

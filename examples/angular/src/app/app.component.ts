@@ -17,7 +17,6 @@ import {
   type RevisionMarkupOptions,
 } from '@docx-editor.dev/core/editor';
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
-import { ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
 import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
@@ -88,8 +87,6 @@ type Variant = 'packaged' | 'composed';
           [author]="author() || undefined"
           [colorMode]="colorMode()"
           [fonts]="fonts"
-          [i18n]="catalog"
-          [locale]="'pt-BR'"
           [menu]="menuOptions"
           [modules]="modules"
           [popups]="popups"
@@ -97,7 +94,6 @@ type Variant = 'packaged' | 'composed';
           [reviewDisplayMode]="'all-markup'"
           [textBlocks]="{
             blocks: textBlocks,
-            defaultOpen: true,
             textBoxStyleControls: true,
             creatable: true,
           }"
@@ -128,7 +124,6 @@ export class AppComponent {
   );
   protected readonly author = signal('Exemplo Angular');
   protected readonly colorMode = signal<DocxEditorColorMode>('dark');
-  protected readonly catalog: Translations = ptBR;
   /** Packaged metric-compatible substitutes for Word's default font families. */
   protected readonly fonts = packagedFonts();
   /** Construction-time input: one array for the life of the app, so the engine stays. */

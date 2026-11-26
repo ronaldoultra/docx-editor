@@ -146,7 +146,8 @@ export class DocxEditorRootDirective implements OnInit {
   readonly colorMode = input<DocxEditorColorMode | undefined>(undefined);
 
   /**
-   * The BCP-47 locale for date input and labels that the engine makes. Defaults to `en-US`.
+   * The BCP-47 locale for date input and labels that the engine makes. Defaults to the language
+   * of the active catalog, which is `pt-BR` without a catalog.
    * For chrome translations, use `docxEditorI18n` or `provideDocxEditorI18n()`.
    */
   readonly locale = input<string | undefined>(undefined);
@@ -274,6 +275,9 @@ export class DocxEditorRootDirective implements OnInit {
   private readonly host = inject(ElementRef<Node>);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly translation = injectTranslation();
+
+  /** The `locale` input, or the language of the active catalog. */
+  private readonly resolvedLocale = computed(() => this.locale() ?? this.translation.lang());
   private readonly systemDark = signal(false);
   private readonly releases: Array<() => void> = [];
   private readonly unsupported = inject(UnsupportedElementRegistry, { self: true });
@@ -334,7 +338,7 @@ export class DocxEditorRootDirective implements OnInit {
       this.appliedMode = mode;
       editor.setMode(mode);
     });
-    this.whenEditor((editor) => editor.setLocale(this.locale()));
+    this.whenEditor((editor) => editor.setLocale(this.resolvedLocale()));
     this.whenEditor((editor) => editor.setAuthor(this.author()));
     this.whenEditor((editor) => editor.setTranslate(this.translateResolver()));
     // The resolver stays the same. The call makes the pages paint the new labels.
@@ -426,7 +430,7 @@ export class DocxEditorRootDirective implements OnInit {
     const modules = untracked(this.modules);
     const imageDecodePort = untracked(this.imageDecodePort);
     const mode = untracked(this.mode);
-    const locale = untracked(this.locale);
+    const locale = untracked(this.resolvedLocale);
     const author = untracked(this.author);
     const zoom = untracked(this.zoom);
     const zoomMode = untracked(this.zoomMode);
