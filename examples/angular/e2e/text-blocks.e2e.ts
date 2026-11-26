@@ -5,9 +5,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const TABLE = fileURLToPath(
-  new URL('../../../e2e/fixtures/table-cell-selection-drag.docx', import.meta.url)
-);
+const TABLE = fileURLToPath(new URL('./fixtures/table-cell-selection-drag.docx', import.meta.url));
 const CARD = 'docx-editor [data-docx-text-block-card][data-block-id="solicitante"]';
 const LINES = ['Nome completo:', 'CPF:', 'Telefone:'];
 

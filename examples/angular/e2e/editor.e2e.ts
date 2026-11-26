@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const fixture = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const SAMPLE = fixture('../../../packages/core/src/editor/__tests__/fixtures/sample.docx');
-const OTHER = fixture('../../../e2e/fixtures/styled-sample.docx');
-const TABLE = fixture('../../../e2e/fixtures/table-cell-selection-drag.docx');
+const SAMPLE = fixture('./fixtures/sample.docx');
+const OTHER = fixture('./fixtures/styled-sample.docx');
+const TABLE = fixture('./fixtures/table-cell-selection-drag.docx');
 const HEADING = '/word/document.xml#0.0.0';
 const SECOND = '/word/document.xml#0.0.1';
 const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';

@@ -101,18 +101,6 @@ tmp-preview/
 openspec/changes/*/notes/feature-parity-report.json
 dist-types/
 
-# Generated profiling fixtures (scripts/create-sample-20x-fixture.mjs,
-# scripts/create-review-20x-fixture.mjs)
-examples/vite/public/paragraph-acceptance.docx
-examples/vite/public/sample-20x.docx
-examples/vite/public/sample-review.docx
-examples/vite/public/sample-review-20x.docx
-e2e/fixtures/synthetic-huge-tracked.docx
-# Generated on demand by scripts/create-synthetic-massive-edit-fixture.mjs
-e2e/fixtures/generated/
-e2e/fixtures/synthetic-massive-multisection.docx
-e2e/fixtures/synthetic-massive-singlesection.docx
-
 
 # `api:check` writes this beside the repo root while diffing snapshots.
 .snap-tmp.txt
