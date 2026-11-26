@@ -9,8 +9,8 @@
 // test exemption: `.oxlintrc.json` turns the sink rules off for tests, and the adapter blocks
 // after it turn them back on for their own tests. A new adapter block must do the same.
 //
-// oxlint runs JavaScript plugins in alpha, outside semver. `scripts/__tests__/oxlint-rules.test.ts`
-// lints a fixture of every banned shape, so a version that stops running these rules fails CI.
+// oxlint runs JavaScript plugins in alpha, outside semver. No test checks that these rules still
+// run, so after an oxlint upgrade, lint one banned shape by hand and confirm that it fails.
 
 /** Report every node a selector matches. */
 function selectorRule(selectors) {

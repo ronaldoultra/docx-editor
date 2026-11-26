@@ -60,8 +60,8 @@ const KEYFRAME_STEP = /^(from|to|-?[\d.]+%)$/;
  * Write the readable form in an assertion. This function is what makes the
  * readable form match. Adding an assertion for a shape not folded here is the
  * one way to get a false "missing" against a correct file, so a new positive
- * assertion is a reason to re-check this list, and scripts/__tests__ pins each
- * fold against what cssnano actually emits.
+ * assertion is a reason to re-check this list against what cssnano actually
+ * emits.
  *
  * Two known warts, both harmless because they are SYMMETRIC — cssnano leaves
  * these selectors alone, so the raw and minified sides fold identically and
