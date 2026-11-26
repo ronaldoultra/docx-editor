@@ -56,7 +56,9 @@ Alternative: delete it. Rejected for the reasons above. The cost of keeping it i
 
 ### D6. Remove the automation members from the surface and history groups
 
-`automationWriteRefusal` in `paginated-surface-contract.ts` and the surface, and `automationFrames` in `editor-history-groups.ts` and `editor-history-group-registry.ts`, serve only the deleted adapters. Remove them. Keep `HistoryGroup` itself, because interactive commands use it.
+`automationFrames` in `editor-history-groups.ts` serves only the deleted adapters. Remove it. `editor-history-group-registry.ts` and `editor-compare-engine-registry.ts` have no other users, so delete them. Keep `HistoryGroup` itself, because interactive commands use it.
+
+Keep `automationWriteRefusal` in `paginated-surface-contract.ts` and the surface. Replace-all (`docx-editor-replace-all.ts`) asks it for each match, so one refused match does not refuse its neighbors. Interactive code also writes through `applyAutomationOps`. Task 6.3 decides whether these names change.
 
 ### D7. Withdraw agent requirements in other in-flight changes by note, not by rewrite
 

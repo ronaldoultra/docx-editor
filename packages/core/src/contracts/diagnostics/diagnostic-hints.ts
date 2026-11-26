@@ -158,14 +158,6 @@ const HINTS: Readonly<Record<Exclude<DiagnosticCode, CollaborationDiagnosticCode
     'The edit would exceed a size or nesting limit. Split the change into smaller edits.',
   'edit.refresh-in-progress':
     'An external document refresh is in progress. Retry the edit after the refresh completes.',
-  'edit.preview-active':
-    'A preview is open over the document, so the editor refuses writes and a second preview. Commit or discard the open preview, then retry.',
-  'edit.preview-unsupported':
-    'A preview cannot show this operation, so nothing was shown. Write it with run() after the preview, or leave it out of the preview.',
-  'edit.preview-composing':
-    'An input method composition is in progress, so no preview began. Retry after the composition ends.',
-  'edit.preview-diverged':
-    'The document answered a replayed read differently from the preview, so the commit wrote nothing. Read the document again and build a new preview.',
   'edit.read-after-commit':
     'The writes in this sync are applied, and a load that followed them failed. Read the document again before you decide; do not apply the same edit again.',
   'edit.collaboration-not-ready':

@@ -53,7 +53,7 @@ import { invalidatePointTargets } from './editor-point-target.ts';
 import { listSeparatorEnter } from './list-separator-enter.ts';
 import { ensureSeparatorStyle } from './list-separator-style.ts';
 import { refreshWriteBlocked, registerRefreshComposition } from './refresh-write-guard.ts';
-import { UNEXPLAINED_WRITE_REFUSAL, writeBlockReason } from './refresh-write-guard.ts';
+import { REFRESH_WRITE_REFUSAL, UNEXPLAINED_WRITE_REFUSAL } from './refresh-write-guard.ts';
 import { litReviewKeys, reviewItemsByKey } from './review-replacement-pairs.ts';
 import { applySurfaceStrings } from './surface-accessibility.ts';
 import { createCanonicalLayout } from './surface-canonical-layout.ts';
@@ -2996,7 +2996,7 @@ export function mountPaginatedSurface(
     // The PROTECTION write is document-wide, so neither the view nor where the caret happens
     // to sit has anything to say about it. Without the second exemption a caret parked in a
     // table of contents refused it with a reason about the table of contents.
-    if (refreshWriteBlocked(container)) return writeBlockReason(container);
+    if (refreshWriteBlocked(container)) return REFRESH_WRITE_REFUSAL;
     const protectionWrite = isDocumentProtectionBatch(ops);
     if (editingMode === 'view' && !protectionWrite) return VIEWING_REFUSAL;
     if (
@@ -3147,7 +3147,7 @@ export function mountPaginatedSurface(
 
   /** The refusal (the refresh, reported, when the guard skips `run`), or null: landed or no-op. */
   function commit(...args: Parameters<typeof commitNow>): string | null {
-    if (refreshWriteBlocked(container)) return refuse(writeBlockReason(container));
+    if (refreshWriteBlocked(container)) return refuse(REFRESH_WRITE_REFUSAL);
     const finish = beginSurfaceCommit(container);
     try {
       return commitNow(...args);

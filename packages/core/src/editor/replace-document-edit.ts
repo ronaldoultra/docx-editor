@@ -22,7 +22,7 @@ import type { DocumentHandle } from '../contracts/editor.ts';
 import { handleMismatch } from './document-handle.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import { refreshEditActive } from './refresh-edit-source.ts';
-import { refreshWriteBlocked, writeBlockReason } from './refresh-write-guard.ts';
+import { REFRESH_WRITE_REFUSAL, refreshWriteBlocked } from './refresh-write-guard.ts';
 
 /** Only a different main part is a cause a host can act on; the rest are one cause. */
 const UPDATE_REFUSALS: Readonly<
@@ -137,7 +137,7 @@ export function replaceDocumentGate(
       message: 'No document is mounted, or the editor was destroyed.',
     };
   if (container && refreshWriteBlocked(container))
-    return { ok: false, code: 'busy', message: writeBlockReason(container) };
+    return { ok: false, code: 'busy', message: REFRESH_WRITE_REFUSAL };
   // A replacement is an edit, and viewing takes none. In a collaboration session it would also
   // write to every participant.
   if (surface.editingMode() === 'view')

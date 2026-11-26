@@ -297,35 +297,6 @@ export type { FieldResultsMode } from '../store/package/field-result-mode.ts';
 export type { ContentLockPolicy } from '../store/package/ooxml-edit.ts';
 // `DocxEditorConfig.lockedControlNavigation` takes it.
 export type { LockedControlNavigation } from './paginated-surface-options.ts';
-// Automation over an editor that is already open. The protocol itself lives in the neutral
-// automation subpath — only the adapter that needs a live editor ships from here, and only as
-// a factory: there is no composition hook a consumer could point at a second document model.
-export {
-  BROWSER_AUTOMATION_CAPABILITIES,
-  createBrowserAutomationHost,
-  type BrowserAutomationHost,
-  type HistoryGroupRun,
-} from './automation-host.ts';
-// `BrowserAutomationHost.highlightRangeOf` takes a span, which these types spell out.
-export type {
-  AutomationEndpoint,
-  AutomationHandle,
-  AutomationHandleRef,
-  AutomationObjectKind,
-  AutomationSpan,
-} from '../automation/index.ts';
-// The fork a browser automation preview paints from. Internal to the editor-api runtime.
-export {
-  beginEditorPreview,
-  editorPreviewActive,
-  type EditorPreviewFork,
-  type EditorPreviewRefusal,
-} from './editor-preview.ts';
-export {
-  reportAutomationException,
-  reportAutomationRefusal,
-  reportAutomationReviewSkip,
-} from './editor-diagnostics.ts';
 export type {
   ReviewDiagnosticCode,
   ReviewOperation,
