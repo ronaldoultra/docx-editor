@@ -170,7 +170,8 @@ describe('<docx-editor> menu and contextMenu inputs', () => {
     expect(band.querySelector('[data-testid="docx-toolbar"]')).not.toBeNull();
     // The band is a stacking context, so it must stack in the overlay band to keep its popups
     // above other chrome.
-    expect(band.style.zIndex).toBe('var(--doc-z-overlay)');
+    expect(band.classList.contains('docx-ng-chrome-band')).toBe(true);
+    expect(getComputedStyle(band).zIndex).toBe('var(--doc-z-overlay)');
     destroy();
   });
 

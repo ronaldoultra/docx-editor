@@ -97,6 +97,7 @@ import {
   DocxEditorVerticalRulerComponent,
 } from './ruler/rulers.component';
 import type { DocxTextBlockBoxStyle } from './text-blocks/text-block-box-style';
+import { DOCX_EDITOR_STYLES } from './docx-editor.styles';
 import {
   insertDocxTextBlock,
   insertDocxTextBlockAtPoint,
@@ -313,18 +314,13 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
   ],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],
-  styles: `
-    docx-editor {
-      display: block;
-    }
-  `,
+  styles: DOCX_EDITOR_STYLES,
   template: `
     <div
-      class="docx-editor"
+      class="docx-editor docx-ng-frame"
       data-testid="docx-editor"
       [class.dark]="dark()"
       [attr.dir]="chromeDir() ?? null"
-      style="display: flex; flex-direction: column; height: 100%; width: 100%; background-color: var(--doc-bg)"
     >
       @if (document() !== null) {
         <ng-container
@@ -356,21 +352,16 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           (revisionMarkupChange)="revisionMarkupChange.emit($event)"
         >
           @if (chrome()) {
-            <div
-              data-testid="docx-editor-chrome-band"
-              style="flex: none; display: flex; flex-direction: column; position: relative; z-index: var(--doc-z-overlay); background-color: var(--doc-surface); border-bottom: 1px solid var(--doc-border); box-shadow: 0 1px 3px var(--doc-shadow-subtle)"
-            >
-              <div
-                style="display: flex; align-items: center; gap: 8px; padding: 4px 12px 0; color: var(--doc-text)"
-              >
+            <div data-testid="docx-editor-chrome-band" class="docx-ng-chrome-band">
+              <div class="docx-ng-title-bar">
                 @if (titleBarLeft(); as left) {
                   <ng-container [ngTemplateOutlet]="left.template" />
                 }
-                <div style="display: flex; flex-direction: row; flex: 1; min-width: 0; gap: 2px">
+                <div class="docx-ng-title-row">
                   <input
                     type="text"
                     data-testid="docx-editor-title"
-                    style="min-width: 10rem; font: inherit; color: inherit; background-color: transparent; border: 1px solid transparent; border-radius: 4px; padding: 2px 6px"
+                    class="docx-ng-title-input"
                     [attr.aria-label]="t()('titleBar.documentNameAriaLabel')"
                     [placeholder]="t()('titleBar.untitled')"
                     [value]="title() ?? ''"
@@ -379,7 +370,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                   @if (menu(); as bar) {
                     <div
                       docxEditorMenu
-                      style="min-width: 0"
+                      class="docx-ng-menu-bar"
                       [preset]="bar.preset ?? true"
                       [overflow]="bar.overflow ?? true"
                       [t]="bar.t"
@@ -404,22 +395,14 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               </div>
             </div>
             @if (rulers()) {
-              <div
-                data-testid="docx-editor-ruler-row"
-                style="flex: none; min-height: 34px; padding: 6px 0 2px; overflow: hidden; scrollbar-gutter: stable both-edges; background-color: var(--doc-bg)"
-              >
+              <div data-testid="docx-editor-ruler-row" class="docx-ng-ruler-row">
                 <docx-editor-horizontal-ruler />
               </div>
             }
             <docx-editor-font-notice />
           }
-          <div
-            data-testid="docx-editor-workspace"
-            style="position: relative; display: flex; flex: 1; min-height: 0; min-width: 0"
-          >
-            <docx-editor-viewport
-              style="flex: 1; min-height: 0; min-width: 0; overflow-anchor: none"
-            >
+          <div data-testid="docx-editor-workspace" class="docx-ng-workspace">
+            <docx-editor-viewport class="docx-ng-viewport">
               @if (chrome() && navigation(); as pane) {
                 <docx-editor-navigation
                   [t]="pane.t"
@@ -468,10 +451,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               @if (chrome() && rulers()) {
                 <!-- The inline start of the chrome direction: the right edge in a right-to-left
                      interface. -->
-                <div
-                  style="position: absolute; top: 40px; inset-inline-start: 0; z-index: 10; pointer-events: none"
-                  [attr.dir]="chromeDir() ?? null"
-                >
+                <div class="docx-ng-vertical-ruler" [attr.dir]="chromeDir() ?? null">
                   <docx-editor-vertical-ruler />
                 </div>
               }
