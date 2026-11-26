@@ -1,10 +1,9 @@
-# Spec Delta
+# angular-adapter-state Specification
 
 ## Purpose
-
 Defines how Angular code reads engine state and runs engine commands through the adapter, so that custom controls behave the same as the packaged chrome.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Selected state is a read-only signal
 

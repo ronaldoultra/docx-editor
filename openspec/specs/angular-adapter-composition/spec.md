@@ -1,10 +1,9 @@
-# Spec Delta
+# angular-adapter-composition Specification
 
 ## Purpose
-
 Defines how the Angular adapter creates one engine instance per editor, shares it with every control in that editor, mounts its pages, and releases it, so that hosts can compose their own editor layout.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: One engine instance per editor root
 

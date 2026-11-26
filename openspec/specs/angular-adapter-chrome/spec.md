@@ -1,10 +1,9 @@
-# Spec Delta
+# angular-adapter-chrome Specification
 
 ## Purpose
-
 Defines the editor controls that the Angular adapter ships around the painted pages, and the rules every control follows for arrangement, enabled state, localization, direction, styling, and security.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Arrangements come from the engine registry
 

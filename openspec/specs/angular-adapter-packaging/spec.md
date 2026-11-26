@@ -1,10 +1,9 @@
-# Spec Delta
+# angular-adapter-packaging Specification
 
 ## Purpose
-
 Defines the packaged Angular editor component, the public surface and build of `@docx-editor.dev/angular`, and the rule that the workspace holds one framework adapter.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Packaged editor component
 
