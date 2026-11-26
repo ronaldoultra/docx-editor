@@ -427,7 +427,6 @@ export function fragmentCoverageOf(
 
   const paragraphIds = effectiveOrder.slice(firstIndex, lastIndex + 1);
   const covered = coveredParagraphIdsIn(textOf, effectiveOrder, firstIndex, lastIndex, from, to);
-  const lastId = effectiveOrder[lastIndex]!;
   return {
     partName: part.name,
     paragraphIds,
@@ -435,7 +434,12 @@ export function fragmentCoverageOf(
     endOffset: to.offset,
     coveredParagraphIds: [...covered],
     fullyCoveredBlockIds: fullyCoveredBlocksIn(part, covered, new Set(effectiveOrder)),
-    lastMarkCovered: to.offset === textOf(lastId).length,
+    // A range that ENDS in a paragraph never holds that paragraph's mark: the end of its
+    // text and the spot before its `¶` are one offset. A range that crosses a mark ends in
+    // the NEXT paragraph, so the crossed mark already travels as a whole paragraph of the
+    // fragment. Marking the far edge covered made Ctrl+V of a word copied at a line end
+    // land with a paragraph break after it.
+    lastMarkCovered: false,
   };
 }
 
