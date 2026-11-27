@@ -48,7 +48,9 @@ import {
 } from '@docx-editor.dev/core/editor';
 import { injectDocxEditor, injectDocxEditorContext } from '../context';
 import { injectTranslation } from '../i18n';
+import { injectSnapState } from '../snap/snap-state';
 import { guardToolbarMousedown } from '../toolbar/toolbar-registry';
+import { snapImageDrag, type ImageDragDelta } from './image-drag-snap';
 
 const HANDLES: readonly ImageResizeHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const HANDLE_AT: Record<ImageResizeHandle, readonly [number, number]> = {
@@ -68,6 +70,8 @@ interface PreviewState {
   readonly session: ImageInteractionSession;
   readonly bounds: SelectedDrawingOverlayTarget;
   readonly accumulatedScrollPt: number;
+  /** The snapped move delta of the last preview, with the scroll in `deltaYPt`. */
+  readonly snapped?: ImageDragDelta;
 }
 
 /** What the template draws for the selected drawing. */
@@ -177,6 +181,7 @@ export class DocxImageSelectionOverlayComponent {
   private readonly context = injectDocxEditorContext();
   private readonly zone = inject(NgZone);
   private readonly t = injectTranslation().t;
+  private readonly snapState = injectSnapState();
   private readonly overlay = viewChild<ElementRef<HTMLDivElement>>('overlay');
   private readonly target = signal<SelectedDrawingOverlayTarget | null>(null);
   private readonly preview = signal<PreviewState | null>(null);
@@ -380,6 +385,7 @@ export class DocxImageSelectionOverlayComponent {
 
   private clearPreview(): void {
     this.preview.set(null);
+    this.snapState?.clear();
     this.pointerStart = null;
     const captured = this.captured;
     this.captured = null;
@@ -498,13 +504,27 @@ export class DocxImageSelectionOverlayComponent {
         if (scrollDelta !== 0) scrollDelta = port.scrollBy(scrollDelta);
       }
       const accumulatedScrollPt = current.accumulatedScrollPt + scrollDelta;
+      const editor = untracked(this.editor);
+      const raw = { deltaXPt: deltaX, deltaYPt: deltaY + accumulatedScrollPt };
+      const snapped = editor
+        ? snapImageDrag(
+            editor,
+            this.snapState,
+            current.session,
+            current.bounds.pageIndex,
+            raw,
+            event.altKey
+          )
+        : { ...raw, pageIndex: current.bounds.pageIndex, guides: [] };
+      this.snapState?.show(snapped.pageIndex, snapped.guides);
       this.preview.set({
         ...current,
         accumulatedScrollPt,
+        snapped: { deltaXPt: snapped.deltaXPt, deltaYPt: snapped.deltaYPt },
         bounds: Object.freeze({
           ...current.bounds,
-          x: current.session.startBounds.x + deltaX,
-          y: current.session.startBounds.y + deltaY + accumulatedScrollPt,
+          x: current.session.startBounds.x + snapped.deltaXPt,
+          y: current.session.startBounds.y + snapped.deltaYPt,
         }),
       });
       return;
@@ -548,10 +568,16 @@ export class DocxImageSelectionOverlayComponent {
       return;
     }
     const start = this.pointerStart ?? { x: event.clientX, y: event.clientY };
+    // A move commits the box of the last preview, snapped; the scroll is added back below.
+    const snapped = current.session.mode === 'move' ? current.snapped : undefined;
     const finalized = finalizeImageOverlayInteraction({
       session: current.session,
-      deltaXPt: cssPixelsToLayoutPoints(event.clientX - start.x, scale),
-      deltaYPt: cssPixelsToLayoutPoints(event.clientY - start.y, scale),
+      deltaXPt: snapped
+        ? snapped.deltaXPt
+        : cssPixelsToLayoutPoints(event.clientX - start.x, scale),
+      deltaYPt: snapped
+        ? snapped.deltaYPt - current.accumulatedScrollPt
+        : cssPixelsToLayoutPoints(event.clientY - start.y, scale),
       accumulatedScrollPt: current.accumulatedScrollPt,
       aspectLocked: current.bounds.aspectLocked,
       textbox: current.bounds.textbox,
