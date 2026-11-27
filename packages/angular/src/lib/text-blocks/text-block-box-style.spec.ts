@@ -134,8 +134,8 @@ describe('text block box style', () => {
     const shape = await boxShape(view.editor);
     expect(shape).toMatch(NO_FILL);
     expect(shape).toMatch(NO_OUTLINE);
-    // The box, the text, the fill, and the outline: four undo steps remove all.
-    for (let step = 0; step < 4; step += 1) view.editor.exec({ type: 'undo' });
+    // The box, the text, the fit, the fill, and the outline: five undo steps remove all.
+    for (let step = 0; step < 5; step += 1) view.editor.exec({ type: 'undo' });
     expect(await documentXml(view.editor)).not.toContain('<wps:spPr>');
   });
 

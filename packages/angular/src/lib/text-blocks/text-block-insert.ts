@@ -2,8 +2,8 @@
 //
 // Every function here works over the public `Editor` contract only. The engine resolves the
 // pointer (`positionAtPoint`), moves the selection (`setSelection`), and inserts the content
-// (`paste` for a block with `html`, otherwise `pasteWithoutFormatting`; after `insertTextBox` in
-// text box mode). Block HTML goes only to the engine, never into the DOM. Nothing here reads the
+// (`paste` for a block with `html`, otherwise `pasteWithoutFormatting`; after `insertTextBox` and
+// before `fitTextBoxToText` in text box mode). Block HTML goes only to the engine, never into the DOM. Nothing here reads the
 // global `document`: a caller passes the host document of the editor, so pop-out windows and
 // iframes work.
 
@@ -214,11 +214,16 @@ function insertContent(editor: Editor, block: DocxTextBlock): DocxTextBlockInser
  * each `\n` starts a new paragraph.
  *
  * `'text'` (default) inserts at the selection: one undo step. `'textbox'` runs `insertTextBox`,
- * then inserts into the new text box, then styles the box with `setShapeFill` and
- * `setShapeOutline` (`block.boxStyle` over `textBoxStyle`, the pane default): four undo steps.
- * Without a style, the box is transparent and has no outline. The caret then goes back into the
- * box. A style value that is
- * not valid, or that the engine refuses, is skipped and never refuses the text. The engine opens its rich paste lane only
+ * then inserts into the new text box, then sizes the box to its text with `fitTextBoxToText`,
+ * then styles the box with `setShapeFill` and `setShapeOutline` (`block.boxStyle` over
+ * `textBoxStyle`, the pane default): five undo steps. Without a style, the box is transparent
+ * and has no outline. The caret then goes back into the box.
+ *
+ * The fitted box is as wide as the longest line of the text, plus the insets, at most half the
+ * page width; a longer line wraps there. Its height follows the text, also when you type, and its
+ * width stays fixed. A block without content keeps the default box size. A fit or style that the
+ * engine refuses is skipped and never refuses the text: the box keeps its size or its default
+ * look. A style value that is not valid is skipped too. The engine opens its rich paste lane only
  * in the body story, so in a text box an `html` block arrives as its plain flavor, `text`, with
  * its paragraphs but without run formatting. When the engine refuses the content after
  * `insertTextBox`, the empty text box stays and the result reports the refusal.
@@ -244,16 +249,22 @@ function insertBlock(
   at: { readonly clientX: number; readonly clientY: number } | undefined
 ): DocxTextBlockInsertResult {
   if (mode === 'textbox') {
-    const command = at
-      ? { type: 'insertTextBox' as const, at }
-      : { type: 'insertTextBox' as const };
+    const content = hasContent(block);
+    // A box with content fits its text: `a:spAutoFit`, then the width of its longest line.
+    const command = {
+      type: 'insertTextBox' as const,
+      ...(at ? { at } : {}),
+      ...(content ? { fit: 'text' as const } : {}),
+    };
     const allowed = editor.can(command);
     if (!allowed.ok) return { ok: false, reason: allowed.reason };
     const box = fromExec(editor.exec(command));
     if (!box.ok) return box;
-    const filled = hasContent(block) ? insertContent(editor, block) : box;
-    if (filled.ok)
-      applyTextBlockBoxStyle(editor, mergeTextBlockBoxStyle(textBoxStyle, block.boxStyle));
+    const filled = content ? insertContent(editor, block) : box;
+    if (!filled.ok) return filled;
+    // A refused fit keeps the starting size; the text stays.
+    if (content) editor.exec({ type: 'fitTextBoxToText' });
+    applyTextBlockBoxStyle(editor, mergeTextBlockBoxStyle(textBoxStyle, block.boxStyle));
     return filled;
   }
   if (!editor.snapshot().editable) return { ok: false, reason: 'readOnly' };

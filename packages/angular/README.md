@@ -477,7 +477,7 @@ A new `blocks` array updates the cards. The engine, the document, and the undo h
 The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:
 
 - `'text'` (default) inserts the block at the drop point or at the caret. The insertion is one undo step. A table cell is a valid target.
-- `'textbox'` inserts a floating text box anchored to the target paragraph, with the block in it. The text box starts at the left edge of the column and the top of the paragraph. The insertion is four undo steps. See [Style the text box](#style-the-text-box).
+- `'textbox'` inserts a floating text box anchored to the target paragraph, with the block in it. The text box starts at the left edge of the column and the top of the paragraph, and it takes the size of its text. The insertion is five undo steps. See [Size of the text box](#size-of-the-text-box) and [Style the text box](#style-the-text-box).
 
 A block without `html` inserts its plain `text`. The text takes the formatting of the target paragraph, and each `\n` starts a new paragraph. Markup in `text` stays literal text, so `text` cannot add HTML, scripts, or links to the document. To keep formatting, see [Add formatted text blocks](#add-formatted-text-blocks). Set `defaultInsertMode` for the first mode, or bind `insertMode` to control it. Set `insertModeToggle` to `false` to hide the switch.
 
@@ -517,6 +517,18 @@ A block with `html` enters the document through the engine `paste` command, the 
 - In `'text'` mode the block keeps its formatting, in one undo step.
 - In `'textbox'` mode the block arrives as its plain `text`, with its paragraphs but without run formatting. The engine keeps HTML formatting only in the body of the document.
 - When the engine refuses the HTML, for example with `unsupported-content`, the document does not change, the caret goes back, and `(textBlockInsert)` reports the reason.
+
+### Size of the text box
+
+In `'textbox'` mode, the text box takes the size of its text, as Word's **Resize shape to fit text** does:
+
+- The width is the longest line of the block, plus the inner margins of the box. For several paragraphs, the widest paragraph sets the width.
+- The width is at most half the width of the page. A longer line wraps at that width.
+- The height is the height of the text. When you type in the box, the height follows the text, and the width stays the same.
+- A box that passes the bottom of the page moves up onto the page.
+- A block without `text` or `html` keeps the default size of an empty text box.
+
+The engine command `fitTextBoxToText` does the fit, so the fit is one undo step. If the engine refuses the fit, the text stays and the box keeps its starting size. The **Text box** button of the toolbar does not fit its box.
 
 ### Style the text box
 
@@ -558,7 +570,7 @@ Note the following:
 
 - Without `fill`, the box is transparent. Without `outline`, the box has no outline. In a section that sets a value, a field that you leave out keeps the engine default: a white fill or a 1 pt black outline.
 - A value that is not valid is skipped. The style never refuses the insertion of the text.
-- Text box mode is four undo steps: the box, the text, the fill, and the outline.
+- Text box mode is five undo steps: the box, the text, the fit, the fill, and the outline.
 - After the style, the caret goes back into the text box, so the user can type there.
 
 To let the user pick the default style, set `textBoxStyleControls` to `true`. In text box mode, the pane then shows a **Fill** switch with a color, and an **Outline** switch with a color and a width in points. The controls start from `textBoxStyle` and change the default for the next text boxes. Each change calls `onTextBoxStyleChange` with the new style, or emits `textBoxStyleChange` on `<docx-editor-text-blocks>`. A new `textBoxStyle` replaces the pick. The `boxStyle` of a block stays over the pick.
