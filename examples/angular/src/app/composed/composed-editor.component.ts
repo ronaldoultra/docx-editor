@@ -12,6 +12,7 @@ import {
 import {
   DocxEditorContentComponent,
   DocxEditorI18nDirective,
+  DocxEditorKeywordsComponent,
   DocxEditorRootDirective,
   DocxEditorTextBlocksComponent,
   DocxEditorViewportComponent,
@@ -25,6 +26,7 @@ import {
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
+import { SAMPLE_KEYWORD_KEYS, SAMPLE_SERVICE_RECORD } from '../keywords/sample-keywords';
 import { EXAMPLE_REVIEW_MODULE } from '../review-module';
 import { EditorStatusComponent } from './editor-status.component';
 import { FormatBarComponent } from './format-bar.component';
@@ -46,6 +48,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
     DocxEditorTextBlocksComponent,
+    DocxEditorKeywordsComponent,
     DocxEditorWindowComponent,
     FormatBarComponent,
     EditorStatusComponent,
@@ -116,6 +119,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
                 [(open)]="textBlocksOpen"
                 creatable
               />
+              <docx-editor-keywords [keys]="keywordKeys" [values]="keywordValues" />
             </docx-editor-viewport>
           </ng-template>
         </docx-editor-window>
@@ -143,6 +147,9 @@ export class ComposedEditorComponent {
   protected readonly direction = signal<DocxEditorDirection | ''>('');
   protected readonly popout = signal(false);
   protected readonly textBlocksOpen = signal(false);
+  /** The keys and the service record of the keywords pane. */
+  protected readonly keywordKeys = SAMPLE_KEYWORD_KEYS;
+  protected readonly keywordValues = SAMPLE_SERVICE_RECORD;
 
   protected readonly catalog = computed(() => CATALOGS[this.language()]);
   protected readonly locale = computed(() => LOCALES[this.language()]);

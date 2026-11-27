@@ -124,6 +124,7 @@ const HIGHLIGHTS = ['none', 'yellow', 'green', 'cyan', 'magenta', 'lightGray'];
     </div>
     <div class="group">
       <app-command-button slot="format.clear" />
+      <app-command-button slot="insert.keywords" [toggle]="true" />
     </div>
   `,
 })
