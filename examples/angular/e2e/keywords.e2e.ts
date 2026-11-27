@@ -1,4 +1,4 @@
-// Browser tests for the "Palavras-chave" panel of the example app. Each case runs twice: without
+// Browser tests for the keywords pane of the example app. Each case runs twice: without
 // zone.js (the default) and with zone.js (`?zone`).
 import { expect, test, type Page } from '@playwright/test';
 import { strToU8, zipSync } from 'fflate';
@@ -41,48 +41,85 @@ async function open(page: Page) {
   await expect(page.getByTestId('status')).toContainText('última: load');
 }
 
+// The `insert` group collapses first on a narrow toolbar. A wide viewport keeps the Keywords
+// button on the bar.
+test.use({ viewport: { width: 1920, height: 900 } });
+
 for (const mode of [
   { name: 'without zone.js', url: '/', status: 'sem zone.js' },
   { name: 'with zone.js', url: '/?zone', status: 'com zone.js' },
 ]) {
   test.describe(mode.name, () => {
-    test('replaces {{ person }} with JOÃO, and one undo restores it', async ({ page }) => {
+    test('Insert > Keywords and the toolbar button open and close the pane', async ({ page }) => {
       await page.goto(mode.url);
       await expect(page.getByTestId('status')).toContainText(mode.status);
       await open(page);
-      // The panel starts closed. Open it with its toolbar button.
-      const toggle = page.getByTestId('keywords-toggle');
-      await expect(page.locator('app-keywords-panel')).toHaveCount(0);
-      await toggle.click();
-      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      const pane = page.locator('docx-editor docx-keywords-panel');
+      const toolbarButton = page.locator(
+        'docx-editor [data-testid="docx-toolbar"] [data-slot="insert.keywords"]'
+      );
+      // The pane starts closed.
+      await expect(pane).toHaveCount(0);
+      await expect(toolbarButton).toHaveAttribute('aria-pressed', 'false');
+
+      await page.locator('docx-editor [data-menu="insert"] .docx-menubar__trigger').click();
+      await page.locator('[role^="menuitem"][data-slot="insert.keywords"]').click();
+      await expect(pane).toHaveCount(1);
+      await expect(toolbarButton).toHaveAttribute('aria-pressed', 'true');
+
+      await toolbarButton.click();
+      await expect(pane).toHaveCount(0);
+      await expect(toolbarButton).toHaveAttribute('aria-pressed', 'false');
+      await toolbarButton.click();
+      await expect(pane).toHaveCount(1);
+    });
+
+    test('replaces {{ person }} with the service record value, and one undo restores it', async ({
+      page,
+    }) => {
+      await page.goto(mode.url);
+      await expect(page.getByTestId('status')).toContainText(mode.status);
+      await open(page);
+      await page.locator('docx-editor [data-slot="insert.keywords"]').first().click();
 
       const pages = page.locator('docx-editor .docx-page');
-      const row = page.locator('app-keywords-panel [data-keyword="person"]');
-      await expect(row).toContainText('2×');
-      // Each placeholder is marked on the page.
+      const row = page.locator('docx-editor .docx-keywords__row[data-keyword="person"]');
+      await expect(row.locator('[data-docx-keywords-count]')).toHaveText('2×');
+      // The host keys that the document does not contain show as not found.
+      await expect(
+        page.locator(
+          'docx-editor .docx-keywords__row[data-keyword="company"] [data-docx-keywords-count]'
+        )
+      ).toHaveText('Não encontrada');
+      // The placeholders are marked on the page while the pane is open. One placeholder can
+      // paint more than one rect, so count only that marks exist.
       const marks = page.locator(
-        'docx-editor [data-highlight-set="keywordsPanel"] .docx-text-highlight'
+        'docx-editor [data-highlight-set="docx-keywords-pane"] .docx-text-highlight'
       );
-      await expect(marks).toHaveCount(2);
+      await expect.poll(() => marks.count()).toBeGreaterThan(0);
 
-      await page.getByRole('textbox', { name: 'Valor de person' }).fill('JOÃO');
+      // The service record fills the value field.
+      const value = page.getByRole('textbox', { name: 'Valor de Cliente' });
+      await expect(value).toHaveValue('João');
       await page.getByRole('button', { name: 'Substituir palavras-chave' }).click();
 
-      await expect(page.getByTestId('keywords-summary')).toHaveText('2 substituídas');
-      await expect(pages.first()).toContainText('Prezado JOÃO,');
-      await expect(pages.first()).toContainText('Assinado: JOÃO');
+      await expect(page.locator('docx-editor [data-docx-keywords-summary]')).toContainText(
+        '2 substituídas'
+      );
+      await expect(pages.first()).toContainText('Prezado João,');
+      await expect(pages.first()).toContainText('Assinado: João');
       await expect(pages.first()).not.toContainText('{{');
-      await expect(row).toHaveCount(0);
+      await expect(row.locator('[data-docx-keywords-count]')).toHaveText('Não encontrada');
 
       await page.locator('docx-editor [data-slot="history.undo"]').click();
       await expect(pages.first()).toContainText('Prezado {{ person }},');
       await expect(pages.first()).toContainText('Assinado: {{person}}');
-      await expect(pages.first()).not.toContainText('JOÃO');
-      await expect(row).toContainText('2×');
+      await expect(pages.first()).not.toContainText('João');
+      await expect(row.locator('[data-docx-keywords-count]')).toHaveText('2×');
 
-      // Closing the panel removes it and its marks.
-      await toggle.click();
-      await expect(page.locator('app-keywords-panel')).toHaveCount(0);
+      // Closing the pane removes it and its marks.
+      await page.locator('docx-editor [data-docx-keywords-close]').click();
+      await expect(page.locator('docx-editor docx-keywords-panel')).toHaveCount(0);
       await expect(marks).toHaveCount(0);
     });
   });

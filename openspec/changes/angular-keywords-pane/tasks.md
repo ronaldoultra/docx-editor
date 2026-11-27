@@ -24,7 +24,7 @@
 ## 4. Example
 
 - [x] 4.1 Remove the "Palavras-chave" button, the `.workspace` wrapper, and `KeywordsPanelComponent` from `examples/angular/src/app/app.component.ts`, delete `examples/angular/src/app/keywords/keywords-panel.component.ts` and its CSS rules, and pass `keywords` with sample keys and values that simulate a service record; place `<docx-editor-keywords>` in the composed variant; verify `bun run --cwd examples/angular typecheck` passes
-- [ ] 4.2 Update `examples/angular/e2e/keywords.e2e.ts` to open the pane from Insert > Keywords and from the toolbar, check the pre-filled `João` value, replace, see `João` on the page, and undo; verify `bun run test:e2e:angular` passes after an example build
+- [x] 4.2 Update `examples/angular/e2e/keywords.e2e.ts` to open the pane from Insert > Keywords and from the toolbar, check the pre-filled `João` value, replace, see `João` on the page, and undo; verify `bun run test:e2e:angular` passes after an example build
 
 ## 5. Integration checks
 
