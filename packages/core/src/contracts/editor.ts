@@ -978,6 +978,8 @@ export interface EditorCommands
   toggleParagraphMarks: Record<never, never>;
   /** Show or hide the rulers beside the pages; presentation only. The rulers start hidden. */
   toggleRulers: Record<never, never>;
+  /** Open or close the keywords pane that the adapter paints; presentation only. It starts closed. */
+  toggleKeywordsPane: Record<never, never>;
   /** Word's Protect Document: enforce filling-in-forms protection, or lift the enforced one. */
   toggleDocumentProtection: Record<never, never>;
   /**
@@ -1592,6 +1594,8 @@ export interface EditorSnapshot {
   readonly showBookmarks?: boolean;
   /** Whether the chrome shows its rulers. `toggleRulers` changes it. */
   readonly showRulers?: boolean;
+  /** Whether the chrome shows its keywords pane. `toggleKeywordsPane` changes it. */
+  readonly showKeywordsPane?: boolean;
   /** The document's `w:documentProtection`, as the file states it; null with no document. */
   readonly documentProtection?: DocumentProtectionState | null;
   /** The displayed revision projection. The document and its revision history stay unchanged. */

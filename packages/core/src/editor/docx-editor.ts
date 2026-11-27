@@ -433,6 +433,7 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
     destroyed: () => destroyed,
     changed: () => (bump(), emitSelectionChange()),
     emitError: (error) => emitError(error),
+    translate: () => hostConfig.translate(),
     capability: (command) =>
       canEditorViewCommand(command, destroyed, reviewEnabled, editingModeRefusal),
   });

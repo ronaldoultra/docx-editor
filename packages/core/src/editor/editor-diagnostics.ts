@@ -99,6 +99,7 @@ const FACADE_COMMANDS: ReadonlySet<string> = new Set<EditorCommand['type']>([
   'setEditingMode',
   'setReviewDisplayMode',
   'toggleDocumentProtection',
+  'toggleKeywordsPane',
   'toggleParagraphMarks',
   'toggleReviewPane',
   'toggleRulers',

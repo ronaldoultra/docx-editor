@@ -392,6 +392,12 @@ export interface DocxEditorInstance extends Editor {
    */
   setCommentDraftChrome(handlers: CommentDraftChromeHandlers): Unsubscribe;
   /**
+   * Register the host's keywords pane, which the adapter paints. While no pane is registered,
+   * `toggleKeywordsPane` refuses with a translated reason, so the `insert.keywords` control is
+   * disabled. Returns an unsubscribe; when the last registration disposes, the pane closes.
+   */
+  setKeywordsPaneChrome(): Unsubscribe;
+  /**
    * Choose which bookmarks Show bookmarks marks and customize each mark. Returns an
    * unsubscribe that restores the previous options.
    */
