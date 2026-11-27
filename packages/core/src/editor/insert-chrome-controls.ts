@@ -107,5 +107,14 @@ export const INSERT_CHROME_GROUP = {
       paths: GENERATED_ICON_PATHS['branding_watermark'],
       state: { kind: 'command' },
     },
+    {
+      // Opens or closes the keywords pane that the adapter paints; disabled while no pane is
+      // registered through `setKeywordsPaneChrome`.
+      id: 'keywords',
+      labelKey: 'keywords.slot',
+      defaultToolbar: true,
+      paths: GENERATED_ICON_PATHS['data_object'],
+      state: { kind: 'command' },
+    },
   ],
 } as const;

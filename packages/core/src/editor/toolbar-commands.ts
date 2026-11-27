@@ -32,7 +32,6 @@ import type {
 import type { ChromeSlotId } from './chrome-controls.ts';
 import { NOTHING_TO_COPY_FORMATTING } from './surface-format-painter-contract.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
-import { tableCommandState } from './docx-editor-derive.ts';
 import {
   applyTableChromePick,
   DEFAULT_TABLE_CHROME_DRAFT,
@@ -85,6 +84,7 @@ const SLOT_COMMANDS: Partial<Record<ChromeSlotId, EditorCommand>> = {
   'review.paragraphMarks': { type: 'toggleParagraphMarks' },
   'review.bookmarks': { type: 'toggleBookmarks' },
   'review.rulers': { type: 'toggleRulers' },
+  'insert.keywords': { type: 'toggleKeywordsPane' },
   // Opens the host's Bookmark dialog, the `bookmark` popup; disabled while none is registered.
   'insert.bookmark': { type: 'openBookmarkDialog' },
   // Opens the host's Go To UI, the Go to tab of the navigation pane; disabled without one.
@@ -666,6 +666,7 @@ export function chromeSlotIsToggle(slotId: ChromeSlotId): boolean {
     command?.type === 'toggleParagraphMarks' ||
     command?.type === 'toggleBookmarks' ||
     command?.type === 'toggleRulers' ||
+    command?.type === 'toggleKeywordsPane' ||
     command?.type === 'toggleDocumentProtection' ||
     command?.type === 'setReviewDisplayMode' ||
     command?.type === 'setAlignment' ||
@@ -962,38 +963,4 @@ export function runSave(editor: Editor | null): Promise<ArrayBuffer> {
   return editor.save();
 }
 
-/**
- * Enabled state for a table command when the caller holds the paginated surface.
- *
- * Uses the same planner-backed `tableCommandState` as `Editor.can`/`gateTableCommand`.
- * Chrome slot mapping for table controls is Task 9 — this helper is the shared
- * can-before-exec seam for arbitrary table commands.
- *
- * @public
- */
-export function tableCommandToolbarState(
-  surface: PaginatedSurface | null,
-  command: EditorCommand
-): Pick<ToolbarCommandState, 'enabled' | 'disabledReason'> {
-  if (!surface) return { enabled: false, disabledReason: 'editor is not ready' };
-  const state = tableCommandState(command, surface);
-  return state.can.ok
-    ? { enabled: true, disabledReason: null }
-    : { enabled: false, disabledReason: state.can.reason };
-}
-
-/**
- * Run a table command: planner-backed `can` first, then `exec` only when allowed.
- *
- * @public
- */
-export function runTableCommand(
-  editor: Editor | null,
-  command: EditorCommand,
-  options?: EditorExecOptions
-): ExecResult {
-  if (!editor) return { ok: false, code: 'unsupported', reason: 'editor is not ready' };
-  const allowed = editor.can(command, options);
-  if (!allowed.ok) return { ok: false, code: allowed.code, reason: allowed.reason };
-  return editor.exec(command, options);
-}
+export { runTableCommand, tableCommandToolbarState } from './table-command-toolbar.ts';

@@ -131,8 +131,11 @@ export interface ChromeControl<Id extends string = string> {
   readonly paths: readonly string[] | null;
   /** For pickers: the i18n key of the placeholder value shown. */
   readonly valueKey?: string;
-  /** `false` keeps this public slot composable but omits it from the default toolbar. */
-  readonly defaultToolbar?: false;
+  /**
+   * `false` keeps this public slot composable but omits it from the default toolbar. `true`
+   * puts one control of a `contextual` group in the default toolbar.
+   */
+  readonly defaultToolbar?: boolean;
   readonly state: ChromeControlState;
 }
 
@@ -778,7 +781,8 @@ export type ChromeSlotId =
   | 'insert.toc'
   | 'insert.bookmark'
   | 'insert.goToBookmark'
-  | 'insert.watermark';
+  | 'insert.watermark'
+  | 'insert.keywords';
 
 /**
  * Every control id in the chrome, as a literal union. Unique WITHIN a group, not
@@ -817,9 +821,10 @@ export function chromeSlotId(
 
 /**
  * The groups of the DEFAULT toolbar arrangement, in bar order: every group that is
- * not `contextual`. This is the registry's default bar — undo/redo through the
+ * not `contextual`, plus the controls of a contextual group that set `defaultToolbar: true`
+ * (`insert.keywords`). This is the registry's default bar — undo/redo through the
  * editing-mode picker — and what both adapters render when the host composes
- * nothing. Contextual slots (`image.*`, `table.insert`, `file.save`) remain
+ * nothing. Other contextual slots (`image.*`, `table.insert`, `file.save`) remain
  * available for explicit composition.
  *
  * @public
@@ -827,10 +832,12 @@ export function chromeSlotId(
 export function defaultChromeGroups(): readonly ChromeGroup[] {
   // Filtered through the ChromeGroup-typed view: the literal union's members omit
   // the optional `contextual` key entirely, which TS treats as an unknown property.
-  return CHROME_GROUPS_CONFORMANCE.filter((group) => !group.contextual).map((group) => ({
-    ...group,
-    controls: group.controls.filter((control) => control.defaultToolbar !== false),
-  }));
+  return CHROME_GROUPS_CONFORMANCE.flatMap((group) => {
+    const controls = group.controls.filter((control) =>
+      group.contextual ? control.defaultToolbar === true : control.defaultToolbar !== false
+    );
+    return group.contextual && controls.length === 0 ? [] : [{ ...group, controls }];
+  });
 }
 
 /** Options for {@link formattingBarChromeGroups}. @public */
@@ -1007,6 +1014,7 @@ export const CHROME_MENUS: readonly ChromeMenu[] = [
       { kind: 'item', slot: 'insert.bookmark', shortcutKey: 'toolbar.bookmarkShortcut' },
       { kind: 'item', slot: 'insert.goToBookmark' },
       { kind: 'item', slot: 'insert.watermark' },
+      { kind: 'item', slot: 'insert.keywords' },
     ],
   },
   {
