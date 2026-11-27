@@ -28,4 +28,4 @@
 
 ## 5. Integration checks
 
-- [ ] 5.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate angular-keywords-pane --strict`, and verify each passes against the active baseline
+- [x] 5.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate angular-keywords-pane --strict`, and verify each passes against the active baseline
