@@ -171,6 +171,8 @@ export class DocxEditorKeywordsComponent {
   private readonly rootLabel = injectFormControlLabel();
   /** The engine's open flag. */
   private readonly engineOpen = injectEditorState((snapshot) => snapshot.showKeywordsPane === true);
+  /** Whether a document is loading. */
+  private readonly loading = injectEditorState((snapshot) => snapshot.isLoading);
   /** The editor that this pane registered with, once it did. */
   private readonly registered = signal<DocxEditorInstance | null>(null);
 
@@ -236,6 +238,8 @@ export class DocxEditorKeywordsComponent {
       const flag = this.engineOpen();
       const wanted = this.open();
       const openAtStart = this.defaultOpen();
+      // The engine refuses to open the pane before a document loads; try again after a load.
+      this.loading();
       untracked(() => {
         if (!editor) {
           previous = null;
@@ -246,10 +250,15 @@ export class DocxEditorKeywordsComponent {
           previous = flag;
           this.openChange.emit(flag);
         }
-        let target = wanted;
-        if (!defaulted && wanted === undefined && openAtStart) target = true;
-        defaulted = true;
-        if (target !== undefined && flag !== target && this.toggle(editor)) previous = target;
+        if (wanted !== undefined) {
+          if (flag !== wanted && this.toggle(editor)) previous = wanted;
+          return;
+        }
+        // `defaultOpen` opens the pane once, when the engine first lets it.
+        if (!defaulted && openAtStart && (flag || this.toggle(editor))) {
+          previous = true;
+          defaulted = true;
+        }
       });
     });
   }

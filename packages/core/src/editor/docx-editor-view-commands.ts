@@ -17,11 +17,13 @@ export const NO_KEYWORDS_PANE = 'no keywords pane is registered';
 /**
  * Whether a keywords pane is mounted, and whether it is open. The adapters paint the pane; the
  * engine holds only these two facts. While no pane is registered, `toggleKeywordsPane` refuses,
- * and the last registration's disposal closes the pane.
+ * and the last registration's disposal closes the pane. With no document it refuses to open the
+ * pane, but it still closes an open one.
  */
 export function createKeywordsPaneState(host: {
   readonly changed: () => void;
   readonly translate: () => EditorTranslate | undefined;
+  readonly hasDocument: () => boolean;
 }) {
   let open = false;
   let registrations = 0;
@@ -35,8 +37,14 @@ export function createKeywordsPaneState(host: {
         translated && translated !== 'keywords.unavailable' ? translated : NO_KEYWORDS_PANE;
       return { ok: false, code: 'unsupported', reason };
     },
-    toggle(): ExecResult {
+    /** The refusal of the next toggle: `refusal()`, or no document to open the pane over. */
+    toggleRefusal(): CanResult | null {
       const refused = this.refusal();
+      if (refused || open || host.hasDocument()) return refused;
+      return { ok: false, code: 'notFound', reason: 'no document is loaded' };
+    },
+    toggle(): ExecResult {
+      const refused = this.toggleRefusal();
       if (refused && !refused.ok) return refused;
       open = !open;
       host.changed();
@@ -144,6 +152,7 @@ export function createEditorViews(host: {
   const keywordsPane = createKeywordsPaneState({
     changed: chromeChanged,
     translate: host.translate,
+    hasDocument: () => host.surface() !== null,
   });
   return {
     popupChrome: {
@@ -159,7 +168,7 @@ export function createEditorViews(host: {
     capability(command: EditorCommand): CanResult | null {
       const capability = host.capability(command);
       if (command.type !== 'toggleKeywordsPane' || !capability?.ok) return capability;
-      return keywordsPane.refusal() ?? capability;
+      return keywordsPane.toggleRefusal() ?? capability;
     },
     /** What a surface mounts with. */
     surfaceOptions: () => ({
