@@ -13,6 +13,7 @@ import {
   linkedSignal,
   model,
   output,
+  untracked,
   viewChild,
   type InputSignal,
   type InputSignalWithTransform,
@@ -394,7 +395,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                 <fieldset docxEditorToolbar></fieldset>
               </div>
             </div>
-            @if (rulers()) {
+            @if (showRulers()) {
               <div data-testid="docx-editor-ruler-row" class="docx-ng-ruler-row">
                 <docx-editor-horizontal-ruler />
               </div>
@@ -448,7 +449,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
                 <docx-editor-notes-chrome />
               }
               <docx-editor-content />
-              @if (chrome() && rulers()) {
+              @if (chrome() && showRulers()) {
                 <!-- The inline start of the chrome direction: the right edge in a right-to-left
                      interface. -->
                 <div class="docx-ng-vertical-ruler" [attr.dir]="chromeDir() ?? null">
@@ -616,7 +617,8 @@ export class DocxEditorComponent {
 
   /**
    * The horizontal ruler above the pages and the vertical ruler beside them. They show only with
-   * `chrome`. `false` removes them. Compose `<docx-editor-horizontal-ruler>` and
+   * `chrome`, and only after the reader turns them on with Review > Show rulers (the
+   * `review.rulers` slot). They start hidden. `false` removes them. Compose `<docx-editor-horizontal-ruler>` and
    * `<docx-editor-vertical-ruler>` yourself for another unit or arrangement.
    */
   readonly rulers: InputSignalWithTransform<boolean, unknown> = input(true, {
@@ -784,6 +786,20 @@ export class DocxEditorComponent {
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();
   /** @internal */
   protected readonly t: Signal<TFunction>;
+  /**
+   * Whether the rulers show: the `rulers` input allows them, and the engine's `showRulers` view
+   * state, which `review.rulers` toggles, turns them on.
+   *
+   * @internal
+   */
+  protected readonly showRulers: Signal<boolean> = computed(() => {
+    if (!this.rulers()) return false;
+    const context = this.root()?.context;
+    if (!context) return false;
+    context.revision();
+    const editor = context.editor();
+    return editor ? untracked(() => editor.snapshot().showRulers === true) : false;
+  });
   /** @internal */
   protected readonly dark = computed(() => this.root()?.context.dark() ?? false);
 

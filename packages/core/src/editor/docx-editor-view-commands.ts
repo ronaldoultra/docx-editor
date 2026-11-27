@@ -21,6 +21,7 @@ export function canEditorViewCommand(
     command.type !== 'toggleReviewPane' &&
     command.type !== 'toggleParagraphMarks' &&
     command.type !== 'toggleBookmarks' &&
+    command.type !== 'toggleRulers' &&
     command.type !== 'setEditingMode'
   )
     return null;
@@ -32,8 +33,8 @@ export function canEditorViewCommand(
 }
 
 /**
- * A per-editor view toggle, independent of the document and its history: paragraph marks and
- * bookmark marks.
+ * A per-editor view toggle, independent of the document and its history: paragraph marks,
+ * bookmark marks, and the rulers.
  */
 export function createEditorParagraphMarks(onChange: (visible: boolean) => void) {
   let visible = false;
@@ -84,6 +85,8 @@ export function createEditorViews(host: {
     host.surface()?.bookmarkEditing.setShown(visible);
     host.changed();
   });
+  // The adapters paint the rulers; the engine only holds whether they show.
+  const rulers = createEditorParagraphMarks(() => host.changed());
   return {
     popupChrome,
     /** Whether no chrome registration changed since the last call. */
@@ -103,6 +106,7 @@ export function createEditorViews(host: {
     snapshot: () => ({
       showParagraphMarks: paragraphMarks.get(),
       showBookmarks: bookmarkMarks.get(),
+      showRulers: rulers.get(),
     }),
     /** `openBookmarkDialog` and `openGoTo`, answered before any document gate; else null. */
     dialog(command: EditorCommand, run: boolean): ExecResult | null {
@@ -121,10 +125,11 @@ export function createEditorViews(host: {
       if (command.type !== 'openBookmarkDialog') return null;
       return bookmarkDialogResult(popupChrome.bookmarkDialog, host.destroyed(), run);
     },
-    /** Run a mark toggle; null for other commands. */
+    /** Run a mark or ruler toggle; null for other commands. */
     toggle(command: EditorCommand): ExecResult | null {
       if (command.type === 'toggleParagraphMarks') paragraphMarks.toggle();
       else if (command.type === 'toggleBookmarks') bookmarkMarks.toggle();
+      else if (command.type === 'toggleRulers') rulers.toggle();
       else return null;
       return { ok: true, changed: false };
     },
@@ -132,6 +137,7 @@ export function createEditorViews(host: {
     isActive(command: EditorCommand): boolean | null {
       if (command.type === 'toggleParagraphMarks') return paragraphMarks.get();
       if (command.type === 'toggleBookmarks') return bookmarkMarks.get();
+      if (command.type === 'toggleRulers') return rulers.get();
       return null;
     },
   };

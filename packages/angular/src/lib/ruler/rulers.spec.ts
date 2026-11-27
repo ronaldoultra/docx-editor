@@ -119,6 +119,10 @@ class PackagedRulersHost {
   readonly bytes = docx(paragraph('Rulers'));
   readonly rulers = signal(true);
   readonly chrome = signal(true);
+  readonly packaged = viewChild.required(DocxEditorComponent);
+  editor(): DocxEditorInstance {
+    return engineOf(this.packaged().getEditor());
+  }
 }
 
 const RULER_ROW = '[data-testid="docx-editor-ruler-row"]';
@@ -357,10 +361,45 @@ describe('<docx-editor> rulers', () => {
   beforeEach(() => configureZoneless());
   afterEach(() => document.body.replaceChildren());
 
-  test('shows both rulers by default; rulers and chrome false remove them', async () => {
+  test('hides both rulers at start, and Review > Show rulers shows and hides them', async () => {
     const fixture = await render(PackagedRulersHost);
     const container = fixture.nativeElement as HTMLElement;
     document.body.append(container);
+    await settle(fixture);
+    const editor = fixture.componentInstance.editor();
+    expect(editor.snapshot().showRulers).toBe(false);
+    expect(container.querySelector(RULER_ROW)).toBeNull();
+    expect(container.querySelector('.docx-vertical-ruler')).toBeNull();
+
+    const review = container.querySelector<HTMLElement>(
+      '[data-menu="review"] .docx-menubar__trigger'
+    );
+    expect(review).not.toBeNull();
+    review!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle(fixture);
+    const row = () => container.querySelector<HTMLElement>('[data-slot="review.rulers"]');
+    expect(row()?.getAttribute('role')).toBe('menuitemcheckbox');
+    expect(row()?.getAttribute('aria-checked')).toBe('false');
+    expect(row()?.textContent).toContain('Show rulers');
+    row()!.click();
+    await settle(fixture);
+    expect(editor.snapshot().showRulers).toBe(true);
+    expect(container.querySelector(`${RULER_ROW} .docx-horizontal-ruler`)).not.toBeNull();
+    expect(container.querySelector('.docx-vertical-ruler')).not.toBeNull();
+
+    editor.exec({ type: 'toggleRulers' });
+    await settle(fixture);
+    expect(container.querySelector(RULER_ROW)).toBeNull();
+    expect(container.querySelector('.docx-vertical-ruler')).toBeNull();
+    fixture.destroy();
+  });
+
+  test('shows both rulers once turned on; rulers and chrome false remove them', async () => {
+    const fixture = await render(PackagedRulersHost);
+    const container = fixture.nativeElement as HTMLElement;
+    document.body.append(container);
+    await settle(fixture);
+    fixture.componentInstance.editor().exec({ type: 'toggleRulers' });
     await settle(fixture);
     expect(container.querySelector(`${RULER_ROW} .docx-horizontal-ruler`)).not.toBeNull();
     expect(container.querySelector('.docx-vertical-ruler')).not.toBeNull();
@@ -388,6 +427,8 @@ describe('<docx-editor> rulers', () => {
       const fixture = await render(PackagedRulersHost);
       const container = fixture.nativeElement as HTMLElement;
       document.body.append(container);
+      await settle(fixture);
+      fixture.componentInstance.editor().exec({ type: 'toggleRulers' });
       await settle(fixture);
       const row = container.querySelector<HTMLElement>(RULER_ROW);
       const horizontal = container.querySelector<HTMLElement>('.docx-horizontal-ruler');

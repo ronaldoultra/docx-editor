@@ -976,6 +976,8 @@ export interface EditorCommands
   replaceDocument: ReplaceDocumentRequest;
   /** Word's Show/Hide paragraph marks; presentation only. */
   toggleParagraphMarks: Record<never, never>;
+  /** Show or hide the rulers beside the pages; presentation only. The rulers start hidden. */
+  toggleRulers: Record<never, never>;
   /** Word's Protect Document: enforce filling-in-forms protection, or lift the enforced one. */
   toggleDocumentProtection: Record<never, never>;
   /**
@@ -1588,6 +1590,8 @@ export interface EditorSnapshot {
   readonly showParagraphMarks?: boolean;
   /** Whether bracket marks are shown at bookmarks. */
   readonly showBookmarks?: boolean;
+  /** Whether the chrome shows its rulers. `toggleRulers` changes it. */
+  readonly showRulers?: boolean;
   /** The document's `w:documentProtection`, as the file states it; null with no document. */
   readonly documentProtection?: DocumentProtectionState | null;
   /** The displayed revision projection. The document and its revision history stay unchanged. */

@@ -415,6 +415,8 @@ describe('the font notice', () => {
       ...snapshot(options),
       fontSubstitutions: ['Contoso Sans'],
     }));
+    // The rulers start hidden.
+    editor.exec({ type: 'toggleRulers' });
     typeText(editor, 'a');
     await settle(fixture);
     const band = container.querySelector('[data-testid="docx-editor-chrome-band"]');

@@ -67,6 +67,9 @@ describe('<docx-editor> accessibility and pointer audit', () => {
     expect(controls.getAttribute('role')).toBeNull();
     expect(controls.getAttribute('aria-label')).toBe('Formatting controls');
 
+    // The rulers start hidden.
+    host.editor().exec({ type: 'toggleRulers' });
+    await settle(fixture);
     const top = element.querySelector<HTMLElement>('.docx-ruler-marker-topMargin')!;
     expect(top.closest('[aria-hidden="true"]')).toBeNull();
     top.focus();

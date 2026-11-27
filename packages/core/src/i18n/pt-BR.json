@@ -113,7 +113,8 @@
     "paragraphMarks": "Mostrar quebras de parágrafo",
     "label": "Controles de formatação",
     "addComment": "Adicionar comentário",
-    "showBookmarks": "Mostrar indicadores"
+    "showBookmarks": "Mostrar indicadores",
+    "showRulers": "Mostrar réguas"
   },
   "alignment": {
     "alignLeft": "Alinhar à esquerda",

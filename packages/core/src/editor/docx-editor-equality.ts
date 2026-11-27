@@ -254,6 +254,7 @@ const SNAPSHOT_FIELDS = {
   reviewPane: 'compared',
   showParagraphMarks: 'compared',
   showBookmarks: 'compared',
+  showRulers: 'compared',
   documentProtection: 'compared',
   reviewDisplayMode: 'compared',
   revisionMarkup: 'compared',

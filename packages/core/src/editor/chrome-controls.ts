@@ -711,6 +711,7 @@ export type ChromeSlotId =
   | 'review.addComment'
   | 'review.paragraphMarks'
   | 'review.bookmarks'
+  | 'review.rulers'
   | 'review.protectDocument'
   | 'review.compareDocuments'
   | 'review.simpleMarkup'
@@ -1034,6 +1035,7 @@ export const CHROME_MENUS: readonly ChromeMenu[] = [
       { kind: 'separator' },
       { kind: 'item', slot: 'review.paragraphMarks' },
       { kind: 'item', slot: 'review.bookmarks' },
+      { kind: 'item', slot: 'review.rulers' },
       { kind: 'separator' },
       { kind: 'item', slot: 'review.protectDocument' },
       { kind: 'separator' },

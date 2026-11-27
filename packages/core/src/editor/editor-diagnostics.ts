@@ -101,6 +101,7 @@ const FACADE_COMMANDS: ReadonlySet<string> = new Set<EditorCommand['type']>([
   'toggleDocumentProtection',
   'toggleParagraphMarks',
   'toggleReviewPane',
+  'toggleRulers',
 ]);
 
 /**

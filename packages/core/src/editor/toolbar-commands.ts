@@ -84,6 +84,7 @@ const SLOT_COMMANDS: Partial<Record<ChromeSlotId, EditorCommand>> = {
   'review.comments': { type: 'toggleReviewPane' },
   'review.paragraphMarks': { type: 'toggleParagraphMarks' },
   'review.bookmarks': { type: 'toggleBookmarks' },
+  'review.rulers': { type: 'toggleRulers' },
   // Opens the host's Bookmark dialog, the `bookmark` popup; disabled while none is registered.
   'insert.bookmark': { type: 'openBookmarkDialog' },
   // Opens the host's Go To UI, the Go to tab of the navigation pane; disabled without one.
@@ -664,6 +665,7 @@ export function chromeSlotIsToggle(slotId: ChromeSlotId): boolean {
     command?.type === 'toggleMark' ||
     command?.type === 'toggleParagraphMarks' ||
     command?.type === 'toggleBookmarks' ||
+    command?.type === 'toggleRulers' ||
     command?.type === 'toggleDocumentProtection' ||
     command?.type === 'setReviewDisplayMode' ||
     command?.type === 'setAlignment' ||

@@ -126,6 +126,7 @@ const COMMANDS: Readonly<Record<EditorCommand['type'], true>> = {
   toggleMark: true,
   toggleParagraphMarks: true,
   toggleReviewPane: true,
+  toggleRulers: true,
   transformImage: true,
   undo: true,
   unlinkHeaderFooterFromPrevious: true,

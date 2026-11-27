@@ -193,7 +193,8 @@
     "more": "More",
     "unavailableInPreview": "Not available in this preview build",
     "paragraphMarks": "Show paragraph breaks",
-    "showBookmarks": "Show bookmarks"
+    "showBookmarks": "Show bookmarks",
+    "showRulers": "Show rulers"
   },
   "alignment": {
     "alignLeft": "Align Left",
