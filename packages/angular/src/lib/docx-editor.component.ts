@@ -112,6 +112,7 @@ import {
   type DocxEditorTextBlocksOptions,
 } from './text-blocks/text-blocks.component';
 import { DocxEditorSidePanesComponent } from './docx-editor-side-panes.component';
+import { keywordsOption, type DocxEditorKeywordsOptions } from './keywords/keywords-pane-options';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
 import { DocxEditorToolbarComponent } from './toolbar/toolbar.component';
 import {
@@ -405,6 +406,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
               <docx-editor-side-panes
                 [navigation]="chrome() ? navigation() : null"
                 [textBlocks]="textBlocks()"
+                [keywords]="keywords()"
                 [textBoxStyle]="paneTextBoxStyle()"
                 (textBoxStyleChange)="paneTextBoxStyle.set($event)"
                 (textBlockInsert)="textBlockInsert.emit($event)"
@@ -528,6 +530,16 @@ export class DocxEditorComponent {
     DocxEditorTextBlocksOptions | null,
     readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | null | undefined
   > = input(null, { transform: textBlocksOption });
+
+  /**
+   * The keywords pane beside the pages, which Insert > Keywords and the Keywords toolbar button
+   * open. `true` (the default) shows it with its defaults, an object sets the options of
+   * `<docx-editor-keywords>`, and `false` removes it and disables the control.
+   */
+  readonly keywords: InputSignalWithTransform<
+    DocxEditorKeywordsOptions | null,
+    boolean | string | DocxEditorKeywordsOptions | null | undefined
+  > = input(keywordsOption(true), { transform: keywordsOption });
 
   /**
    * The popups that the editor hosts, by id. Each entry replaces the same entry of a provided

@@ -1,4 +1,4 @@
-// The side panes of `<docx-editor>`: the navigation pane and the text blocks pane. They live in
+// The side panes of `<docx-editor>`: the navigation, text blocks, and keywords panes. They live in
 // their own component so the packaged editor template stays under its line cap as panes are
 // added. The host has the class `docx-side-panes`, which the core stylesheet sets to
 // `display: contents`: the panes stay flex items of the scroll container, as before.
@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 
 import type { DocxEditorNavigationOptions } from './docx-editor.component';
+import { DocxEditorKeywordsComponent } from './keywords/keywords-pane.component';
+import type { DocxEditorKeywordsOptions } from './keywords/keywords-pane-options';
 import { DocxEditorNavigationComponent } from './navigation/navigation.component';
 import type { DocxTextBlockBoxStyle } from './text-blocks/text-block-box-style';
 import type { DocxTextBlock, DocxTextBlockInsertEvent } from './text-blocks/text-block-insert';
@@ -29,7 +31,11 @@ import {
 @Component({
   selector: 'docx-editor-side-panes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DocxEditorNavigationComponent, DocxEditorTextBlocksComponent],
+  imports: [
+    DocxEditorNavigationComponent,
+    DocxEditorTextBlocksComponent,
+    DocxEditorKeywordsComponent,
+  ],
   host: { class: 'docx-side-panes' },
   template: `
     @if (navigation(); as pane) {
@@ -72,6 +78,23 @@ import {
         (blockCreate)="onTextBlockCreate(blocksPane, $event)"
       />
     }
+    @if (keywords(); as keywordsPane) {
+      <docx-editor-keywords
+        [keys]="keywordsPane.keys"
+        [values]="keywordsPane.values"
+        [insertKeys]="keywordsPane.insertKeys"
+        [open]="keywordsPane.open"
+        [defaultOpen]="keywordsPane.defaultOpen"
+        [side]="keywordsPane.side ?? 'end'"
+        [paneWidth]="keywordsPane.paneWidth"
+        [title]="keywordsPane.title"
+        [t]="keywordsPane.t"
+        [options]="keywordsPane.options"
+        (openChange)="keywordsPane.onOpenChange?.($event)"
+        (valuesChange)="keywordsPane.onValuesChange?.($event)"
+        (replace)="keywordsPane.onReplace?.($event)"
+      />
+    }
   `,
 })
 export class DocxEditorSidePanesComponent {
@@ -81,6 +104,9 @@ export class DocxEditorSidePanesComponent {
   /** The text blocks pane options, or `null` for no pane. */
   readonly textBlocks: InputSignal<DocxEditorTextBlocksOptions | null> =
     input<DocxEditorTextBlocksOptions | null>(null);
+  /** The keywords pane options, or `null` for no pane. */
+  readonly keywords: InputSignal<DocxEditorKeywordsOptions | null> =
+    input<DocxEditorKeywordsOptions | null>(null);
   /** The pane default style of new text boxes. */
   readonly textBoxStyle: InputSignal<DocxTextBlockBoxStyle | undefined> = input<
     DocxTextBlockBoxStyle | undefined
