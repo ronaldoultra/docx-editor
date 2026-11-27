@@ -154,7 +154,7 @@ Clicking a card (or pressing Enter/Space) or calling `insertDocxTextBlock` SHALL
 - **GIVEN** no `textBoxStyle` and a block without `boxStyle`
 - **WHEN** the host inserts the block in `'textbox'` mode
 - **THEN** the box has no fill and no outline
-- **AND** four undo steps remove the outline, the fill, the text, and the box
+- **AND** five undo steps remove the outline, the fill, the fitted size, the text, and the box
 
 #### Scenario: A fill without an outline
 
@@ -168,6 +168,63 @@ Clicking a card (or pressing Enter/Space) or calling `insertDocxTextBlock` SHALL
 - **GIVEN** a pane default and a block `boxStyle`
 - **WHEN** the host inserts the block in `'text'` mode
 - **THEN** the text enters at the caret and the document gains no text box
+
+### Requirement: Text box sized to its text
+
+In `'textbox'` mode a block with content SHALL give a text box that fits its text. The width SHALL be the longest unwrapped line plus the insets, up to half the page width, and SHALL stay fixed while the user types. The box SHALL keep `a:spAutoFit`, so its height follows its text. The saved extent SHALL hold the fitted size.
+
+#### Scenario: A short block gives a narrow box
+
+- **GIVEN** an editable document with a Letter page (612 pt wide) and the pane in `'textbox'` mode
+- **WHEN** the host inserts a block with `text: 'Nome:'`
+- **THEN** the box width is the width of `"Nome:"` plus the insets, less than 306 pt
+- **AND** the box height is one line plus the top and bottom insets
+- **AND** the box XML holds `<a:spAutoFit/>`, and `wp:extent` and `a:ext` hold the fitted size
+
+#### Scenario: A long block wraps at half the page width
+
+- **GIVEN** an editable document with a Letter page and the pane in `'textbox'` mode
+- **WHEN** the host inserts a block with one line wider than 306 pt
+- **THEN** the box is 306 pt wide and the line wraps inside the box
+- **AND** the box height holds all the lines, and no text clips
+
+#### Scenario: The widest paragraph sets the width
+
+- **GIVEN** the pane in `'textbox'` mode
+- **WHEN** the host inserts a block with `text: 'Nome:\nData de nascimento:'`
+- **THEN** the box width is the width of `"Data de nascimento:"` plus the insets
+- **AND** the box height holds two lines
+
+#### Scenario: Typing keeps the width and grows the height
+
+- **GIVEN** a text box inserted from a short block
+- **WHEN** the user types text past the right edge of the box
+- **THEN** the box width does not change
+- **AND** the text wraps, and the box height grows to hold it
+
+#### Scenario: A tall box near the page bottom stays on the page
+
+- **GIVEN** the pane in `'textbox'` mode
+- **WHEN** the user drops a block with ten paragraphs near the bottom edge of page 1
+- **THEN** the whole box is on page 1, and its bottom edge is at or above the page bottom
+
+#### Scenario: A block without content keeps the default size
+
+- **GIVEN** the pane in `'textbox'` mode
+- **WHEN** the host inserts a block with `text: ''`
+- **THEN** the box has the default engine size and `<a:noAutofit/>`
+
+#### Scenario: The toolbar text box keeps its fixed size
+
+- **GIVEN** an editable document
+- **WHEN** the user runs `insertTextBox` without `fit`
+- **THEN** the box has the fixed engine size and `<a:noAutofit/>`, as before this change
+
+#### Scenario: A refused fit keeps the text
+
+- **GIVEN** an engine that refuses `fitTextBoxToText`
+- **WHEN** the host inserts a block in `'textbox'` mode
+- **THEN** the insertion result is `{ ok: true }`, and the box holds the text at its starting size
 
 ### Requirement: Text box style values are checked at the Angular boundary
 

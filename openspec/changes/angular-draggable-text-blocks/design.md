@@ -4,7 +4,7 @@
 
 See `proposal.md` for the motivation. External Angular applications consume `<docx-editor>` and own a list of reusable form text blocks. Rather than forcing every consuming app to build its own drag-and-drop sidebar and drop-target validator from scratch, the host passes its list directly to `<docx-editor [textBlocks]="blocks()" />` (or mounts `<docx-editor-text-blocks [blocks]="blocks()" />` in a composed editor), following the same docked-pane pattern as `<docx-editor-navigation>`.
 
-Engine work in `packages/core` stays at zero:
+The adapter builds on these public engine APIs:
 
 - `editor.positionAtPoint(clientX, clientY)` resolves client coordinates to an `EditorPointPosition` without moving the selection, or returns `null` outside editable pages.
 - `editor.exec({ type: 'setSelection', range: { anchor, head } })` places the caret on the target paragraph.
@@ -13,13 +13,17 @@ Engine work in `packages/core` stays at zero:
 - `editor.exec({ type: 'paste', text, html })` inserts rich HTML at the selection (or into the new text box) through the same fidelity lane as a browser paste, as one undo step. The engine converts the HTML to a clipboard fragment and sanitizes it at that boundary. It refuses a fragment it cannot use as `{ ok: false, code: 'unsupported', reason }`, with `reason` `'unsupported-content'` or the chart reason, and returns `{ ok: true, changed: false }` when no lane takes the payload.
 - `editor.query({ type: 'selectedText' })` supports capturing selected text for host block creation. No public query gives the selection as HTML.
 
-The only touch inside `packages/core` is adding `textBlocks.*` translation keys to `packages/core/src/i18n/en.json` (and running `bun run i18n:fix` + Portuguese entries in `pt-BR.json`) because shipped library components must never hardcode user-facing English strings.
+Two changes go inside `packages/core`:
+
+- `textBlocks.*` translation keys in `packages/core/src/i18n/en.json` (and `bun run i18n:fix` + Portuguese entries in `pt-BR.json`), because shipped library components must never hardcode user-facing English strings.
+- The text box fit of decision 10: an optional `fit: 'text'` on `insertTextBox` and a new `fitTextBoxToText` command. Layout already supports `a:spAutoFit` and unwrapped text, so the fit adds no layout code.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Keep `packages/core` engine code untouched (i18n catalog keys only).
+- Keep `packages/core` engine changes small: i18n catalog keys and the text box fit of decision 10.
+- Give each text box from `'textbox'` mode the size of its text, as Word's **Resize shape to fit text**.
 - Let any external Angular host pass a list of text blocks directly to `<docx-editor [textBlocks]="..." />` or `<docx-editor-text-blocks [blocks]="..." />`.
 - Mirror `<docx-editor-navigation>`'s UX and API conventions: toggle button, controlled/uncontrolled `open`, configurable width, narrow-viewport overlay behavior, RTL/dark-mode support, `--doc-*` color tokens, and `[t]` label override.
 - Use Angular CDK drag-drop (`@angular/cdk/drag-drop`) inside `<docx-editor-text-blocks>` for dragging cards onto pages, plus click/keyboard insertion for accessibility.
@@ -28,11 +32,12 @@ The only touch inside `packages/core` is adding `textBlocks.*` translation keys 
 
 **Non-Goals:**
 
-- Modifying `packages/core` store, layout, output, contracts, or editor commands.
+- Engine changes other than the text box fit of decision 10. The fit changes no layout or output code.
+- A text box width that follows later typing. Only the height follows the text after the insertion, as in Word.
+- An option to keep the fixed text box size in `'textbox'` mode.
 - An Angular HTML sanitizer or HTML-to-OOXML converter. Block `html` goes to the engine `paste` lane unchanged, and the engine owns sanitization (see decision 8).
 - A rich preview of `html` on the default card.
 - Single-step undo for text box mode (`insertTextBox` + `pasteWithoutFormatting`).
-- A text box at the exact drop point. `insertTextBox` places the box at offset `0` from the column and the anchor paragraph.
 - Persisting blocks inside `@docx-editor.dev/angular` (the external host owns its block data, API persistence, and create/edit/delete controls).
 
 ## Decisions
@@ -193,7 +198,7 @@ Pure functions also exported (`@public`) for standalone callers and unit tests:
   5. Otherwise `{ valid: true, position }`. In `'text'` mode this includes table cells and suggesting mode.
 - `insertDocxTextBlock(editor, block, mode = 'text')`:
   - `'text'`: refuses when `!editor.snapshot().editable`, inserts the block content (see below), and focuses the editor.
-  - `'textbox'`: checks `editor.can({ type: 'insertTextBox' })`, runs `editor.exec({ type: 'insertTextBox' })`, and when the block has content, inserts it into the new text box.
+  - `'textbox'`: checks `editor.can({ type: 'insertTextBox' })`, runs `editor.exec({ type: 'insertTextBox' })`, and when the block has content, inserts it into the new text box. A block with content sends `fit: 'text'` and runs `fitTextBoxToText` after the content (decision 10).
   - Block content: when `block.html` is a non-empty string, `editor.exec({ type: 'paste', text: block.text, html: block.html })`; otherwise `editor.exec({ type: 'pasteWithoutFormatting', text: block.text })`. A refused `paste` returns `{ ok: false, reason }` with the engine reason.
 - `insertDocxTextBlockAtPoint(editor, block, clientX, clientY, hostDocument?, mode = 'text')`:
   - Runs `evaluateTextBlockDropTarget`. When invalid, returns `{ ok: false, reason: target.reason }` without touching selection or document.
@@ -226,7 +231,7 @@ Add a `textBlocks` section to `packages/core/src/i18n/en.json`, mirror it with `
 The pane owns an **Insert as** switch (`role="radiogroup"`, two `role="radio"` buttons) with `DocxTextBlockInsertMode` values `'text'` and `'textbox'`. The mode belongs to the pane, not to each block, so the same host blocks work in both modes. An earlier draft had a per-block `kind` and a rich `'flow'` HTML lane; both are removed. Decision 8 brings rich text back as an optional `html` field. It keeps its formatting in `'text'` mode and arrives as plain text in `'textbox'` mode.
 
 - `'text'` (default) inserts at the exact engine position under the drop point, in one undo step, and needs no table, story, or suggesting-mode refusal.
-- `'textbox'` keeps the earlier floating text box. `insertTextBox` places every box at offset `0` from the column and the anchor paragraph, so the drop point selects only the anchor paragraph. It needs two undo steps for the box and the text (four with the style of decision 9) and the `suggestingMode`, `nonBodyStory`, and `insideTable` refusals.
+- `'textbox'` keeps the earlier floating text box. `insertTextBox` with `at` places the box at the drop point: its left edge at the pointer, its top at the top of the nearest line, and the whole box on the page. It needs two undo steps for the box and the text (five with the fit of decision 10 and the style of decision 9) and the `suggestingMode`, `nonBodyStory`, and `insideTable` refusals.
 - The pane follows the `open` pattern: `insertMode` (controlled), `defaultInsertMode` (uncontrolled), `insertModeChange`, plus `insertModeToggle` to hide the switch. `DocxEditorTextBlocksOptions` mirrors them as `insertMode`, `defaultInsertMode`, `onInsertModeChange`, and `insertModeToggle`.
 - `DocxTextBlockInsertEvent.mode` reports the mode of each insertion. `insertTextBlock` and `insertTextBlockAtPoint` on `<docx-editor>` take the mode as an optional last argument (`'text'` by default).
 
@@ -249,11 +254,39 @@ A text box from `'textbox'` mode can take a fill and an outline. The style uses 
 - `DocxTextBlockBoxStyle` has `fill?: { visible?, color?, transparency? }` and `outline?: { visible?, color?, widthPt?, dash? }`. The values are those of `SetShapeFillCommand` and `SetShapeOutlineCommand`: `color` is `RRGGBB`, `#RRGGBB`, or a theme color (`ShapeColorValue`).
 - `DocxTextBlock.boxStyle` sets the style of one block. The `textBoxStyle` input of `<docx-editor-text-blocks>` sets the pane default, and `DocxEditorTextBlocksOptions.textBoxStyle` mirrors it. The adapter merges them field by field: each field of the block style is over the same field of the pane default. `insertDocxTextBlock` and `insertDocxTextBlockAtPoint` take the pane default as an optional last argument.
 - The two commands act on the selected drawing only. After `insertTextBox` and the text, the scope is the `frame` of the new box, and `getActiveScope()` gives its `drawingNodeId`. The adapter selects the box with `selectMatch` and a zero-length range in that `frame` scope; the engine then selects the drawing that hosts the frame, as for a search hit in a text box. Each command carries `drawingNodeId`, so a different selection refuses it. Then `setSelection` with the caret that the box had before opens the box again, so typing continues in the box.
-- The adapter always sends both commands, so `'textbox'` mode is four undo steps: the box, the text, the fill, and the outline. `exec` does not accept a history group for these commands, so the TSDoc of `insertDocxTextBlock` records the extra steps.
+- The adapter always sends both commands, so `'textbox'` mode is five undo steps: the box, the text, the fit of decision 10, the fill, and the outline. `exec` does not accept a history group for these commands, so the TSDoc of `insertDocxTextBlock` records the extra steps.
 - The adapter checks each value before the command: a color must be `RRGGBB`, `#RRGGBB`, or a known theme slot with a `shift` from -100 to 100; `transparency` runs from 0 to 1; `widthPt` runs from 0.25 to 1584; `dash` is a known preset. A value that is not valid is skipped. A section with no valid value sends `visible: false`. `visible: false` sends only `visible: false`, because the engine refuses a hidden fill with a color. A command that the engine refuses is skipped too. The style never refuses the insertion of the text.
 - The box starts transparent and without an outline: a section that is absent, or has no valid value, hides that part. In a section that sets a value, a field left out keeps the engine default (a white fill, a 1 pt black outline).
 - `'text'` mode ignores the style.
 - Optional pane controls (`textBoxStyleControls`, `false` by default) show in text box mode: a fill switch with a color, and an outline switch with a color and a width. They edit the pane default, which starts from `textBoxStyle` through a `linkedSignal`, and report each change with `textBoxStyleChange` (`onTextBoxStyleChange` in the options). A switch that is off removes its section. The width is clamped to the range of `setShapeOutline`. The labels are `textBlocks.boxStyle.*` keys.
+
+### 10. Text box sized to its text
+
+In `'textbox'` mode a box with content fits its text, as Word's **Resize shape to fit text**. There is no option. Before this decision, the box had the fixed engine size: `min(300 pt, column width)` wide and `TEXTBOX_HEIGHT_POINTS` (90 pt) high, with `<a:noAutofit/>`. A long block clipped, and a short block left empty space.
+
+The size rules:
+
+- **Width at insertion**: the longest line of the box text without wrapping, plus the left and right insets. The maximum is half the width of the page under the box (`page.box.width / 2`, from `w:pgSz/@w:w` of its section). A longer line wraps at that maximum. For several paragraphs, the widest paragraph sets the width.
+- **Height**: the box keeps `a:spAutoFit`. Layout already gives such a box the height of its text (`fitHeightToText` in `packages/core/src/layout/textbox-story-layout.ts`), so the height follows each edit.
+- **Width after insertion**: fixed. Typing never changes the width. A line that passes the right edge wraps, and the box grows down. The fit does not use `wrap="none"`: Word never wraps such a box, so a long line paints past the page edge.
+- **Saved size**: the fit writes the fitted size to `wp:extent` and `a:ext`, so Word and other readers open the box at that size.
+
+Engine additions in `packages/core`:
+
+- `insertTextBox` takes an optional `fit?: 'text'`. With it, `buildTextboxDrawing` writes `<a:spAutoFit/>` in place of `<a:noAutofit/>`, and the starting width is half the page width. Without it, the command does not change, so the toolbar text box keeps its fixed size.
+- A new `fitTextBoxToText` command with an optional `drawingNodeId`. Without it, the command acts on the text box of the active `frame` scope. It:
+  1. Lays out the story at an unbounded measure, as the `noWrap` path of `layoutTextboxStory` does, and takes the widest line.
+  2. Caps the content width at half the page width less the insets (the same cap as `maxUnwrappedBoxWidthPt`), lays out again at that width, and reads the fitted height.
+  3. Writes `{ cx, cy }` with the `resizeDrawing` op without `textFit: 'release'`, so `a:spAutoFit` stays.
+  4. Moves the box back onto the page with `positionDrawing` when the new size passes a page edge. Today `pagePositionOf` clamps with the fixed 90 pt height, so a tall box can pass the bottom edge.
+- `fitTextBoxToText` is one undo step and keeps the caret in the box. `can()` refuses it outside a text box, in a viewing editor, and in suggesting mode. An empty story keeps its size and returns `{ ok: true, changed: false }`.
+- The new command and the new field are public API of `@docx-editor.dev/core`.
+
+The adapter:
+
+- `insertBlock` sends `{ type: 'insertTextBox', at?, fit: 'text' }` for a block with content. A block without content sends no `fit` and keeps the default size.
+- After the content, it runs `fitTextBoxToText`, then the style of decision 9. The undo steps are, in order: the box, the text, the fit, the fill, and the outline.
+- It skips a fit refusal, as it skips a style refusal. The text stays, and the box keeps its starting size. When the content insertion fails, the adapter runs no fit.
 
 ### Security and host-realm controls
 
@@ -266,4 +299,7 @@ A text box from `'textbox'` mode can take a fill and an outline. The style uses 
 ## Risks / Trade-offs
 
 - [Adding `@angular/cdk` as a peer dependency of `@docx-editor.dev/angular`] -> Required for `<docx-editor-text-blocks>` to use Angular CDK drag-drop directly inside the shipped component. External Angular apps using CDK share one copy without duplication.
-- [Adding i18n keys to `packages/core/src/i18n/`] -> Strictly JSON catalog strings (zero engine TypeScript changes), required so shipped Angular components comply with the repository i18n policy and `bun run i18n:validate`.
+- [Adding i18n keys to `packages/core/src/i18n/`] -> Strictly JSON catalog strings, required so shipped Angular components comply with the repository i18n policy and `bun run i18n:validate`.
+- [Engine code for the text box fit] -> The change is no longer adapter-only. The fit adds one command and one optional field, reuses the existing `resizeDrawing` and `positionDrawing` ops, and adds no layout code. `core` has no unit tests, so the Angular specs and the e2e test cover the fit.
+- [The saved extent after later typing] -> The fit writes the size at insertion. Later typing changes the laid-out height, not `cy`. Word computes `a:spAutoFit` again when it opens the file, so Word shows the right height. A reader that ignores `a:spAutoFit` can show the older height.
+- [Half the page width as the maximum] -> In a narrow column, the box can be wider than the column. The box floats with `wp:wrapNone` and stays on the page, so it does not break the layout.
