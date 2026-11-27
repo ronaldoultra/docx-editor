@@ -5,6 +5,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   NgZone,
   computed,
   effect,
@@ -26,6 +27,8 @@ import { injectScopeClassName } from '../color-mode';
 import { injectDocxEditor } from '../context';
 import { injectEditorState } from '../editor-state';
 import { injectChromeDir, type DocxEditorDirection } from '../i18n';
+import { publishViewportSize } from '../navigation/navigation-keys';
+import { injectNavigationLayout } from '../navigation/navigation-layout';
 import type { DocxEditorTranslate } from '../root.directive';
 import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import type {
@@ -167,6 +170,7 @@ export class DocxEditorKeywordsComponent {
     output<DocxKeywordReplaceOutcome>();
 
   private readonly zone = inject(NgZone);
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly editor = injectDocxEditor();
   private readonly rootLabel = injectFormControlLabel();
   /** The engine's open flag. */
@@ -228,6 +232,14 @@ export class DocxEditorKeywordsComponent {
         this.registered.set(null);
         this.zone.runOutsideAngular(off);
       });
+    });
+
+    // The pane is sticky in the scroll container, so it reads the container size.
+    const layout = injectNavigationLayout();
+    effect((onCleanup) => {
+      const viewport = layout?.viewport() ?? null;
+      if (!viewport) return;
+      onCleanup(untracked(() => publishViewportSize(this.element, viewport)));
     });
 
     // Report each move of the engine flag as a request, and keep a controlled flag on `open`.

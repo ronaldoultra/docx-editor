@@ -338,6 +338,13 @@ describe('<docx-editor-keywords>', () => {
     expect(panel()).not.toBeNull();
   });
 
+  test('reads the viewport size, so the panel fits the scrollport', async () => {
+    const { container } = await mount((host) => host.keywords.set({ defaultOpen: true }));
+    const pane = container.querySelector<HTMLElement>('docx-editor-keywords')!;
+    expect(pane.style.getPropertyValue('--docx-nav-block-size')).toMatch(/^\d+px$/);
+    expect(pane.style.getPropertyValue('--docx-nav-inline-size')).toMatch(/^\d+px$/);
+  });
+
   test('takes its labels from the catalogs', async () => {
     const { container, toolbarButton, update, host } = await mount((host) => host.i18n.set(ptBR));
     await update(() => toolbarButton().click());
