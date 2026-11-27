@@ -1,4 +1,5 @@
 import { insertTextbox } from './textbox-commands.ts';
+import { fitTextBoxToText } from './textbox-fit.ts';
 import { execChartCommand } from './chart-commands.ts';
 import { execSetWatermark } from './docx-editor-watermark.ts';
 import { execBookmarkCommand } from './docx-editor-bookmarks.ts';
@@ -374,6 +375,8 @@ export function execEditorCommand(
       break;
     case 'insertTextBox':
       return insertTextbox(mounted, command.at, command.fit);
+    case 'fitTextBoxToText':
+      return fitTextBoxToText(mounted, command.drawingNodeId);
     case 'insertChart':
     case 'setChartData':
     case 'setChartType':

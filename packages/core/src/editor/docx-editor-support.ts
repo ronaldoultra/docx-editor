@@ -833,6 +833,7 @@ export function classifyCommand(command: EditorCommand): CommandSupport {
           };
     }
     case 'insertTextBox':
+    case 'fitTextBoxToText':
       return { supported: true, mutating: true };
     case 'insertChart':
     case 'setChartData':

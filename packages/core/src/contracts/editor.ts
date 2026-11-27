@@ -1315,6 +1315,23 @@ export interface EditorCommands
     fit?: 'text';
   };
 
+  /**
+   * Size a floating text box to its text, as Word's "Resize shape to fit text".
+   *
+   * The width is the widest line of the text without wrapping, plus the insets, at most half the
+   * width of the page under the box. The height is the height of the text at that width. The
+   * box keeps its autofit setting, so a box with `a:spAutoFit` grows down as you type, and its
+   * width stays fixed. A box whose new height passes the page bottom moves up onto the page.
+   *
+   * Without `drawingNodeId`, the command acts on the text box that holds the caret (the active
+   * `frame` scope). It is one undo step and keeps the caret in the box. A text box with no text
+   * keeps its size and returns `{ ok: true, changed: false }`. The command is refused outside a
+   * text box, in a viewing editor, and in suggesting mode.
+   */
+  fitTextBoxToText: {
+    drawingNodeId?: string;
+  };
+
   insertImage: {
     /** Exact result from `positionAtPoint` or a drop event; stale targets refuse the insert. */
     at?: EditorPointPosition;

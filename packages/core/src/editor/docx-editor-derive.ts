@@ -1,4 +1,5 @@
 import { textboxInsertionRefusal } from './textbox-commands.ts';
+import { textboxFitRefusal } from './textbox-fit.ts';
 import { tocAtPosition } from './surface-toc-ranges.ts';
 import { replacesSelection, surfaceCrossNoteRefusal } from './surface-note-story.ts';
 import { formsProtectionRefusal } from '../store/store/tree-op-content-controls.ts';
@@ -370,6 +371,10 @@ export function gateCommand(
   if (paragraphLocked) return { ok: false, refusal: paragraphLocked };
   if (command.type === 'insertTextBox') {
     const refusal = textboxInsertionRefusal(surface, command.at);
+    return refusal ? { ok: false, refusal } : { ok: true };
+  }
+  if (command.type === 'fitTextBoxToText') {
+    const refusal = textboxFitRefusal(surface, command.drawingNodeId);
     return refusal ? { ok: false, refusal } : { ok: true };
   }
   // History commands are gated on the HISTORY, not just the mode: `can` drives the

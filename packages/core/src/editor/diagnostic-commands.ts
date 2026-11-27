@@ -34,6 +34,7 @@ const COMMANDS: Readonly<Record<EditorCommand['type'], true>> = {
   editHeaderFooter: true,
   editTextFormField: true,
   exitHeaderFooter: true,
+  fitTextBoxToText: true,
   insertBreak: true,
   goToBookmark: true,
   keepFirstBookmark: true,
