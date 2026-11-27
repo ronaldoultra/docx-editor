@@ -519,7 +519,9 @@ describe('per-control collapse', () => {
     setWidth(toolbar.querySelector('.docx-toolbar__separator')!, 'offsetWidth', 1);
     let total = 100;
     for (const list of full.values()) total += list.length * 30 + 1;
-    setWidth(toolbar, 'clientWidth', total - 31 + 34 - 10);
+    // The one-control Insert group (`insert.keywords`) has no declared collapse place, so it
+    // leaves first; one more control's width keeps a partly collapsed group in the test.
+    setWidth(toolbar, 'clientWidth', total - 31 - 30 + 34 - 10);
     await flushObservers();
 
     const hidden: string[] = [];
@@ -532,7 +534,8 @@ describe('per-control collapse', () => {
       if (shown.length > 0 && shown.length < list.length) partial.push(id);
     }
     expect(hidden[0]).toBe('zoom.level');
-    expect(hidden.length).toBe(2);
+    expect(hidden.at(-1)).toBe('insert.keywords');
+    expect(hidden.length).toBe(3);
     expect(partial.length).toBe(1);
 
     toolbar.querySelector<HTMLButtonElement>('[aria-label="More"]')!.click();
@@ -552,6 +555,7 @@ describe('per-control collapse', () => {
       label(
         `formattingBar.groups.${partial[0] === 'text' ? 'textFormatting' : partial[0]}` as TranslationKey
       ),
+      label('toolbar.insert' as TranslationKey),
     ]);
   });
 
