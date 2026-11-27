@@ -28,6 +28,7 @@ import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { SAMPLE_KEYWORD_KEYS, SAMPLE_SERVICE_RECORD } from '../keywords/sample-keywords';
 import { EXAMPLE_REVIEW_MODULE } from '../review-module';
+import { EXAMPLE_SNAP } from '../text-blocks/example-snap';
 import { EditorStatusComponent } from './editor-status.component';
 import { FormatBarComponent } from './format-bar.component';
 
@@ -106,6 +107,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
         [locale]="locale()"
         [author]="author()"
         [modules]="modules"
+        [snap]="snap"
         (ready)="ready.emit()"
         (change)="change.emit($event)"
       >
@@ -143,6 +145,8 @@ export class ComposedEditorComponent {
   protected readonly colorMode = signal<DocxEditorColorMode>('system');
   protected readonly fonts = packagedFonts();
   protected readonly modules = [EXAMPLE_REVIEW_MODULE];
+  /** The same snap options as the packaged editor: a 12-column grid. */
+  protected readonly snap = EXAMPLE_SNAP;
   protected readonly language = signal<Language>('pt-BR');
   protected readonly direction = signal<DocxEditorDirection | ''>('');
   protected readonly popout = signal(false);

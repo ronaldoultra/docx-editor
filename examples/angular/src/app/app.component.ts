@@ -7,6 +7,7 @@ import {
   type DocxEditorColorMode,
   type DocxEditorMenuOptions,
   type DocxEditorPopups,
+  type DocxEditorSnapOptions,
   type DocxTextBlock,
   type DocxTextBlockInsertEvent,
 } from '@docx-editor.dev/angular';
@@ -21,6 +22,7 @@ import { ComposedEditorComponent } from './composed/composed-editor.component';
 import { SAMPLE_KEYWORDS } from './keywords/sample-keywords';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
 import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
+import { EXAMPLE_SNAP } from './text-blocks/example-snap';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -92,6 +94,7 @@ type Variant = 'packaged' | 'composed';
           [modules]="modules"
           [popups]="popups"
           [keywords]="keywords"
+          [snap]="snap"
           [revisionMarkup]="revisionMarkup()"
           [reviewDisplayMode]="'all-markup'"
           [textBlocks]="{
@@ -152,6 +155,8 @@ export class AppComponent {
   protected readonly changes = signal(0);
   protected readonly lastSource = signal('');
   protected readonly ready = signal(false);
+  /** Snapping with a 12-column grid and a 12 pt gutter, to build a page from blocks. */
+  protected readonly snap: DocxEditorSnapOptions = EXAMPLE_SNAP;
   /** The keywords pane, filled from a sample service record. Insert > Keywords opens it. */
   protected readonly keywords = SAMPLE_KEYWORDS;
   /**
