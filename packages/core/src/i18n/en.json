@@ -711,6 +711,31 @@
       "insideTable": "You cannot insert text boxes inside a table"
     }
   },
+  "keywords": {
+    "slot": "Keywords",
+    "title": "Keywords",
+    "ariaLabel": "Keywords pane",
+    "openPane": "Open keywords",
+    "closePane": "Close keywords",
+    "insert": "Insert at cursor",
+    "insertFailed": "Could not insert: place the cursor in the document.",
+    "highlight": "Highlight in document",
+    "found": "Found in document",
+    "count": "{count}×",
+    "notFound": "Not found",
+    "valueLabel": "Value of {key}",
+    "goTo": "Go to next",
+    "goToLabel": "Go to {key}",
+    "replace": "Replace keywords",
+    "summary": {
+      "replaced": "{count} replaced",
+      "skipped": "{count} skipped",
+      "missing": "no value: {keys}"
+    },
+    "empty": "No keywords in the document.",
+    "viewingMode": "This document is open for viewing",
+    "unavailable": "The keywords pane is not available"
+  },
   "viewer": {
     "pageIndicator": "{current} of {total}"
   },

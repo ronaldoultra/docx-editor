@@ -1478,5 +1478,30 @@
       "text": "Texto",
       "title": "Novo bloco"
     }
+  },
+  "keywords": {
+    "slot": "Palavras-chave",
+    "title": "Palavras-chave",
+    "ariaLabel": "Painel de palavras-chave",
+    "openPane": "Abrir palavras-chave",
+    "closePane": "Fechar palavras-chave",
+    "insert": "Inserir no cursor",
+    "insertFailed": "Não foi possível inserir: coloque o cursor no documento.",
+    "highlight": "Destacar no documento",
+    "found": "Encontradas no documento",
+    "count": "{count}×",
+    "notFound": "Não encontrada",
+    "valueLabel": "Valor de {key}",
+    "goTo": "Ir para a próxima",
+    "goToLabel": "Ir para {key}",
+    "replace": "Substituir palavras-chave",
+    "summary": {
+      "replaced": "{count} substituídas",
+      "skipped": "{count} ignoradas",
+      "missing": "sem valor: {keys}"
+    },
+    "empty": "Nenhuma palavra-chave no documento.",
+    "viewingMode": "Este documento está aberto para exibição",
+    "unavailable": "O painel de palavras-chave não está disponível"
   }
 }
