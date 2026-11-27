@@ -236,6 +236,8 @@
   /* Focus ring & text selection (derived from primary) */
   --doc-focus-ring: rgba(26, 115, 232, 0.4);
   --doc-selection: rgba(26, 115, 232, 0.3);
+  /* Alignment guides while a floating box moves or a text block drops. Screen only. */
+  --doc-snap-guide: #e0357a;
   --doc-refresh-highlight-color: #3b82f6;
   --doc-anchor-highlight-color: #3b82f6;
   /* Text highlights (Find results, host marks). Opaque, because the layer multiplies. */
@@ -457,6 +459,7 @@
   --doc-hf-dim-opacity: 0.4;
   --doc-focus-ring: rgba(78, 157, 255, 0.45);
   --doc-selection: rgba(78, 157, 255, 0.32);
+  --doc-snap-guide: #ff6fa8;
 
   /* Document canvas in dark mode (a VIEW transform — the saved DOCX never
     * changes). Word doesn't just swap two colors; it perceptually inverts the
@@ -2426,6 +2429,26 @@ a.docx-hyperlink:focus-visible {
   z-index: var(--doc-z-chrome);
   pointer-events: none;
   outline: none;
+}
+
+/* Alignment guides: view furniture over the pages. They never take the pointer and never print. */
+.docx-snap-guides {
+  position: absolute;
+  inset: 0;
+  z-index: var(--doc-z-chrome);
+  pointer-events: none;
+}
+
+.docx-snap-guides__line {
+  position: absolute;
+  background-color: var(--doc-snap-guide);
+  pointer-events: none;
+}
+
+@media print {
+  .docx-snap-guides {
+    display: none;
+  }
 }
 
 /* The layer takes the keyboard for the selected drawing, and the frame shows the selection. A

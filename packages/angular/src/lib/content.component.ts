@@ -24,6 +24,7 @@ import { injectDocxEditorContext } from './context';
 import { injectImageInsert } from './images/image-insert';
 import { DocxImageInsertOutletComponent } from './images/image-insert-outlet.component';
 import { DocxImageSelectionOverlayComponent } from './images/image-selection-overlay.component';
+import { DocxSnapGuidesComponent } from './snap/snap-guides.component';
 import { injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxConfiguredDialogsComponent } from './dialog/configured-dialogs.component';
 import { DocxConfiguredPopupsComponent } from './popups/configured-popups.component';
@@ -45,6 +46,7 @@ import { UnsupportedElementRegistry } from './unsupported/unsupported-element-re
     DocxConfiguredDialogsComponent,
     DocxImageInsertOutletComponent,
     DocxImageSelectionOverlayComponent,
+    DocxSnapGuidesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -63,6 +65,7 @@ import { UnsupportedElementRegistry } from './unsupported/unsupported-element-re
     <docx-image-insert-outlet />
     @if (editor()) {
       <docx-image-selection-overlay [container]="surface" [portal]="host" />
+      <docx-snap-guides [container]="surface" />
     }
   `,
 })

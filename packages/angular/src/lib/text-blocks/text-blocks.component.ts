@@ -36,6 +36,13 @@ import { CLOSE_PATH, SEARCH_PATH } from '../navigation/navigation-icons';
 import { publishViewportSize } from '../navigation/navigation-keys';
 import { injectNavigationLayout } from '../navigation/navigation-layout';
 import type { DocxEditorTranslate } from '../root.directive';
+import {
+  DEFAULT_SNAP_OPTIONS,
+  snapOption,
+  type DocxEditorResolvedSnapOptions,
+  type DocxEditorSnapOptions,
+} from '../snap/snap-options';
+import { injectSnapState } from '../snap/snap-state';
 import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import type { DocxTextBlockBoxStyle } from './text-block-box-style';
@@ -101,6 +108,11 @@ export interface DocxEditorTextBlocksOptions {
   readonly textBoxStyle?: DocxTextBlockBoxStyle;
   /** Show the fill and outline controls in text box mode. Defaults to `false`. */
   readonly textBoxStyleControls?: boolean;
+  /**
+   * Snapping of a drop in `'textbox'` mode. No value uses the `snap` input of the editor.
+   * `false` turns it off, and an object sets the fields that it has over the defaults.
+   */
+  readonly snap?: boolean | DocxEditorSnapOptions;
   /** Receives the pane default style that the user sets with the controls. */
   readonly onTextBoxStyleChange?: (style: DocxTextBlockBoxStyle) => void;
   /**
@@ -425,12 +437,25 @@ export class DocxEditorTextBlocksComponent {
   readonly creatable = input(false, { transform: booleanAttribute });
   /** The user creates a block in the pane. */
   readonly blockCreate = output<DocxTextBlock>();
+  /**
+   * Snapping of a drop in `'textbox'` mode. No value uses the `snap` input of the root. `false`
+   * turns it off, and an object sets the fields that it has over the defaults.
+   */
+  readonly snap = input<boolean | DocxEditorSnapOptions | undefined>(undefined);
 
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly zone = inject(NgZone);
   private readonly editor = injectDocxEditor();
   private readonly hostDocument = injectEditorHostDocument();
   private readonly rootLabel = injectFormControlLabel();
+  private readonly snapState = injectSnapState();
+
+  /** The snap options of a drop: the `snap` input, or the options of the root. @internal */
+  protected readonly snapOptions: Signal<DocxEditorResolvedSnapOptions | null> = computed(() => {
+    const own = this.snap();
+    if (own !== undefined) return snapOption(own);
+    return this.snapState ? this.snapState.options() : DEFAULT_SNAP_OPTIONS;
+  });
 
   /** @internal */
   protected readonly scope: Signal<'' | 'docx-editor ' | 'docx-editor dark '> =

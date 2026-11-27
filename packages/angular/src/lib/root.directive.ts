@@ -52,6 +52,12 @@ import { DocxNavigationLayout } from './navigation/navigation-layout';
 import { DocxReviewRail, ReviewRailContext } from './review/review-rail';
 import { DocxEditorPopupRegistry, type DocxEditorPopups } from './popups/popup-config';
 import {
+  snapOption,
+  type DocxEditorResolvedSnapOptions,
+  type DocxEditorSnapInput,
+} from './snap/snap-options';
+import { DocxSnapState } from './snap/snap-state';
+import {
   applyZoomInputs,
   warnCreationOptionChanged,
   type AppliedZoom,
@@ -116,6 +122,7 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
     },
     DocxImageInsert,
     DocxContentControlChrome,
+    DocxSnapState,
     {
       // Inside `<docx-editor>`, the declarations in its content register with its registry.
       provide: UnsupportedElementRegistry,
@@ -214,6 +221,16 @@ export class DocxEditorRootDirective implements OnInit {
    * the popup.
    */
   readonly popups = input<DocxEditorPopups | undefined>(undefined);
+
+  /**
+   * Snapping and alignment guides while you move a floating box or drop a text block. `false`
+   * turns them off. `true` or no value uses the defaults: lines, objects, page, and the drawing
+   * grid on, the column grid off, and a 6 px distance. An object sets the fields that it has.
+   */
+  readonly snap = input<DocxEditorResolvedSnapOptions | null, DocxEditorSnapInput>(
+    snapOption(undefined),
+    { transform: snapOption }
+  );
 
   /**
    * The viewer's revision markup: how insertions, deletions, moves, and format changes look.
@@ -317,6 +334,7 @@ export class DocxEditorRootDirective implements OnInit {
 
   constructor() {
     inject(DocxEditorPopupRegistry, { self: true }).use(() => this.popups());
+    inject(DocxSnapState, { self: true }).use(() => this.snap());
     this.context.useTranslate(() => this.translateResolver());
     this.context.useDark(() => resolveIsDark(this.colorMode() ?? 'light', this.systemDark()));
     effect((onCleanup) => {

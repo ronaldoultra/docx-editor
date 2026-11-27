@@ -250,6 +250,12 @@ export {
   type DocxEditorTextBlocksOptions,
   type DocxTextBlockCardContext,
 } from './lib/text-blocks/text-blocks.component';
+export {
+  snapOption,
+  type DocxEditorResolvedSnapOptions,
+  type DocxEditorSnapInput,
+  type DocxEditorSnapOptions,
+} from './lib/snap/snap-options';
 export { DocxEditorTextBlockDropOverlayComponent } from './lib/text-blocks/text-block-drop-overlay.component';
 export {
   evaluateTextBlockDropTarget,

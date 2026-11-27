@@ -74,6 +74,7 @@ import {
         (openChange)="blocksPane.onOpenChange?.($event)"
         (insertModeChange)="blocksPane.onInsertModeChange?.($event)"
         [creatable]="blocksPane.creatable ?? false"
+        [snap]="blocksPane.snap"
         (insert)="onTextBlockInsert(blocksPane, $event)"
         (blockCreate)="onTextBlockCreate(blocksPane, $event)"
       />

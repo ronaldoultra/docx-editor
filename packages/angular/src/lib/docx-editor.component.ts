@@ -114,6 +114,11 @@ import {
 import { DocxEditorSidePanesComponent } from './docx-editor-side-panes.component';
 import { keywordsOption, type DocxEditorKeywordsOptions } from './keywords/keywords-pane-options';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
+import {
+  snapOption,
+  type DocxEditorResolvedSnapOptions,
+  type DocxEditorSnapInput,
+} from './snap/snap-options';
 import { DocxEditorToolbarComponent } from './toolbar/toolbar.component';
 import {
   PACKAGED_UNSUPPORTED_REGISTRY,
@@ -343,6 +348,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           [revisionMarkup]="revisionMarkup()"
           [reviewDisplayMode]="reviewDisplayMode()"
           [popups]="packagedPopups()"
+          [snap]="snap() ?? false"
           (ready)="ready.emit($event)"
           (change)="change.emit($event)"
           (selectionChange)="selectionChange.emit($event)"
@@ -530,6 +536,17 @@ export class DocxEditorComponent {
     DocxEditorTextBlocksOptions | null,
     readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | null | undefined
   > = input(null, { transform: textBlocksOption });
+
+  /**
+   * Snapping and alignment guides while you move a floating box or drop a text block. `false`
+   * turns them off. `true` or no value uses the defaults: lines, objects, page, and the drawing
+   * grid on, the column grid off, and a 6 px distance. An object sets the fields that it has.
+   * Hold Alt during a drag to place the box without a snap.
+   */
+  readonly snap: InputSignalWithTransform<
+    DocxEditorResolvedSnapOptions | null,
+    DocxEditorSnapInput
+  > = input(snapOption(undefined), { transform: snapOption });
 
   /**
    * The keywords pane beside the pages, which Insert > Keywords and the Keywords toolbar button
