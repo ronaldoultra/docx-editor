@@ -223,3 +223,27 @@ export function paraIdDocx(paragraphs: ReadonlyArray<readonly [string, string]>)
     ),
   });
 }
+
+/** DOCX bytes with a settings part: `settings` is the content of `w:settings`. */
+export function settingsDocx(settings: string, body: string): Uint8Array {
+  const SETTINGS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings';
+  return zipSync({
+    '[Content_Types].xml': strToU8(
+      `<Types xmlns="${CT}">` +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>' +
+        '</Types>'
+    ),
+    '_rels/.rels': strToU8(
+      `<Relationships xmlns="${REL}"><Relationship Id="rId1" Type="${OD}" Target="word/document.xml"/></Relationships>`
+    ),
+    'word/_rels/document.xml.rels': strToU8(
+      `<Relationships xmlns="${REL}"><Relationship Id="rIdSettings" Type="${SETTINGS}" Target="settings.xml"/></Relationships>`
+    ),
+    'word/settings.xml': strToU8(`<w:settings xmlns:w="${W}">${settings}</w:settings>`),
+    'word/document.xml': strToU8(
+      `<w:document xmlns:w="${W}"><w:body>${body}</w:body></w:document>`
+    ),
+  });
+}
