@@ -751,6 +751,54 @@ export class KeywordsComponent {
 
 `matches` and `keys` update after each document change. With `highlight: true`, the placeholders are marked as the `docx-keywords` highlight set until the component is destroyed. Set `highlightName` and `highlightOptions` to change the set. `select(match)` selects one placeholder, and `insert(key)` inserts one at the selection. Set `open` and `close` for other delimiters, such as `[[` and `]]`, and `caseSensitive: false` to match keys in any case.
 
+### Add the keywords pane
+
+`<docx-editor>` has a keywords pane beside the pages. **Insert** > **Keywords** and the **Keywords** toolbar button open and close it. The pane lists each key, a value field, an insert button, and the matches in the document. **Replace** fills every placeholder that has a value, in one undo step. The pane marks the placeholders on the pages while it is open.
+
+The `keywords` input takes `true` (default), `false`, or a `DocxEditorKeywordsOptions` object. `false` removes the pane and disables the control. The following component fills the pane from a service record:
+
+```ts
+import { Component, signal } from '@angular/core';
+import {
+  DocxEditorComponent,
+  type DocxEditorKeywordsOptions,
+  type DocxKeywordReplaceOutcome,
+} from '@docx-editor.dev/angular';
+
+@Component({
+  selector: 'app-service-record-editor',
+  imports: [DocxEditorComponent],
+  template: `<docx-editor [document]="bytes()" [keywords]="keywords" />`,
+})
+export class ServiceRecordEditorComponent {
+  readonly bytes = signal<Uint8Array | null>(null);
+
+  readonly keywords: DocxEditorKeywordsOptions = {
+    keys: [
+      { key: 'person', label: 'Customer' },
+      { key: 'service', label: 'Service', description: 'The service of the record.' },
+    ],
+    values: { person: 'João', service: 'Maintenance' },
+    defaultOpen: true,
+    onReplace: (outcome: DocxKeywordReplaceOutcome) =>
+      console.info(`Replaced ${outcome.replaced} placeholders`),
+  };
+}
+```
+
+The pane lists the `keys` first, and then each other key that it finds in the document. A key that the document does not contain shows as not found. `values` fills the value fields. A new `values` object replaces only the fields that the user did not change. `onValuesChange` receives the value map after each edit. Set `open` and `onOpenChange` to control the open state. In `'view'` mode, the pane is read-only.
+
+In a composed editor, put `<docx-editor-keywords>` inside `<docx-editor-viewport>`. Its inputs have the same names as the option fields. Its outputs are `openChange`, `valuesChange`, and `replace`:
+
+```html
+<docx-editor-viewport>
+  <docx-editor-keywords [keys]="keys" [values]="values" (replace)="log($event)" />
+  <docx-editor-content />
+</docx-editor-viewport>
+```
+
+The pane registers with the engine. Without a registered pane, the `insert.keywords` control is disabled and `toggleKeywordsPane` refuses.
+
 ## Set the revision markup
 
 The revision markup sets how insertions, deletions, moves, format changes, and changed table cells look. These settings belong to the viewer. They never go into the file.
@@ -824,7 +872,7 @@ readonly fonts = injectFonts(brandFonts, computed(() => this.extraFonts()));
 
 ## Packaged component API
 
-`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-text-blocks>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-content-control>`, `<docx-editor-header-footer-chrome>`, `<docx-editor-notes-chrome>`, `<docx-editor-horizontal-ruler>`, `<docx-editor-vertical-ruler>`, and `<docx-editor-open-failure>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
+`<docx-editor>` composes the same public parts that the previous sections describe: `docxEditorRoot`, `div[docxEditorMenu]`, `fieldset[docxEditorToolbar]`, `<docx-editor-viewport>`, `<docx-editor-navigation>`, `<docx-editor-text-blocks>`, `<docx-editor-keywords>`, `<docx-editor-content>`, `div[docxEditorContextMenu]`, `<docx-editor-hyperlink>`, `<docx-editor-equation>`, `<docx-editor-content-control>`, `<docx-editor-header-footer-chrome>`, `<docx-editor-notes-chrome>`, `<docx-editor-horizontal-ruler>`, `<docx-editor-vertical-ruler>`, and `<docx-editor-open-failure>`. The root inputs have the same names and the same behavior. Set `[chrome]="false"` to show only the pages.
 
 The `menu`, `contextMenu`, `navigation`, and `openFailure` inputs take `true`, `false`, or an options object. Each field of the object sets the input of the part with the same name. The outputs of the parts are callbacks: `onOpenFile` for the menu bar, `onOpenChange` for the context menu, and `onOpenChange` and `onTabChange` for the navigation pane, and `onDismiss` for the open-failure dialog. The following template saves with a host handler and logs each context menu opening:
 
@@ -864,6 +912,7 @@ A change to one of these inputs applies to the open document without a reload. T
 | `contextMenu` | `true` (default) opens the context menu on a right-click, with or without `chrome`. `false` removes it. A `DocxEditorContextMenuOptions` object sets its options. |
 | `navigation` | `true` (default) shows the navigation pane beside the pages when `chrome` is on. Ctrl+F opens its Find tab. `false` removes it, and the browser keeps Ctrl+F. A `DocxEditorNavigationOptions` object sets its options, such as `{ findShortcut: false }`. |
 | `textBlocks` | An array of `DocxTextBlock` shows the text-blocks pane, with or without `chrome`. A `DocxEditorTextBlocksOptions` object sets its options. `false` or no value removes it. A new array updates the cards. See [Add text blocks](#add-text-blocks). |
+| `keywords` | `true` (default) shows the keywords pane beside the pages, with or without `chrome`. **Insert** > **Keywords** opens it. `false` removes it and disables the control. A `DocxEditorKeywordsOptions` object sets its options. See [Add the keywords pane](#add-the-keywords-pane). |
 | `rulers` | `true` (default) allows the horizontal ruler above the pages and the vertical ruler beside them when `chrome` is on. The rulers start hidden. The reader shows and hides them with **Review** > **Show rulers** (the `review.rulers` slot, which runs `toggleRulers`). `false` removes them and the row has no effect. |
 | `openFailure` | `true` (default) shows a dialog when the engine refuses to open a document, with or without `chrome`. `false` removes it, for a host that reports the failure itself with `injectOpenFailure`. A `DocxEditorOpenFailureOptions` object sets its options, such as `{ title: 'Cannot open' }`. |
 | `hyperlinkPopup` | `true` (default) shows the hyperlink popup. `false` removes it, and the link controls are disabled until you register your own link UI. A `hyperlink` entry of the popup registry wins over this input. |
