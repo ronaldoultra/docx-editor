@@ -233,7 +233,7 @@ function sameTarget(a: DocxTextBlockDropTarget | null, b: DocxTextBlockDropTarge
     @if (toggle() && !isOpen()) {
       <button
         type="button"
-        class="docx-text-blocks__toggle"
+        class="docx-pane-toggle docx-text-blocks__toggle"
         data-docx-text-blocks-toggle
         aria-expanded="false"
         [attr.aria-label]="label()('textBlocks.openPane')"

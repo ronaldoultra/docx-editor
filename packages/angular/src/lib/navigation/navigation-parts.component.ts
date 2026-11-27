@@ -462,7 +462,7 @@ export class DocxNavigationFindComponent {
   imports: [DocxNavigationIconComponent],
   host: {
     type: 'button',
-    class: 'docx-nav__toggle',
+    class: 'docx-pane-toggle docx-nav__toggle',
     '[attr.aria-label]': "label()('navigation.openAriaLabel')",
     '[attr.aria-expanded]': 'context.value.pane.open()',
     '[attr.aria-keyshortcuts]': 'keyShortcuts()',

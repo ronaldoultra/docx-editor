@@ -6183,17 +6183,15 @@ a.docx-hyperlink:focus-visible {
   inset-inline-end: var(--docx-nav-inset, 32px);
 }
 
-/* The collapsed disc. Aligned with the page's top edge, not the viewport's, and inset past the vertical
- * ruler's 20px tick column so it never covers the ticks. */
-.docx-editor .docx-nav__toggle {
-  position: absolute;
-  inset-block-start: 24px;
-  inset-inline-start: var(--docx-nav-inset, 32px);
+/* The collapsed disc of a side pane: the navigation pane and the text blocks pane. Each pane
+ * places its own disc; this rule gives the shared look. */
+.docx-editor .docx-pane-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 36px;
   height: 36px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--doc-border-light);
   background: var(--doc-bg-hover);
@@ -6205,13 +6203,25 @@ a.docx-hyperlink:focus-visible {
     box-shadow 0.12s ease;
 }
 
-.docx-editor .docx-nav__toggle:hover {
+.docx-editor .docx-pane-toggle:hover {
   background: var(--doc-border);
   color: var(--doc-text);
   box-shadow: 0 1px 3px var(--doc-shadow);
 }
 
-.docx-editor .docx-nav__toggle:focus-visible,
+.docx-editor .docx-pane-toggle:focus-visible {
+  outline: 2px solid var(--doc-primary);
+  outline-offset: 2px;
+}
+
+/* The navigation disc. Aligned with the page's top edge, not the viewport's, and inset past the
+ * vertical ruler's 20px tick column so it never covers the ticks. */
+.docx-editor .docx-nav__toggle {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: var(--docx-nav-inset, 32px);
+}
+
 .docx-editor .docx-nav__close:focus-visible,
 .docx-editor .docx-nav__tab:focus-visible,
 .docx-editor .docx-nav__stepper:focus-visible,
@@ -7860,7 +7870,7 @@ p.docx-review__refused {
  * `DocxEditor.Content` wins without `!important` and without counting selectors. This used
  * to be an inline style on the element, which a class cannot override at all. */
 :where(.docx-paginated-surface) {
-  margin: 24px auto;
+  margin: 8px auto;
 }
 
 /* ── The context menu ──────────────────────────────────────────────────────────────────

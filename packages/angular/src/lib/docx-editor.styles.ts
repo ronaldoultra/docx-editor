@@ -52,8 +52,7 @@ export const DOCX_EDITOR_STYLES = `
   }
   docx-editor .docx-ng-ruler-row {
     flex: none;
-    min-height: 34px;
-    padding: 6px 0 2px;
+    padding: 4px 0 2px;
     overflow: hidden;
     scrollbar-gutter: stable both-edges;
     background-color: var(--doc-bg);

@@ -26,32 +26,16 @@ export const TEXT_BLOCKS_STYLES = `
     pointer-events: auto;
   }
 
+  /* The shared disc look is \`.docx-pane-toggle\` in the core stylesheet. Only the position is here. */
   .docx-text-blocks__toggle {
     position: absolute;
-    inset-block-start: 24px;
+    inset-block-start: 16px;
     inset-inline-end: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border-radius: 50%;
-    border: 1px solid var(--doc-border-light);
-    background: var(--doc-bg-hover);
-    color: var(--doc-text-muted);
-    cursor: pointer;
   }
 
   :host([data-side='start']) .docx-text-blocks__toggle {
     inset-inline-start: 32px;
     inset-inline-end: auto;
-  }
-
-  .docx-text-blocks__toggle:hover {
-    background: var(--doc-border);
-    color: var(--doc-text);
-    box-shadow: 0 1px 3px var(--doc-shadow);
   }
 
   /* Collapsed, the panel stays mounted: the filter text and the scroll survive a reopen. */
@@ -213,7 +197,6 @@ export const TEXT_BLOCKS_STYLES = `
     opacity: 0.6;
   }
 
-  .docx-text-blocks__toggle:focus-visible,
   .docx-text-blocks__icon-button:focus-visible,
   .docx-text-blocks__card:focus-visible {
     outline: 2px solid var(--doc-primary);
