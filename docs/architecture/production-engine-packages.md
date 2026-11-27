@@ -28,7 +28,8 @@ The DAG was kept identical to the package graph it replaced. A lane quietly gain
 | `export` | `src/export` | `./export` | contracts, store, layout | — | neutral |
 | `i18n` | `src/i18n` | `./i18n` | — | — | browser |
 | `fonts` | `src/fonts` | `./fonts` | — | — | browser |
-| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, i18n | — | browser |
+| `pdf` | `src/pdf` | `./pdf` | contracts, layout, export, fonts | — | neutral |
+| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, i18n, pdf (lazy `import()` only) | — | browser |
 
 Responsibilities:
 
@@ -40,6 +41,7 @@ Responsibilities:
 - **`output`** — the painter over those records. Never rederives geometry or interprets CSS.
 - **`i18n`** — the UI strings, locale types, and translation helpers. It reads `navigator` for the platform shortcut labels, so it is a browser lane.
 - **`fonts`** — metric-compatible substitutes for Word's default faces. No lane imports it. An app opts in when it passes its resolvers to the `fonts` option. The core build copies its faces from `src/fonts/assets/` to `dist/assets/`.
+- **`pdf`** — DOCX to PDF with `pdfkit`, over the `export` session, in browsers and in Node.js. It measures the layout with the faces that it embeds, so line breaks and painted glyphs agree. The core build inlines pdfkit's self-contained build. The editor reaches this lane only through `import()` in `runChromeExport`, so pdfkit loads on the first export and never with the editor.
 - **`editor`** — the browser composition root. Composes the tree session, pagination and the paginated surface into the `Editor`/`EditorHost` contract.
 
 Layout, output, and export share revision markup settings through the runtime-neutral contracts lane. This keeps settings validation and defaults consistent.
@@ -54,7 +56,7 @@ Edges point downward only. A lane that acquires a new dependency declares it in 
 
 **Runtime-neutral lanes are DOM-free.** `store`, `collaboration`, `layout`, and `export` each have a `tsconfig.json` with a DOM-free `lib`. A `document` or `window` reference fails type checking. The shared core configuration includes DOM types for browser lanes. The per-lane projects stop DOM references in runtime-neutral lanes. `contracts` includes runtime-neutral code and public types. Its public host accessors use the `HTMLElement` type.
 
-**A browser bundle stays a browser bundle.** `yjs`, `y-protocols`, `pdfkit`, `node:fs`, `node:net` and `node:http` must not reach a default browser import. The bundle-graph test follows real `import` statements through re-export barrels to prove it, because one `export *` is enough to put a transport stack in every consumer's bundle while every manifest still looks correct.
+**A browser bundle stays a browser bundle.** `yjs`, `y-protocols`, `node:fs`, `node:net` and `node:http` must not reach a default browser import. `pdfkit` may reach a browser only through the lazy `import()` of the `pdf` lane. The bundle-graph test follows real `import` statements through re-export barrels to prove it, because one `export *` is enough to put a transport stack in every consumer's bundle while every manifest still looks correct.
 
 **Every authorable op and accepted variant is collaboration-expressible.** Collaboration replays a canonical primitive journal onto peers, so an authorable action that does not capture into that journal replicates to nobody. Every `TreeDocOp` kind, and every member of the open-ended allow-list vocabularies (`ACCEPTED_PARAGRAPH_PROPERTIES`, `ACCEPTED_RUN_PROPERTIES`, `IMAGE_WRAP_TARGETS`, `INSERTABLE_CONTENT_CONTROL_TYPES`), MUST have a replay-convergence fixture: `canonical-primitive-journal-coverage.test.ts` captures the action's journal, proves it is author-deterministic, replays it onto a fresh replica, and compares the two by fingerprint and save/reopen digest. A property fixture also asserts its element is present in the author tree, so a variant that converges to an empty change cannot pass. Adding an op kind or a vocabulary member with no fixture fails that gate.
 

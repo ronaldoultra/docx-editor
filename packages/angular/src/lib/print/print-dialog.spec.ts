@@ -17,7 +17,6 @@ import { DocxEditorPrintDialogComponent } from './print-dialog.component';
 const SOURCE = docx(paragraph('hello world'));
 // Built with this realm's Uint8Array: the engine checks the PDF bytes with `instanceof`.
 const PDF = Uint8Array.from('%PDF-1.7\n', (character) => character.charCodeAt(0));
-const PDF_MISSING = 'No PDF converter is configured. Configure menu.exporters.pdf.';
 
 let popups: DocxEditorPopups = {};
 let exporters: ChromeExportHandlers | undefined;
@@ -251,15 +250,14 @@ for (const packaged of [false, true]) {
       expect((await printRow(root)).disabled).toBe(false);
     });
 
-    test('a missing PDF handler shows the setup instructions', async () => {
+    test('without a PDF handler, File > Print asks for settings for the built-in converter', async () => {
       const { root } = await mount(packaged, {});
-      await selectPrint(root);
+      await openPrint(root);
       const dialog = root.querySelector('dialog')!;
-      expect(dialog.getAttribute('role')).toBe('alertdialog');
-      expect(dialog.getAttribute('aria-label')).toBe('Print failed');
-      expect(root.querySelector('[role="alert"]')?.textContent).toContain(PDF_MISSING);
-      expect(root.querySelector('dialog a')).toBeNull();
-      button(root, 'Close')!.click();
+      expect(dialog.getAttribute('role')).not.toBe('alertdialog');
+      expect(dialog.getAttribute('aria-label')).toBe('Print');
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+      button(root, 'Cancel')!.click();
       await settle(undefined, 2);
       expect(root.querySelector('dialog')).toBeNull();
     });
@@ -503,16 +501,16 @@ describe('File > Print sessions', () => {
 });
 
 describe('the print shortcut', () => {
-  test('the Print row shows its shortcut only with a PDF handler', async () => {
+  test('the Print row shows its shortcut with or without a PDF handler', async () => {
     const configured = await mount(false, {}, { pdf: async () => ({ bytes: PDF }) });
     expect((await printRow(configured.root)).textContent).toContain('Ctrl+P');
     TestBed.resetTestingModule();
     document.body.replaceChildren();
-    const unconfigured = await mount(false, {});
-    expect((await printRow(unconfigured.root)).textContent).not.toContain('Ctrl+P');
+    const builtIn = await mount(false, {});
+    expect((await printRow(builtIn.root)).textContent).toContain('Ctrl+P');
   });
 
-  test('Ctrl+P prints from the editor only with a PDF handler', async () => {
+  test('Ctrl+P prints from the editor with or without a PDF handler', async () => {
     const configured = await mount(false, {}, { pdf: () => new Promise(() => {}) });
     let event = printKey();
     configured.root.querySelector('[data-testid="docx-menubar"]')!.dispatchEvent(event);
@@ -522,12 +520,13 @@ describe('the print shortcut', () => {
     TestBed.resetTestingModule();
     document.body.replaceChildren();
 
-    const unconfigured = await mount(false, {});
+    // The built-in converter: the settings step opens, and nothing converts before Print.
+    const builtIn = await mount(false, {});
     event = printKey();
-    unconfigured.root.querySelector('[data-testid="docx-menubar"]')!.dispatchEvent(event);
+    builtIn.root.querySelector('[data-testid="docx-menubar"]')!.dispatchEvent(event);
     await settle(undefined, 3);
-    expect(event.defaultPrevented).toBe(false);
-    expect(unconfigured.root.querySelector('dialog')).toBeNull();
+    expect(event.defaultPrevented).toBe(true);
+    expect(builtIn.root.querySelector('dialog')?.getAttribute('aria-label')).toBe('Print');
   });
 
   test('the print shortcut inside the progress dialog does not print the page', async () => {

@@ -84,8 +84,9 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
  *
  * File > Open and Ctrl+O open a file picker, and File > Save and Ctrl+S download the document.
  * Give `openHandler` or `saveHandler` to replace them. File > Export converts through
- * `exporters` and downloads the result. File > Print, and Ctrl+P with a PDF handler, convert
- * through `exporters.pdf` and open the browser print dialog. The `export` and `print` popup
+ * `exporters` and downloads the result; PDF uses the built-in converter unless `exporters.pdf`
+ * replaces it. File > Print and Ctrl+P convert to PDF the same way and open the browser print
+ * dialog. The `export` and `print` popup
  * entries replace their dialogs.
  *
  * @example
@@ -339,7 +340,7 @@ export class DocxEditorMenuComponent {
       exportPdf: exporting ? undefined : () => this.runExport('pdf'),
       // Unavailable while a print session is open, so the row and Ctrl+P cannot start a second.
       print: ready && !this.printState.active() ? () => this.runPrint() : undefined,
-      printShortcut: !!this.exporters()?.pdf,
+      printShortcut: true,
       pageSetup: ready ? (this.pageSetupHandler() ?? this.rootDialog('pageSetup')) : undefined,
       paragraphDialog: ready
         ? (paragraph ?? (dialog ? (trigger) => dialog.open(trigger) : this.rootDialog('paragraph')))
@@ -468,11 +469,10 @@ export class DocxEditorMenuComponent {
   }
 
   /**
-   * Whether Ctrl+P is the editor's: only with a PDF handler. A busy session claims the key only
-   * while its popup shows, so the browser does not print the editor page under it.
+   * Whether Ctrl+P is the editor's. A busy session claims the key only while its popup shows,
+   * so the browser does not print the editor page under it.
    */
   private claimsPrint(run: (() => void) | undefined): boolean {
-    if (!untracked(this.exporters)?.pdf) return false;
     return (
       !!run || (untracked(this.printState.visible) && untracked(this.files.popups).print !== false)
     );

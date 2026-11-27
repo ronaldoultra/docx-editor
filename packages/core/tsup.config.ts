@@ -136,6 +136,7 @@ const shared = {
     editor: 'src/editor/index.ts',
     i18n: 'src/i18n/index.ts',
     fonts: 'src/fonts/index.ts',
+    pdf: 'src/pdf/index.ts',
   },
   // Same reason the adapter sets it: tsup defaults to `node`, which resolves
   // bundled deps through their `node` export condition, and fflate's node build
@@ -182,6 +183,7 @@ const shared = {
       '@docx-editor.dev/core/editor': resolve(here, 'src/editor/index.ts'),
       '@docx-editor.dev/core/i18n': resolve(here, 'src/i18n/index.ts'),
       '@docx-editor.dev/core/fonts': resolve(here, 'src/fonts/index.ts'),
+      '@docx-editor.dev/core/pdf': resolve(here, 'src/pdf/index.ts'),
     };
   },
 } satisfies Options;
@@ -213,7 +215,9 @@ export default defineConfig([
     // This also makes harfbuzzjs the one dependency esbuild inlines, so it is the one whose
     // licence `notices:generate` must reproduce — which it does, from the metafile, on its
     // own.
-    noExternal: ['harfbuzzjs'],
+    // pdfkit's self-contained build is inlined too, into the lazy chunk of the `pdf` lane, so
+    // consumers need no Node polyfills and the editor bundle does not grow.
+    noExternal: ['harfbuzzjs', 'pdfkit'],
     // Only meaningful here: the CJS build leaves harfbuzzjs external, so its glue never
     // passes through esbuild there.
     esbuildPlugins: [harfBuzzWasmUrlEscapeHatch],

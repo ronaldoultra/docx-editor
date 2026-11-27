@@ -40,15 +40,16 @@ export interface ChromePrintSettings {
 }
 
 /**
- * Conversion handlers for File > Export. Install the corresponding converter package.
- * Use `exportMarkdown` for Markdown. PDF requires `exportPdf` on a Node.js server.
- * Browser hosts supply a PDF handler that calls that server after the user selects Export.
+ * Conversion handlers for File > Export. Use `exportMarkdown` for Markdown.
+ * PDF needs no handler: the editor converts with its built-in converter
+ * (`exportPdf` from `@docx-editor.dev/core/pdf`), which loads the first time the user exports.
+ * A `pdf` handler replaces it, for example to convert on a server.
  * @public
  */
 export interface ChromeExportHandlers {
   /** Returns continuous document Markdown. Page output is not downloaded. */
   readonly markdown?: (source: Uint8Array) => Promise<{ readonly markdown: string }>;
-  /** Returns PDF bytes from a converter that the host supplies, such as a server endpoint. */
+  /** Replaces the built-in PDF converter, for example with a server endpoint. */
   readonly pdf?: (
     source: Uint8Array,
     view?: ChromeExportView
@@ -72,8 +73,31 @@ export class ChromeExportError extends Error {
 }
 
 /**
- * Saves the current document and converts those bytes through the configured handler.
- * Missing handlers fail before saving. Conversion never changes the editor document.
+ * The built-in PDF converter. The `pdf` lane and pdfkit load here, on first use, so they are
+ * not part of the editor bundle.
+ */
+async function builtInPdf(
+  source: Uint8Array,
+  view?: ChromeExportView
+): Promise<{ readonly bytes: Uint8Array }> {
+  const { exportPdf } = await import('../pdf/index.ts');
+  const result = await exportPdf(
+    source,
+    view
+      ? {
+          displayMode: view.displayMode,
+          revisionMarkup: view.revisionMarkup,
+          ...(view.revisionAuthorSlots ? { revisionAuthorSlots: view.revisionAuthorSlots } : {}),
+          ...(view.comments === undefined ? {} : { comments: view.comments }),
+        }
+      : {}
+  );
+  return { bytes: result.bytes };
+}
+
+/**
+ * Saves the current document and converts those bytes through the configured handler, or
+ * through the built-in converter for PDF. A missing Markdown handler fails before saving. Conversion never changes the editor document.
  * `settings` overrides the captured view for PDF conversion, such as print settings.
  * @public
  */
@@ -95,7 +119,7 @@ export async function runChromeExport(
     };
   }
   if (format !== 'pdf') throw new TypeError('Unsupported export format.');
-  if (!handlers.pdf) throw new ChromeExportError(format);
+  const convert = handlers.pdf ?? builtInPdf;
   const snapshot = editor.snapshot?.();
   const chosen = settings.displayMode !== undefined || settings.comments !== undefined;
   // Without a snapshot, explicit settings still reach the handler, with default markup.
@@ -116,7 +140,7 @@ export async function runChromeExport(
             : {}),
         }
       : undefined;
-  const result = await handlers.pdf(new Uint8Array(await editor.save()), view);
+  const result = await convert(new Uint8Array(await editor.save()), view);
   if (!(result?.bytes instanceof Uint8Array) || result.bytes.length === 0) {
     throw new TypeError('The PDF converter returned no PDF bytes.');
   }

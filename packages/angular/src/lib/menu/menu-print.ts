@@ -103,13 +103,8 @@ export class MenuPrintState {
     this.visible.set(true);
     this.error.set('');
     this.url.set('');
-    // Without a popup there is no form, so printing starts with the current view. Without a
-    // PDF handler, the setup error shows at once instead of after the form.
-    if (
-      !this.sources.settingsStep() ||
-      !this.sources.feedback() ||
-      !this.sources.exporters()?.pdf
-    ) {
+    // Without a popup there is no form, so printing starts with the current view.
+    if (!this.sources.settingsStep() || !this.sources.feedback()) {
       await this.convert(token, {});
       return;
     }

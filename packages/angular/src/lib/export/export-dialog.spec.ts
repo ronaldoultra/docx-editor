@@ -15,7 +15,10 @@ import { DocxEditorViewportComponent } from '../viewport.component';
 import { DocxEditorExportDialogComponent } from './export-dialog.component';
 
 const SOURCE = docx(paragraph('hello world'));
-const PDF_MISSING = 'No PDF converter is configured. Configure menu.exporters.pdf.';
+// Specs pass a `pdf` handler: the built-in converter loads pdfkit, which jsdom does not need.
+const failingPdf = async (): Promise<never> => {
+  throw new Error('PDF service unavailable');
+};
 
 let popups: DocxEditorPopups = {};
 let exporters: ChromeExportHandlers | undefined;
@@ -151,12 +154,21 @@ for (const packaged of [false, true]) {
       expect(root.querySelector('[data-count]')?.textContent).toBe('Count 0');
     });
 
-    test('a registry entry with static inputs shows the missing PDF setup', async () => {
-      const root = await mount(packaged, {
-        export: { component: DocxEditorExportDialogComponent, inputs: { className: 'own-export' } },
-      });
+    test('a registry entry with static inputs shows a conversion error', async () => {
+      const root = await mount(
+        packaged,
+        {
+          export: {
+            component: DocxEditorExportDialogComponent,
+            inputs: { className: 'own-export' },
+          },
+        },
+        { pdf: failingPdf }
+      );
       await exportPdf(root);
-      expect(root.querySelector('[role="alert"]')?.textContent).toContain(PDF_MISSING);
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+        'PDF service unavailable'
+      );
       expect(root.querySelector('[role="alertdialog"]')?.classList.contains('own-export')).toBe(
         true
       );
@@ -187,13 +199,13 @@ for (const packaged of [false, true]) {
 }
 
 describe('the packaged export dialog', () => {
-  test('File > Export without a converter shows the setup error in the packaged dialog', async () => {
-    const root = await mount(false, {});
+  test('File > Export shows a failed conversion in the packaged dialog', async () => {
+    const root = await mount(false, {}, { pdf: failingPdf });
     await exportPdf(root);
     const dialog = root.querySelector('dialog')!;
     expect(dialog.getAttribute('data-docx-dialog')).toBe('export');
     expect(dialog.getAttribute('aria-label')).toBe('PDF export failed');
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain(PDF_MISSING);
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('PDF service unavailable');
     root.querySelector<HTMLButtonElement>('dialog button')!.click();
     await settle(undefined, 2);
     expect(root.querySelector('dialog')).toBeNull();
