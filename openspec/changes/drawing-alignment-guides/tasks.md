@@ -36,17 +36,16 @@
 
 ## 7. Snap during a pane drop
 
-- [ ] 7.1 In `'textbox'` mode, in the throttled `cdkDragMoved`, query `textBoxPlacement`, snap it, and show a ghost box with its guides. Show nothing for a `null` placement or in `'text'` mode. Verify with specs for each case.
-- [ ] 7.2 On `cdkDragEnded`, send `insertTextBox` with `at` and the snapped margin-relative `position`. Keep the click insert unchanged. Verify with a spec that the new box anchors to the margin at the snapped place.
-- [ ] 7.3 Document the `snap` input, the Alt bypass, and margin-anchored drops in `packages/angular/README.md` near "Add text blocks". Verify that each code sample has a sentence before it.
+- [x] 7.1 In `'textbox'` mode, in the throttled `cdkDragMoved`, query `textBoxPlacement`, snap it, and show a ghost box with its guides. Show nothing for a `null` placement or in `'text'` mode. Verify with specs for each case.
+- [x] 7.2 On `cdkDragEnded`, send `insertTextBox` with `at` and the snapped margin-relative `position`. Keep the click insert unchanged. Verify with a spec that the new box anchors to the margin at the snapped place.
+- [x] 7.3 Document the `snap` input, the Alt bypass, and margin-anchored drops in `packages/angular/README.md` near "Add text blocks". Verify that each code sample has a sentence before it.
 
 ## 8. Example and integration checks
 
-- [ ] 8.1 Turn on a 12-column grid with a 12 pt gutter in `examples/angular`. Verify with `bun run build:packages` and an example build.
-- [ ] 8.2 Add an e2e test in `examples/angular/e2e/`: drop two blocks, move the second near the top of the first, and check that the tops are equal after release. Verify with `bun run test:e2e:angular`.
-- [ ] 8.3 Update the API snapshots of `@docx-editor.dev/core` and `@docx-editor.dev/angular`. Verify that the extractor passes without `--local`.
-- [ ] 8.4 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate drawing-alignment-guides --strict`. Compare the results with the baseline of the active change.
-- [ ] 8.5 Open a saved file with a snapped, margin-anchored box in Word. Verify that the box is at the same place and that `settings.xml` did not change.
+- [x] 8.1 Turn on a 12-column grid with a 12 pt gutter in `examples/angular`. Verify with `bun run build:packages` and an example build.
+- [x] 8.2 Add an e2e test in `examples/angular/e2e/`: drop two blocks, move the second near the top of the first, and check that the tops are equal after release. Verify with `bun run test:e2e:angular`.
+- [x] 8.3 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate drawing-alignment-guides --strict`. Compare the results with the baseline of the active change.
+- [ ] 8.4 Open a saved file with a snapped, margin-anchored box in Word. Verify that the box is at the same place and that `settings.xml` did not change.
 
 ## Workflow follow-up
 

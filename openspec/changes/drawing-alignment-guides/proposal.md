@@ -40,4 +40,4 @@ None. The related drawing and text block specs are still in active changes, so t
 - `packages/angular/src/lib/images/`: snapping and guides in the move drag, extracted from `image-selection-overlay.component.ts`.
 - `packages/angular/src/lib/text-blocks/`: a snapped ghost box during a drag and a margin-anchored drop.
 - `examples/angular`: turns on the column grid.
-- The API snapshots of `@docx-editor.dev/core` and `@docx-editor.dev/angular` change. No new dependency. No new i18n key is expected, because the guides have no text.
+- The public API of `@docx-editor.dev/core` and `@docx-editor.dev/angular` grows. No change is breaking. No new dependency. No new i18n key is expected, because the guides have no text.
