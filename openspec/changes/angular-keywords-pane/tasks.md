@@ -9,7 +9,7 @@
 
 ## 2. Side panes extraction
 
-- [ ] 2.1 Move the navigation and text blocks pane blocks of the `docx-editor.component.ts` template into the internal `packages/angular/src/lib/docx-editor-side-panes.component.ts` (exported `@internal`), forwarding the same inputs and outputs; verify `bun run build:packages` passes and `node local/test-angular-quiet.mjs` passes for the navigation, text blocks, and `docx-editor.component` specs with no spec edits
+- [x] 2.1 Move the navigation and text blocks pane blocks of the `docx-editor.component.ts` template into the internal `packages/angular/src/lib/docx-editor-side-panes.component.ts` (exported `@internal`), forwarding the same inputs and outputs; verify `bun run build:packages` passes and `node local/test-angular-quiet.mjs` passes for the navigation, text blocks, and `docx-editor.component` specs with no spec edits
 
 ## 3. Angular keywords pane
 

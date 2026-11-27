@@ -72,7 +72,6 @@ import {
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
 import type { NavigationTab } from './navigation/navigation-pane';
-import { DocxEditorNavigationComponent } from './navigation/navigation.component';
 import { DocxEditorNotesChromeComponent } from './notes/notes-chrome.component';
 import {
   DocxEditorOpenFailureComponent,
@@ -109,10 +108,10 @@ import {
   type DocxTextBlockInsertResult,
 } from './text-blocks/text-block-insert';
 import {
-  DocxEditorTextBlocksComponent,
   textBlocksOption,
   type DocxEditorTextBlocksOptions,
 } from './text-blocks/text-blocks.component';
+import { DocxEditorSidePanesComponent } from './docx-editor-side-panes.component';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
 import { DocxEditorToolbarComponent } from './toolbar/toolbar.component';
 import {
@@ -295,8 +294,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
     DocxEditorContextMenuComponent,
-    DocxEditorNavigationComponent,
-    DocxEditorTextBlocksComponent,
+    DocxEditorSidePanesComponent,
     DocxEditorHeaderFooterChromeComponent,
     DocxEditorNotesChromeComponent,
     DocxEditorPageNumberComponent,
@@ -404,46 +402,14 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           }
           <div data-testid="docx-editor-workspace" class="docx-ng-workspace">
             <docx-editor-viewport class="docx-ng-viewport">
-              @if (chrome() && navigation(); as pane) {
-                <docx-editor-navigation
-                  [t]="pane.t"
-                  [toggle]="pane.toggle ?? true"
-                  [searchHighlight]="pane.searchHighlight ?? 'all'"
-                  [findShortcut]="pane.findShortcut ?? true"
-                  [goToShortcut]="pane.goToShortcut ?? true"
-                  [paneWidth]="pane.paneWidth"
-                  [defaultOpen]="pane.defaultOpen"
-                  [defaultTab]="pane.defaultTab"
-                  [open]="pane.open"
-                  [tab]="pane.tab"
-                  (openChange)="pane.onOpenChange?.($event)"
-                  (tabChange)="pane.onTabChange?.($event)"
-                />
-              }
-              @if (textBlocks(); as blocksPane) {
-                <docx-editor-text-blocks
-                  [blocks]="blocksPane.blocks"
-                  [title]="blocksPane.title"
-                  [t]="blocksPane.t"
-                  [toggle]="blocksPane.toggle ?? true"
-                  [searchable]="blocksPane.searchable ?? true"
-                  [side]="blocksPane.side ?? 'end'"
-                  [paneWidth]="blocksPane.paneWidth"
-                  [defaultOpen]="blocksPane.defaultOpen"
-                  [open]="blocksPane.open"
-                  [insertModeToggle]="blocksPane.insertModeToggle ?? true"
-                  [defaultInsertMode]="blocksPane.defaultInsertMode"
-                  [insertMode]="blocksPane.insertMode"
-                  [textBoxStyle]="paneTextBoxStyle()"
-                  [textBoxStyleControls]="blocksPane.textBoxStyleControls ?? false"
-                  (textBoxStyleChange)="onPaneTextBoxStyle(blocksPane, $event)"
-                  (openChange)="blocksPane.onOpenChange?.($event)"
-                  (insertModeChange)="blocksPane.onInsertModeChange?.($event)"
-                  [creatable]="blocksPane.creatable ?? false"
-                  (insert)="onPaneTextBlockInsert(blocksPane, $event)"
-                  (blockCreate)="onPaneTextBlockCreate(blocksPane, $event)"
-                />
-              }
+              <docx-editor-side-panes
+                [navigation]="chrome() ? navigation() : null"
+                [textBlocks]="textBlocks()"
+                [textBoxStyle]="paneTextBoxStyle()"
+                (textBoxStyleChange)="paneTextBoxStyle.set($event)"
+                (textBlockInsert)="textBlockInsert.emit($event)"
+                (textBlockCreate)="textBlockCreate.emit($event)"
+              />
               @if (chrome()) {
                 <docx-editor-header-footer-chrome />
                 <docx-editor-notes-chrome />
@@ -936,29 +902,6 @@ export class DocxEditorComponent {
   /** The pane default style of new text boxes: the option, or the last pick in the pane. */
   protected readonly paneTextBoxStyle: WritableSignal<DocxTextBlockBoxStyle | undefined> =
     linkedSignal(() => this.textBlocks()?.textBoxStyle);
-
-  /** @internal */
-  protected onPaneTextBoxStyle(
-    pane: DocxEditorTextBlocksOptions,
-    style: DocxTextBlockBoxStyle
-  ): void {
-    this.paneTextBoxStyle.set(style);
-    pane.onTextBoxStyleChange?.(style);
-  }
-
-  protected onPaneTextBlockInsert(
-    pane: DocxEditorTextBlocksOptions,
-    event: DocxTextBlockInsertEvent
-  ): void {
-    pane.onInsert?.(event);
-    this.textBlockInsert.emit(event);
-  }
-
-  /** @internal */
-  protected onPaneTextBlockCreate(pane: DocxEditorTextBlocksOptions, block: DocxTextBlock): void {
-    pane.onBlockCreate?.(block);
-    this.textBlockCreate.emit(block);
-  }
 }
 
 const NO_EDITOR: DocxTextBlockInsertResult = { ok: false, reason: 'no editor is mounted' };

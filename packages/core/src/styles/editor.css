@@ -6132,6 +6132,13 @@ a.docx-hyperlink:focus-visible {
   display: flex;
 }
 
+/* The Angular `<docx-editor-side-panes>` wrapper makes no box, so the panes inside it stay
+ * flex items of the scroll container. The `>.docx-side-panes>.docx-nav` selectors below match
+ * the navigation pane inside it. */
+.docx-editor .docx-side-panes {
+  display: contents;
+}
+
 /* A pane mounted INSIDE `DocxEditor.Viewport`. The viewport is the scroller and is
  * itself positioned, so an absolute pane would scroll away with the pages. Sticky keeps
  * it on the scrollport instead: a zero-height strip pinned to the top-left, first in the
@@ -6140,7 +6147,9 @@ a.docx-hyperlink:focus-visible {
  * scroller's padding, so the start offset cancels the shift padding the pane causes and
  * the review gutter's mirrored strip; the page still moves, the pane does not. */
 .docx-editor .docx-editor__scroll-container>.docx-nav,
-.docx-editor.docx-editor__scroll-container>.docx-nav {
+.docx-editor .docx-editor__scroll-container>.docx-side-panes>.docx-nav,
+.docx-editor.docx-editor__scroll-container>.docx-nav,
+.docx-editor.docx-editor__scroll-container>.docx-side-panes>.docx-nav {
   position: sticky;
   order: -1;
   flex: none;
@@ -6156,12 +6165,16 @@ a.docx-hyperlink:focus-visible {
 }
 
 .docx-editor .docx-editor__scroll-container[data-zoom-fit]>.docx-nav,
-.docx-editor.docx-editor__scroll-container[data-zoom-fit]>.docx-nav {
+.docx-editor .docx-editor__scroll-container[data-zoom-fit]>.docx-side-panes>.docx-nav,
+.docx-editor.docx-editor__scroll-container[data-zoom-fit]>.docx-nav,
+.docx-editor.docx-editor__scroll-container[data-zoom-fit]>.docx-side-panes>.docx-nav {
   transition: none;
 }
 
 .docx-editor .docx-editor__scroll-container>.docx-nav .docx-nav__panel-shell,
-.docx-editor.docx-editor__scroll-container>.docx-nav .docx-nav__panel-shell {
+.docx-editor .docx-editor__scroll-container>.docx-side-panes>.docx-nav .docx-nav__panel-shell,
+.docx-editor.docx-editor__scroll-container>.docx-nav .docx-nav__panel-shell,
+.docx-editor.docx-editor__scroll-container>.docx-side-panes>.docx-nav .docx-nav__panel-shell {
   inset-block-end: auto;
   height: var(--docx-nav-block-size, 100vh);
 }
@@ -6174,7 +6187,9 @@ a.docx-hyperlink:focus-visible {
 }
 
 .docx-editor .docx-editor__scroll-container>.docx-nav--overlay,
-.docx-editor.docx-editor__scroll-container>.docx-nav--overlay {
+.docx-editor .docx-editor__scroll-container>.docx-side-panes>.docx-nav--overlay,
+.docx-editor.docx-editor__scroll-container>.docx-nav--overlay,
+.docx-editor.docx-editor__scroll-container>.docx-side-panes>.docx-nav--overlay {
   width: var(--docx-nav-inline-size, 100%);
 }
 
@@ -7592,7 +7607,9 @@ p.docx-review__refused {
   .docx-editor .docx-editor__scroll-container,
   .docx-editor.docx-editor__scroll-container,
   .docx-editor .docx-editor__scroll-container>.docx-nav,
-  .docx-editor.docx-editor__scroll-container>.docx-nav {
+  .docx-editor .docx-editor__scroll-container>.docx-side-panes>.docx-nav,
+  .docx-editor.docx-editor__scroll-container>.docx-nav,
+  .docx-editor.docx-editor__scroll-container>.docx-side-panes>.docx-nav {
     transition-duration: 0s;
   }
 }
