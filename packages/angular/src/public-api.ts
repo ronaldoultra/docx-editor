@@ -178,6 +178,14 @@ export {
   type DocxKeywordsState,
 } from './lib/keywords/keywords';
 export {
+  DocxEditorKeywordsComponent,
+  KEYWORDS_PANE_WIDTH,
+} from './lib/keywords/keywords-pane.component';
+export type {
+  DocxEditorKeywordsOptions,
+  DocxKeywordKey,
+} from './lib/keywords/keywords-pane-options';
+export {
   NAVIGATION_PANE_GAP,
   NAVIGATION_PANE_INSET,
   NAVIGATION_PANE_MIN_PAGE_ROOM,
