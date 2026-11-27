@@ -60,9 +60,9 @@ class DefaultHostComponent extends Host {
   template: `<ng-container docxEditorRoot [document]="bytes()">
     <div docxEditorMenu [overflow]="false">
       <docx-menu menu="file">
-        <ng-template docxSlot="file.exportPdf" docxSlotHidden />
-        <ng-template docxSlot="file.exportMarkdown">
-          <docx-menu-item slotId="file.exportMarkdown" className="custom-export" />
+        <ng-template docxSlot="file.print" docxSlotHidden />
+        <ng-template docxSlot="file.exportPdf">
+          <docx-menu-item slotId="file.exportPdf" className="custom-export" />
         </ng-template>
       </docx-menu>
       <docx-menu menu="review" hidden />
@@ -347,8 +347,8 @@ describe('menu bar composition', () => {
     triggerOf(root, 'file').click();
     await settle(fixture, 2);
     await openSubmenu(root);
-    expect(root.querySelectorAll('[data-slot="file.exportPdf"]')).toHaveLength(0);
-    const rows = root.querySelectorAll('[data-slot="file.exportMarkdown"]');
+    expect(root.querySelectorAll('[data-slot="file.print"]')).toHaveLength(0);
+    const rows = root.querySelectorAll('[data-slot="file.exportPdf"]');
     expect(rows).toHaveLength(1);
     expect(rows[0]!.classList.contains('custom-export')).toBe(true);
     expect(rows[0]!.closest('.docx-menubar__submenu')).not.toBeNull();

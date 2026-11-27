@@ -336,7 +336,6 @@ export class DocxEditorMenuComponent {
     return {
       open: ready ? (this.openHandler() ?? (() => this.packagedOpen())) : undefined,
       save: ready ? (this.saveHandler() ?? (() => this.packagedSave())) : undefined,
-      exportMarkdown: exporting ? undefined : () => this.runExport('markdown'),
       exportPdf: exporting ? undefined : () => this.runExport('pdf'),
       // Unavailable while a print session is open, so the row and Ctrl+P cannot start a second.
       print: ready && !this.printState.active() ? () => this.runPrint() : undefined,

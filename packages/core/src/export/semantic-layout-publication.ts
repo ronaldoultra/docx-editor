@@ -70,7 +70,7 @@ function freezePublishedValue(
  *
  * Layout records are engine-owned immutable values once a pass settles, so sealing that graph in
  * place retains incremental side-table identities without doubling peak memory for large exports.
- * Consumers can therefore share it without one Markdown, PDF, or future exporter poisoning the
+ * Consumers can therefore share it without one PDF or future exporter poisoning the
  * next. Canonical parts and validated-byte capabilities remain explicitly external and retain
  * their identity without being frozen on the store or resource registry's behalf.
  * @internal

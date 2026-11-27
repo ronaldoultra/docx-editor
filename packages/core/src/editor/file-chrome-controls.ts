@@ -19,12 +19,6 @@ export const FILE_CHROME_GROUP = {
       state: { kind: 'save' },
     },
     {
-      id: 'exportMarkdown',
-      labelKey: 'toolbar.exportMarkdown',
-      paths: GENERATED_ICON_PATHS['file_download'],
-      state: { kind: 'export' },
-    },
-    {
       id: 'exportPdf',
       labelKey: 'toolbar.exportPdf',
       paths: GENERATED_ICON_PATHS['file_download'],

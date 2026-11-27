@@ -9,7 +9,7 @@ import type { Editor } from '../contracts/editor.ts';
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d] as const;
 
 /** File menu conversion formats. @public */
-export type ChromeExportFormat = 'markdown' | 'pdf';
+export type ChromeExportFormat = 'pdf';
 
 /** Viewer settings captured before PDF conversion. @public */
 export interface ChromeExportView {
@@ -40,15 +40,12 @@ export interface ChromePrintSettings {
 }
 
 /**
- * Conversion handlers for File > Export. Use `exportMarkdown` for Markdown.
- * PDF needs no handler: the editor converts with its built-in converter
+ * Conversion handlers for File > Export. PDF needs no handler: the editor converts with its built-in converter
  * (`exportPdf` from `@docx-editor.dev/core/pdf`), which loads the first time the user exports.
  * A `pdf` handler replaces it, for example to convert on a server.
  * @public
  */
 export interface ChromeExportHandlers {
-  /** Returns continuous document Markdown. Page output is not downloaded. */
-  readonly markdown?: (source: Uint8Array) => Promise<{ readonly markdown: string }>;
   /** Replaces the built-in PDF converter, for example with a server endpoint. */
   readonly pdf?: (
     source: Uint8Array,
@@ -59,7 +56,7 @@ export interface ChromeExportHandlers {
 /** Download data from a completed conversion. @public */
 export interface ChromeExportResult {
   readonly bytes: Uint8Array;
-  readonly extension: 'md' | 'pdf';
+  readonly extension: 'pdf';
   readonly mimeType: string;
 }
 
@@ -97,7 +94,7 @@ async function builtInPdf(
 
 /**
  * Saves the current document and converts those bytes through the configured handler, or
- * through the built-in converter for PDF. A missing Markdown handler fails before saving. Conversion never changes the editor document.
+ * through the built-in converter for PDF. Conversion never changes the editor document.
  * `settings` overrides the captured view for PDF conversion, such as print settings.
  * @public
  */
@@ -107,17 +104,6 @@ export async function runChromeExport(
   handlers: ChromeExportHandlers = {},
   settings: ChromePrintSettings = {}
 ): Promise<ChromeExportResult> {
-  if (format === 'markdown') {
-    if (!handlers.markdown) throw new ChromeExportError(format);
-    const result = await handlers.markdown(new Uint8Array(await editor.save()));
-    if (typeof result?.markdown !== 'string')
-      throw new TypeError('The Markdown converter returned no Markdown.');
-    return {
-      bytes: new TextEncoder().encode(result.markdown),
-      extension: 'md',
-      mimeType: 'text/markdown;charset=utf-8',
-    };
-  }
   if (format !== 'pdf') throw new TypeError('Unsupported export format.');
   const convert = handlers.pdf ?? builtInPdf;
   const snapshot = editor.snapshot?.();

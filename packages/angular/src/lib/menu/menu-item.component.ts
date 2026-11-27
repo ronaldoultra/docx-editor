@@ -41,13 +41,12 @@ const ACTION_ROWS: Partial<
     {
       labelKey?: string;
       shortcutKey?: string;
-      handler: 'open' | 'save' | 'exportMarkdown' | 'exportPdf' | 'print';
+      handler: 'open' | 'save' | 'exportPdf' | 'print';
     }
   >
 > = {
   'file.open': { labelKey: 'toolbar.open', shortcutKey: 'toolbar.openShortcut', handler: 'open' },
   'file.save': { labelKey: 'toolbar.save', shortcutKey: 'toolbar.saveShortcut', handler: 'save' },
-  'file.exportMarkdown': { handler: 'exportMarkdown' },
   'file.exportPdf': { handler: 'exportPdf' },
   'file.print': { shortcutKey: 'toolbar.printShortcut', handler: 'print' },
 };
@@ -77,8 +76,8 @@ const DEFAULT_SHORTCUTS: Partial<Record<ChromeSlotId, string>> = {
  * registry gives its label and icon. Choosing the row runs the slot's command and closes the
  * menu bar.
  *
- * Some slots run something else: `file.open`, `file.save`, `file.exportMarkdown`,
- * `file.exportPdf`, and `file.print` run the bar's handlers,
+ * Some slots run something else: `file.open`, `file.save`, `file.exportPdf`,
+ * and `file.print` run the bar's handlers,
  * `file.pageSetup`, `paragraph.dialog`, and `insert.watermark` open their dialog,
  * `text.link` opens the link popup, and `image.insert` opens the file picker.
  *

@@ -63,11 +63,7 @@ export class MenuExportState {
       this.visible.set(true);
       this.error.set(
         cause instanceof ChromeExportError
-          ? t(
-              cause.format === 'markdown'
-                ? 'toolbar.exportMarkdownMissing'
-                : 'toolbar.exportPdfMissing'
-            )
+          ? t('toolbar.exportPdfMissing')
           : t('toolbar.exportFailed', {
               message: cause instanceof Error ? cause.message : String(cause),
             })

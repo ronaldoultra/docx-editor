@@ -762,7 +762,6 @@ export type ChromeSlotId =
   | 'table.splitCell'
   | 'file.open'
   | 'file.save'
-  | 'file.exportMarkdown'
   | 'file.exportPdf'
   | 'file.print'
   | 'paragraph.dialog'
@@ -944,10 +943,7 @@ export const CHROME_MENUS: readonly ChromeMenu[] = [
         kind: 'submenu',
         labelKey: 'toolbar.export',
         paths: GENERATED_ICON_PATHS['file_download'],
-        items: [
-          { kind: 'item', slot: 'file.exportMarkdown' },
-          { kind: 'item', slot: 'file.exportPdf' },
-        ],
+        items: [{ kind: 'item', slot: 'file.exportPdf' }],
       },
       { kind: 'item', slot: 'file.print', shortcutKey: 'toolbar.printShortcut' },
       { kind: 'item', slot: 'file.pageSetup' },

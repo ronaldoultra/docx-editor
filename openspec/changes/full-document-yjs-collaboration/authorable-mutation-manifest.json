@@ -1488,7 +1488,6 @@
       "paragraph.dialog",
       "file.open",
       "file.save",
-      "file.exportMarkdown",
       "file.exportPdf",
       "file.print",
       "file.pageSetup",
@@ -1592,7 +1591,6 @@
       "review.authors",
       "file.open",
       "file.save",
-      "file.exportMarkdown",
       "file.exportPdf",
       "file.print"
     ]

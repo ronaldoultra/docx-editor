@@ -4463,7 +4463,7 @@ a.docx-hyperlink:focus-visible {
   justify-content: center;
   width: 40px;
   min-width: 40px;
-  height: 28px;
+  height: 24px;
   border: 1px solid var(--doc-border);
   border-radius: 0;
   background: var(--doc-surface);

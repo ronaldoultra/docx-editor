@@ -77,7 +77,7 @@ let latest: CustomExportComponent | null = null;
 })
 class CustomExportComponent {
   readonly open = input(false);
-  readonly format = input<ChromeExportFormat>('markdown');
+  readonly format = input<ChromeExportFormat>('pdf');
   readonly pending = input(false);
   readonly error = input('');
   readonly closeHandler = input<() => void>();
@@ -215,7 +215,7 @@ describe('the packaged export dialog', () => {
     @Component({
       selector: 'spec-export-direct-host',
       imports: [DocxEditorExportDialogComponent],
-      template: `<docx-editor-export-dialog [open]="open()" [pending]="true" format="markdown" />`,
+      template: `<docx-editor-export-dialog [open]="open()" [pending]="true" format="pdf" />`,
     })
     class DirectHostComponent {
       readonly open = signal(false);
@@ -226,7 +226,7 @@ describe('the packaged export dialog', () => {
     expect(root.querySelector('dialog')).toBeNull();
     fixture.componentInstance.open.set(true);
     await settle(fixture);
-    expect(root.querySelector('dialog')?.getAttribute('aria-label')).toBe('Exporting Markdown…');
+    expect(root.querySelector('dialog')?.getAttribute('aria-label')).toBe('Exporting PDF…');
     expect(root.querySelector('[role="status"]')).not.toBeNull();
   });
 });

@@ -78,11 +78,7 @@ export class DocxEditorExportDialogComponent extends DocxEditorDialogBase {
 
   /** @internal */
   protected readonly title: Signal<string> = computed(() => {
-    const pdf = this.format() === 'pdf';
-    if (this.error()) {
-      return this.label(pdf ? 'toolbar.exportPdfFailed' : 'toolbar.exportMarkdownFailed');
-    }
-    return this.label(pdf ? 'toolbar.exportingPdf' : 'toolbar.exportingMarkdown');
+    return this.label(this.error() ? 'toolbar.exportPdfFailed' : 'toolbar.exportingPdf');
   });
 
   /** @internal */
