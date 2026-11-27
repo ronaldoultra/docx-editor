@@ -186,7 +186,8 @@ function richHtmlOf(block: DocxTextBlock): string | null {
   return typeof block.html === 'string' && block.html.length > 0 ? block.html : null;
 }
 
-function hasContent(block: DocxTextBlock): boolean {
+/** True when the block has text or HTML to put in a box. @internal */
+export function textBlockHasContent(block: DocxTextBlock): boolean {
   return block.text.length > 0 || richHtmlOf(block) !== null;
 }
 
@@ -238,7 +239,15 @@ export function insertDocxTextBlock(
   mode: DocxTextBlockInsertMode = 'text',
   textBoxStyle?: DocxTextBlockBoxStyle | null
 ): DocxTextBlockInsertResult {
-  return insertBlock(editor, block, mode, textBoxStyle, undefined);
+  return insertBlock(editor, block, mode, textBoxStyle, undefined, undefined);
+}
+
+/** A margin-relative box position in points, as `insertTextBox` takes it. @public */
+export interface DocxTextBlockBoxPosition {
+  /** The left edge, in points from the left edge of the margin box. */
+  readonly leftPt: number;
+  /** The top edge, in points from the top edge of the margin box. */
+  readonly topPt: number;
 }
 
 function insertBlock(
@@ -246,14 +255,16 @@ function insertBlock(
   block: DocxTextBlock,
   mode: DocxTextBlockInsertMode,
   textBoxStyle: DocxTextBlockBoxStyle | null | undefined,
-  at: { readonly clientX: number; readonly clientY: number } | undefined
+  at: { readonly clientX: number; readonly clientY: number } | undefined,
+  position: DocxTextBlockBoxPosition | undefined
 ): DocxTextBlockInsertResult {
   if (mode === 'textbox') {
-    const content = hasContent(block);
+    const content = textBlockHasContent(block);
     // A box with content fits its text: `a:spAutoFit`, then the width of its longest line.
     const command = {
       type: 'insertTextBox' as const,
       ...(at ? { at } : {}),
+      ...(at && position ? { position } : {}),
       ...(content ? { fit: 'text' as const } : {}),
     };
     const allowed = editor.can(command);
@@ -282,7 +293,8 @@ function restoreSelection(editor: Editor, previous: EditorSelectionRange | null)
  *
  * In `'text'` mode the text goes in at the text position under the point. In `'textbox'` mode
  * the box anchors there too: its left edge is at the point, its top edge aligns with the top of
- * the nearest line, and the box stays on the page.
+ * the nearest line, and the box stays on the page. With `position`, the box anchors to the
+ * margin at that place instead, as a snapped drop gives it.
  *
  * An invalid target returns its reason and changes neither the document nor the selection.
  * When the engine refuses after the selection moved, the previous selection comes back.
@@ -296,7 +308,8 @@ export function insertDocxTextBlockAtPoint(
   clientY: number,
   hostDocument?: Document | null,
   mode: DocxTextBlockInsertMode = 'text',
-  textBoxStyle?: DocxTextBlockBoxStyle | null
+  textBoxStyle?: DocxTextBlockBoxStyle | null,
+  position?: DocxTextBlockBoxPosition
 ): DocxTextBlockInsertResult {
   const target = evaluateTextBlockDropTarget(editor, clientX, clientY, hostDocument, mode);
   if (!target.valid) return { ok: false, reason: target.reason };
@@ -311,7 +324,7 @@ export function insertDocxTextBlockAtPoint(
   }
 
   const at = mode === 'textbox' ? { clientX, clientY } : undefined;
-  const result = insertBlock(editor, block, mode, textBoxStyle, at);
+  const result = insertBlock(editor, block, mode, textBoxStyle, at, position);
   if (!result.ok) restoreSelection(editor, previous);
   return result;
 }

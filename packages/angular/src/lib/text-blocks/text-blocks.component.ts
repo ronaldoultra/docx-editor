@@ -27,7 +27,7 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { hostWindowOf } from '@docx-editor.dev/core/editor';
+import { hostWindowOf, type DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { injectScopeClassName } from '../color-mode';
 import { injectDocxEditor } from '../context';
 import { injectEditorHostDocument, injectEditorState } from '../editor-state';
@@ -59,6 +59,7 @@ import {
   type DocxTextBlockInsertMode,
 } from './text-block-insert';
 import { TEXT_BLOCKS_STYLES } from './text-blocks.styles';
+import { planTextBlockDrop } from './text-block-drop-snap';
 
 /** The default width of the text-blocks panel, in px. @public */
 export const TEXT_BLOCKS_PANE_WIDTH = 300;
@@ -545,12 +546,20 @@ export class DocxEditorTextBlocksComponent {
   });
 
   private frame: number | null = null;
-  private pending: { x: number; y: number } | null = null;
+  private pending: {
+    x: number;
+    y: number;
+    readonly block: DocxTextBlock | null;
+    readonly alt: boolean;
+  } | null = null;
   /** True from a drag start until the click that may follow its release. */
   private dragged = false;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cancelFrame());
+    inject(DestroyRef).onDestroy(() => {
+      this.cancelFrame();
+      this.snapState?.clear();
+    });
     effect(() => {
       const next = this.defaultOpen();
       if (next !== undefined) untracked(() => this.ownOpen.set(next));
@@ -622,7 +631,7 @@ export class DocxEditorTextBlocksComponent {
   /** @internal */
   protected onDragMoved(event: CdkDragMove<DocxTextBlock>): void {
     const { x, y } = event.pointerPosition;
-    this.pending = { x, y };
+    this.pending = { x, y, block: event.source?.data ?? null, alt: altKeyOf(event.event) };
     if (this.frame !== null) return;
     const view = hostWindowOf(this.element);
     this.zone.runOutsideAngular(() => {
@@ -636,6 +645,7 @@ export class DocxEditorTextBlocksComponent {
   /** @internal */
   protected onDragEnded(event: CdkDragEnd<DocxTextBlock>, block: DocxTextBlock): void {
     this.cancelFrame();
+    this.snapState?.clear();
     this.dropTarget.set(null);
     this.dragPoint.set(null);
     const view = hostWindowOf(this.element);
@@ -645,6 +655,19 @@ export class DocxEditorTextBlocksComponent {
     if (!editor) return;
     const point = { x: event.dropPoint.x, y: event.dropPoint.y };
     const mode = this.activeInsertMode();
+    // A box goes where its ghost was: the snapped place, anchored to the margin.
+    const plan =
+      mode === 'textbox'
+        ? planTextBlockDrop(
+            editor,
+            this.snapState,
+            this.snapOptions(),
+            block,
+            point.x,
+            point.y,
+            altKeyOf(event.event)
+          )
+        : null;
     const result = insertDocxTextBlockAtPoint(
       editor,
       block,
@@ -652,7 +675,8 @@ export class DocxEditorTextBlocksComponent {
       point.y,
       this.hostDocument(),
       mode,
-      this.activeTextBoxStyle()
+      this.activeTextBoxStyle(),
+      plan?.position
     );
     this.emit({ block, mode, result, point });
   }
@@ -668,6 +692,7 @@ export class DocxEditorTextBlocksComponent {
       untracked(this.hostDocument),
       untracked(this.activeInsertMode)
     );
+    this.showGhost(editor, pending, next.valid);
     const changed = !sameTarget(untracked(this.dropTarget), next);
     const invalid = !next.valid;
     // The badge follows the pointer only while the target is invalid.
@@ -676,6 +701,35 @@ export class DocxEditorTextBlocksComponent {
       if (changed) this.dropTarget.set(next);
       this.dragPoint.set(invalid ? { x: pending.x, y: pending.y } : null);
     });
+  }
+
+  /** In `'textbox'` mode over a valid target, show the snapped planned box and its guides. */
+  private showGhost(
+    editor: DocxEditorInstance,
+    pending: {
+      readonly x: number;
+      readonly y: number;
+      readonly block: DocxTextBlock | null;
+      readonly alt: boolean;
+    },
+    valid: boolean
+  ): void {
+    const state = this.snapState;
+    if (!state) return;
+    const plan =
+      valid && pending.block && untracked(this.activeInsertMode) === 'textbox'
+        ? planTextBlockDrop(
+            editor,
+            state,
+            untracked(this.snapOptions),
+            pending.block,
+            pending.x,
+            pending.y,
+            pending.alt
+          )
+        : null;
+    if (plan) state.show(plan.pageIndex, plan.guides, plan.box);
+    else state.clear();
   }
 
   private cancelFrame(): void {
@@ -687,4 +741,9 @@ export class DocxEditorTextBlocksComponent {
   private emit(event: DocxTextBlockInsertEvent): void {
     this.insert.emit(event);
   }
+}
+
+/** True when Alt is held during a drag event. */
+function altKeyOf(event: MouseEvent | TouchEvent | undefined): boolean {
+  return event?.altKey === true;
 }

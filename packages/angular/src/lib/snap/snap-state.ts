@@ -9,10 +9,12 @@ import {
   type DocxEditorResolvedSnapOptions,
 } from './snap-options';
 
-/** The guides of one page. @internal */
+/** The guides of one page, and the planned box of a drop, if any. @internal */
 export interface SnapGuidesView {
   readonly pageIndex: number;
   readonly guides: readonly DrawingSnapGuide[];
+  /** The box that a drop will insert, in points from the top-left corner of the page box. */
+  readonly ghost?: DrawingSnapBox;
 }
 
 /** One snap request, in points from the top-left corner of the page box. @internal */
@@ -35,9 +37,21 @@ function sameGuide(a: DrawingSnapGuide, b: DrawingSnapGuide): boolean {
   );
 }
 
+function sameBox(a: DrawingSnapBox | undefined, b: DrawingSnapBox | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.leftPt === b.leftPt &&
+    a.topPt === b.topPt &&
+    a.widthPt === b.widthPt &&
+    a.heightPt === b.heightPt
+  );
+}
+
 function sameView(a: SnapGuidesView | null, b: SnapGuidesView | null): boolean {
   if (a === b) return true;
   if (!a || !b || a.pageIndex !== b.pageIndex || a.guides.length !== b.guides.length) return false;
+  if (!sameBox(a.ghost, b.ghost)) return false;
   return a.guides.every((guide, index) => sameGuide(guide, b.guides[index]!));
 }
 
@@ -88,9 +102,16 @@ export class DocxSnapState {
     });
   }
 
-  /** Show `guides` on page `pageIndex`. An empty list clears the guides. */
-  show(pageIndex: number, guides: readonly DrawingSnapGuide[]): void {
-    this.view.set(guides.length > 0 ? { pageIndex, guides } : null);
+  /**
+   * Show `guides` on page `pageIndex`, with the planned box `ghost` of a drop. An empty list
+   * with no ghost clears the view.
+   */
+  show(pageIndex: number, guides: readonly DrawingSnapGuide[], ghost?: DrawingSnapBox): void {
+    if (guides.length === 0 && !ghost) {
+      this.view.set(null);
+      return;
+    }
+    this.view.set(ghost ? { pageIndex, guides, ghost } : { pageIndex, guides });
   }
 
   /** Remove the guides. */

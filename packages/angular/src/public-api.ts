@@ -262,6 +262,7 @@ export {
   insertDocxTextBlock,
   insertDocxTextBlockAtPoint,
   type DocxTextBlock,
+  type DocxTextBlockBoxPosition,
   type DocxTextBlockDropReason,
   type DocxTextBlockDropTarget,
   type DocxTextBlockInsertEvent,

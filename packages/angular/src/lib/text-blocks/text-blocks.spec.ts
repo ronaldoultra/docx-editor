@@ -627,19 +627,26 @@ describe('insertDocxTextBlockAtPoint', () => {
 
   test('a text box drop puts the box at the pointer, aligned to the top of its line', async () => {
     const offsets = async (point: { x: number; y: number }) => {
+      // Snapping off: the box is the planned box, anchored to the margin.
       const view = await mount((host) =>
-        host.textBlocks.set({ blocks: [FORM], defaultOpen: true, defaultInsertMode: 'textbox' })
+        host.textBlocks.set({
+          blocks: [FORM],
+          defaultOpen: true,
+          defaultInsertMode: 'textbox',
+          snap: false,
+        })
       );
       paneHandlers(view.fixture).onDragEnded({ dropPoint: point }, FORM);
       await settle(view.fixture);
       expect(view.host.events[0]?.result).toEqual({ ok: true });
       const xml = await documentXml(view.editor);
+      // The fixture has 72 pt margins, so a margin offset plus 72 is a page offset.
       const read = (axis: 'H' | 'V') => {
         const match = xml.match(
-          new RegExp(`<wp:position${axis} relativeFrom="page"><wp:posOffset>(-?\\d+)<`)
+          new RegExp(`<wp:position${axis} relativeFrom="margin"><wp:posOffset>(-?\\d+)<`)
         );
         expect(match).not.toBeNull();
-        return Number(match![1]) / 12_700;
+        return Number(match![1]) / 12_700 + 72;
       };
       document.body.replaceChildren();
       return { x: read('H'), y: read('V') };

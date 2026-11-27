@@ -2445,6 +2445,15 @@ a.docx-hyperlink:focus-visible {
   pointer-events: none;
 }
 
+/* The planned box of a text block drop. */
+.docx-snap-guides__ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--doc-snap-guide);
+  background-color: color-mix(in srgb, var(--doc-snap-guide) 8%, transparent);
+  pointer-events: none;
+}
+
 @media print {
   .docx-snap-guides {
     display: none;
