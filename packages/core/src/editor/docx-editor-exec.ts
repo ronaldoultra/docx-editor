@@ -374,7 +374,7 @@ export function execEditorCommand(
       }
       break;
     case 'insertTextBox':
-      return insertTextbox(mounted, command.at, command.fit);
+      return insertTextbox(mounted, command.at, command.fit, command.position);
     case 'fitTextBoxToText':
       return fitTextBoxToText(mounted, command.drawingNodeId);
     case 'insertChart':

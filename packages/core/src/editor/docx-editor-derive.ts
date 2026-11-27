@@ -370,7 +370,7 @@ export function gateCommand(
   );
   if (paragraphLocked) return { ok: false, refusal: paragraphLocked };
   if (command.type === 'insertTextBox') {
-    const refusal = textboxInsertionRefusal(surface, command.at);
+    const refusal = textboxInsertionRefusal(surface, command.at, command.position);
     return refusal ? { ok: false, refusal } : { ok: true };
   }
   if (command.type === 'fitTextBoxToText') {

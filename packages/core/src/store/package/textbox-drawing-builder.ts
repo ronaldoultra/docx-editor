@@ -3,10 +3,14 @@ import { readOoxmlPart, type OoxmlDrawingNode, type OoxmlNode } from './ooxml-tr
 /** The height of a new textbox, in points. */
 export const TEXTBOX_HEIGHT_POINTS = 90;
 
-/** A textbox position from the top-left corner of the page, in points. */
+/**
+ * A textbox position in points: from the top-left corner of the page, or from the top-left
+ * corner of the margin box with `relativeFrom: 'margin'`.
+ */
 export interface TextboxPagePosition {
   readonly xPoints: number;
   readonly yPoints: number;
+  readonly relativeFrom?: 'page' | 'margin';
 }
 
 function frameXml(position: TextboxPagePosition | undefined): string {
@@ -15,12 +19,14 @@ function frameXml(position: TextboxPagePosition | undefined): string {
   }
   const x = Math.round(position.xPoints * 12700);
   const y = Math.round(position.yPoints * 12700);
-  return `<wp:positionH relativeFrom="page"><wp:posOffset>${x}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${y}</wp:posOffset></wp:positionV>`;
+  const from = position.relativeFrom === 'margin' ? 'margin' : 'page';
+  return `<wp:positionH relativeFrom="${from}"><wp:posOffset>${x}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="${from}"><wp:posOffset>${y}</wp:posOffset></wp:positionV>`;
 }
 
 /**
  * A rectangular floating textbox with an empty editable paragraph. Without `position`, the
- * box sits at the column and paragraph origin. With `position`, it sits at that page offset.
+ * box sits at the column and paragraph origin. With `position`, it sits at that page or margin
+ * offset.
  * With `fit: 'text'`, the body writes `a:spAutoFit` (the shape resizes to fit its text) in
  * place of `a:noAutofit`.
  */

@@ -47,6 +47,57 @@ The root exports editor creation, contracts, font helpers, control definitions, 
 | `./collaboration/replication` | Replication helpers for collaboration providers. |
 | `./styles/editor.css` | The one editor stylesheet, shared by packaged and custom chrome. |
 
+## Snap and place floating boxes
+
+The `snapDrawingBox` query moves a floating box to the nearest snap target on its page. Targets are text lines, other floating boxes, the page and margin edges, the page center, and column edges. The query can also snap to the Word drawing grid from `settings.xml` and to a column grid that you set. The engine does not paint the grids or write them to the file.
+
+All positions are in points from the top-left corner of the page. To snap a box that moves on the first page, pass the box, its drawing id, and the snap options:
+
+```ts
+const { box, guides } = editor.query({
+  type: 'snapDrawingBox',
+  pageIndex: 0,
+  box: { leftPt: 75, topPt: 202, widthPt: 120, heightPt: 60 },
+  excludeDrawingNodeId: drawingNodeId,
+  options: {
+    lines: true,
+    objects: true,
+    page: true,
+    drawingGrid: true,
+    columnGrid: { columns: 12, gutterPt: 12 },
+    thresholdPt: 4,
+    bypass: altKeyHeld,
+  },
+});
+```
+
+Each axis snaps on its own, and the box keeps its size. The result has one guide for each axis that snapped. Each guide gives its axis, its position, its span, and the kind of target. Draw the guides to show the user why the box moved. With `bypass`, the box does not move and the result has no guides.
+
+The `textBoxPlacement` query gives the box that `insertTextBox` with `at` makes at a client point. It returns `null` where the insert refuses. It does not change the document or the selection. To plan a drop and then insert the box at the snapped place, use the margin origin that the query returns:
+
+```ts
+const at = { clientX: event.clientX, clientY: event.clientY };
+const planned = editor.query({ type: 'textBoxPlacement', ...at });
+if (planned) {
+  const { box } = editor.query({
+    type: 'snapDrawingBox',
+    pageIndex: planned.pageIndex,
+    box: planned,
+    options,
+  });
+  editor.exec({
+    type: 'insertTextBox',
+    at,
+    position: {
+      leftPt: box.leftPt - planned.marginLeftPt,
+      topPt: box.topPt - planned.marginTopPt,
+    },
+  });
+}
+```
+
+With `position`, the new box anchors to the margin on both axes at that offset. It keeps its place on the page when the text above it changes. The box stays on the page, and the insert is one undo step. The command refuses `position` without `at`, or with a value that is not finite, with `invalidArgs`.
+
 ## Architecture
 
 The engine reads DOCX bytes into a canonical OOXML tree. Layout reads the tree and produces painted pages. Saving serializes the tree back into a DOCX package.

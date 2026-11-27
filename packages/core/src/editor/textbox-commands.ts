@@ -1,3 +1,4 @@
+import type { TextBoxPlacement } from '../contracts/drawing-snap.ts';
 import type { ExecResult } from '../contracts/editor.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import { allocateDrawingPropertyId } from '../store/package/drawing-package-edit.ts';
@@ -14,6 +15,12 @@ import { paragraphLength } from '../store/store/tree-op-segments.ts';
 export interface TextboxClientPoint {
   readonly clientX: number;
   readonly clientY: number;
+}
+
+/** The left and top of an `insertTextBox` drop, in points from the margin box of the page. */
+export interface TextboxMarginPosition {
+  readonly leftPt: number;
+  readonly topPt: number;
 }
 
 const TEXTBOX_MAX_WIDTH_POINTS = 300;
@@ -64,6 +71,55 @@ function pagePositionOf(
   };
 }
 
+type LaidOutPage = ReturnType<PaginatedSurface['layout']>['pages'][number];
+
+/** The start width of a textbox anchored in `paragraphId`; `page` is the page under the box. */
+function textboxWidth(
+  surface: PaginatedSurface,
+  paragraphId: string,
+  page: LaidOutPage | undefined,
+  fit: 'text' | undefined
+): number {
+  if (fit === 'text' && page) return page.box.width / 2;
+  const fragment = surface
+    .layout()
+    .pages.flatMap((p) => p.fragments)
+    .find((f) => f.kind === 'paragraph' && f.paragraphId === paragraphId);
+  return Math.min(TEXTBOX_MAX_WIDTH_POINTS, fragment?.box.width ?? TEXTBOX_MAX_WIDTH_POINTS);
+}
+
+/** The margin-relative position of a box `width` wide, kept on `page`. */
+function marginPositionOf(
+  page: LaidOutPage,
+  position: TextboxMarginPosition,
+  width: number
+): TextboxPagePosition {
+  const marginX = page.contentBox.x - page.box.x;
+  const marginY = page.contentBox.y - page.box.y;
+  return {
+    xPoints: clamp(marginX + position.leftPt, 0, page.box.width - width) - marginX,
+    yPoints: clamp(marginY + position.topPt, 0, page.box.height - TEXTBOX_HEIGHT_POINTS) - marginY,
+    relativeFrom: 'margin',
+  };
+}
+
+function positionRefusal(
+  at: TextboxClientPoint | undefined,
+  position: TextboxMarginPosition | undefined
+): Exclude<ExecResult, { ok: true }> | null {
+  if (position === undefined) return null;
+  if (!at)
+    return { ok: false, code: 'invalidArgs', reason: 'A textbox position needs a drop point' };
+  if (
+    position === null ||
+    typeof position !== 'object' ||
+    !Number.isFinite(position.leftPt) ||
+    !Number.isFinite(position.topPt)
+  )
+    return { ok: false, code: 'invalidArgs', reason: 'The textbox position must be finite' };
+  return null;
+}
+
 function bodyParagraphLaidOut(surface: PaginatedSurface, id: string): boolean {
   return surface
     .layout()
@@ -76,8 +132,11 @@ function bodyParagraphLaidOut(surface: PaginatedSurface, id: string): boolean {
 
 export function textboxInsertionRefusal(
   surface: PaginatedSurface,
-  at?: TextboxClientPoint
+  at?: TextboxClientPoint,
+  position?: TextboxMarginPosition
 ): Exclude<ExecResult, { ok: true }> | null {
+  const invalid = positionRefusal(at, position);
+  if (invalid) return invalid;
   const scope = surface.activeScope();
   if (surface.editingMode() !== 'edit' || (scope.kind !== 'body' && scope.kind !== 'frame'))
     return {
@@ -107,17 +166,46 @@ export function textboxInsertionRefusal(
 }
 
 /**
+ * The box that {@link insertTextbox} with `at` makes, or null where it refuses. It changes
+ * neither the document nor the selection.
+ */
+export function textboxPlacementAt(
+  surface: PaginatedSurface,
+  at: TextboxClientPoint,
+  fit?: 'text'
+): TextBoxPlacement | null {
+  if (textboxInsertionRefusal(surface, at)) return null;
+  const target = pointTarget(surface, at);
+  const page = target ? surface.layout().pages[target.pageIndex] : undefined;
+  if (!target || !page) return null;
+  const width = textboxWidth(surface, target.paragraphId, page, fit);
+  const position = pagePositionOf(surface, target, width);
+  if (!position) return null;
+  return {
+    pageIndex: target.pageIndex,
+    leftPt: position.xPoints,
+    topPt: position.yPoints,
+    widthPt: width,
+    heightPt: TEXTBOX_HEIGHT_POINTS,
+    marginLeftPt: page.contentBox.x - page.box.x,
+    marginTopPt: page.contentBox.y - page.box.y,
+  };
+}
+
+/**
  * Insert a textbox. Without `at`, it anchors at the end of the paragraph at the caret. With
  * `at`, it anchors at the text position under the point, its left edge at the pointer and its
  * top at the top of the line there, kept on the page. With `fit: 'text'`, the box writes
- * `a:spAutoFit` and starts at half the width of the page under it.
+ * `a:spAutoFit` and starts at half the width of the page under it. With `marginPosition` (only
+ * with `at`), it anchors to the margin at that offset, kept on the page, with no line alignment.
  */
 export function insertTextbox(
   surface: PaginatedSurface,
   at?: TextboxClientPoint,
-  fit?: 'text'
+  fit?: 'text',
+  marginPosition?: TextboxMarginPosition
 ): ExecResult {
-  const refusal = textboxInsertionRefusal(surface, at);
+  const refusal = textboxInsertionRefusal(surface, at, marginPosition);
   if (refusal) return refusal;
   const scope = surface.activeScope();
   const target = at ? pointTarget(surface, at) : null;
@@ -138,15 +226,17 @@ export function insertTextbox(
     return { ok: false, code: 'invalidArgs', reason: 'Cannot allocate textbox identity' };
   const before = new Set(textboxStoriesInPart(part).map((story) => story.root.id));
   const pages = surface.layout().pages;
-  const isAnchor = (fragment: (typeof pages)[number]['fragments'][number]): boolean =>
-    fragment.kind === 'paragraph' && fragment.paragraphId === paragraphId;
-  const fragment = pages.flatMap((page) => page.fragments).find(isAnchor);
-  const page = target ? pages[target.pageIndex] : pages.find((p) => p.fragments.some(isAnchor));
-  const width =
-    fit === 'text' && page
-      ? page.box.width / 2
-      : Math.min(TEXTBOX_MAX_WIDTH_POINTS, fragment?.box.width ?? TEXTBOX_MAX_WIDTH_POINTS);
-  const position = target ? pagePositionOf(surface, target, width) : null;
+  const page = target
+    ? pages[target.pageIndex]
+    : pages.find((p) =>
+        p.fragments.some((f) => f.kind === 'paragraph' && f.paragraphId === paragraphId)
+      );
+  const width = textboxWidth(surface, paragraphId, page, fit);
+  const position = !target
+    ? null
+    : marginPosition && page
+      ? marginPositionOf(page, marginPosition, width)
+      : pagePositionOf(surface, target, width);
   if (target && !position)
     return { ok: false, code: 'notFound', reason: 'The page under the point is missing' };
   if (scope.kind === 'frame') surface.setActiveScope({ kind: 'body' });

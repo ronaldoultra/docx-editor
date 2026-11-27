@@ -5,6 +5,9 @@ import type {
   ContentControlFilter,
   RunFormatting,
 } from '../contracts/editor.ts';
+import type { EditorDrawingSnapQueries } from '../contracts/drawing-snap.ts';
+import { snapDrawingBoxOf } from './drawing-snap-query.ts';
+import { textboxPlacementAt } from './textbox-commands.ts';
 import { watermarkOf, watermarkQueryOf } from './docx-editor-watermark.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import {
@@ -82,6 +85,17 @@ export function queryEditorDocument<K extends keyof EditorQueries>(
         surface,
         (query as { drawingNodeId?: string }).drawingNodeId
       ) as EditorQueryResults[K];
+    case 'snapDrawingBox':
+      return snapDrawingBoxOf(
+        surface,
+        query as unknown as EditorDrawingSnapQueries['snapDrawingBox']
+      ) as EditorQueryResults[K];
+    case 'textBoxPlacement': {
+      const at = query as unknown as EditorDrawingSnapQueries['textBoxPlacement'];
+      return (
+        surface ? textboxPlacementAt(surface, at, at.fit === 'text' ? 'text' : undefined) : null
+      ) as EditorQueryResults[K];
+    }
     default:
       // pageContent is nullable and underived.
       return null as EditorQueryResults[K];

@@ -57,6 +57,7 @@ export type { RevisionAuthorResult } from '../store/store/revision-author-change
 export type { RevisionBatchResult } from '../store/store/revision-batch.ts';
 export type * from './chart.ts';
 export type * from './diagnostics.ts';
+export type * from './drawing-snap.ts';
 export type * from './editor-anchor.ts';
 export type * from './editor-bookmarks.ts';
 export type {
@@ -128,6 +129,11 @@ import type {
   SelectedChartState,
 } from './chart.ts';
 import type { BookmarkSummary, EditorBookmarkCommands } from './editor-bookmarks.ts';
+import type {
+  EditorDrawingSnapQueries,
+  EditorDrawingSnapQueryResults,
+  InsertTextBoxArgs,
+} from './drawing-snap.ts';
 import type {
   EditorFormatPainterCommands,
   FormatPainterSurfaceState,
@@ -1298,22 +1304,8 @@ export interface EditorCommands
    * `snapshot().image` or `getSelectedImage()`; use `setImageProperties` to enlarge past
    * the fit afterwards.
    */
-  /**
-   * Insert a rectangular body textbox and enter its text.
-   *
-   * Without `at`, the box anchors at the end of the paragraph at the caret, at the column and
-   * paragraph origin. With `at`, the box anchors at the body text position under that client
-   * point. Its left edge is at the point, its top edge aligns with the top of the nearest line,
-   * and the whole box stays on the page. A point that is not on body text refuses the insert.
-   *
-   * With `fit: 'text'`, the box resizes to fit its text (`a:spAutoFit`): its height follows the
-   * text, and it starts at half the width of the page under it. Run `fitTextBoxToText` after
-   * the text goes in to set the width. Without `fit`, the box has the fixed default size.
-   */
-  insertTextBox: {
-    at?: { readonly clientX: number; readonly clientY: number };
-    fit?: 'text';
-  };
+  /** Insert a rectangular body textbox and enter its text. See {@link InsertTextBoxArgs}. */
+  insertTextBox: InsertTextBoxArgs;
 
   /**
    * Size a floating text box to its text, as Word's "Resize shape to fit text".
@@ -1466,7 +1458,7 @@ export type EditorCommand = {
  * Extends {@link DocQueries} with the reads that only mean something against a live, laid-out
  * document: the selection, its formatting, the table or hyperlink under the caret.
  */
-export interface EditorQueries extends DocQueries, EditorChartQueries {
+export interface EditorQueries extends DocQueries, EditorChartQueries, EditorDrawingSnapQueries {
   selection: Record<never, never>;
   selectionFormatting: Record<never, never>;
   tableContext: Record<never, never>;
@@ -1491,7 +1483,8 @@ export type EditorQuery = {
 }[keyof EditorQueries];
 
 /** What each editor query returns. Keyed identically to `EditorQueries`. */
-export interface EditorQueryResults extends DocQueryResults, EditorChartQueryResults {
+export interface EditorQueryResults
+  extends DocQueryResults, EditorChartQueryResults, EditorDrawingSnapQueryResults {
   selection: DocRange | null;
   selectionFormatting: RunFormatting | null;
   tableContext: TableContext | null;
