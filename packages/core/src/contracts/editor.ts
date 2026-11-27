@@ -1305,9 +1305,14 @@ export interface EditorCommands
    * paragraph origin. With `at`, the box anchors at the body text position under that client
    * point. Its left edge is at the point, its top edge aligns with the top of the nearest line,
    * and the whole box stays on the page. A point that is not on body text refuses the insert.
+   *
+   * With `fit: 'text'`, the box resizes to fit its text (`a:spAutoFit`): its height follows the
+   * text, and it starts at half the width of the page under it. Run `fitTextBoxToText` after
+   * the text goes in to set the width. Without `fit`, the box has the fixed default size.
    */
   insertTextBox: {
     at?: { readonly clientX: number; readonly clientY: number };
+    fit?: 'text';
   };
 
   insertImage: {

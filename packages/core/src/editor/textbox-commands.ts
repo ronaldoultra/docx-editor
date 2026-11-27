@@ -109,9 +109,14 @@ export function textboxInsertionRefusal(
 /**
  * Insert a textbox. Without `at`, it anchors at the end of the paragraph at the caret. With
  * `at`, it anchors at the text position under the point, its left edge at the pointer and its
- * top at the top of the line there, kept on the page.
+ * top at the top of the line there, kept on the page. With `fit: 'text'`, the box writes
+ * `a:spAutoFit` and starts at half the width of the page under it.
  */
-export function insertTextbox(surface: PaginatedSurface, at?: TextboxClientPoint): ExecResult {
+export function insertTextbox(
+  surface: PaginatedSurface,
+  at?: TextboxClientPoint,
+  fit?: 'text'
+): ExecResult {
   const refusal = textboxInsertionRefusal(surface, at);
   if (refusal) return refusal;
   const scope = surface.activeScope();
@@ -132,11 +137,15 @@ export function insertTextbox(surface: PaginatedSurface, at?: TextboxClientPoint
   if (!allocated.ok)
     return { ok: false, code: 'invalidArgs', reason: 'Cannot allocate textbox identity' };
   const before = new Set(textboxStoriesInPart(part).map((story) => story.root.id));
-  const fragment = surface
-    .layout()
-    .pages.flatMap((page) => page.fragments)
-    .find((fragment) => fragment.kind === 'paragraph' && fragment.paragraphId === paragraphId);
-  const width = Math.min(TEXTBOX_MAX_WIDTH_POINTS, fragment?.box.width ?? TEXTBOX_MAX_WIDTH_POINTS);
+  const pages = surface.layout().pages;
+  const isAnchor = (fragment: (typeof pages)[number]['fragments'][number]): boolean =>
+    fragment.kind === 'paragraph' && fragment.paragraphId === paragraphId;
+  const fragment = pages.flatMap((page) => page.fragments).find(isAnchor);
+  const page = target ? pages[target.pageIndex] : pages.find((p) => p.fragments.some(isAnchor));
+  const width =
+    fit === 'text' && page
+      ? page.box.width / 2
+      : Math.min(TEXTBOX_MAX_WIDTH_POINTS, fragment?.box.width ?? TEXTBOX_MAX_WIDTH_POINTS);
   const position = target ? pagePositionOf(surface, target, width) : null;
   if (target && !position)
     return { ok: false, code: 'notFound', reason: 'The page under the point is missing' };
@@ -144,7 +153,7 @@ export function insertTextbox(surface: PaginatedSurface, at?: TextboxClientPoint
   // A dropped box anchors where it lands, so the anchor stays on that page.
   const offset = target ? target.offset : paragraphLength(paragraph);
   surface.setSelection({ anchor: { paragraphId, offset }, head: { paragraphId, offset } });
-  const drawing = buildTextboxDrawing(allocated.id, width, position ?? undefined);
+  const drawing = buildTextboxDrawing(allocated.id, width, position ?? undefined, fit);
   const result = surface.applyDrawingOps([{ op: 'insertDrawing', paragraphId, offset, drawing }]);
   if (result.rejected)
     return {
