@@ -477,7 +477,7 @@ A new `blocks` array updates the cards. The engine, the document, and the undo h
 The pane has an **Insert as** switch with two `DocxTextBlockInsertMode` values:
 
 - `'text'` (default) inserts the block at the drop point or at the caret. The insertion is one undo step. A table cell is a valid target.
-- `'textbox'` inserts a floating text box anchored to the target paragraph, with the block in it. The text box starts at the left edge of the column and the top of the paragraph, and it takes the size of its text. The insertion is five undo steps. See [Size of the text box](#size-of-the-text-box) and [Style the text box](#style-the-text-box).
+- `'textbox'` inserts a floating text box anchored to the target paragraph, with the block in it. From a click, the text box starts at the left edge of the column and the top of the paragraph. From a drop, it goes where its outline showed during the drag. It takes the size of its text. The insertion is five undo steps. See [Size of the text box](#size-of-the-text-box), [Style the text box](#style-the-text-box), and [Snap and alignment guides](#snap-and-alignment-guides).
 
 A block without `html` inserts its plain `text`. The text takes the formatting of the target paragraph, and each `\n` starts a new paragraph. Markup in `text` stays literal text, so `text` cannot add HTML, scripts, or links to the document. To keep formatting, see [Add formatted text blocks](#add-formatted-text-blocks). Set `defaultInsertMode` for the first mode, or bind `insertMode` to control it. Set `insertModeToggle` to `false` to hide the switch.
 
@@ -575,6 +575,35 @@ Note the following:
 
 To let the user pick the default style, set `textBoxStyleControls` to `true`. In text box mode, the pane then shows a **Fill** switch with a color, and an **Outline** switch with a color and a width in points. The controls start from `textBoxStyle` and change the default for the next text boxes. Each change calls `onTextBoxStyleChange` with the new style, or emits `textBoxStyleChange` on `<docx-editor-text-blocks>`. A new `textBoxStyle` replaces the pick. The `boxStyle` of a block stays over the pick.
 
+### Snap and alignment guides
+
+When the user moves a floating box, or drags a card in `'textbox'` mode, the box snaps to near targets, and guide lines show why. The targets are the tops and bottoms of text lines, the edges and centers of the other floating boxes, the page and margin edges, the page center, and the drawing grid that the document sets. During a card drag, a dashed outline shows the box that the drop makes.
+
+Hold Alt during the drag to place the box exactly at the pointer, with no guides.
+
+A box from a drop anchors to the margin on both axes, so it keeps its place on the page when the text above it changes. A moved box keeps the anchoring of the file. On an axis where the file aligns the box, for example centered, the move does not snap.
+
+Set the `snap` input of `<docx-editor>` to change the targets. `false` turns snapping off, and `true` or no value uses the defaults. The following editor also snaps to a grid of 12 columns with a 12 pt gutter:
+
+```html
+<docx-editor [document]="bytes()" [snap]="{ columnGrid: { columns: 12, gutterPt: 12 } }" />
+```
+
+A `DocxEditorSnapOptions` object takes these fields. A field that you leave out keeps its default.
+
+| Field | Default | What |
+| --- | --- | --- |
+| `lines` | `true` | Snap to the tops and bottoms of text lines. |
+| `objects` | `true` | Snap to the edges and centers of the other floating boxes. |
+| `page` | `true` | Snap to the page edges, the margin edges, the page center, and the column edges. |
+| `drawingGrid` | `true` | Snap to the drawing grid in the `settings.xml` part of the document. |
+| `columnGrid` | `null` | A grid of `columns` (1–24) with `gutterPt` (0–72) between them over the margin box. Add `rowPitchPt` for row lines. |
+| `thresholdPx` | `6` | The largest snap distance, in CSS pixels. It stays the same at each zoom. |
+
+The grids are not painted and are not saved. The guides are not printed or saved.
+
+To use other options for card drops, set `snap` in `DocxEditorTextBlocksOptions`, or bind `snap` on `<docx-editor-text-blocks>`. Without it, the pane uses the `snap` input of the editor. In an editor of your own, set `snap` on the element with `docxEditorRoot`.
+
 ### Compose the text-blocks pane
 
 In an editor of your own, put `<docx-editor-text-blocks>` inside `<docx-editor-viewport>`, beside the content. Without `[(open)]`, the pane keeps its own open state. Set `creatable` to show the **New block** form, and listen to `blockCreate` to store each new block. To replace the content of each card, put an `<ng-template docxTextBlockCard>` inside the pane. The pane keeps the drag-and-drop, the insertion, and the invalid-target feedback around your template:
@@ -593,7 +622,7 @@ In an editor of your own, put `<docx-editor-text-blocks>` inside `<docx-editor-v
 To insert blocks from a user interface of your own, call these functions with the engine `Editor`:
 
 - `insertDocxTextBlock` inserts a block at the selection.
-- `insertDocxTextBlockAtPoint` inserts a block at client pixels. On a refusal, the document and the selection do not change.
+- `insertDocxTextBlockAtPoint` inserts a block at client pixels. On a refusal, the document and the selection do not change. In `'textbox'` mode, an optional `DocxTextBlockBoxPosition` after the style puts the box at that place, in points from the margin box, anchored to the margin.
 - `evaluateTextBlockDropTarget` checks a point without moving the caret, and gives the reason and the region to outline for an invalid target.
 
 Each function takes an optional `DocxTextBlockInsertMode` after its other arguments. Without it, the mode is `'text'`. `insertDocxTextBlock` and `insertDocxTextBlockAtPoint` then take an optional `DocxTextBlockBoxStyle`, the default style of the text box. Bind `textBoxStyle` on `<docx-editor-text-blocks>` for the same default in the pane.
