@@ -156,6 +156,17 @@ for (const mode of [
       const painted = page.locator('docx-editor .docx-drawing-textbox-box').first();
       await expect(painted).toHaveCSS('background-color', 'rgb(161, 161, 161)');
       await expect(painted).toHaveCSS('border-top-style', 'none');
+      // The box takes the size of its short text: far narrower than half the page width, and
+      // shorter than the 90 pt default box.
+      expect(xml).toContain('<a:spAutoFit/>');
+      const [, cx, cy] = xml.match(/<wp:extent cx="(\d+)" cy="(\d+)"\/>/)!;
+      expect(Number(cx)).toBeLessThan((306 / 2) * 12_700);
+      expect(Number(cy)).toBeLessThan((90 / 2) * 12_700);
+      const pageBox = (await page.locator('.docx-page').first().boundingBox())!;
+      const boxSize = (await painted.boundingBox())!;
+      expect(boxSize.width).toBeLessThan(pageBox.width / 4);
+      expect(boxSize.height).toBeLessThan(pageBox.height / 16);
+      expect(boxSize.width).toBeGreaterThan(0);
     });
 
     test('in text box mode, the pane style controls set the fill and the outline of the next box', async ({
