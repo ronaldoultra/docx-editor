@@ -6,6 +6,7 @@ import type {
   DocxKeywordReplaceOutcome,
   DocxKeywordValues,
 } from './keyword-replace';
+import type { DocxKeywordRestoreOutcome } from './keyword-restore';
 
 /**
  * A key that the host knows, such as `person` for `{{ person }}`. The pane shows the key even
@@ -70,6 +71,11 @@ export interface DocxEditorKeywordsOptions {
   readonly t?: DocxEditorTranslate;
   /** Receives the outcome of each replace action of the pane. */
   readonly onReplace?: (outcome: DocxKeywordReplaceOutcome) => void;
+  /**
+   * Receives the outcome of each restore action of the pane. After a replacement, the replace
+   * button becomes **Restore keywords**, which puts the placeholders back over their values.
+   */
+  readonly onRestore?: (outcome: DocxKeywordRestoreOutcome) => void;
   /** The delimiters and key matching of the placeholders. */
   readonly options?: DocxKeywordOptions;
 }

@@ -32,10 +32,12 @@ import { injectNavigationLayout } from '../navigation/navigation-layout';
 import type { DocxEditorTranslate } from '../root.directive';
 import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import type {
+  DocxKeywordApplied,
   DocxKeywordOptions,
   DocxKeywordReplaceOutcome,
   DocxKeywordValues,
 } from './keyword-replace';
+import type { DocxKeywordRestoreOutcome } from './keyword-restore';
 import type { DocxKeywordKey } from './keywords-pane-options';
 import { DocxKeywordsPanelComponent, type DocxKeywordValueEdit } from './keywords-panel.component';
 import { KEYWORDS_PANE_STYLES } from './keywords-pane.styles';
@@ -111,9 +113,11 @@ function valueMap(values: DocxKeywordValues | undefined): Map<string, string> {
         [options]="options()"
         [label]="label()"
         [heading]="heading()"
+        [applied]="applied"
         (valueChange)="setValue($event)"
         (highlightChange)="highlight.set($event)"
         (replaced)="replace.emit($event)"
+        (restored)="restore.emit($event)"
         (closeRequest)="requestOpen(false)"
       />
     }
@@ -168,6 +172,12 @@ export class DocxEditorKeywordsComponent {
   /** Emits the outcome of each replace action. */
   readonly replace: OutputEmitterRef<DocxKeywordReplaceOutcome> =
     output<DocxKeywordReplaceOutcome>();
+  /**
+   * Emits the outcome of each restore action. After a replacement, the replace button becomes
+   * **Restore keywords**, which puts the placeholders back over their values.
+   */
+  readonly restore: OutputEmitterRef<DocxKeywordRestoreOutcome> =
+    output<DocxKeywordRestoreOutcome>();
 
   private readonly zone = inject(NgZone);
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
@@ -199,6 +209,13 @@ export class DocxEditorKeywordsComponent {
   protected readonly width: Signal<number> = computed(
     () => this.paneWidth() ?? KEYWORDS_PANE_WIDTH
   );
+  /**
+   * The record of the last replacement. The pane holds it, so a close and a reopen keep the
+   * **Restore keywords** state. @internal
+   */
+  protected readonly applied: WritableSignal<readonly DocxKeywordApplied[]> = signal<
+    readonly DocxKeywordApplied[]
+  >([]);
   /** Whether the placeholders are marked on the pages. On by default. @internal */
   protected readonly highlight: WritableSignal<boolean> = signal(true);
   /** The value draft over the `values` input. @internal */

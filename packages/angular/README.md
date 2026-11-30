@@ -729,10 +729,11 @@ With `[preset]="false"`, only your content renders. Compose it from `<docx-edito
 
 ## Replace keyword placeholders
 
-A template can hold keyword placeholders, such as `{{ person }}` or `{{person}}`. Four functions find them, replace them with values, and insert new ones:
+A template can hold keyword placeholders, such as `{{ person }}` or `{{person}}`. Five functions find them, replace them with values, put them back, and insert new ones:
 
 - `findDocxKeywords(editor)` returns each placeholder of the body, tables, content controls, headers, footers, notes, and supported text boxes. A placeholder that Word splits across runs counts as one.
 - `replaceDocxKeywords(editor, values)` replaces each placeholder that has a value, in one undo step. Each value takes the formatting of the first character of its placeholder.
+- `restoreDocxKeywords(editor, applied)` puts the placeholders of a replacement back over their values, in one undo step.
 - `insertDocxKeyword(editor, key)` inserts a placeholder, such as `{{ person }}`, at the selection.
 - `injectDocxKeywords()` gives the placeholders of an editor root as signals.
 
@@ -768,6 +769,32 @@ One `undo` restores every replaced placeholder. The scan runs once before the fi
 
 `replaceDocxKeywords` skips a placeholder in locked content, and a value with a line break or U+FFFC. In `'view'` mode, it changes nothing. Each skipped placeholder is in `refused`, with a `code` and a `reason`. Only own properties of the `values` object count, so a placeholder such as `{{ constructor }}` never reads `Object.prototype`. You can also pass a `Map`.
 
+### Restore the placeholders
+
+The `applied` field of the replace outcome tells where each value is. Keep it, and pass it to `restoreDocxKeywords` to put the placeholders back. The following functions replace and then restore:
+
+```ts
+import {
+  replaceDocxKeywords,
+  restoreDocxKeywords,
+  type DocxEditorInstance,
+  type DocxKeywordApplied,
+} from '@docx-editor.dev/angular';
+
+let applied: readonly DocxKeywordApplied[] = [];
+
+export function fill(editor: DocxEditorInstance): void {
+  applied = replaceDocxKeywords(editor, { person: 'JOÃO' }).applied;
+}
+
+export function unfill(editor: DocxEditorInstance): void {
+  const outcome = restoreDocxKeywords(editor, applied);
+  if (outcome.skipped > 0) console.info(`${outcome.skipped} values were changed`);
+}
+```
+
+Each entry follows the edits that you make after the replacement, so text typed before a value does not stop the restore. A value that you changed stays in the document, and its entry is in `refused` with the code `changed`. A value that already reads its placeholder counts in neither `restored` nor `skipped`. In `'view'` mode, `restoreDocxKeywords` changes nothing. The record lives in memory only, so it does not survive a save and a reopen.
+
 In a composed editor, call `injectDocxKeywords` in a component inside the editor root. The following component lists the keys, marks the placeholders on the pages, and replaces them:
 
 ```ts
@@ -790,11 +817,15 @@ export class KeywordsComponent {
 }
 ```
 
-`matches` and `keys` update after each document change. With `highlight: true`, the placeholders are marked as the `docx-keywords` highlight set until the component is destroyed. Set `highlightName` and `highlightOptions` to change the set. `select(match)` selects one placeholder, and `insert(key)` inserts one at the selection. Set `open` and `close` for other delimiters, such as `[[` and `]]`, and `caseSensitive: false` to match keys in any case.
+`matches` and `keys` update after each document change. With `highlight: true`, the placeholders are marked as the `docx-keywords` highlight set until the component is destroyed. Set `highlightName` and `highlightOptions` to change the set. `select(match)` selects one placeholder, and `insert(key)` inserts one at the selection.
+
+`replaceAll` also keeps the record of the replacement. `applied` holds the values that the document still shows, and `mode` is `'values'` while `applied` is not empty, else `'keys'`. `restoreAll()` puts the placeholders back, and `selectApplied(entry)` selects one value. An undo that removes the values sets `mode` to `'keys'`, and a new document clears the record. With `highlight: true`, the `'values'` mode marks the values in place of the placeholders.
+
+Set `open` and `close` for other delimiters, such as `[[` and `]]`, and `caseSensitive: false` to match keys in any case.
 
 ### Add the keywords pane
 
-`<docx-editor>` has a keywords pane beside the pages. **Insert** > **Keywords** and the **Keywords** toolbar button open and close it. The pane lists each key, a value field, an insert button, and the matches in the document. **Replace** fills every placeholder that has a value, in one undo step. The pane marks the placeholders on the pages while it is open.
+`<docx-editor>` has a keywords pane beside the pages. **Insert** > **Keywords** and the **Keywords** toolbar button open and close it. The pane lists each key, a value field, an insert button, and the matches in the document. **Replace keywords** fills every placeholder that has a value, in one undo step. The button then reads **Restore keywords**, and a click puts every placeholder back over its value, also in one undo step. The value fields keep their text, so the next **Replace keywords** fills the placeholders again. A value that the user changed in the document stays, and the summary reports it as not restored. The pane marks the placeholders on the pages while it is open, and the values while the button reads **Restore keywords**.
 
 The `keywords` input takes `true` (default), `false`, or a `DocxEditorKeywordsOptions` object. `false` removes the pane and disables the control. The following component fills the pane from a service record:
 
@@ -804,6 +835,7 @@ import {
   DocxEditorComponent,
   type DocxEditorKeywordsOptions,
   type DocxKeywordReplaceOutcome,
+  type DocxKeywordRestoreOutcome,
 } from '@docx-editor.dev/angular';
 
 @Component({
@@ -823,17 +855,24 @@ export class ServiceRecordEditorComponent {
     defaultOpen: true,
     onReplace: (outcome: DocxKeywordReplaceOutcome) =>
       console.info(`Replaced ${outcome.replaced} placeholders`),
+    onRestore: (outcome: DocxKeywordRestoreOutcome) =>
+      console.info(`Restored ${outcome.restored} placeholders`),
   };
 }
 ```
 
 The pane lists the `keys` first, and then each other key that it finds in the document. A key that the document does not contain shows as not found. `values` fills the value fields. A new `values` object replaces only the fields that the user did not change. `onValuesChange` receives the value map after each edit. Set `open` and `onOpenChange` to control the open state. In `'view'` mode, the pane is read-only.
 
-In a composed editor, put `<docx-editor-keywords>` inside `<docx-editor-viewport>`. Its inputs have the same names as the option fields. Its outputs are `openChange`, `valuesChange`, and `replace`:
+In a composed editor, put `<docx-editor-keywords>` inside `<docx-editor-viewport>`. Its inputs have the same names as the option fields. Its outputs are `openChange`, `valuesChange`, `replace`, and `restore`. The pane keeps the record of the last replacement, so a close and a reopen keep the **Restore keywords** state:
 
 ```html
 <docx-editor-viewport>
-  <docx-editor-keywords [keys]="keys" [values]="values" (replace)="log($event)" />
+  <docx-editor-keywords
+    [keys]="keys"
+    [values]="values"
+    (replace)="log($event)"
+    (restore)="log($event)"
+  />
   <docx-editor-content />
 </docx-editor-viewport>
 ```

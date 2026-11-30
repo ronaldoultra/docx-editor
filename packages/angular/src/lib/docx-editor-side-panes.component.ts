@@ -94,6 +94,7 @@ import {
         (openChange)="keywordsPane.onOpenChange?.($event)"
         (valuesChange)="keywordsPane.onValuesChange?.($event)"
         (replace)="keywordsPane.onReplace?.($event)"
+        (restore)="keywordsPane.onRestore?.($event)"
       />
     }
   `,

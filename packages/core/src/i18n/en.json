@@ -723,10 +723,14 @@
     "goTo": "Go to next",
     "goToLabel": "Go to {key}",
     "replace": "Replace keywords",
+    "restore": "Restore keywords",
+    "countReplaced": "{count}× replaced",
     "summary": {
       "replaced": "{count} replaced",
       "skipped": "{count} skipped",
-      "missing": "no value: {keys}"
+      "missing": "no value: {keys}",
+      "restored": "{count} restored",
+      "notRestored": "{count} not restored"
     },
     "empty": "No keywords in the document.",
     "viewingMode": "This document is open for viewing",

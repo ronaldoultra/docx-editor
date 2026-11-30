@@ -16,12 +16,11 @@
 
 ## 3. Pane toggle
 
-- [ ] 3.1 Add `keywords.restore`, `keywords.countReplaced`, `keywords.summary.restored`, and `keywords.summary.notRestored` to `packages/core/src/i18n/en.json` and `pt-BR.json`; verify both files have the same key set with a one-off `node -e` check
-- [ ] 3.2 In `keywords-pane.component.ts`, create the record signal and pass it to the panel; add the `restore` output and `onRestore` in `keywords-pane-options.ts` with TSDoc; verify the build passes
-- [ ] 3.3 In `keywords-panel.component.ts`, switch the button label, `data-mode`, enabled rule, and action on `mode()`; add the restore summary; switch row counts, go-to (through `selectApplied`), and highlights in the `values` mode; verify `bun run lint` reports no `docx/no-html-sinks` or cap error
-- [ ] 3.4 Add specs to `keywords-pane.spec.ts` for every scenario of `specs/angular-keywords-pane/spec.md` ("Replace, restore, and replace again", one undo step for each toggle, changed value, undo resets the button, viewing mode, row count and go-to, highlights, `pt-BR` label), and keep the close and reopen case in the `values` mode; verify `node local/test-angular-quiet.mjs src/lib/keywords` passes
-- [ ] 3.5 Document the toggle, `restoreDocxKeywords`, and `onRestore` in `packages/angular/README.md`; verify the sample compiles as written
-- [ ] 3.6 Update the Angular API snapshot with `node scripts/api-extractor.mjs --package @docx-editor.dev/angular --local`; verify the check without `--local` passes and `git diff --stat` shows only the expected snapshot file
+- [x] 3.1 Add `keywords.restore`, `keywords.countReplaced`, `keywords.summary.restored`, and `keywords.summary.notRestored` to `packages/core/src/i18n/en.json` and `pt-BR.json`; verify both files have the same key set with a one-off `node -e` check
+- [x] 3.2 In `keywords-pane.component.ts`, create the record signal and pass it to the panel; add the `restore` output and `onRestore` in `keywords-pane-options.ts` with TSDoc; verify the build passes
+- [x] 3.3 In `keywords-panel.component.ts`, switch the button label, `data-mode`, enabled rule, and action on `mode()`; add the restore summary; switch row counts, go-to (through `selectApplied`), and highlights in the `values` mode; verify `bun run lint` reports no `docx/no-html-sinks` or cap error
+- [x] 3.4 Add specs to `keywords-pane.spec.ts` for every scenario of `specs/angular-keywords-pane/spec.md` ("Replace, restore, and replace again", one undo step for each toggle, changed value, undo resets the button, viewing mode, row count and go-to, highlights, `pt-BR` label), and keep the close and reopen case in the `values` mode; verify `node local/test-angular-quiet.mjs src/lib/keywords` passes
+- [x] 3.5 Document the toggle, `restoreDocxKeywords`, and `onRestore` in `packages/angular/README.md`; verify the sample compiles as written
 
 ## 4. Example
 

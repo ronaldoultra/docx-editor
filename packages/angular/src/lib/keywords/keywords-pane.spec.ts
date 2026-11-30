@@ -1,6 +1,7 @@
 // The keywords pane: the `insert.keywords` control in the Insert menu and on the toolbar, the
-// `keywords` input of `<docx-editor>`, host keys and values, replace, insert, highlights, viewing
-// mode, the controlled open state, the catalogs, and a composed pane. Every spec runs zoneless.
+// `keywords` input of `<docx-editor>`, host keys and values, replace, the replace and restore
+// toggle, insert, highlights, viewing mode, the controlled open state, the catalogs, and a
+// composed pane. Every spec runs zoneless.
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
@@ -14,6 +15,7 @@ import { DocxEditorRootDirective } from '../root.directive';
 import { DocxEditorToolbarComponent } from '../toolbar/toolbar.component';
 import { DocxEditorViewportComponent } from '../viewport.component';
 import type { DocxKeywordReplaceOutcome } from './keyword-replace';
+import type { DocxKeywordRestoreOutcome } from './keyword-restore';
 import { DocxEditorKeywordsComponent } from './keywords-pane.component';
 import type { DocxEditorKeywordsOptions } from './keywords-pane-options';
 
@@ -352,6 +354,145 @@ describe('<docx-editor-keywords>', () => {
     expect(title()).toBe('Palavras-chave');
     await update(() => host.i18n.set(en));
     expect(title()).toBe('Keywords');
+  });
+});
+
+describe('<docx-editor-keywords> replace and restore toggle', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  /** Mount with `person: 'João'`, open the pane, and replace once. */
+  async function replaced(setup: (host: PackagedHost) => void = () => {}) {
+    const mounted = await mount((host) => {
+      host.keywords.set({ values: { person: 'João' } });
+      setup(host);
+    });
+    await mounted.update(() => mounted.toolbarButton().click());
+    await mounted.update(() => mounted.replaceButton().click());
+    return { ...mounted, editor: mounted.host.editor() };
+  }
+
+  const summary = (container: HTMLElement) =>
+    container.querySelector('[data-docx-keywords-summary]')?.textContent;
+
+  test('replaces, restores, and replaces again with the current value', async () => {
+    const restores: DocxKeywordRestoreOutcome[] = [];
+    const { container, editor, replaceButton, valueField, update } = await replaced((host) =>
+      host.keywords.set({ values: { person: 'João' }, onRestore: (o) => restores.push(o) })
+    );
+    expect(bodyText(editor)).toContain('Dear João, from {{ company }}.');
+    expect(bodyText(editor)).toContain('Signed João');
+    expect(replaceButton().textContent).toBe(en.keywords.restore);
+    expect(replaceButton().getAttribute('data-mode')).toBe('values');
+    expect(replaceButton().disabled).toBe(false);
+
+    await update(() => replaceButton().click());
+    expect(bodyText(editor)).toContain('Dear {{ person }}, from {{ company }}.');
+    expect(bodyText(editor)).toContain('Signed {{ person }}');
+    expect(summary(container)).toBe('2 restored');
+    expect(restores).toHaveLength(1);
+    expect(restores[0]!.restored).toBe(2);
+    expect(replaceButton().textContent).toBe(en.keywords.replace);
+    expect(replaceButton().getAttribute('data-mode')).toBe('keys');
+    expect(valueField('person').value).toBe('João');
+
+    await update(() => {
+      valueField('person').value = 'Maria';
+      valueField('person').dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await update(() => replaceButton().click());
+    expect(bodyText(editor)).toContain('Dear Maria, from {{ company }}.');
+    expect(bodyText(editor)).toContain('Signed Maria');
+  });
+
+  test('each toggle is one undo step', async () => {
+    const { editor, replaceButton, update } = await replaced();
+    await update(() => replaceButton().click());
+    expect(bodyText(editor)).toContain('Signed {{ person }}');
+
+    await update(() => editor.exec({ type: 'undo' }));
+    expect(bodyText(editor)).toContain('Dear João, from {{ company }}.');
+    expect(bodyText(editor)).toContain('Signed João');
+    expect(replaceButton().textContent).toBe(en.keywords.restore);
+  });
+
+  test('a value changed in the document stays, and the summary reports it', async () => {
+    const { container, editor, replaceButton, update } = await replaced();
+    const paragraphId = editor.surface!.session.paragraphIds()[0]!;
+    await update(() => {
+      editor.surface!.setSelection({
+        anchor: { paragraphId, offset: 5 },
+        head: { paragraphId, offset: 9 },
+      });
+      editor.exec({ type: 'insertText', text: 'José' });
+    });
+    expect(bodyText(editor)).toContain('Dear José, from {{ company }}.');
+
+    await update(() => replaceButton().click());
+    expect(bodyText(editor)).toContain('Dear José, from {{ company }}.');
+    expect(bodyText(editor)).toContain('Signed {{ person }}');
+    expect(summary(container)).toBe('1 restored · 1 not restored');
+  });
+
+  test('undo of the replacement resets the button', async () => {
+    const { editor, replaceButton, update } = await replaced();
+    expect(replaceButton().textContent).toBe(en.keywords.restore);
+    await update(() => editor.exec({ type: 'undo' }));
+    expect(bodyText(editor)).toContain('Signed {{ person }}');
+    expect(replaceButton().textContent).toBe(en.keywords.replace);
+    expect(replaceButton().getAttribute('data-mode')).toBe('keys');
+  });
+
+  test('viewing mode disables the restore with the viewing-mode reason', async () => {
+    const { host, replaceButton, update } = await replaced();
+    await update(() => host.mode.set('view'));
+    expect(replaceButton().textContent).toBe(en.keywords.restore);
+    expect(replaceButton().disabled).toBe(true);
+    expect(replaceButton().getAttribute('title')).toBe(en.keywords.viewingMode);
+  });
+
+  test('rows count the replaced values, and go-to selects the next value', async () => {
+    const { editor, row, count, update } = await replaced();
+    expect(row('person')!.getAttribute('data-found')).toBe('true');
+    expect(count('person')).toBe('2× replaced');
+    expect(count('company')).toBe('1×');
+
+    const select = vi.spyOn(editor, 'selectMatch');
+    const goTo = row('person')!.querySelector<HTMLButtonElement>('[data-docx-keywords-goto]')!;
+    await update(() => goTo.click());
+    const [first, second] = editor.surface!.session.paragraphIds();
+    expect(select).toHaveBeenLastCalledWith(
+      expect.objectContaining({ blockId: first, start: 5, length: 4 })
+    );
+    await update(() => goTo.click());
+    expect(select).toHaveBeenLastCalledWith(
+      expect.objectContaining({ blockId: second, start: 7, length: 4 })
+    );
+  });
+
+  test('highlights mark the values in the values mode', async () => {
+    const mounted = await mount((host) => host.keywords.set({ values: { person: 'João' } }));
+    const set = vi.spyOn(mounted.host.editor(), 'setHighlights');
+    await mounted.update(() => mounted.toolbarButton().click());
+    await mounted.update(() => mounted.replaceButton().click());
+    const marked = set.mock.calls.filter(([name]) => name === 'docx-keywords-pane');
+    const ranges = marked.at(-1)![1];
+    expect(ranges).toHaveLength(2);
+    expect(ranges.map((range) => range.length)).toEqual([4, 4]);
+  });
+
+  test('a close and a reopen keep the values mode', async () => {
+    const { panel, replaceButton, toolbarButton, update } = await replaced();
+    await update(() => toolbarButton().click());
+    expect(panel()).toBeNull();
+    await update(() => toolbarButton().click());
+    expect(replaceButton().textContent).toBe(en.keywords.restore);
+    expect(replaceButton().getAttribute('data-mode')).toBe('values');
+  });
+
+  test('the toggle takes its Portuguese label from the catalog', async () => {
+    const { replaceButton } = await replaced((host) => host.i18n.set(ptBR));
+    expect(replaceButton().textContent).toBe('Voltar às palavras-chave');
   });
 });
 

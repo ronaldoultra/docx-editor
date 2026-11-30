@@ -1491,10 +1491,14 @@
     "goTo": "Ir para a próxima",
     "goToLabel": "Ir para {key}",
     "replace": "Substituir palavras-chave",
+    "restore": "Voltar às palavras-chave",
+    "countReplaced": "{count}× substituída",
     "summary": {
       "replaced": "{count} substituídas",
       "skipped": "{count} ignoradas",
-      "missing": "sem valor: {keys}"
+      "missing": "sem valor: {keys}",
+      "restored": "{count} restauradas",
+      "notRestored": "{count} não restauradas"
     },
     "empty": "Nenhuma palavra-chave no documento.",
     "viewingMode": "Este documento está aberto para exibição",

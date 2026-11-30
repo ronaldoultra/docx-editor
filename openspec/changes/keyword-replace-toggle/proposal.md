@@ -31,5 +31,5 @@ None.
 
 - Code: `packages/angular/src/lib/keywords/` (`keyword-replace.ts`, a new `keyword-restore.ts`, `keywords.ts`, `keywords-panel.component.ts`, `keywords-pane.component.ts`, `keywords-pane-options.ts`) and their specs.
 - Catalogs: `packages/core/src/i18n/en.json` and `pt-BR.json`. No other `core` change.
-- Public API: new type `DocxKeywordApplied`, new types `DocxKeywordRestoreOutcome` and `DocxKeywordRestoreRefusal`, new function `restoreDocxKeywords`, a new `applied` field on `DocxKeywordReplaceOutcome`, new members on `DocxKeywordsState`, and a new pane output. All additions; no breaking change. The Angular API snapshot changes.
+- Public API: new type `DocxKeywordApplied`, new types `DocxKeywordRestoreOutcome` and `DocxKeywordRestoreRefusal`, new function `restoreDocxKeywords`, a new `applied` field on `DocxKeywordReplaceOutcome`, new members on `DocxKeywordsState`, and a new pane output. All additions; no breaking change.
 - Example: `examples/angular/e2e/keywords.e2e.ts` covers the toggle.
