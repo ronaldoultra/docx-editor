@@ -44,7 +44,7 @@
 
 ### Requirement: Reactive Angular state and highlights
 
-`injectDocxKeywords` SHALL expose reactive Angular signals for detected matches, unique keys, editability, the values that its last replace applied and that the document still holds, an action that selects one of those values, and a mode that reads `values` while that list is not empty and `keys` otherwise. It SHALL run engine work outside `NgZone`, optionally highlight detected placeholders, or the applied values in the `values` mode, through `injectHighlights`, and clean up its highlight set on destroy.
+`injectDocxKeywords` SHALL expose reactive Angular signals for detected matches, unique keys, editability, the applied values that the document still holds, an action that selects one applied value, and a mode that reads `values` while applied values exist and `keys` otherwise. It SHALL run engine work outside `NgZone`, optionally highlight detected placeholders, or the applied values in the `values` mode, through `injectHighlights`, and clean up its highlight set on destroy.
 
 #### Scenario: Signals update after document edits and highlight cleanup runs on destroy
 
