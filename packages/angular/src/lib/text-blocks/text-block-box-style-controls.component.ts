@@ -8,10 +8,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
   type Signal,
 } from '@angular/core';
+import type { DocxBrand } from '@docx-editor.dev/core/contracts/editor';
+import { DocxBrandState } from '../brand/brand-state';
 import type { DocxEditorTranslate } from '../root.directive';
 import type { DocxTextBlockBoxStyle } from './text-block-box-style';
 
@@ -26,6 +29,23 @@ const HEX = /^#?[0-9A-Fa-f]{6}$/;
 function inputColor(color: unknown, fallback: string): string {
   if (typeof color !== 'string' || !HEX.test(color)) return fallback;
   return `#${color.replace('#', '').toLowerCase()}`;
+}
+
+let nextListId = 0;
+
+/**
+ * The color suggestions of the color inputs: the colors of the active brand first, then the
+ * default fill and outline colors, as `#rrggbb` without repeats.
+ */
+export function boxStyleColorSuggestions(brand: DocxBrand | null): readonly string[] {
+  const colors = brand?.colors;
+  const brandColors = colors
+    ? [colors.primary, colors.secondary, ...(colors.accents ?? []), colors.text, colors.hyperlink]
+    : [];
+  const all = [...brandColors, DEFAULT_FILL, DEFAULT_OUTLINE]
+    .filter((color): color is string => typeof color === 'string' && HEX.test(color))
+    .map((color) => inputColor(color, DEFAULT_FILL));
+  return [...new Set(all)];
 }
 
 /** True when a section is set and not hidden. */
@@ -153,6 +173,7 @@ interface BoxStyleControlState {
       class="docx-text-blocks__style-color"
       data-docx-text-blocks-style="fillColor"
       [attr.aria-label]="label()('textBlocks.boxStyle.fillColor')"
+      [attr.list]="listId"
       [value]="state().fillColor"
       [disabled]="!state().fill"
       (input)="setFill(true, $any($event.target).value)"
@@ -172,6 +193,7 @@ interface BoxStyleControlState {
       class="docx-text-blocks__style-color"
       data-docx-text-blocks-style="outlineColor"
       [attr.aria-label]="label()('textBlocks.boxStyle.outlineColor')"
+      [attr.list]="listId"
       [value]="state().outlineColor"
       [disabled]="!state().outline"
       (input)="setOutline(true, $any($event.target).value, state().widthPt)"
@@ -188,6 +210,11 @@ interface BoxStyleControlState {
       [disabled]="!state().outline"
       (change)="setOutline(true, state().outlineColor, $any($event.target).valueAsNumber)"
     />
+    <datalist [id]="listId" data-docx-text-blocks-style="colors">
+      @for (color of colors(); track color) {
+        <option [value]="color"></option>
+      }
+    </datalist>
   `,
 })
 export class DocxTextBlockBoxStyleControlsComponent {
@@ -197,6 +224,15 @@ export class DocxTextBlockBoxStyleControlsComponent {
   readonly label = input.required<DocxEditorTranslate>();
   /** Emits the new pane default style after each change. */
   readonly valueChange = output<DocxTextBlockBoxStyle>();
+
+  private readonly brand = inject(DocxBrandState, { optional: true });
+
+  /** @internal */
+  protected readonly listId = `docx-text-blocks-colors-${nextListId++}`;
+  /** The color suggestions, with the brand colors first. @internal */
+  protected readonly colors: Signal<readonly string[]> = computed(() =>
+    boxStyleColorSuggestions(this.brand?.activeBrand() ?? null)
+  );
 
   /** @internal */
   protected readonly state: Signal<BoxStyleControlState> = computed(() => {

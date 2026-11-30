@@ -22,6 +22,7 @@ import type {
   EditorError,
   EditorFontError,
   EditorSnapshot,
+  ExecResult,
   TableInteractionLabelKey,
   ZoomMode,
 } from '@docx-editor.dev/core/contracts/editor';
@@ -41,6 +42,12 @@ import {
   type ReviewDisplayMode,
   type RevisionMarkupOptions,
 } from '@docx-editor.dev/core/editor';
+import {
+  brandOption,
+  type DocxEditorBrandInput,
+  type DocxEditorBrandOptions,
+} from './brand/brand-options';
+import { DocxBrandState, mergeBrandFonts, type DocxBrandApplyEvent } from './brand/brand-state';
 import { resolveIsDark, subscribeSystemDark, type DocxEditorColorMode } from './color-mode';
 import { DocxContentControlChrome } from './content-control/content-control-state';
 import { DocxEditorContext } from './context';
@@ -123,6 +130,7 @@ export type DocxEditorTranslate = (key: string, params?: Record<string, string |
     DocxImageInsert,
     DocxContentControlChrome,
     DocxSnapState,
+    DocxBrandState,
     {
       // Inside `<docx-editor>`, the declarations in its content register with its registry.
       provide: UnsupportedElementRegistry,
@@ -258,6 +266,22 @@ export class DocxEditorRootDirective implements OnInit {
     undefined
   );
 
+  /**
+   * The client brand standards: one brand, a list, the options, or `false`. The active brand
+   * applies to an opened document by the `apply` policy, before the engine opens it, so that
+   * apply is not an undo step. A later change of the active brand applies it as one undo step.
+   * A change of the input does not create a new engine.
+   */
+  readonly brand = input<DocxEditorBrandOptions | null, DocxEditorBrandInput>(null, {
+    transform: brandOption,
+  });
+
+  /** Emits after each brand apply by a command, and after a refused open-time apply. */
+  readonly brandApply = output<DocxBrandApplyEvent>();
+
+  /** Emits the brand id that the user picks in the brand control, or `null` for **None**. */
+  readonly brandActiveChange = output<string | null>();
+
   /** Emits once for each engine, when it finished opening its first document. */
   readonly ready = output<Editor>();
 
@@ -299,6 +323,16 @@ export class DocxEditorRootDirective implements OnInit {
   private readonly releases: Array<() => void> = [];
   private readonly unsupported = inject(UnsupportedElementRegistry, { self: true });
   private readonly revisionStyles = inject(RevisionStyleRegistry, { self: true });
+  private readonly brandState = inject(DocxBrandState, { self: true });
+  /** The `document` input with the active brand applied by the policy. */
+  private readonly openSource = computed(() => {
+    const source = this.document();
+    return untracked(() => this.brandState.prepare(source));
+  });
+  /** The `fonts` input with the font sources of the active brand. */
+  private readonly brandFonts = computed(() =>
+    mergeBrandFonts(this.fonts(), this.brandState.activeBrand())
+  );
   private loaded: DocumentSource | null | undefined;
   private appliedMode: DocxEditorRootMode | undefined;
   private readonly appliedZoom: AppliedZoom = { zoom: undefined, mode: undefined };
@@ -335,6 +369,11 @@ export class DocxEditorRootDirective implements OnInit {
   constructor() {
     inject(DocxEditorPopupRegistry, { self: true }).use(() => this.popups());
     inject(DocxSnapState, { self: true }).use(() => this.snap());
+    this.brandState.use(() => this.brand());
+    this.brandState.connect({
+      apply: (event) => this.brandApply.emit(event),
+      activeChange: (id) => this.brandActiveChange.emit(id),
+    });
     this.context.useTranslate(() => this.translateResolver());
     this.context.useDark(() => resolveIsDark(this.colorMode() ?? 'light', this.systemDark()));
     effect((onCleanup) => {
@@ -343,7 +382,7 @@ export class DocxEditorRootDirective implements OnInit {
       onCleanup(subscribeSystemDark(view, (dark) => this.systemDark.set(dark)));
     });
     this.whenEditor((editor) => {
-      const source = this.document();
+      const source = this.openSource();
       if (source === undefined || source === null || source === this.loaded) return;
       this.loaded = source;
       editor.load(source);
@@ -391,7 +430,7 @@ export class DocxEditorRootDirective implements OnInit {
       }
     });
     this.whenEditor((editor) => {
-      const fonts = this.fonts();
+      const fonts = this.brandFonts();
       if (fonts === this.appliedFonts) return;
       this.appliedFonts = fonts;
       // Rejects only after destroy. Font failures report through `fontError`.
@@ -421,6 +460,15 @@ export class DocxEditorRootDirective implements OnInit {
     inject(DestroyRef).onDestroy(() => this.release());
   }
 
+  /**
+   * Apply the brand with `id` from the `brand` input, or remove the brand content with `null`,
+   * as one undo step. Emits `brandApply`. An unknown id returns a `notFound` refusal and
+   * changes nothing.
+   */
+  applyBrand(id: string | null): ExecResult {
+    return this.brandState.apply(id);
+  }
+
   ngOnInit(): void {
     if (!this.isBrowser) return;
     this.zone.runOutsideAngular(() => this.create());
@@ -442,8 +490,8 @@ export class DocxEditorRootDirective implements OnInit {
   }
 
   private create(): void {
-    const source = untracked(this.document);
-    const fonts = untracked(this.fonts);
+    const source = untracked(this.openSource);
+    const fonts = untracked(this.brandFonts);
     const fontShaping = untracked(this.fontShaping);
     const modules = untracked(this.modules);
     const imageDecodePort = untracked(this.imageDecodePort);

@@ -144,10 +144,11 @@ export function buildDefaultGroups(
   image: EditorSnapshot['image'],
   direction: boolean,
   panes: { readonly chart: boolean; readonly shape: boolean },
-  chart: boolean
+  chart: boolean,
+  brand = false
 ): readonly DefaultGroup[] {
   // Each pane button shows only when the host can show its pane.
-  return formattingBarChromeGroups(image, {
+  const groups: DefaultGroup[] = formattingBarChromeGroups(image, {
     direction,
     chart: panes.chart && chart,
     shape: panes.shape && !!image?.shapeFormat,
@@ -161,6 +162,14 @@ export function buildDefaultGroups(
         ? [entryOf('alignment')]
         : group.controls.map((control) => entryOf(chromeSlotId(group, control))),
   }));
+  // The contextual design group shows only when the host asks for a brand picker.
+  if (brand)
+    groups.push({
+      id: 'design',
+      labelKey: 'brand.picker.label',
+      entries: [entryOf('design.brand')],
+    });
+  return groups;
 }
 
 /** Sort the slot templates into overrides, table overrides, and appended templates. */

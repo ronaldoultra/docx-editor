@@ -185,6 +185,9 @@ export type {
   DocxEditorKeywordsOptions,
   DocxKeywordKey,
 } from './lib/keywords/keywords-pane-options';
+export type { DocxEditorBrandInput, DocxEditorBrandOptions } from './lib/brand/brand-options';
+export type { DocxBrandApplyEvent } from './lib/brand/brand-state';
+export { DocxToolbarBrandComponent } from './lib/brand/brand-picker.component';
 export {
   NAVIGATION_PANE_GAP,
   NAVIGATION_PANE_INSET,
@@ -312,6 +315,14 @@ export type {
   DocumentOpenFailure,
   DocumentOpenFailureReason,
   DocumentSource,
+  DocxBrand,
+  DocxBrandApplyPolicy,
+  DocxBrandColors,
+  DocxBrandFonts,
+  DocxBrandFurniture,
+  DocxBrandLogo,
+  DocxBrandLogoPlacement,
+  DocxBrandPageNumber,
   Editor,
   EditorCommand,
   EditorError,

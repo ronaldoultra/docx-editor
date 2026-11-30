@@ -840,6 +840,76 @@ In a composed editor, put `<docx-editor-keywords>` inside `<docx-editor-viewport
 
 The pane registers with the engine. Without a registered pane, the `insert.keywords` control is disabled and `toggleKeywordsPane` refuses.
 
+## Apply a client brand
+
+A client brand is the visual identity of a client: colors, fonts, a logo, a header, and a footer. You define the brands as `DocxBrand` objects. The editor writes the active brand into the document as standard OOXML:
+
+- The colors and fonts go into the theme, the default run fonts, and the `Title`, `Heading1` to `Heading3`, and `Hyperlink` styles.
+- The header and footer content goes into one block content control with the tag `docx-brand:<id>`, in the `default` header and footer of each section. Other header and footer content stays.
+- The content control is locked against edits, unless the brand sets `locked: false`.
+
+The `brand` input takes one `DocxBrand`, a `DocxBrand[]`, a `DocxEditorBrandOptions` object, or `false`. One brand, or a list with one brand, is the active brand. The following component lists two brands and shows the brand control in the toolbar:
+
+```ts
+import { Component, signal } from '@angular/core';
+import {
+  DocxEditorComponent,
+  type DocxBrand,
+  type DocxBrandApplyEvent,
+} from '@docx-editor.dev/angular';
+
+const AURORA: DocxBrand = {
+  id: 'aurora',
+  name: 'Clínica Aurora',
+  colors: { primary: '1F3A5F', secondary: '7FB3D5' },
+  fonts: { headings: 'Cambria', body: 'Arial' },
+  header: { lines: ['Clínica Aurora', 'Rua das Flores, 100'], rule: true },
+  footer: { lines: ['Paciente: {{ paciente }}'], pageNumber: 'page-of-pages' },
+};
+
+const HORIZONTE: DocxBrand = {
+  id: 'horizonte',
+  name: 'Construtora Horizonte',
+  colors: { primary: 'C0392B' },
+  fonts: { headings: 'Georgia', body: 'Verdana' },
+  header: { lines: ['Construtora Horizonte'], align: 'right' },
+};
+
+@Component({
+  selector: 'app-client-editor',
+  imports: [DocxEditorComponent],
+  template: `<docx-editor
+    [document]="bytes()"
+    [brand]="{ brands, active: client(), picker: true }"
+    (brandActiveChange)="client.set($event)"
+    (brandApply)="report($event)"
+  />`,
+})
+export class ClientEditorComponent {
+  readonly bytes = signal<Uint8Array | null>(null);
+  readonly brands = [AURORA, HORIZONTE];
+  readonly client = signal<string | null>('aurora');
+
+  report(event: DocxBrandApplyEvent): void {
+    if (!event.ok) console.warn(`The brand ${event.id} was not applied: ${event.reason}`);
+  }
+}
+```
+
+The `apply` field sets when the active brand applies automatically:
+
+- `'blank'` (default) applies it to a document that has no brand.
+- `'open'` applies it to each document that opens, and replaces an earlier brand.
+- `'manual'` applies it only on a choice in the brand control or an `applyBrand(id)` call.
+
+The automatic apply runs on the bytes before the engine opens them. It is not an undo step, and `change` does not emit for it. A change of `active` on an open document applies the new brand as one undo step. `active: null` removes the brand content and keeps the theme and the styles.
+
+Set `active` to control the active brand. A choice in the brand control then only emits `brandActiveChange`, and the new value of `active` applies the brand. Without `active`, a choice applies the brand at once. The brand control shows only with `picker: true` and two or more brands. It is disabled with the engine reason in `'view'` mode.
+
+The `applyBrand(id)` method applies a brand from the list, or removes the brand with `null`. It returns the engine result and emits `brandApply`. An unknown id returns a `notFound` refusal and changes nothing. A brand that is not valid, such as a color that is not six hexadecimal digits or a logo that is not a PNG or JPEG, returns an `invalidArgs` refusal that names the field.
+
+The keywords pane lists the placeholders in the brand header and footer text, such as `paciente`. The text box style controls of the text-blocks pane suggest the brand colors first. Font bytes in `fonts.sources` of the active brand join the `fonts` input.
+
 ## Set the revision markup
 
 The revision markup sets how insertions, deletions, moves, format changes, and changed table cells look. These settings belong to the viewer. They never go into the file.
@@ -953,6 +1023,7 @@ A change to one of these inputs applies to the open document without a reload. T
 | `contextMenu` | `true` (default) opens the context menu on a right-click, with or without `chrome`. `false` removes it. A `DocxEditorContextMenuOptions` object sets its options. |
 | `navigation` | `true` (default) shows the navigation pane beside the pages when `chrome` is on. Ctrl+F opens its Find tab. `false` removes it, and the browser keeps Ctrl+F. A `DocxEditorNavigationOptions` object sets its options, such as `{ findShortcut: false }`. |
 | `textBlocks` | An array of `DocxTextBlock` shows the text-blocks pane, with or without `chrome`. A `DocxEditorTextBlocksOptions` object sets its options. `false` or no value removes it. A new array updates the cards. See [Add text blocks](#add-text-blocks). |
+| `brand` | The client brand: one `DocxBrand`, a list, a `DocxEditorBrandOptions` object, or `false` (default). A change of the active brand applies it as one undo step. See [Apply a client brand](#apply-a-client-brand). |
 | `keywords` | `true` (default) shows the keywords pane beside the pages, with or without `chrome`. **Insert** > **Keywords** opens it. `false` removes it and disables the control. A `DocxEditorKeywordsOptions` object sets its options. See [Add the keywords pane](#add-the-keywords-pane). |
 | `rulers` | `true` (default) allows the horizontal ruler above the pages and the vertical ruler beside them when `chrome` is on. The rulers start hidden. The reader shows and hides them with **Review** > **Show rulers** (the `review.rulers` slot, which runs `toggleRulers`). `false` removes them and the row has no effect. |
 | `openFailure` | `true` (default) shows a dialog when the engine refuses to open a document, with or without `chrome`. `false` removes it, for a host that reports the failure itself with `injectOpenFailure`. A `DocxEditorOpenFailureOptions` object sets its options, such as `{ title: 'Cannot open' }`. |
@@ -1003,6 +1074,8 @@ The engine reads these inputs when it is created. A later change has no effect, 
 | `fontError` | A font that failed to load. The engine keeps measuring with its fallback. |
 | `textBlockInsert` | A `DocxTextBlockInsertEvent` after each text block insertion or refusal, from a card or from a method. |
 | `textBlockCreate` | The `DocxTextBlock` that the user creates in the `textBlocks` pane. |
+| `brandApply` | A `DocxBrandApplyEvent` after each brand apply by a command, and after a refused automatic apply. |
+| `brandActiveChange` | The brand id that the user picks in the brand control, or `null` for **None**. |
 | `revisionMarkupChange` | The resolved revision markup after a change from the engine, such as the Track changes options dialog. The `revisionMarkup` input does not emit it. |
 
 ### Methods
@@ -1021,6 +1094,7 @@ Get the component with `viewChild(DocxEditorComponent)`, then call these methods
 | `insertTextBlock(block)` | Inserts a text block at the selection and emits `textBlockInsert`. Returns the `DocxTextBlockInsertResult`. |
 | `insertTextBlockAtPoint(block, clientX, clientY)` | Inserts a text block at client pixels and emits `textBlockInsert`. On a refusal, the document and the selection do not change. |
 | `captureTextBlockFromSelection(name, options)` | The selected text as a new `DocxTextBlock` with a new `id`, or `null` for a collapsed selection. |
+| `applyBrand(id)` | Applies the brand with `id` from the `brand` input, or removes the brand with `null`, as one undo step. Emits `brandApply` and returns the `ExecResult`. |
 
 ## Zone.js
 

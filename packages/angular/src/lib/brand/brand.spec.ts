@@ -9,7 +9,20 @@ import {
   toolbarCommandState,
   type DocxEditorInstance,
 } from '@docx-editor.dev/core/editor';
-import { canonicalOoxmlFingerprint, readOoxmlPackage } from '@docx-editor.dev/core/store';
+import {
+  canonicalOoxmlFingerprint,
+  readOoxmlPackage,
+  diffSemanticDigests,
+  semanticDigest,
+  type OoxmlPackage,
+} from '@docx-editor.dev/core/store';
+import {
+  PNG_1X1,
+  bytesBrandTags,
+  bytesXml,
+  headerDocx,
+  packageBrandTags,
+} from '../../testing/brand';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
 import { DocxEditorContentComponent } from '../content.component';
@@ -260,6 +273,131 @@ describe('the design.brand control', () => {
     expect(engine.ok).toBe(false);
     expect(state.disabledReason).toBe(engine.ok ? null : engine.reason);
     expect(runToolbarCommand(editor(), 'design.brand', 'aurora').ok).toBe(false);
+    fixture.destroy();
+  });
+});
+
+describe('the document-brand scenarios', () => {
+  /** The package of `bytes`. */
+  function packageOf(bytes: Uint8Array): OoxmlPackage {
+    const read = readOoxmlPackage(bytes);
+    if (!read.ok) throw new Error('unreadable package');
+    return read.package;
+  }
+
+  function apply(bytes: Uint8Array, brand: DocxBrand): Uint8Array {
+    const result = brandDocumentBytes(bytes, brand, 'open');
+    if (!result.ok) throw new Error(result.reason);
+    return result.bytes;
+  }
+
+  const xmlOf = bytesXml;
+
+  test('body text and headings take the brand fonts and colors', () => {
+    const bytes = apply(blankDocumentBytes(), BRAND);
+    const styles = xmlOf(bytes, /styles\.xml$/u);
+    expect(styles).toMatch(/docDefaults[\s\S]*Arial/u);
+    const heading = /styleId="Heading1"[\s\S]*?<\/w:style>/u.exec(styles)?.[0] ?? '';
+    expect(heading).toContain('Cambria');
+    expect(heading).toContain('1F3A5F');
+  });
+
+  test('the theme part is created and saved with accent1 equal to the primary color', async () => {
+    const { fixture, editor } = await mount((host) =>
+      host.bytes.set(apply(blankDocumentBytes(), BRAND))
+    );
+    const saved = new Uint8Array(await editor().save());
+    const theme = xmlOf(saved, /theme\/theme1\.xml$/u);
+    expect(theme).toMatch(/accent1>[\s\S]*?1F3A5F/u);
+    fixture.destroy();
+  });
+
+  test('user header content stays after the brand content', () => {
+    const bytes = apply(headerDocx('Confidencial'), BRAND);
+    const header = xmlOf(bytes, /header1\.xml$/u);
+    const brandAt = header.indexOf('docx-brand:aurora');
+    expect(brandAt).toBeGreaterThanOrEqual(0);
+    expect(header.indexOf('Confidencial')).toBeGreaterThan(brandAt);
+  });
+
+  test('a page-of-pages footer writes the PAGE and NUMPAGES fields', () => {
+    const footer = xmlOf(apply(blankDocumentBytes(), BRAND), /footer\d*\.xml$/u);
+    expect(footer).toMatch(/\bPAGE\b/u);
+    expect(footer).toMatch(/\bNUMPAGES\b/u);
+  });
+
+  test('the logo is one media part, at its size, right-aligned, with alternative text', () => {
+    const bytes = apply(blankDocumentBytes(), {
+      ...BRAND,
+      logo: {
+        data: PNG_1X1,
+        widthPt: 120,
+        heightPt: 40,
+        placement: 'header-right',
+        altText: 'Aurora',
+      },
+    });
+    const media = [...packageOf(bytes).partBytes.keys()].filter((name) =>
+      /word\/media\//u.test(name)
+    );
+    expect(media).toHaveLength(1);
+    const header = xmlOf(bytes, /header\d*\.xml$/u);
+    // 120 pt and 40 pt in EMU.
+    expect(header).toContain('cx="1524000"');
+    expect(header).toContain('cy="508000"');
+    expect(header).toContain('Aurora');
+    // With header text, the logo goes after a right tab stop at the content width (design D4).
+    expect(header).toMatch(
+      /<w:tab w:pos="\d+" w:val="right"\/>[\s\S]*?<w:tab\/>[\s\S]*?<w:drawing/u
+    );
+  });
+
+  test('a logo that is not an image refuses the brand', () => {
+    const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>');
+    const result = brandDocumentBytes(
+      blankDocumentBytes(),
+      { ...BRAND, logo: { data: svg, widthPt: 10, heightPt: 10 } },
+      'open'
+    );
+    expect(result).toMatchObject({ ok: false, code: 'invalidArgs' });
+  });
+
+  test('brand B replaces brand A and keeps the user paragraph', () => {
+    const other: DocxBrand = { ...BRAND, id: 'horizonte', name: 'Construtora Horizonte' };
+    const bytes = apply(apply(headerDocx('Confidencial'), BRAND), other);
+    expect(bytesBrandTags(bytes)).toEqual(['docx-brand:horizonte', 'docx-brand:horizonte']);
+    expect(xmlOf(bytes, /header1\.xml$/u)).toContain('Confidencial');
+  });
+
+  test('null removes the brand content and keeps the theme', async () => {
+    const { fixture, editor } = await mount((host) =>
+      host.bytes.set(apply(blankDocumentBytes(), BRAND))
+    );
+    expect(editor().exec({ type: 'applyBrand', brand: null })).toEqual({ ok: true, changed: true });
+    expect(packageBrandTags(editor().surface!.session.currentPackage())).toEqual([]);
+    const saved = new Uint8Array(await editor().save());
+    expect(xmlOf(saved, /theme\/theme1\.xml$/u)).toMatch(/accent1>[\s\S]*?1F3A5F/u);
+    fixture.destroy();
+  });
+
+  test('save and open keep the semantic digest, and the brand can be replaced again', async () => {
+    const first = await mount((host) => host.bytes.set(apply(blankDocumentBytes(), BRAND)));
+    const saved = new Uint8Array(await first.editor().save());
+    first.fixture.destroy();
+    const { fixture, editor } = await mount((host) => host.bytes.set(saved));
+    const again = new Uint8Array(await editor().save());
+    expect(
+      diffSemanticDigests(
+        semanticDigest(packageOf(saved).parts.values()),
+        semanticDigest(packageOf(again).parts.values())
+      )
+    ).toEqual([]);
+    expect(bytesBrandTags(again)).toEqual(['docx-brand:aurora', 'docx-brand:aurora']);
+    const other: DocxBrand = { ...BRAND, id: 'horizonte', name: 'Construtora Horizonte' };
+    expect(bytesBrandTags(apply(saved, other))).toEqual([
+      'docx-brand:horizonte',
+      'docx-brand:horizonte',
+    ]);
     fixture.destroy();
   });
 });

@@ -64,6 +64,7 @@ import {
 } from './toolbar-registry';
 import { DOCX_OBJECT_CONTROL_VARIANT } from '../objects/object-control';
 import { DocxTableChromeState } from './table-chrome-state';
+import { DocxBrandState } from '../brand/brand-state';
 import { DocxToolbarTableChromeComponent, TABLE_GROUP_SLOTS } from './toolbar-table.component';
 
 const selectImage = (snapshot: EditorSnapshot) => snapshot.image;
@@ -321,6 +322,8 @@ export class DocxEditorToolbarComponent {
     parent: inject(Injector),
   });
 
+  private readonly brandState = inject(DocxBrandState, { optional: true });
+
   private readonly defaultGroups = computed(() => {
     const editor = this.editor();
     // A right-to-left interface language puts the paragraph direction buttons in the bar.
@@ -328,7 +331,8 @@ export class DocxEditorToolbarComponent {
       this.image(),
       this.chromeDir() === 'rtl',
       { chart: chartPaneAvailable(editor), shape: shapePaneAvailable(editor) },
-      this.chart()
+      this.chart(),
+      this.brandState?.pickerShown() ?? false
     );
   });
 

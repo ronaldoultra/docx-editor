@@ -25,13 +25,13 @@
 
 ## 4. Angular `brand` input
 
-- [ ] 4.1 Add `packages/angular/src/lib/brand/brand-options.ts` with `DocxEditorBrandOptions` (`brands`, `active`, `apply`, `picker`, `onActiveChange`) and the `brandOption` transform (brand, list, options, `false`); verify with `brand-options.spec.ts`
-- [ ] 4.2 Add `packages/angular/src/lib/brand/brand-state.ts` as a root service in `DocxEditorRootDirective`: run `brandDocumentBytes` on the document input with the policy, merge the brand font sources into the fonts, and run `applyBrand` when `active` changes outside `'manual'`
-- [ ] 4.3 Add the `brand` input, the `brandApply` and `brandActiveChange` outputs, and `applyBrand(id)` to `packages/angular/src/lib/docx-editor.component.ts`; keep the file under its line cap by moving code into `brand/`; export the public types from `packages/angular/src/public-api.ts`
-- [ ] 4.4 Add `packages/angular/src/lib/brand/brand-picker.component.ts` as a `SHAPED_PARTS` toolbar part for `design.brand`: **None** plus each brand name as text, a controlled and an uncontrolled `active`, disabled with the engine reason
-- [ ] 4.5 Add `packages/angular/src/lib/brand/brand.spec.ts` for each scenario in `specs/document-brand/spec.md` and `brand-state.spec.ts` and `brand-picker.spec.ts` for each scenario in `specs/angular-client-brand/spec.md`, zoneless included; verify with `node local/test-angular-quiet.mjs src/lib/brand`
-- [ ] 4.6 Check that the text block box style controls list the brand colors first and that the keywords pane lists placeholders in brand text; add specs for both
-- [ ] 4.7 Document the `brand` input in `packages/angular/README.md` (section "Client brand") with a sample; build Angular and run the Angular API snapshot check
+- [x] 4.1 Add `packages/angular/src/lib/brand/brand-options.ts` with `DocxEditorBrandOptions` (`brands`, `active`, `apply`, `picker`, `onActiveChange`) and the `brandOption` transform (brand, list, options, `false`); verify with `brand-options.spec.ts`
+- [x] 4.2 Add `packages/angular/src/lib/brand/brand-state.ts` as a root service in `DocxEditorRootDirective`: run `brandDocumentBytes` on the document input with the policy, merge the brand font sources into the fonts, and run `applyBrand` when `active` changes outside `'manual'`
+- [x] 4.3 Add the `brand` input, the `brandApply` and `brandActiveChange` outputs, and `applyBrand(id)` to `packages/angular/src/lib/docx-editor.component.ts`; keep the file under its line cap by moving code into `brand/`; export the public types from `packages/angular/src/public-api.ts`
+- [x] 4.4 Add `packages/angular/src/lib/brand/brand-picker.component.ts` as a `SHAPED_PARTS` toolbar part for `design.brand`: **None** plus each brand name as text, a controlled and an uncontrolled `active`, disabled with the engine reason
+- [x] 4.5 Add `packages/angular/src/lib/brand/brand.spec.ts` for each scenario in `specs/document-brand/spec.md` and `brand-state.spec.ts` and `brand-picker.spec.ts` for each scenario in `specs/angular-client-brand/spec.md`, zoneless included; verify with `node local/test-angular-quiet.mjs src/lib/brand`
+- [x] 4.6 Check that the text block box style controls list the brand colors first and that the keywords pane lists placeholders in brand text; add specs for both
+- [x] 4.7 Document the `brand` input in `packages/angular/README.md` (section "Client brand") with a sample; build Angular and run the Angular API snapshot check
 
 ## 5. Angular example with three standards
 

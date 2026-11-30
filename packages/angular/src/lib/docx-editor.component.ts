@@ -113,6 +113,12 @@ import {
 } from './text-blocks/text-blocks.component';
 import { DocxEditorSidePanesComponent } from './docx-editor-side-panes.component';
 import { keywordsOption, type DocxEditorKeywordsOptions } from './keywords/keywords-pane-options';
+import {
+  brandOption,
+  type DocxEditorBrandInput,
+  type DocxEditorBrandOptions,
+} from './brand/brand-options';
+import type { DocxBrandApplyEvent } from './brand/brand-state';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
 import {
   snapOption,
@@ -349,6 +355,9 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
           [reviewDisplayMode]="reviewDisplayMode()"
           [popups]="packagedPopups()"
           [snap]="snap() ?? false"
+          [brand]="brand()"
+          (brandApply)="brandApply.emit($event)"
+          (brandActiveChange)="brandActiveChange.emit($event)"
           (ready)="ready.emit($event)"
           (change)="change.emit($event)"
           (selectionChange)="selectionChange.emit($event)"
@@ -635,6 +644,15 @@ export class DocxEditorComponent {
     transform: partOption<DocxEditorOpenFailureOptions>,
   });
 
+  /**
+   * The client brand standards: one brand, a list, `DocxEditorBrandOptions`, or `false`. The
+   * active brand applies to an opened document by the `apply` policy, and a change of the
+   * active brand applies it as one undo step. With `picker: true` and two or more brands, the
+   * toolbar shows a brand control.
+   */
+  readonly brand: InputSignalWithTransform<DocxEditorBrandOptions | null, DocxEditorBrandInput> =
+    input<DocxEditorBrandOptions | null, DocxEditorBrandInput>(null, { transform: brandOption });
+
   /** The host editing mode. A change applies to the open document without a reload. */
   readonly mode = input<DocxEditorMode>('edit');
 
@@ -736,6 +754,12 @@ export class DocxEditorComponent {
 
   /** Emits each block that the user creates in the `textBlocks` pane, for the host to store. */
   readonly textBlockCreate = output<DocxTextBlock>();
+
+  /** Emits after each brand apply by a command, and after a refused open-time apply. */
+  readonly brandApply = output<DocxBrandApplyEvent>();
+
+  /** Emits the brand id that the user picks in the brand control, or `null` for **None**. */
+  readonly brandActiveChange = output<string | null>();
 
   private readonly zone = inject(NgZone);
   private readonly root = viewChild(DocxEditorRootDirective);
@@ -857,6 +881,16 @@ export class DocxEditorComponent {
   /** The engine snapshot. Before the engine exists, the empty loading snapshot. */
   snapshot(options?: { scope?: EditorScope }): EditorSnapshot {
     return this.getEditor()?.snapshot(options) ?? LOADING_SNAPSHOT;
+  }
+
+  /**
+   * Apply the brand with `id` from the `brand` input, or remove the brand content with `null`,
+   * as one undo step, and emit `brandApply`. An unknown id returns a `notFound` refusal.
+   */
+  applyBrand(id: string | null): ExecResult {
+    return (
+      this.root()?.applyBrand(id) ?? { ok: false, code: 'notFound', reason: 'no editor is mounted' }
+    );
   }
 
   /** A handle on the open document, or `null` before the engine exists. */

@@ -16,6 +16,7 @@ import { DocxToolbarImageWrapComponent } from '../images/toolbar-image-wrap.comp
 import { DocxToolbarContentControlInspectorComponent } from '../content-control/toolbar-content-control-inspector.component';
 import { OBJECT_SLOT_PARTS } from '../objects/pane-sections.component';
 import { DocxToolbarChartInsertComponent } from '../objects/toolbar-chart-insert.component';
+import { DocxToolbarBrandComponent } from '../brand/brand-picker.component';
 import { DocxToolbarEditingModeComponent } from './toolbar-editing-mode.component';
 import { DocxToolbarReviewersComponent } from './toolbar-reviewers.component';
 import { DocxToolbarTableInsertComponent } from './toolbar-table-insert.component';
@@ -54,6 +55,7 @@ export const SHAPED_PARTS: Partial<Record<ToolbarArrangementKey, Type<unknown>>>
   'image.altText': DocxToolbarImageAltTextComponent,
   'insert.chart': DocxToolbarChartInsertComponent,
   'contentControl.inspector': DocxToolbarContentControlInspectorComponent,
+  'design.brand': DocxToolbarBrandComponent,
   // The contextual shape and chart groups: the object parts in their compact form.
   ...OBJECT_SLOT_PARTS,
 };
@@ -85,6 +87,7 @@ export const VALUE_SLOTS: ReadonlySet<ToolbarArrangementKey> = new Set<ToolbarAr
   'image.wrap',
   'insert.chart',
   'image.altText',
+  'design.brand',
   ...(Object.keys(OBJECT_SLOT_PARTS) as ChromeSlotId[]),
 ]);
 
