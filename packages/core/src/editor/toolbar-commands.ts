@@ -52,6 +52,7 @@ import {
 import { LINK_PROBE, NO_LINK_VIEW, linkControlState, linkRequestsOf } from './link-chrome.ts';
 import { chartChromeState, chartInsertCommand, runChartControl } from './chart-chrome.ts';
 import { runShapeControl, shapeChromeState } from './shape-chrome.ts';
+import { brandControlState, runBrandControl } from './brand-chrome.ts';
 import {
   chartSlotIsToggle,
   commandForObjectSlotValue,
@@ -464,6 +465,7 @@ export function toolbarCommandState(editor: Editor | null, id: ChromeSlotId): To
   }
   if (id === 'review.addComment') return addCommentState(editor);
   if (id === 'text.link') return linkControlState(editor);
+  if (id === 'design.brand') return brandControlState(editor);
   if (id === 'review.authors') {
     const capability = editor.can({ type: 'toggleReviewPane' });
     if (!capability.ok) {
@@ -811,6 +813,7 @@ export function runToolbarCommand(
   const chartRun =
     runChartControl(editor, id, value) ??
     runShapeControl(editor, id) ??
+    runBrandControl(editor, id, value) ??
     runObjectControl(editor, id, value, options);
   if (chartRun) return chartRun;
   if (id === 'format.painter') {

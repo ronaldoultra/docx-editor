@@ -866,8 +866,11 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
       | 'unlinkFromPrevious'
       | 'setSectionFurnitureOptions'
       | 'setDocumentProtection'
-      | 'setWatermark';
+      | 'setWatermark'
+      | 'applyDocumentBrand';
     readonly sectionIndex?: number;
+    /** `applyDocumentBrand` only: the checked brand, or null to remove it. */
+    readonly brand?: import('../store/package/brand-validate.ts').PackageBrandWrite | null;
     /** `setWatermark` only: the new watermark, or null to remove it. */
     readonly watermark?:
       import('../store/package/watermark-package.ts').PackageWatermarkWrite | null;

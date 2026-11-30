@@ -73,6 +73,7 @@ export const TREE_DOC_OP_KINDS = [
   'setSectionFurnitureOptions',
   'setDocumentProtection',
   'setWatermark',
+  'applyDocumentBrand',
   'insertNote',
   'deleteNote',
   'convertNote',

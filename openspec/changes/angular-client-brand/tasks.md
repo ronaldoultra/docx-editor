@@ -2,26 +2,26 @@
 
 ## 1. Core brand types and validation
 
-- [ ] 1.1 Add the `DocxBrand`, `DocxBrandColors`, `DocxBrandFonts`, `DocxBrandLogo`, and `DocxBrandFurniture` types and the `applyBrand: { brand: DocxBrand | null }` command to `packages/core/src/contracts/editor.ts`, with `@public` TSDoc; verify `bun run build:packages` passes
-- [ ] 1.2 Add `packages/core/src/store/package/brand-validate.ts` with the checks and clamps of design D6 (colors, font names, logo magic bytes and 2 MB cap, sizes, text lines, brand id); verify with spec cases in task 4.5 that each bad field returns `invalidArgs` with the field name
+- [x] 1.1 Add the `DocxBrand`, `DocxBrandColors`, `DocxBrandFonts`, `DocxBrandLogo`, and `DocxBrandFurniture` types and the `applyBrand: { brand: DocxBrand | null }` command to `packages/core/src/contracts/editor.ts`, with `@public` TSDoc; verify `bun run build:packages` passes
+- [x] 1.2 Add `packages/core/src/store/package/brand-validate.ts` with the checks and clamps of design D6 (colors, font names, logo magic bytes and 2 MB cap, sizes, text lines, brand id); verify with spec cases in task 4.5 that each bad field returns `invalidArgs` with the field name
 
 ## 2. Core package writes
 
-- [ ] 2.1 Add `packages/core/src/store/package/brand-theme.ts`: create `word/theme/theme1.xml` with the full Office theme structure when it is missing (part, relationship, content type), and write `a:clrScheme` and `a:fontScheme` from the brand; verify that a saved blank document with a brand opens in Word without a repair prompt
-- [ ] 2.2 Add `packages/core/src/store/package/brand-styles.ts`: write `w:docDefaults` run fonts and the `Title`, `Heading1`, `Heading2`, `Heading3`, and `Hyperlink` styles with literal values and theme references (design D2), and create a missing style; verify that `Heading1` paints in the brand font and color in a spec
-- [ ] 2.3 Add `packages/core/src/store/package/brand-furniture.ts`: create the missing `default` header and footer of each section, and write the brand block content control (`docx-brand:<id>` tag, alias, `sdtContentLocked` unless `locked: false`) first in the header and last in the footer, with text lines, alignment, color, a bottom rule, and `PAGE` / `NUMPAGES` fields; verify that user header paragraphs stay in a spec
-- [ ] 2.4 Add the logo to `brand-furniture.ts`: one media part `word/media/brand-<hash>.<ext>`, one relationship from each header, and an inline drawing with alternative text and a tab stop layout (design D4); verify the saved package holds one media part
-- [ ] 2.5 Add `packages/core/src/store/package/brand-package.ts` with `applyPackageBrand(pkg, write)` (apply, replace by tag, and remove with `null`) and `readPackageBrandId(pkg)`; verify that brand B replaces brand A and that `null` removes every `docx-brand:` content control in a spec
-- [ ] 2.6 Add the `applyDocumentBrand` op to `HeaderFooterLifecycleOp` in `packages/core/src/store/package/hf-lifecycle.ts` and route it to `applyPackageBrand` as one package undo unit; verify that `bun run lint` reports no `max-lines` error
+- [x] 2.1 Add `packages/core/src/store/package/brand-theme.ts`: create `word/theme/theme1.xml` with the full Office theme structure when it is missing (part, relationship, content type), and write `a:clrScheme` and `a:fontScheme` from the brand; verify that a saved blank document with a brand opens in Word without a repair prompt
+- [x] 2.2 Add `packages/core/src/store/package/brand-styles.ts`: write `w:docDefaults` run fonts and the `Title`, `Heading1`, `Heading2`, `Heading3`, and `Hyperlink` styles with literal values and theme references (design D2), and create a missing style; verify that `Heading1` paints in the brand font and color in a spec
+- [x] 2.3 Add `packages/core/src/store/package/brand-furniture.ts`: create the missing `default` header and footer of each section, and write the brand block content control (`docx-brand:<id>` tag, alias, `sdtContentLocked` unless `locked: false`) first in the header and last in the footer, with text lines, alignment, color, a bottom rule, and `PAGE` / `NUMPAGES` fields; verify that user header paragraphs stay in a spec
+- [x] 2.4 Add the logo to `brand-furniture.ts`: one media part `word/media/brand-<hash>.<ext>`, one relationship from each header, and an inline drawing with alternative text and a tab stop layout (design D4); verify the saved package holds one media part
+- [x] 2.5 Add `packages/core/src/store/package/brand-package.ts` with `applyPackageBrand(pkg, write)` (apply, replace by tag, and remove with `null`) and `readPackageBrandId(pkg)`; verify that brand B replaces brand A and that `null` removes every `docx-brand:` content control in a spec
+- [x] 2.6 Add the `applyDocumentBrand` op to `HeaderFooterLifecycleOp` in `packages/core/src/store/package/hf-lifecycle.ts` and route it to `applyPackageBrand` as one package undo unit; verify that `bun run lint` reports no `max-lines` error
 
 ## 3. Core command and open-time apply
 
-- [ ] 3.1 Add `packages/core/src/editor/docx-editor-brand.ts` with `execApplyBrand` and wire the `applyBrand` command in `createDocxEditor`; refuse in view mode with the engine reason; verify that one undo restores the earlier package in a spec
-- [ ] 3.2 Add the pure function `brandDocumentBytes(bytes, brand, policy)` (design D5) to the `@docx-editor.dev/core/editor` exports; `'blank'` skips a package where `readPackageBrandId` finds a brand; verify that the result opens with no undo step
-- [ ] 3.3 Check that `sdtContentLocked` blocks typing and deletion inside a header and footer content control (`packages/core/src/editor/surface-hf-editing.ts`); add the check when it is missing; verify with a spec that types into locked brand text
-- [ ] 3.4 Add the chrome slot `design.brand` to `CHROME_GROUPS` in `packages/core/src/editor/chrome-controls.ts`, disabled with a reason when no brand list is registered or the mode is `view`
-- [ ] 3.5 Add the `brand.*` keys (`picker.label`, `picker.none`, `applyFailed`, `disabled.noBrands`) to `packages/core/src/i18n/en.json` and `pt-BR.json`; verify that both files have the same keys
-- [ ] 3.6 Run `bun run build:packages`, then the core API snapshot check, and verify that only the brand exports and the new slot id change
+- [x] 3.1 Add `packages/core/src/editor/docx-editor-brand.ts` with `execApplyBrand` and wire the `applyBrand` command in `createDocxEditor`; refuse in view mode with the engine reason; verify that one undo restores the earlier package in a spec
+- [x] 3.2 Add the pure function `brandDocumentBytes(bytes, brand, policy)` (design D5) to the `@docx-editor.dev/core/editor` exports; `'blank'` skips a package where `readPackageBrandId` finds a brand; verify that the result opens with no undo step
+- [x] 3.3 Check that `sdtContentLocked` blocks typing and deletion inside a header and footer content control (`packages/core/src/editor/surface-hf-editing.ts`); add the check when it is missing; verify with a spec that types into locked brand text
+- [x] 3.4 Add the chrome slot `design.brand` to `CHROME_GROUPS` in `packages/core/src/editor/chrome-controls.ts`, disabled with a reason when no brand list is registered or the mode is `view`
+- [x] 3.5 Add the `brand.*` keys (`picker.label`, `picker.none`, `applyFailed`, `disabled.noBrands`) to `packages/core/src/i18n/en.json` and `pt-BR.json`; verify that both files have the same keys
+- [x] 3.6 Run `bun run build:packages`, then the core API snapshot check, and verify that only the brand exports and the new slot id change
 
 ## 4. Angular `brand` input
 

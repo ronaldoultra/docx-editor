@@ -4,6 +4,7 @@ import type { PopupChromeRegistrationOptions } from './popup-sessions.ts';
 import { createBookmarkChrome, type BookmarkChromeHost } from './bookmark-chrome.ts';
 import type { EquationChromeHandlers, HyperlinkChromeHandlers } from './docx-editor-types.ts';
 import { bindLinkRequests, createLinkChrome, type LinkRequests } from './link-chrome.ts';
+import { bindBrandRequests, type BrandRequests } from './brand-chrome.ts';
 import { createChromeHandlerStack } from './chrome-handler-stack.ts';
 import {
   bindCommentDraftRequests,
@@ -118,11 +119,16 @@ export function createEditorPopupChrome(host: BookmarkChromeHost = {}) {
   };
 }
 
-/** Make a facade's comment draft and link requests reachable from the toolbar commands. */
+/** Make a facade's comment draft, link, and brand requests reachable from the toolbar commands. */
 export function bindPopupChromeRequests(
   editor: object,
-  chrome: { readonly commentDraft: CommentDraftRequests; readonly link: LinkRequests }
+  chrome: {
+    readonly commentDraft: CommentDraftRequests;
+    readonly link: LinkRequests;
+    readonly brands?: BrandRequests;
+  }
 ): void {
   bindCommentDraftRequests(editor, chrome.commentDraft);
   bindLinkRequests(editor, chrome.link);
+  if (chrome.brands) bindBrandRequests(editor, chrome.brands);
 }

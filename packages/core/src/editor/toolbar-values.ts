@@ -18,6 +18,8 @@ export interface ToolbarValueMap extends ObjectSlotValueMap {
   'image.altText': string;
   'insert.chart': import('../contracts/chart.ts').ChartType;
   'review.editingMode': 'editing' | 'suggesting' | 'viewing';
+  /** A registered brand id, or `''` for none. */
+  'design.brand': string;
 }
 /** @public */
 export type ToolbarValueSlot = keyof ToolbarValueMap | TableChromeSlotId;

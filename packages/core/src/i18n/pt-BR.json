@@ -1499,5 +1499,15 @@
     "empty": "Nenhuma palavra-chave no documento.",
     "viewingMode": "Este documento está aberto para exibição",
     "unavailable": "O painel de palavras-chave não está disponível"
+  },
+  "brand": {
+    "picker": {
+      "label": "Marca do cliente",
+      "none": "Nenhuma"
+    },
+    "applyFailed": "Não foi possível aplicar a marca: {reason}",
+    "disabled": {
+      "noBrands": "Nenhuma marca de cliente disponível."
+    }
   }
 }

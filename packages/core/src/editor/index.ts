@@ -57,6 +57,8 @@ export {
 } from './font-resolver.ts';
 export { deferFonts } from '../layout/defer-fonts.ts';
 export { blankDocumentBytes, type BlankDocumentOptions } from './blank-document.ts';
+export { brandDocumentBytes } from './docx-editor-brand.ts';
+export type { BrandChromeOptions } from './brand-chrome.ts';
 export { keepScrollAtInlineEnd } from './scroll-inline-end.ts';
 export {
   placeContextMenu,

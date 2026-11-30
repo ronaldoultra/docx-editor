@@ -17,6 +17,7 @@ export type { EditorDropEvent, EditorHostDragEvent, EditorPointPosition } from '
 import type { ReviewDisplayMode } from '../layout/revision-projection.ts';
 import type { ContentControlSummary, DocEdits, DocQueries, DocQueryResults } from './document.ts';
 import type { EditorAnchorNavigation, ScrollToAnchorOptions } from './editor-anchor.ts';
+import type { DocxBrand } from './editor-brand.ts';
 import type { EditorEvents } from './editor-events.ts';
 import type { EditorFontErrorCode, FontFaceRequest } from './editor-fonts.ts';
 import type {
@@ -60,6 +61,7 @@ export type * from './diagnostics.ts';
 export type * from './drawing-snap.ts';
 export type * from './editor-anchor.ts';
 export type * from './editor-bookmarks.ts';
+export type * from './editor-brand.ts';
 export type {
   DocumentChange,
   EditorEvents,
@@ -1357,6 +1359,11 @@ export interface EditorCommands
    * document; a refusal writes nothing. See {@link Watermark} for the options and defaults.
    */
   setWatermark: { watermark: Watermark | null };
+  /**
+   * Apply a client brand (theme, styles, header and footer) as one undo step; null removes the
+   * brand content controls and keeps the theme and styles. See {@link DocxBrand}.
+   */
+  applyBrand: { brand: DocxBrand | null };
   /** Insert a generated, hyperlink-enabled TOC for heading levels 1–3 at the selection. */
   insertToc: Record<never, never>;
   /** Open options for the selected or context-clicked legacy text form. */

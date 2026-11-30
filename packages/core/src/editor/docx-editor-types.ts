@@ -45,6 +45,7 @@ import type { OpeningIndicatorHost } from './surface-opening-indicator.ts';
 import type { HyperlinkActivation } from './surface-navigation.ts';
 import type { EquationActivation } from './surface-equations.ts';
 import type { BookmarkStory } from '../contracts/editor-bookmarks.ts';
+import type { BrandChromeOptions } from './brand-chrome.ts';
 
 /**
  * Everything {@link createDocxEditor} accepts. Every field is optional.
@@ -397,6 +398,12 @@ export interface DocxEditorInstance extends Editor {
    * disabled. Returns an unsubscribe; when the last registration disposes, the pane closes.
    */
   setKeywordsPaneChrome(): Unsubscribe;
+  /**
+   * Register the brand list of the `design.brand` control. While no list is registered, or the
+   * list is empty, the control is disabled with a translated reason. Returns an unsubscribe that
+   * restores the list registered before.
+   */
+  setBrandChrome(options: BrandChromeOptions): Unsubscribe;
   /**
    * Choose which bookmarks Show bookmarks marks and customize each mark. Returns an
    * unsubscribe that restores the previous options.

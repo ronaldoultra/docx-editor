@@ -430,6 +430,7 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
     op.op === 'setSectionFurnitureOptions' ||
     op.op === 'setDocumentProtection' ||
     op.op === 'setWatermark' ||
+    op.op === 'applyDocumentBrand' ||
     op.op === 'insertNote' ||
     op.op === 'deleteNote' ||
     op.op === 'convertNote' ||

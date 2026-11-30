@@ -860,6 +860,11 @@ export type TreeDocOp =
       readonly watermark: import('../package/watermark-package.ts').PackageWatermarkWrite | null;
     }
   | {
+      /** Apply a client brand, or remove the brand blocks with null. Package-level. */
+      readonly op: 'applyDocumentBrand';
+      readonly brand: import('../package/brand-validate.ts').PackageBrandWrite | null;
+    }
+  | {
       /**
        * Insert a footnote or endnote: body reference + notes-part body (+ create the
        * notes part/rel/content-type when missing). Package-level; one ModelChange.

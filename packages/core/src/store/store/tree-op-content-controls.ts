@@ -524,6 +524,7 @@ const TREE_OP_REACH: {
   setSectionFurnitureOptions: () => ({ kind: 'documentProperties' }),
   setDocumentProtection: () => ({ kind: 'documentProperties' }),
   setWatermark: () => ({ kind: 'documentProperties' }),
+  applyDocumentBrand: () => ({ kind: 'documentProperties' }),
   setNoteProperties: () => ({ kind: 'documentProperties' }),
   // A note's own id is not a body address, and removing or converting one rewrites the run that
   // referenced it — wherever that run happens to be.

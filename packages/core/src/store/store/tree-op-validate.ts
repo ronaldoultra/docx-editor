@@ -393,7 +393,8 @@ export function validateTreeOp(
     op.op === 'convertAllNotes' ||
     op.op === 'setNoteProperties' ||
     op.op === 'setDocumentProtection' ||
-    op.op === 'setWatermark'
+    op.op === 'setWatermark' ||
+    op.op === 'applyDocumentBrand'
   ) {
     return 'invalidArgs';
   }

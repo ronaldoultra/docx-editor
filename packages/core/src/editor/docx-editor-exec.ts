@@ -2,6 +2,7 @@ import { insertTextbox } from './textbox-commands.ts';
 import { fitTextBoxToText } from './textbox-fit.ts';
 import { execChartCommand } from './chart-commands.ts';
 import { execSetWatermark } from './docx-editor-watermark.ts';
+import { execApplyBrand } from './docx-editor-brand.ts';
 import { execBookmarkCommand } from './docx-editor-bookmarks.ts';
 import { CHART_CLIPBOARD_REASON, fragmentRefusalOf } from './clipboard-object-selection.ts';
 import { fragmentFromHtml } from './clipboard-fragment-codec.ts';
@@ -507,6 +508,8 @@ export function execEditorCommand(
       return execSetHeaderFooterOptions(mounted, command);
     case 'setWatermark':
       return execSetWatermark(mounted, command.watermark);
+    case 'applyBrand':
+      return execApplyBrand(mounted, command.brand);
     case 'insertBookmark':
     case 'deleteBookmark':
     case 'keepFirstBookmark':

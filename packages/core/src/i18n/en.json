@@ -732,6 +732,16 @@
     "viewingMode": "This document is open for viewing",
     "unavailable": "The keywords pane is not available"
   },
+  "brand": {
+    "picker": {
+      "label": "Client brand",
+      "none": "None"
+    },
+    "applyFailed": "The brand could not be applied: {reason}",
+    "disabled": {
+      "noBrands": "No client brands are available."
+    }
+  },
   "viewer": {
     "pageIndicator": "{current} of {total}"
   },

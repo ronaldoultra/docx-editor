@@ -13,6 +13,7 @@ const COMMANDS: Readonly<Record<EditorCommand['type'], true>> = {
   addComment: true,
   addRepeatingSectionItem: true,
   adjustIndent: true,
+  applyBrand: true,
   applyFormatting: true,
   applyVariables: true,
   clearFormatting: true,
