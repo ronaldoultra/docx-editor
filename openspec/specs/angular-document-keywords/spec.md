@@ -1,6 +1,7 @@
 # angular-document-keywords Specification
 
 ## Purpose
+
 Lets an Angular host discover, highlight, insert, and replace template keyword placeholders such as `{{ person }}` in an open DOCX document without modifying `packages/core`.
 
 ## Requirements
