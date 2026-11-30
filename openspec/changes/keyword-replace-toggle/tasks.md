@@ -24,7 +24,7 @@
 
 ## 4. Example
 
-- [ ] 4.1 Extend `examples/angular/e2e/keywords.e2e.ts`: replace, see `João` and the **Restore keywords** label, restore, see `{{ person }}`, replace again, and undo once; verify `bun run test:e2e:angular` passes after `bun run build:packages` and an example build
+- [x] 4.1 Extend `examples/angular/e2e/keywords.e2e.ts`: replace, see `João` and the **Restore keywords** label, restore, see `{{ person }}`, replace again, and undo once; verify `bun run test:e2e:angular` passes after `bun run build:packages` and an example build
 
 ## 5. Integration checks
 

@@ -41,9 +41,9 @@ async function open(page: Page) {
   await expect(page.getByTestId('status')).toContainText('última: load');
 }
 
-// The `insert` group collapses first on a narrow toolbar. A wide viewport keeps the Keywords
-// button on the bar.
-test.use({ viewport: { width: 1920, height: 900 } });
+// The `insert` group is pinned, so the Keywords button stays on the bar at every width. A narrow
+// viewport checks this.
+test.use({ viewport: { width: 1024, height: 900 } });
 
 for (const mode of [
   { name: 'without zone.js', url: '/', status: 'sem zone.js' },
@@ -109,7 +109,7 @@ for (const mode of [
       await expect(pages.first()).toContainText('Prezado João,');
       await expect(pages.first()).toContainText('Assinado: João');
       await expect(pages.first()).not.toContainText('{{');
-      await expect(row.locator('[data-docx-keywords-count]')).toHaveText('Não encontrada');
+      await expect(row.locator('[data-docx-keywords-count]')).toHaveText('2× substituída');
 
       await page.locator('docx-editor [data-slot="history.undo"]').click();
       await expect(pages.first()).toContainText('Prezado {{ person }},');
@@ -121,6 +121,43 @@ for (const mode of [
       await page.locator('docx-editor [data-docx-keywords-close]').click();
       await expect(page.locator('docx-editor docx-keywords-panel')).toHaveCount(0);
       await expect(marks).toHaveCount(0);
+    });
+
+    test('the replace button toggles between the values and the placeholders', async ({ page }) => {
+      await page.goto(mode.url);
+      await expect(page.getByTestId('status')).toContainText(mode.status);
+      await open(page);
+      await page.locator('docx-editor [data-slot="insert.keywords"]').first().click();
+
+      const pages = page.locator('docx-editor .docx-page');
+      const toggle = page.locator('docx-editor [data-docx-keywords-replace]');
+      const summary = page.locator('docx-editor [data-docx-keywords-summary]');
+      await expect(toggle).toHaveText('Substituir palavras-chave');
+
+      await toggle.click();
+      await expect(pages.first()).toContainText('Prezado João,');
+      await expect(pages.first()).toContainText('Assinado: João');
+      await expect(toggle).toHaveText('Voltar às palavras-chave');
+      await expect(toggle).toHaveAttribute('data-mode', 'values');
+
+      // The restore puts back each placeholder as the document held it.
+      await toggle.click();
+      await expect(summary).toContainText('2 restauradas');
+      await expect(pages.first()).toContainText('Prezado {{ person }},');
+      await expect(pages.first()).toContainText('Assinado: {{person}}');
+      await expect(pages.first()).not.toContainText('João');
+      await expect(toggle).toHaveText('Substituir palavras-chave');
+      await expect(page.getByRole('textbox', { name: 'Valor de Cliente' })).toHaveValue('João');
+
+      await toggle.click();
+      await expect(pages.first()).toContainText('Prezado João,');
+      await expect(toggle).toHaveText('Voltar às palavras-chave');
+
+      // One undo removes only the last replacement.
+      await page.locator('docx-editor [data-slot="history.undo"]').click();
+      await expect(pages.first()).toContainText('Prezado {{ person }},');
+      await expect(pages.first()).toContainText('Assinado: {{person}}');
+      await expect(toggle).toHaveText('Substituir palavras-chave');
     });
   });
 }
