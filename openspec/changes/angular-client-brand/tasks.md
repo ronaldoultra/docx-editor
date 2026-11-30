@@ -41,8 +41,8 @@
 
 ## 6. Integration checks
 
-- [ ] 6.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate angular-client-brand --strict`, and compare the results with the baseline of the active change
-- [ ] 6.2 Open a saved file of each standard in Word and verify the logo, the fonts, the colors, the header, the footer, and the page numbers, with no repair prompt; put the screenshots in `screenshots/`
+- [x] 6.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate angular-client-brand --strict`, and compare the results with the baseline of the active change
+- [x] 6.2 Open a saved file of each standard in Word and verify the logo, the fonts, the colors, the header, the footer, and the page numbers, with no repair prompt; put the screenshots in `screenshots/`
 
 ## Workflow follow-up
 
