@@ -4,6 +4,7 @@ import {
   DocxEditorContentControlWidgetComponent,
   DocxEditorInvalidTextFormFieldDialogComponent,
   type DocumentChange,
+  type DocxBrand,
   type DocxEditorColorMode,
   type DocxEditorMenuOptions,
   type DocxEditorPopups,
@@ -18,11 +19,12 @@ import {
   type RevisionMarkupOptions,
 } from '@docx-editor.dev/core/editor';
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
+import { SAMPLE_BRANDS, loadSampleBrands } from './brands/sample-brands';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
 import { SAMPLE_KEYWORDS } from './keywords/sample-keywords';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
-import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
 import { EXAMPLE_SNAP } from './text-blocks/example-snap';
+import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -57,6 +59,17 @@ type Variant = 'packaged' | 'composed';
     </div>
     @if (variant() === 'packaged') {
       <div class="options">
+        <label>
+          Cliente
+          <select data-testid="client" (change)="setClient($event)">
+            <option value="" [selected]="client() === null">Nenhum</option>
+            @for (brand of brands(); track brand.id) {
+              <option [value]="brand.id" [selected]="client() === brand.id">
+                {{ brand.name }}
+              </option>
+            }
+          </select>
+        </label>
         <label>
           Autor
           <input type="text" [value]="author()" (change)="author.set(text($event))" />
@@ -94,6 +107,8 @@ type Variant = 'packaged' | 'composed';
           [modules]="modules"
           [popups]="popups"
           [keywords]="keywords"
+          [brand]="{ brands: brands(), active: client(), picker: true }"
+          (brandActiveChange)="client.set($event)"
           [snap]="snap"
           [revisionMarkup]="revisionMarkup()"
           [reviewDisplayMode]="'all-markup'"
@@ -151,6 +166,13 @@ export class AppComponent {
   protected readonly revisionMarkup = signal<RevisionMarkupOptions>({
     insertions: { mark: 'underline' },
   });
+  /** The client standards. The logos load at start; until then the brands have no logo. */
+  protected readonly brands = signal<readonly DocxBrand[]>(SAMPLE_BRANDS);
+  /**
+   * The id of the selected client standard, or `null`. **Novo documento** opens with it, and a
+   * change applies it to the open document as one undo step.
+   */
+  protected readonly client = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly changes = signal(0);
   protected readonly lastSource = signal('');
@@ -175,6 +197,14 @@ export class AppComponent {
     if (this.variant() === 'composed' && this.ready()) parts.push('pronto');
     return parts.join(' · ');
   });
+
+  constructor() {
+    void loadSampleBrands().then((brands) => this.brands.set(brands));
+  }
+
+  protected setClient(event: Event) {
+    this.client.set((event.target as HTMLSelectElement).value || null);
+  }
 
   /** Opens a fresh blank DOCX so every editor feature works without uploading a file first. */
   protected newDocument() {

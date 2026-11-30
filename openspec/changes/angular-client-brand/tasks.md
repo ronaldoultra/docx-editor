@@ -35,9 +35,9 @@
 
 ## 5. Angular example with three standards
 
-- [ ] 5.1 Add three PNG logos to `examples/angular/public/brands/` and `examples/angular/src/app/brands/sample-brands.ts` with Lima & Associados Advocacia, Clínica Aurora, and Construtora Horizonte (colors, fonts from `packagedFonts()`, headers, footers, and the `{{ paciente }}` and `{{ obra }}` placeholders)
-- [ ] 5.2 Add the **Cliente** select (**Nenhum** plus the three names) to `examples/angular/src/app/app.component.ts` and pass `[brand]="{ brands, active: client(), picker: true }"`; **Novo documento** opens with the selected standard; verify that `bun run lint` passes for `examples/angular/src`
-- [ ] 5.3 Add `examples/angular/e2e/brand.e2e.ts`: for each standard, check the logo, the header text, and a heading color; switch the client and undo; save and open again; verify with `bun run test:e2e:angular` after an example build
+- [x] 5.1 Add three PNG logos to `examples/angular/public/brands/` and `examples/angular/src/app/brands/sample-brands.ts` with Lima & Associados Advocacia, Clínica Aurora, and Construtora Horizonte (colors, fonts from `packagedFonts()`, headers, footers, and the `{{ paciente }}` and `{{ obra }}` placeholders)
+- [x] 5.2 Add the **Cliente** select (**Nenhum** plus the three names) to `examples/angular/src/app/app.component.ts` and pass `[brand]="{ brands, active: client(), picker: true }"`; **Novo documento** opens with the selected standard; verify that `bun run lint` passes for `examples/angular/src`
+- [x] 5.3 Add `examples/angular/e2e/brand.e2e.ts`: for each standard, check the logo, the header text, and a heading color; switch the client and undo; save and open again; verify with `bun run test:e2e:angular` after an example build
 
 ## 6. Integration checks
 

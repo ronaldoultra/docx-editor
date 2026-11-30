@@ -904,7 +904,7 @@ The `apply` field sets when the active brand applies automatically:
 
 The automatic apply runs on the bytes before the engine opens them. It is not an undo step, and `change` does not emit for it. A change of `active` on an open document applies the new brand as one undo step. `active: null` removes the brand content and keeps the theme and the styles.
 
-Set `active` to control the active brand. A choice in the brand control then only emits `brandActiveChange`, and the new value of `active` applies the brand. Without `active`, a choice applies the brand at once. The brand control shows only with `picker: true` and two or more brands. It is disabled with the engine reason in `'view'` mode.
+Set `active` to control the active brand. A choice in the brand control then only emits `brandActiveChange`, and the new value of `active` applies the brand. A choice of the brand that `active` already names applies it at once, for example after an undo. Without `active`, a choice applies the brand at once. The brand control shows only with `picker: true` and two or more brands. It is disabled with the engine reason in `'view'` mode.
 
 The `applyBrand(id)` method applies a brand from the list, or removes the brand with `null`. It returns the engine result and emits `brandApply`. An unknown id returns a `notFound` refusal and changes nothing. A brand that is not valid, such as a color that is not six hexadecimal digits or a logo that is not a PNG or JPEG, returns an `invalidArgs` refusal that names the field.
 

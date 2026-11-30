@@ -113,6 +113,22 @@ describe('the brand control', () => {
     fixture.destroy();
   });
 
+  test('a controlled choice of the active brand applies it after an undo', async () => {
+    const { fixture, host, element } = await mount((h) =>
+      h.brand.set({ brands: [A, B], active: 'a', picker: true })
+    );
+    host.brand.set({ brands: [A, B], active: 'b', picker: true });
+    await settle(fixture);
+    host.engine().exec({ type: 'undo' });
+    await settle(fixture);
+    expect(editorBrandTags(host.engine())).toEqual(['docx-brand:a', 'docx-brand:a']);
+
+    await pick(fixture, element, 'b');
+    expect(editorBrandTags(host.engine())).toEqual(['docx-brand:b', 'docx-brand:b']);
+    expect(host.picks).toEqual(['b']);
+    fixture.destroy();
+  });
+
   test('it is disabled with the engine reason in view mode', async () => {
     const { fixture, host, element } = await mount((h) => {
       h.brand.set({ brands: [A, B], picker: true });

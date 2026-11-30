@@ -20,6 +20,10 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
                 "glob": "harfbuzz.wasm",
                 "input": "node_modules/@docx-editor.dev/core/dist",
                 "output": "/"

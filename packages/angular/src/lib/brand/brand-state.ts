@@ -175,16 +175,18 @@ export class DocxBrandState {
   }
 
   /**
-   * A choice in the brand control. An uncontrolled brand applies it, and a controlled brand only
-   * emits it.
+   * A choice in the brand control. An uncontrolled brand applies it. A controlled brand only
+   * emits it, except a choice of the active brand, which applies at once.
    */
   choose(id: string | null): ExecResult | null {
     const options = this.options();
     if (!options) return null;
-    if (options.active !== undefined) {
+    if (options.active !== undefined && id !== options.active) {
       this.emitActiveChange(id);
       return null;
     }
+    // A choice of the active brand applies it now: after an undo, the document can differ from
+    // the active brand, and the host value does not change, so no apply would follow.
     const result = this.apply(id);
     if (result.ok) this.emitActiveChange(id);
     return result;
