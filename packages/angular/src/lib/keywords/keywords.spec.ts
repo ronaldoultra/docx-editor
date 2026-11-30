@@ -101,7 +101,7 @@ const REVIEW: EditorModule = {
 @Component({
   selector: 'spec-keywords-probe',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '',
+  template: '<span data-spec-mode>{{ keywords.mode() }}</span>',
 })
 class KeywordsProbe {
   readonly keywords: DocxKeywordsState = injectDocxKeywords(() => ({ highlight: true }));
@@ -364,6 +364,123 @@ describe('keyword placeholders', () => {
     host.probe.set(false);
     await view.settle();
     expect(clear).toHaveBeenCalledWith('docx-keywords');
+  });
+});
+
+describe('keyword mode', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  const withProbe = (bytes: Uint8Array) => open(bytes, (host) => host.probe.set(true));
+  const renderedMode = () => document.querySelector('[data-spec-mode]')!.textContent;
+
+  test('mode follows replace and restore', async () => {
+    const view = await withProbe(docx(paragraph('Dear {{ person }}')));
+    const keywords = view.host.probeComponent()!.keywords;
+    expect(keywords.mode()).toBe('keys');
+
+    keywords.replaceAll({ person: 'JOÃO' });
+    expect(keywords.mode()).toBe('values');
+    expect(keywords.applied()).toHaveLength(1);
+
+    expect(keywords.restoreAll()).toMatchObject({ restored: 1, skipped: 0 });
+    expect(keywords.mode()).toBe('keys');
+    expect(keywords.applied()).toEqual([]);
+    expect(keywords.keys()).toEqual(['person']);
+    expect(texts(view.editor)).toEqual(['Dear {{ person }}']);
+  });
+
+  test('undo clears the values mode, without zone.js', async () => {
+    const view = await withProbe(docx(paragraph('Dear {{ person }}')));
+    const keywords = view.host.probeComponent()!.keywords;
+    keywords.replaceAll({ person: 'JOÃO' });
+    await view.settle();
+    expect(renderedMode()).toBe('values');
+
+    expect(view.editor.exec({ type: 'undo' })).toMatchObject({ ok: true });
+    await view.settle();
+    expect(texts(view.editor)).toEqual(['Dear {{ person }}']);
+    expect(keywords.mode()).toBe('keys');
+    expect(keywords.applied()).toEqual([]);
+    expect(renderedMode()).toBe('keys');
+  });
+
+  test('undo of a restore brings back the values mode', async () => {
+    const view = await withProbe(docx(paragraph('{{ a }} and {{ b }}')));
+    const keywords = view.host.probeComponent()!.keywords;
+    keywords.replaceAll({ a: 'JOÃO SILVA', b: 'X' });
+    keywords.restoreAll();
+    expect(keywords.mode()).toBe('keys');
+
+    expect(view.editor.exec({ type: 'undo' })).toMatchObject({ ok: true });
+    await view.settle();
+    expect(texts(view.editor)).toEqual(['JOÃO SILVA and X']);
+    expect(keywords.mode()).toBe('values');
+    expect(keywords.applied().map((entry) => entry.value)).toEqual(['JOÃO SILVA', 'X']);
+    expect(keywords.restoreAll()).toMatchObject({ restored: 2, skipped: 0 });
+    expect(texts(view.editor)).toEqual(['{{ a }} and {{ b }}']);
+  });
+
+  test('a new document clears the values mode', async () => {
+    const view = await withProbe(docx(paragraph('Dear {{ person }}')));
+    const keywords = view.host.probeComponent()!.keywords;
+    keywords.replaceAll({ person: 'JOÃO' });
+    expect(keywords.mode()).toBe('values');
+
+    // The same text again, so only the load can clear the record.
+    view.host.bytes.set(docx(paragraph('Dear JOÃO')));
+    await view.settle();
+    expect(texts(view.editor)).toEqual(['Dear JOÃO']);
+    expect(keywords.mode()).toBe('keys');
+    expect(keywords.applied()).toEqual([]);
+  });
+
+  test('highlights mark the values in the values mode', async () => {
+    const view = await withProbe(docx(paragraph('Dear {{ person }}')));
+    const keywords = view.host.probeComponent()!.keywords;
+    const set = vi.spyOn(view.editor, 'setHighlights');
+    keywords.replaceAll({ person: 'JOÃO' });
+    await view.settle();
+    const ranges = set.mock.calls.at(-1)![1];
+    expect(ranges).toHaveLength(1);
+    const [range] = ranges;
+    const text = view.editor.getParagraphText(range!.blockId)!.text;
+    expect(text.slice(range!.start, range!.start + range!.length)).toBe('JOÃO');
+  });
+
+  test('selects a value by its model ranges in suggesting mode', async () => {
+    const view = await open(docx(paragraph('Dear {{ person }}')), (host) => {
+      host.probe.set(true);
+      host.modules.set([REVIEW]);
+      host.mode.set('suggesting');
+      host.author.set('Ada');
+    });
+    const keywords = view.host.probeComponent()!.keywords;
+    keywords.replaceAll({ person: 'JOÃO' });
+    const [entry] = keywords.applied();
+    expect(keywords.selectApplied(entry!)).toBe(true);
+    const { anchor, head } = view.editor.getSelectionRange()!;
+    const text = view.editor.getParagraphText(entry!.blockId)!.text;
+    // The model text holds the tracked deletion first, so the value is not at `entry.start`.
+    expect(text.slice(anchor.offset, head.offset)).toBe('JOÃO');
+    expect(anchor.offset).not.toBe(entry!.start);
+  });
+
+  test('a paragraph inserted before an entry keeps the values mode', async () => {
+    const view = await withProbe(docx(paragraph('Intro') + paragraph('Dear {{ person }}')));
+    const keywords = view.host.probeComponent()!.keywords;
+    keywords.replaceAll({ person: 'JOÃO' });
+    const before = keywords.applied()[0]!.blockId;
+
+    typeText(view.editor, 'X');
+    view.editor.surface!.splitParagraph();
+    await view.settle();
+    expect(texts(view.editor)).toEqual(['X', 'Intro', 'Dear JOÃO']);
+    // An inserted paragraph gets a new id; the others keep theirs.
+    expect(view.editor.getParagraphs()[2]!.blockId).toBe(before);
+    expect(keywords.mode()).toBe('values');
+    expect(keywords.restoreAll()).toMatchObject({ restored: 1 });
+    expect(texts(view.editor)).toEqual(['X', 'Intro', 'Dear {{ person }}']);
   });
 });
 

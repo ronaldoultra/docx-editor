@@ -95,6 +95,10 @@ The inner panel is destroyed on close, so a record held only inside its `injectD
 
 - `DocxKeywordsInjectOptions` gets `applied?: WritableSignal<readonly DocxKeywordApplied[]>`. When it is present, `injectDocxKeywords` reads and writes the record through it. Otherwise it creates its own signal.
 - `<docx-editor-keywords>` creates the signal and passes it to the panel through a new input. The panel passes it to `injectDocxKeywords`.
+- The full record lives in that signal, with entries in every state. The `applied` signal of `DocxKeywordsState` is a view of it: only the `value` entries, mapped to the current text. So `applied()` is empty after a restore or an undo of the replacement, while the record keeps the `raw` entries for an undo of the restore. `mode()` is `values` when `applied()` is not empty. The mode type is the public `DocxKeywordsMode`.
+- A `change` event with `source: 'load'` clears the record. So does a scan where no entry has a paragraph.
+- A replace that applies nothing keeps the record, so an undo of a restore still finds its values.
+- Each scan also computes the model ranges of each `value` entry with `acceptedTextRanges`. The highlights and `selectApplied(entry)` use these ranges, because highlight and selection offsets count in the model text, not in `acceptedText`.
 - While the pane is closed, no `change` listener maps the record. On reopen, the first scan maps each entry once from its stored `paragraphText` to the current text. Several edits merge into one window, which can only make an entry `changed`. It never makes the restore write over changed text, because the engine guard still checks.
 
 ### 6. Panel and pane behavior
@@ -102,7 +106,7 @@ The inner panel is destroyed on close, so a record held only inside its `injectD
 - The button `data-docx-keywords-replace` reads `mode()`. It sets `data-mode="keys"` or `data-mode="values"`, the label `keywords.replace` or `keywords.restore`, and calls `replace()` or `restore()`.
 - `canReplace` in the `values` mode is `editable() && mode() === 'values'`. In the `keys` mode it keeps its current rule.
 - Row count in the `values` mode: the number of `value` entries for the row key, shown with `keywords.countReplaced`. A row with no placeholder and no `value` entry still shows `keywords.notFound`.
-- Go-to in the `values` mode selects the next `value` entry span through `selectMatch` with a range built from `blockId`, `start`, and `value.length`.
+- Go-to in the `values` mode selects the next `value` entry through `selectApplied(entry)` of `injectDocxKeywords`. A range built from `blockId`, `start`, and `value.length` is wrong in suggesting mode, because `start` counts in `acceptedText` and the model text also holds the tracked deletion.
 - Highlights in the `values` mode cover the `value` entry spans. The `keys` mode keeps the placeholder ranges.
 - The restore summary uses `keywords.summary.restored`, plus `keywords.summary.notRestored` when `skipped > 0`.
 - `<docx-editor-keywords>` gets the output `restore`, and `DocxEditorKeywordsOptions` gets `onRestore`, wired in the same way as `replace` and `onReplace`.
@@ -120,7 +124,7 @@ The inner panel is destroyed on close, so a record held only inside its `injectD
 
 - [Suggesting mode: `acceptedText` may not include the tracked insertion, so the applied `start` would be wrong] → Task 1.1 checks this first with a spec. If `acceptedText` excludes insertions, compute the record from the text that `replaceAcceptedText` matches against, and update the design before more work.
 - [Two user edits between two `change` events merge into one window and can overlap an entry that only moved] → The entry becomes `changed` and is refused. The user sees "not restored" and can undo or fix it by hand. No text is lost. Toggles do not have this risk, because the toggle match maps them exactly.
-- [`ParagraphText.blockId` may follow the paragraph position, so a paragraph inserted before an entry can change its id] → Task 2.1 checks this. A wrong paragraph almost never holds the value at the mapped offset, and the engine guard refuses a write when it does not.
+- [A paragraph inserted before an entry could change its `blockId`] → Checked in task 2.1: the new paragraph gets a new id (`#new:N`), and the other paragraphs keep their ids. A spec covers it.
 - [Large documents: mapping runs on each change] → The mapping reads only paragraphs that hold an entry, and the text compare is linear. Skip a paragraph whose text string is the same as the stored one.
 - [A value equal to its placeholder text, such as `{ a: '{{ a }}' }`] → The entry is both `value` and `raw`. Check `value` first, so the mode is `values` and a restore is a no-op write that the engine reports as unchanged.
 - [File size caps] → The restore and the mapping live in `keyword-restore.ts`, so `keyword-replace.ts` stays near 400 lines. `keywords-panel.component.ts` is 304 lines. All stay under the 1000-line cap.

@@ -181,6 +181,7 @@ export {
 export {
   injectDocxKeywords,
   type DocxKeywordsInjectOptions,
+  type DocxKeywordsMode,
   type DocxKeywordsState,
 } from './lib/keywords/keywords';
 export {
