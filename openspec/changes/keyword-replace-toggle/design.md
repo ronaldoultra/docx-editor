@@ -60,28 +60,32 @@ Alternative: clear the record at restore. Rejected: undo of a restore then shows
 
 ### 3. Offsets follow edits incrementally
 
-On each `change` event, `injectDocxKeywords` already reads `getParagraphs()` for its scan. With the same list, for each entry whose paragraph text differs from `paragraphText`:
+On each `change` event, `injectDocxKeywords` already reads `getParagraphs()` for its scan. With the same list, map the entries of each paragraph whose text differs from `paragraphText`. All entries of one paragraph map together, because one replace, restore, or undo changes several of them in one step.
 
-1. Compute the edit window between the stored text and the current text: common prefix, common suffix, and length change.
-2. An entry wholly before the window keeps `start`. An entry wholly after the window shifts by the length change. An entry that the window overlaps keeps `start`, and the state check decides.
-3. Store the current text as the new `paragraphText`.
+1. **Toggle match.** Walk the current text in order. The stored text between the entries must stay the same. At each `value` or `raw` entry, accept either its `value` or its `raw` text, and look one step ahead: the choice must be followed by the next unchanged text. A `changed` entry must keep its stored text. When the whole text matches, each entry gets its exact new `start` and state. This covers a replace, a restore, and their undo and redo, for any number of entries in the paragraph.
+2. **Edit window.** When the toggle match fails, the user changed the text. Compute the edit window between the stored text and the current text: common prefix, common suffix, and length change. An entry wholly before the window keeps `start`. An entry wholly after the window shifts by the length change. An entry that the window overlaps keeps `start`, and the state check decides.
+3. Store the current text as the new `paragraphText` of each entry.
 
 The entry length for the overlap test is the length of the text it holds: `value.length` in the `value` state, `raw.length` in the `raw` state, and `value.length` in the `changed` state.
 
-The window logic is about 20 lines. Copy it into `keyword-replace.ts` as a private helper, with a comment that names its source in `core`. Do not export it from `core`, because that adds a public `core` API for one adapter.
+Both steps use `startsWith` on known spans, so they run in linear time with no regex on document text.
+
+Alternative: the edit window only. Rejected: a restore of two values in one paragraph is one change, so the window covers both values. The later value keeps a wrong `start` and reads as `changed`. An undo of the restore has the same problem.
+
+The window logic is about 20 lines. Copy it into `keyword-restore.ts` as a private helper, with a comment that names its source in `core`. Do not export it from `core`, because that adds a public `core` API for one adapter. The mapping function `mapDocxKeywordsApplied(applied, textOf)` is `@internal`, and `restoreDocxKeywords` and `injectDocxKeywords` both use it.
 
 A paragraph that no longer exists makes its entries `changed`. When no entry has a paragraph that exists, clear the record. This also covers a new document.
 
 ### 4. `restoreDocxKeywords` writes through the expected-text guard
 
-`restoreDocxKeywords(editor, applied, options?)` is a public, UI-free function next to `replaceDocxKeywords`.
+`restoreDocxKeywords(editor, applied)` is a public, UI-free function in `keyword-restore.ts`. It takes no options, because the applied entries already hold the placeholder text.
 
 - It maps each entry to the current text first, with the helper of decision 3, and reads its state.
 - A `raw` entry is already restored. It counts in neither `restored` nor `refused`.
 - A `changed` entry is refused with the code `changed`.
 - A read-only editor refuses every `value` entry with the code `readOnly` and writes nothing.
 - The `value` entries are written from the end of the document to the start inside one `beginHistoryGroup`, with `replaceAcceptedText` and `expectedText: value`. An engine refusal goes to `refused` with the engine code.
-- The outcome is `DocxKeywordRestoreOutcome`: `restored`, `skipped`, and `refused` (`DocxKeywordRefusal` reused, with a `DocxKeywordApplied` in place of the match). Define it as its own interface so that `DocxKeywordRefusal` does not change.
+- The outcome is `DocxKeywordRestoreOutcome`: `restored`, `skipped`, and `refused`. Each refusal is a `DocxKeywordRestoreRefusal`: the fields of `DocxKeywordRefusal`, with a `DocxKeywordApplied` named `entry` in place of the match. It is its own interface so that `DocxKeywordRefusal` does not change.
 
 `replaceAcceptedText` is used in place of `replaceMatch` because the restore target is a known text span, not a highlight range, and the guard does the safety check in the engine.
 
@@ -115,10 +119,11 @@ The inner panel is destroyed on close, so a record held only inside its `injectD
 ## Risks / Trade-offs
 
 - [Suggesting mode: `acceptedText` may not include the tracked insertion, so the applied `start` would be wrong] → Task 1.1 checks this first with a spec. If `acceptedText` excludes insertions, compute the record from the text that `replaceAcceptedText` matches against, and update the design before more work.
-- [Two edits between two `change` events merge into one window and can overlap an entry that only moved] → The entry becomes `changed` and is refused. The user sees "not restored" and can undo or fix it by hand. No text is lost.
+- [Two user edits between two `change` events merge into one window and can overlap an entry that only moved] → The entry becomes `changed` and is refused. The user sees "not restored" and can undo or fix it by hand. No text is lost. Toggles do not have this risk, because the toggle match maps them exactly.
+- [`ParagraphText.blockId` may follow the paragraph position, so a paragraph inserted before an entry can change its id] → Task 2.1 checks this. A wrong paragraph almost never holds the value at the mapped offset, and the engine guard refuses a write when it does not.
 - [Large documents: mapping runs on each change] → The mapping reads only paragraphs that hold an entry, and the text compare is linear. Skip a paragraph whose text string is the same as the stored one.
 - [A value equal to its placeholder text, such as `{ a: '{{ a }}' }`] → The entry is both `value` and `raw`. Check `value` first, so the mode is `values` and a restore is a no-op write that the engine reports as unchanged.
-- [File size caps] → `keyword-replace.ts` is 354 lines and `keywords-panel.component.ts` is 304 lines. Both stay under the 1000-line cap. If `keyword-replace.ts` grows past about 600 lines, move the restore code into `keyword-restore.ts`.
+- [File size caps] → The restore and the mapping live in `keyword-restore.ts`, so `keyword-replace.ts` stays near 400 lines. `keywords-panel.component.ts` is 304 lines. All stay under the 1000-line cap.
 
 ## Migration Plan
 

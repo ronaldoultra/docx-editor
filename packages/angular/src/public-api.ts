@@ -166,12 +166,18 @@ export {
   findDocxKeywords,
   insertDocxKeyword,
   replaceDocxKeywords,
+  type DocxKeywordApplied,
   type DocxKeywordMatch,
   type DocxKeywordOptions,
   type DocxKeywordRefusal,
   type DocxKeywordReplaceOutcome,
   type DocxKeywordValues,
 } from './lib/keywords/keyword-replace';
+export {
+  restoreDocxKeywords,
+  type DocxKeywordRestoreOutcome,
+  type DocxKeywordRestoreRefusal,
+} from './lib/keywords/keyword-restore';
 export {
   injectDocxKeywords,
   type DocxKeywordsInjectOptions,

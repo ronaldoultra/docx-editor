@@ -5,11 +5,17 @@ import { TestBed } from '@angular/core/testing';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docx, paragraph } from '../../testing/docx';
-import { configureZoneless, engineOf, settle } from '../../testing/harness';
+import { configureZoneless, engineOf, settle, typeText } from '../../testing/harness';
 import { DocxEditorContentComponent } from '../content.component';
 import { DocxEditorRootDirective, type DocxEditorRootMode } from '../root.directive';
 import { DocxEditorViewportComponent } from '../viewport.component';
-import { findDocxKeywords, insertDocxKeyword, replaceDocxKeywords } from './keyword-replace';
+import {
+  findDocxKeywords,
+  insertDocxKeyword,
+  replaceDocxKeywords,
+  type DocxKeywordApplied,
+} from './keyword-replace';
+import { mapDocxKeywordsApplied, restoreDocxKeywords } from './keyword-restore';
 import { injectDocxKeywords, type DocxKeywordsState } from './keywords';
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -173,7 +179,7 @@ describe('keyword placeholders', () => {
     expect(matches.every((match) => match.ranges.length > 0)).toBe(true);
 
     const outcome = replaceDocxKeywords(editor, { person: 'JOÃO' });
-    expect(outcome).toEqual({ replaced: 2, skipped: 0, missingKeys: [], refused: [] });
+    expect(outcome).toMatchObject({ replaced: 2, skipped: 0, missingKeys: [], refused: [] });
     expect(texts(editor)).toEqual(['Dear JOÃO,', 'Signed: JOÃO']);
   });
 
@@ -215,6 +221,37 @@ describe('keyword placeholders', () => {
     expect(texts(editor)).toEqual(['{{ b }} and JOÃO']);
   });
 
+  test('applied values report their new location', async () => {
+    const { editor } = await open(docx(paragraph('{{ a }} and {{ b }}')));
+    const outcome = replaceDocxKeywords(editor, { a: 'JOÃO SILVA', b: 'X' });
+    expect(texts(editor)).toEqual(['JOÃO SILVA and X']);
+    expect(outcome.applied.map((entry) => [entry.key, entry.raw, entry.value])).toEqual([
+      ['a', '{{ a }}', 'JOÃO SILVA'],
+      ['b', '{{ b }}', 'X'],
+    ]);
+    for (const entry of outcome.applied) {
+      const text = editor.getParagraphText(entry.blockId)!.acceptedText;
+      expect(entry.paragraphText).toBe(text);
+      expect(text.slice(entry.start, entry.start + entry.value.length)).toBe(entry.value);
+    }
+    expect(outcome.applied[1]!.start).toBe('JOÃO SILVA and '.length);
+  });
+
+  test('refused placeholders are not applied', async () => {
+    const { editor } = await open(
+      docx(
+        '<w:sdt><w:sdtPr><w:lock w:val="contentLocked"/><w:id w:val="3"/></w:sdtPr>' +
+          `<w:sdtContent>${paragraph('Locked {{ person }}')}</w:sdtContent></w:sdt>` +
+          paragraph('Open {{ person }}')
+      )
+    );
+    const outcome = replaceDocxKeywords(editor, { person: 'JOÃO' });
+    expect(outcome.applied).toHaveLength(1);
+    const [entry] = outcome.applied;
+    expect(entry).toMatchObject({ key: 'person', raw: '{{ person }}', value: 'JOÃO', start: 5 });
+    expect(entry!.paragraphText).toBe('Open JOÃO');
+  });
+
   test('keeps keys without a value and lists them once', async () => {
     const { editor } = await open(
       docx(paragraph('{{ person }} in {{ city }}') + paragraph('{{ city }}'))
@@ -245,6 +282,17 @@ describe('keyword placeholders', () => {
     const xml = await documentXml(editor);
     expect(xml).toMatch(/<w:del [^>]*w:author="Ada"[\s\S]*\{\{ person \}\}/);
     expect(xml).toMatch(/<w:ins [^>]*w:author="Ada"[\s\S]*JOÃO/);
+  });
+
+  test('accepted text holds the value after a tracked replacement', async () => {
+    const { editor } = await open(docx(paragraph('Dear {{ person }}')), (host) => {
+      host.modules.set([REVIEW]);
+      host.mode.set('suggesting');
+      host.author.set('Ada');
+    });
+    expect(replaceDocxKeywords(editor, { person: 'JOÃO' }).replaced).toBe(1);
+    // The applied record locates values in `acceptedText`, so it must hold the insertion.
+    expect(texts(editor)).toEqual(['Dear JOÃO']);
   });
 
   test('refuses in viewing mode and changes nothing', async () => {
@@ -316,5 +364,179 @@ describe('keyword placeholders', () => {
     host.probe.set(false);
     await view.settle();
     expect(clear).toHaveBeenCalledWith('docx-keywords');
+  });
+});
+
+describe('applied keyword mapping', () => {
+  const entry: DocxKeywordApplied = {
+    key: 'person',
+    raw: '{{ person }}',
+    value: 'JOÃO',
+    blockId: 'p1',
+    start: 5,
+    paragraphText: 'Dear JOÃO, hi',
+  };
+  const map = (entries: readonly DocxKeywordApplied[], text: string | undefined) =>
+    mapDocxKeywordsApplied(entries, () => text);
+
+  test('shifts an entry after an edit before it', () => {
+    const [{ entry: mapped, state }] = map([entry], 'Hello. Dear JOÃO, hi');
+    expect(state).toBe('value');
+    expect(mapped.start).toBe(12);
+    expect(mapped.paragraphText).toBe('Hello. Dear JOÃO, hi');
+  });
+
+  test('keeps an entry before an edit after it', () => {
+    const [{ entry: mapped, state }] = map([entry], 'Dear JOÃO, hi there');
+    expect(state).toBe('value');
+    expect(mapped.start).toBe(5);
+  });
+
+  test('reads an overlapped entry as changed, and a gone paragraph as changed', () => {
+    const [{ entry: mapped, state }] = map([entry], 'Dear JOSÉ, hi');
+    expect(state).toBe('changed');
+    expect(mapped.start).toBe(5);
+    expect(map([entry], undefined)[0]!.state).toBe('changed');
+  });
+
+  test('reads a restored placeholder as raw and maps its length', () => {
+    const restored = { ...entry, paragraphText: 'Dear {{ person }}, hi' };
+    expect(map([restored], restored.paragraphText)[0]!.state).toBe('raw');
+    const [{ entry: mapped, state }] = map([restored], 'Dear {{ person }}, hi!');
+    expect(state).toBe('raw');
+    expect(mapped.start).toBe(5);
+  });
+
+  test('maps several entries of one paragraph through a toggle of all of them', () => {
+    const text = 'JOÃO SILVA and X';
+    const entries: DocxKeywordApplied[] = [
+      {
+        key: 'a',
+        raw: '{{ a }}',
+        value: 'JOÃO SILVA',
+        blockId: 'p1',
+        start: 0,
+        paragraphText: text,
+      },
+      { key: 'b', raw: '{{ b }}', value: 'X', blockId: 'p1', start: 15, paragraphText: text },
+    ];
+    const restored = map(entries, '{{ a }} and {{ b }}');
+    expect(restored.map(({ entry: e, state }) => [e.start, state])).toEqual([
+      [0, 'raw'],
+      [12, 'raw'],
+    ]);
+    const back = map(
+      restored.map(({ entry: e }) => e),
+      text
+    );
+    expect(back.map(({ entry: e, state }) => [e.start, state])).toEqual([
+      [0, 'value'],
+      [15, 'value'],
+    ]);
+  });
+});
+
+describe('keyword restore', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  test('round trip keeps the document text, in one undo step', async () => {
+    const { editor } = await open(
+      docx(paragraph('Dear {{ person }} of {{ city }}') + paragraph('Signed: {{ person }}'))
+    );
+    const before = texts(editor);
+    const replaced = replaceDocxKeywords(editor, { person: 'JOÃO', city: 'RIO' });
+    expect(texts(editor)).toEqual(['Dear JOÃO of RIO', 'Signed: JOÃO']);
+
+    const outcome = restoreDocxKeywords(editor, replaced.applied);
+    expect(outcome).toEqual({ restored: 3, skipped: 0, refused: [] });
+    expect(texts(editor)).toEqual(before);
+
+    expect(editor.exec({ type: 'undo' })).toMatchObject({ ok: true });
+    expect(texts(editor)).toEqual(['Dear JOÃO of RIO', 'Signed: JOÃO']);
+    // A second restore of the same record works from the mapped text.
+    expect(restoreDocxKeywords(editor, replaced.applied).restored).toBe(3);
+    expect(restoreDocxKeywords(editor, replaced.applied)).toEqual({
+      restored: 0,
+      skipped: 0,
+      refused: [],
+    });
+  });
+
+  test('toggles two values of one paragraph through restore and undo', async () => {
+    const { editor } = await open(docx(paragraph('{{ a }} and {{ b }}')));
+    const replaced = replaceDocxKeywords(editor, { a: 'JOÃO SILVA', b: 'X' });
+    expect(restoreDocxKeywords(editor, replaced.applied).restored).toBe(2);
+    expect(texts(editor)).toEqual(['{{ a }} and {{ b }}']);
+    expect(editor.exec({ type: 'undo' })).toMatchObject({ ok: true });
+    expect(texts(editor)).toEqual(['JOÃO SILVA and X']);
+    const mapped = mapDocxKeywordsApplied(
+      replaced.applied,
+      (blockId) => editor.getParagraphText(blockId)?.acceptedText
+    );
+    expect(mapped.map(({ state }) => state)).toEqual(['value', 'value']);
+    expect(restoreDocxKeywords(editor, replaced.applied)).toEqual({
+      restored: 2,
+      skipped: 0,
+      refused: [],
+    });
+    expect(texts(editor)).toEqual(['{{ a }} and {{ b }}']);
+  });
+
+  test('puts back the original placeholder spelling', async () => {
+    const { editor } = await open(docx(paragraph('Dear {{Person}}')));
+    const replaced = replaceDocxKeywords(editor, { person: 'JOÃO' }, { caseSensitive: false });
+    expect(texts(editor)).toEqual(['Dear JOÃO']);
+    restoreDocxKeywords(editor, replaced.applied);
+    expect(texts(editor)).toEqual(['Dear {{Person}}']);
+  });
+
+  test('restores after an edit before the value in the same paragraph', async () => {
+    const { editor } = await open(docx(paragraph('Dear {{ person }}')));
+    const replaced = replaceDocxKeywords(editor, { person: 'JOÃO' });
+    typeText(editor, 'Hello. ');
+    expect(texts(editor)).toEqual(['Hello. Dear JOÃO']);
+    expect(restoreDocxKeywords(editor, replaced.applied).restored).toBe(1);
+    expect(texts(editor)).toEqual(['Hello. Dear {{ person }}']);
+  });
+
+  test('leaves a changed value and reports it', async () => {
+    const { editor } = await open(docx(paragraph('A {{ person }}') + paragraph('B {{ person }}')));
+    const replaced = replaceDocxKeywords(editor, { person: 'JOÃO' });
+    const [first] = replaced.applied;
+    const edit = editor.exec({
+      type: 'replaceAcceptedText',
+      match: { blockId: first!.blockId, start: first!.start, length: 4, expectedText: 'JOÃO' },
+      text: 'JOSÉ',
+    });
+    expect(edit).toMatchObject({ ok: true });
+
+    const outcome = restoreDocxKeywords(editor, replaced.applied);
+    expect(outcome).toMatchObject({ restored: 1, skipped: 1 });
+    expect(outcome.refused.map((refusal) => refusal.code)).toEqual(['changed']);
+    expect(texts(editor)).toEqual(['A JOSÉ', 'B {{ person }}']);
+  });
+
+  test('refuses every value in viewing mode and changes nothing', async () => {
+    const { editor } = await open(docx(paragraph('{{ a }} and {{ b }}')));
+    const replaced = replaceDocxKeywords(editor, { a: 'X', b: 'Y' });
+    editor.exec({ type: 'setEditingMode', mode: 'viewing' });
+    const outcome = restoreDocxKeywords(editor, replaced.applied);
+    expect(outcome).toMatchObject({ restored: 0, skipped: 2 });
+    expect(outcome.refused.every((refusal) => refusal.code === 'readOnly')).toBe(true);
+    expect(texts(editor)).toEqual(['X and Y']);
+  });
+
+  test('restores in suggesting mode with tracked changes', async () => {
+    const { editor } = await open(docx(paragraph('Dear {{ person }}')), (host) => {
+      host.modules.set([REVIEW]);
+      host.mode.set('suggesting');
+      host.author.set('Ada');
+    });
+    const replaced = replaceDocxKeywords(editor, { person: 'JOÃO' });
+    expect(restoreDocxKeywords(editor, replaced.applied).restored).toBe(1);
+    expect(texts(editor)).toEqual(['Dear {{ person }}']);
+    const xml = await documentXml(editor);
+    expect(xml).toMatch(/<w:(ins|del) [^>]*w:author="Ada"/);
   });
 });

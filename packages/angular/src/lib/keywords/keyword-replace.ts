@@ -52,6 +52,27 @@ export interface DocxKeywordRefusal {
   readonly reason: string;
 }
 
+/**
+ * One value that {@link replaceDocxKeywords} wrote, and where it is. Pass these entries to
+ * `restoreDocxKeywords` to put the placeholders back.
+ *
+ * @public
+ */
+export interface DocxKeywordApplied {
+  /** The key of the replaced placeholder, as the document held it. */
+  readonly key: string;
+  /** The placeholder text that the value replaced, such as `{{ person }}`. */
+  readonly raw: string;
+  /** The value written in place of `raw`. */
+  readonly value: string;
+  /** The `ParagraphText.blockId` of the paragraph that holds the value. */
+  readonly blockId: string;
+  /** UTF-16 offset of the value in `paragraphText`. */
+  readonly start: number;
+  /** The `ParagraphText.acceptedText` of the paragraph that `start` refers to. */
+  readonly paragraphText: string;
+}
+
 /** What {@link replaceDocxKeywords} did. @public */
 export interface DocxKeywordReplaceOutcome {
   /** The number of placeholders replaced. */
@@ -62,6 +83,8 @@ export interface DocxKeywordReplaceOutcome {
   readonly missingKeys: readonly string[];
   /** One entry for each skipped placeholder. */
   readonly refused: readonly DocxKeywordRefusal[];
+  /** One entry for each replaced placeholder, in document order, located after all writes. */
+  readonly applied: readonly DocxKeywordApplied[];
 }
 
 /**
@@ -243,7 +266,7 @@ export function replaceDocxKeywords(
     }
   }
 
-  let replaced = 0;
+  const written: { readonly match: DocxKeywordMatch; readonly text: string }[] = [];
   if (pending.length > 0) {
     const historyGroup = editor.beginHistoryGroup();
     try {
@@ -251,7 +274,7 @@ export function replaceDocxKeywords(
       for (let index = pending.length - 1; index >= 0; index -= 1) {
         const { match, text } = pending[index]!;
         const result = writeMatch(editor, match, text, historyGroup);
-        if (result.ok) replaced += 1;
+        if (result.ok) written.push({ match, text });
         else refused.push({ match, code: result.code, reason: result.reason });
       }
     } finally {
@@ -260,11 +283,42 @@ export function replaceDocxKeywords(
   }
 
   return {
-    replaced,
+    replaced: written.length,
     skipped: refused.length,
     missingKeys: [...missing.values()],
     refused,
+    applied: appliedEntries(editor, written.reverse()),
   };
+}
+
+/**
+ * The applied record of successful writes, given in document order. A write moves only the
+ * later values of its own paragraph, by the length change of each earlier write there.
+ */
+function appliedEntries(
+  editor: DocxEditorInstance,
+  written: readonly { readonly match: DocxKeywordMatch; readonly text: string }[]
+): DocxKeywordApplied[] {
+  const shift = new Map<string, number>();
+  const paragraphText = new Map<string, string>();
+  const applied: DocxKeywordApplied[] = [];
+  for (const { match, text } of written) {
+    const { blockId } = match;
+    const before = shift.get(blockId) ?? 0;
+    shift.set(blockId, before + text.length - match.length);
+    if (!paragraphText.has(blockId)) {
+      paragraphText.set(blockId, editor.getParagraphText(blockId)?.acceptedText ?? '');
+    }
+    applied.push({
+      key: match.key,
+      raw: match.raw,
+      value: text,
+      blockId,
+      start: match.start + before,
+      paragraphText: paragraphText.get(blockId)!,
+    });
+  }
+  return applied;
 }
 
 type WriteResult = { readonly ok: true } | { readonly ok: false; code: string; reason: string };

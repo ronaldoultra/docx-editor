@@ -61,6 +61,7 @@ const EMPTY_OUTCOME: DocxKeywordReplaceOutcome = Object.freeze({
   skipped: 0,
   missingKeys: Object.freeze([]) as readonly string[],
   refused: Object.freeze([]) as DocxKeywordReplaceOutcome['refused'],
+  applied: Object.freeze([]) as DocxKeywordReplaceOutcome['applied'],
 });
 
 function sameMatches(a: readonly DocxKeywordMatch[], b: readonly DocxKeywordMatch[]): boolean {

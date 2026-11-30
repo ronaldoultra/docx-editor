@@ -2,15 +2,15 @@
 
 ## 1. Applied record and restore function
 
-- [ ] 1.1 Add a spec in `packages/angular/src/lib/keywords/keywords.spec.ts` that replaces `{{ person }}` in suggesting mode and reads `getParagraphs()`; confirm whether `acceptedText` holds the value; if it does not, update `design.md` decision 1 before 1.2; verify with `node local/test-angular-quiet.mjs src/lib/keywords/keywords.spec.ts`
-- [ ] 1.2 Add `DocxKeywordApplied` and the `applied` field of `DocxKeywordReplaceOutcome` in `keyword-replace.ts`, computing the final `start` per paragraph and reading `paragraphText` after the history group, with `@public` TSDoc; add specs for "Applied values report their new location" and "Refused placeholders are not applied"; verify the keywords specs pass
-- [ ] 1.3 Add the private edit-window helper (copied from `editWindow`/`mapThrough` in `packages/core/src/editor/text-highlights.ts`, with a source comment) and an entry state function (`value`, `raw`, `changed`) in `keyword-replace.ts`; add specs for a shift before the entry, an edit after it, and an overlap; verify the keywords specs pass
-- [ ] 1.4 Add `DocxKeywordRestoreOutcome` and the public `restoreDocxKeywords` in `keyword-replace.ts` (or `keyword-restore.ts` if the file passes about 600 lines), writing from the end with `replaceAcceptedText` and `expectedText: value` in one history group; add specs for every scenario of "Restore replaced keywords in one undo step"; verify the keywords specs pass
-- [ ] 1.5 Export the new symbols from `packages/angular/src/public-api.ts`; verify `cd packages/angular && bun run build` passes
+- [x] 1.1 Add a spec in `packages/angular/src/lib/keywords/keywords.spec.ts` that replaces `{{ person }}` in suggesting mode and reads `getParagraphs()`; confirm whether `acceptedText` holds the value; if it does not, update `design.md` decision 1 before 1.2; verify with `node local/test-angular-quiet.mjs src/lib/keywords/keywords.spec.ts`
+- [x] 1.2 Add `DocxKeywordApplied` and the `applied` field of `DocxKeywordReplaceOutcome` in `keyword-replace.ts`, computing the final `start` per paragraph and reading `paragraphText` after the history group, with `@public` TSDoc; add specs for "Applied values report their new location" and "Refused placeholders are not applied"; verify the keywords specs pass
+- [x] 1.3 Add the private edit-window helper (copied from `editWindow`/`mapThrough` in `packages/core/src/editor/text-highlights.ts`, with a source comment), the toggle match, and the `@internal` `mapDocxKeywordsApplied` (`value`, `raw`, `changed`) in `keyword-restore.ts`; add specs for a shift before the entry, an edit after it, an overlap, and a toggle of two entries in one paragraph; verify the keywords specs pass
+- [x] 1.4 Add `DocxKeywordRestoreOutcome`, `DocxKeywordRestoreRefusal`, and the public `restoreDocxKeywords` in `keyword-restore.ts`, writing from the end with `replaceAcceptedText` and `expectedText: value` in one history group; add specs for every scenario of "Restore replaced keywords in one undo step"; verify the keywords specs pass
+- [x] 1.5 Export the new symbols from `packages/angular/src/public-api.ts`; verify `cd packages/angular && bun run build` passes
 
 ## 2. Reactive state
 
-- [ ] 2.1 Add the `applied` option (`WritableSignal`), the `applied` and `mode` signals, and `restoreAll()` to `injectDocxKeywords` in `keywords.ts`; map entries on each `change` with the paragraphs of the scan; clear the record when no entry paragraph exists; verify the build passes
+- [ ] 2.1 Add the `applied` option (`WritableSignal`), the `applied` and `mode` signals, and `restoreAll()` to `injectDocxKeywords` in `keywords.ts`; map entries on each `change` with `mapDocxKeywordsApplied` and the paragraphs of the scan; check whether a paragraph inserted before an entry changes its `blockId`; clear the record when no entry paragraph exists; verify the build passes
 - [ ] 2.2 Make the `highlight` option cover the `value` entry spans in the `values` mode; verify with the spec "Highlights mark the values in the values mode"
 - [ ] 2.3 Add specs for "Mode follows replace and restore", "Undo clears the values mode", "A new document clears the values mode", undo of a restore back to `values`, and a zoneless run; verify `node local/test-angular-quiet.mjs src/lib/keywords` passes
 
