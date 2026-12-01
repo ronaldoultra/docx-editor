@@ -99,7 +99,7 @@ export const KEYWORDS_PANEL_STYLES = `
   .docx-keywords__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
   }
 
   .docx-keywords__chip,
@@ -116,7 +116,7 @@ export const KEYWORDS_PANEL_STYLES = `
 
   .docx-keywords__chip {
     font-family: var(--doc-font-mono, monospace);
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .docx-keywords__chip:hover:not(:disabled),
@@ -137,9 +137,16 @@ export const KEYWORDS_PANEL_STYLES = `
     gap: 6px;
   }
 
-  .docx-keywords__list {
-    flex: 1;
+  :host > * {
+    flex: none;
+  }
+
+  /* Only the list scrolls, so the header, the switch, and the replace button stay in view. Without
+     its own overflow, the rows spill out of the list box and paint under the button. */
+  :host > .docx-keywords__list {
+    flex: 1 1 auto;
     min-height: 0;
+    overflow-y: auto;
   }
 
   .docx-keywords__row {
