@@ -1033,21 +1033,17 @@ export const CHROME_MENUS: readonly ChromeMenu[] = [
           { kind: 'item', slot: 'review.original' },
         ],
       },
-      { kind: 'separator' },
-      { kind: 'item', slot: 'review.revisionMarkup' },
-      { kind: 'item', slot: 'review.previousChange' },
-      { kind: 'item', slot: 'review.nextChange' },
-      { kind: 'separator' },
-      { kind: 'item', slot: 'review.acceptAllChanges' },
-      { kind: 'item', slot: 'review.rejectAllChanges' },
+      // Revision markup, Previous change, Next change, Accept all, and Reject all return here,
+      // between two separators, when an adapter ships the review pane (openspec change
+      // `angular-review-pane`, task 7.2).
       { kind: 'separator' },
       { kind: 'item', slot: 'review.paragraphMarks' },
       { kind: 'item', slot: 'review.bookmarks' },
       { kind: 'item', slot: 'review.rulers' },
       { kind: 'separator' },
       { kind: 'item', slot: 'review.protectDocument' },
-      { kind: 'separator' },
-      { kind: 'item', slot: 'review.compareDocuments' },
+      // Compare documents returns after a separator here with the review pane (openspec change
+      // `angular-review-pane`, task 7.2).
     ],
   },
   {

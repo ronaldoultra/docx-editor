@@ -67,7 +67,17 @@ const MODE_OPTIONS: readonly ModeOption[] = [
 ];
 
 type ItemReasons = readonly (string | null)[];
-const NO_REASONS: ItemReasons = Object.freeze(MODE_OPTIONS.map(() => null));
+/**
+ * The modes the menu offers. Suggesting stays out of the menu until the adapter ships the
+ * review pane (openspec change `angular-review-pane`, task 7.2): without the pane, the reader
+ * cannot see or decide the changes that Suggesting records. A host can still start in
+ * suggesting mode with the `mode` input, and the trigger then shows it.
+ */
+const MENU_OPTIONS: readonly ModeOption[] = MODE_OPTIONS.filter(
+  (option) => option.mode !== 'suggesting'
+);
+
+const NO_REASONS: ItemReasons = Object.freeze(MENU_OPTIONS.map(() => null));
 const sameReasons = (a: ItemReasons, b: ItemReasons): boolean =>
   a.length === b.length && a.every((reason, index) => reason === b[index]);
 const selectMode = (snapshot: EditorSnapshot): DocumentEditingMode =>
@@ -78,7 +88,7 @@ const selectLoading = (snapshot: EditorSnapshot) =>
 /** Each item's refusal from the engine, or `null` where its mode can be entered. */
 function itemReasonsOf(editor: DocxEditorInstance | null): ItemReasons {
   if (!editor) return NO_REASONS;
-  return MODE_OPTIONS.map((option) => {
+  return MENU_OPTIONS.map((option) => {
     const probe = editor.can({ type: 'setEditingMode', mode: option.mode });
     return probe.ok ? null : probe.reason;
   });
@@ -170,7 +180,7 @@ export class DocxToolbarEditingModeComponent {
   );
 
   /** @internal */
-  protected readonly options = MODE_OPTIONS;
+  protected readonly options = MENU_OPTIONS;
   /** @internal */
   protected readonly checkPaths = CHECK_PATHS;
   /** @internal */

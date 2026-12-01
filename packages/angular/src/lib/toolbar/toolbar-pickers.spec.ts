@@ -292,7 +292,7 @@ describe('editing mode', () => {
     expect(escape.defaultPrevented).toBe(false);
   });
 
-  test('the open menu focuses the checked mode, and a refused mode is disabled', async () => {
+  test('the open menu focuses the checked mode and offers Editing and Viewing', async () => {
     const { element, update } = await mount();
     const trigger = element.querySelector<HTMLButtonElement>(
       '[data-testid="editing-mode-trigger"]'
@@ -300,12 +300,8 @@ describe('editing mode', () => {
     expect(trigger.getAttribute('data-mode')).toBe('editing');
     await update(() => trigger.click());
     expect(document.activeElement?.getAttribute('data-testid')).toBe('editing-mode-editing');
-    // Without the review module, the engine refuses Suggesting.
-    const suggesting = element.querySelector<HTMLButtonElement>(
-      '[data-testid="editing-mode-suggesting"]'
-    )!;
-    expect(suggesting.disabled).toBe(true);
-    expect(suggesting.title.length).toBeGreaterThan(0);
+    // Suggesting stays out of the menu until the review pane ships (angular-review-pane 7.2).
+    expect(element.querySelector('[data-testid="editing-mode-suggesting"]')).toBeNull();
     await update(() =>
       element.querySelector<HTMLButtonElement>('[data-testid="editing-mode-viewing"]')!.click()
     );
@@ -344,7 +340,26 @@ describe('editing mode with the review module', () => {
     return { fixture, button, editor: () => fixture.componentInstance.editor() };
   }
 
-  test('the open menu tracks author arrival and removal without changing the mode', async () => {
+  test('the menu hides Suggesting even with the review module and an author', async () => {
+    const { fixture, button, editor } = await mountReview();
+    editor().setAuthor('Ada');
+    button('trigger').click();
+    await settle(fixture);
+    expect(button('suggesting')).toBeNull();
+    expect(button('editing')).not.toBeNull();
+    expect(button('viewing')).not.toBeNull();
+  });
+
+  test('the trigger shows Suggesting when the editor enters it through the API', async () => {
+    const { fixture, button, editor } = await mountReview();
+    editor().setAuthor('Ada');
+    expect(editor().setEditingMode('suggesting').ok).toBe(true);
+    await settle(fixture);
+    expect(button('trigger').getAttribute('data-mode')).toBe('suggesting');
+  });
+
+  // Restore with the Suggesting menu item (openspec change `angular-review-pane`, task 7.2).
+  test.skip('the open menu tracks author arrival and removal without changing the mode', async () => {
     const { fixture, button, editor } = await mountReview();
     expect(button('trigger').disabled).toBe(false);
     button('trigger').click();
@@ -364,7 +379,7 @@ describe('editing mode with the review module', () => {
     expect(editor().getEditingMode()).toBe('viewing');
   });
 
-  test('keyboard travel skips Suggesting when no author exists', async () => {
+  test.skip('keyboard travel skips Suggesting when no author exists', async () => {
     const { fixture, button } = await mountReview();
     button('trigger').click();
     await settle(fixture);

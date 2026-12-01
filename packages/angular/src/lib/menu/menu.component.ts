@@ -31,7 +31,6 @@ import { DocxMenuItemComponent } from './menu-item.component';
 import { focusBy, focusEdge, panelItems } from './menu-keyboard';
 import {
   DocxMenuChartPickerComponent,
-  DocxMenuReviewersComponent,
   DocxMenuTablePickerComponent,
 } from './menu-pickers.component';
 import {
@@ -99,7 +98,6 @@ function entrySlots(entries: readonly ChromeMenuEntry[], into = new Set<string>(
     DocxMenuSubmenuComponent,
     DocxMenuTablePickerComponent,
     DocxMenuChartPickerComponent,
-    DocxMenuReviewersComponent,
   ],
   providers: [
     { provide: DOCX_MENU_ROW_TABINDEX, useValue: -1 },
@@ -147,14 +145,8 @@ function entrySlots(entries: readonly ChromeMenuEntry[], into = new Set<string>(
           [ngTemplateOutlet]="entriesTpl"
           [ngTemplateOutletContext]="{ $implicit: entries() }"
         />
-        @if (menu() === 'review') {
-          <docx-menu-submenu
-            labelKey="reviewers.markupOptions"
-            className="docx-menubar__markup-options"
-          >
-            <docx-menu-reviewers className="docx-menubar__reviewers-submenu" />
-          </docx-menu-submenu>
-        }
+        <!-- Review > Markup options > Reviewers returns with the review pane
+             (openspec change angular-review-pane, task 7.2). -->
         @for (slot of appended(); track slot) {
           <ng-container [ngTemplateOutlet]="slot.template" />
         }

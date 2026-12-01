@@ -62,7 +62,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
         <select data-testid="composed-mode" (change)="mode.set(pick($event))">
           <option value="edit" selected>Edição</option>
           <option value="view">Somente leitura</option>
-          <option value="suggesting">Sugestões</option>
+          <!-- Sugestões returns with the review pane (angular-review-pane task 7.2). -->
         </select>
       </label>
       <label>

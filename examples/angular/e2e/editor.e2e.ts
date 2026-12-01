@@ -317,29 +317,30 @@ for (const mode of [
       expect(await changeCount(page)).toBeGreaterThan(loaded);
     });
 
-    test('Novo documento opens an editable blank document and suggesting mode tracks edits', async ({
+    test('Novo documento opens an editable blank document, and the mode menu hides Suggesting', async ({
       page,
     }) => {
       await page.getByRole('button', { name: 'Novo documento' }).click();
       await page.locator('.docx-page').first().waitFor();
       await expect(page.getByTestId('status')).toContainText('última: load');
 
-      // Switch to Suggesting mode through the toolbar pill: the default author enables it.
+      // Suggesting stays out of the menu until the review pane ships (angular-review-pane 7.2).
       const modeButton = page.locator(
         'docx-editor [data-testid="docx-toolbar"] [data-slot="review.editingMode"] button'
       );
       await modeButton.click();
-      await page.getByRole('menuitemradio', { name: /Sugestão/i }).click();
+      await expect(page.getByRole('menuitemradio', { name: /Edição/i })).toBeVisible();
+      await expect(page.getByRole('menuitemradio', { name: /Sugest/i })).toHaveCount(0);
+      await page.keyboard.press('Escape');
 
-      // Type in the blank document and confirm the saved XML carries a tracked insertion.
+      // Type in the blank document and confirm the saved XML carries the plain text.
       await page.locator('docx-editor .docx-page').first().click();
       await page.keyboard.type('Proposta');
       await expect
         .poll(() => page.locator('docx-editor .docx-pages').textContent())
         .toContain('Proposta');
       const xml = await savedDocumentXml(page);
-      expect(xml).toContain('w:ins');
-      expect(xml).toContain('Exemplo Angular');
+      expect(xml).not.toContain('w:ins');
       expect(xml).toContain('Proposta');
     });
   });

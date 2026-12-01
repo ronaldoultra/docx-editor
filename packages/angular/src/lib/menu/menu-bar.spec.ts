@@ -326,18 +326,27 @@ describe('menu bar composition', () => {
     }
   });
 
-  test('the Review menu ends with Markup options and its Reviewers row', async () => {
+  // Markup options and Compare documents return with the review pane (angular-review-pane 7.2).
+  test('the Review menu hides the review decision rows', async () => {
     const fixture = await render(DefaultHostComponent);
     const root: HTMLElement = fixture.nativeElement;
     triggerOf(root, 'review').click();
     await settle(fixture, 2);
-    const markup = root.querySelector<HTMLElement>('.docx-menubar__markup-options')!;
-    expect(markup).not.toBeNull();
-    markup.dispatchEvent(new MouseEvent('mouseenter'));
-    await settle(fixture, 2);
-    // The document has no review authors, so the row is disabled with the engine's reason.
-    const reviewers = markup.querySelector<HTMLElement>('[data-slot="review.authors"]')!;
-    expect(reviewers.getAttribute('aria-disabled')).toBe('true');
+    const panel = root.querySelector<HTMLElement>('[data-menu="review"] [role="menu"]')!;
+    expect(panel).not.toBeNull();
+    expect(panel.querySelector('.docx-menubar__markup-options')).toBeNull();
+    expect(panel.querySelector('[data-slot="review.authors"]')).toBeNull();
+    expect(panel.querySelector('[data-slot="review.compareDocuments"]')).toBeNull();
+    for (const slot of [
+      'review.revisionMarkup',
+      'review.previousChange',
+      'review.nextChange',
+      'review.acceptAllChanges',
+      'review.rejectAllChanges',
+    ]) {
+      expect(panel.querySelector(`[data-slot="${slot}"]`)).toBeNull();
+    }
+    expect(panel.querySelector('[data-slot="review.protectDocument"]')).not.toBeNull();
     fixture.destroy();
   });
 
