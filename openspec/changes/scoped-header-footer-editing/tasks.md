@@ -26,7 +26,7 @@
 
 - [x] 3.1 Header and footer distances ship on `SectionProperties.margins`; cover in acceptance rather than re-reading (`section-aware-pagination.test.ts`)
 - [x] 3.2 **Shipped:** read `w:pgNumType` (`start`, `fmt`, `chapStyle`, `chapSep`); empty element reports no authored values and re-emits empty — `section-properties.test.ts`; PAGE display honours `start`/`fmt` — `section-page-fields.test.ts`
-- [ ] 3.3 Read `w:cols/@w:sep` and draw the column separator — **deferred** (multi-column flow still deferred)
+- [x] 3.3 Read `w:cols/@w:sep` and draw the column separator — **shipped:** `section-properties.ts` reads it, `semantic-layout.ts` publishes `PageRecord.columnSeparators` (`columnSeparatorBoxes` in `section-columns.ts`), and `semantic-paint.ts` and `pdf-paint-page.ts` draw them; `packages/core/src/layout/__tests__/column-separator-conformance.test.ts` pins the comprehensive fixture's two-column section, sep off, three columns, and unequal `w:col` widths
 - [x] 3.4 **Shipped:** tall furniture push-down — `semantic-layout.ts` (`effectiveTop`/`effectiveBottom`); add `hf-tall-header.docx` conformance (§8.3), do not re-implement
 - [ ] 3.5 **Settle the literal-U+0009 rule against Word** before writing a test; pin across `header1`, `header4`, `footer1`, `footer2`, `footer3` — **open**
 - [ ] 3.6 Settle "first duplicate reference wins" against Word; currently asserted in `hf-references.ts` without Word evidence / dedicated test — **open**
