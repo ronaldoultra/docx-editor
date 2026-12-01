@@ -7,10 +7,10 @@
 
 ## 1. Conformance for what already ships
 
-- [ ] 1.1 Cover per-section resolution and inheritance against `section-inheritance-header-footer.docx` and `comprehensive-word-element-test.docx`; unit coverage exists in `hf-references.test.ts` / scoped HF tests, but dedicated fixture-level acceptance is still thin
-- [ ] 1.2 Cover section-relative `w:titlePg` on a **mid-document** section (`hf-variants.docx`, §8.1) and document-relative odd/even (`even-odd-header-parity.test.ts` already pins the latter; `titlePg` on/off across sections pinned in `hf-references.test.ts`)
-- [ ] 1.3 Cover the first section declaring no reference — blank, not a later section's part (`hf-lifecycle.test.ts` + `hf-references.test.ts` pin the shape; comprehensive fixture acceptance still open)
-- [ ] 1.4 Pin fail-open dangling `r:id` (**done** in `hf-references.test.ts`) and first-reference-wins (implemented in `hf-references.ts`; dedicated assertion / Word evidence still open — see §3.6)
+- [x] 1.1 Cover per-section resolution and inheritance against `section-inheritance-header-footer.docx` and `comprehensive-word-element-test.docx`; unit coverage exists in `hf-references.test.ts` / scoped HF tests, but dedicated fixture-level acceptance is still thin — **done:** `packages/core/src/layout/__tests__/hf-section-conformance.test.ts` runs both fixtures (now in `packages/core/src/layout/__tests__/fixtures/`) from package to laid-out pages; `bun run test:core`
+- [x] 1.2 Cover section-relative `w:titlePg` on a **mid-document** section (`hf-variants.docx`, §8.1) and document-relative odd/even (`even-odd-header-parity.test.ts` already pins the latter; `titlePg` on/off across sections pinned in `hf-references.test.ts`) — **done:** `packages/core/src/layout/__tests__/hf-section-conformance.test.ts` builds the `hf-variants` package in the test (section 2 starts on document page 2, `nextPage`), including `titlePg` over even/odd; the binary `hf-variants.docx` of §8.1 stays open
+- [x] 1.3 Cover the first section declaring no reference — blank, not a later section's part (`hf-lifecycle.test.ts` + `hf-references.test.ts` pin the shape; comprehensive fixture acceptance still open) — **done:** `packages/core/src/layout/__tests__/hf-section-conformance.test.ts` asserts the comprehensive fixture's leading pages paint no header or footer
+- [x] 1.4 Pin fail-open dangling `r:id` (**done** in `hf-references.test.ts`) and first-reference-wins (implemented in `hf-references.ts`; dedicated assertion / Word evidence still open — see §3.6) — **done:** `packages/core/src/layout/__tests__/hf-section-conformance.test.ts` pins first-reference-wins in resolution and layout; Word evidence stays open in §3.6
 - [x] 1.5 **Shipped:** flow-height box sizing against a header with a page-relative anchored drawing — `paginated-surface-hf.test.ts` (#856); furniture cache identity covered in `furniture-cache-identity.test.ts`
 
 ## 2. Page-number fields

@@ -17,6 +17,7 @@
     "format:check": "prettier --check \"packages/*/src/**/*.{ts,tsx,js,jsx,json,css}\" \"examples/*/src/**/*.{ts,css,html}\"",
     "lint": "node scripts/check-max-lines-caps.mjs && oxlint --report-unused-disable-directives-severity=warn packages/*/src/ examples/*/src/",
     "lint:fix": "node scripts/check-max-lines-caps.mjs && oxlint --report-unused-disable-directives-severity=warn --fix packages/*/src/ examples/*/src/",
+    "test:core": "bun test packages/core/src",
     "test:angular": "bun run --filter '@docx-editor.dev/angular' test",
     "test:e2e:angular": "playwright test --config examples/angular/e2e/playwright.config.ts",
     "typecheck": "bun run --filter '*' typecheck"

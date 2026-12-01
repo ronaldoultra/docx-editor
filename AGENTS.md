@@ -73,11 +73,13 @@ The package compiles with its own TypeScript 5.9, because Angular 20 does not su
 bun run typecheck
 bun run lint
 bun run build:packages
+bun run test:core
 bun run test:angular
 openspec validate typed-ooxml-paragraph-editor --strict
 ```
 
-- `core` has no unit tests and no `typecheck` script. `bun run typecheck` covers only the packages that declare one. `bun run build:packages` is the type check for `core`: its declaration build fails on a type error.
+- `core` has no `typecheck` script. `bun run typecheck` covers only the packages that declare one. `bun run build:packages` is the type check for `core`: its declaration build fails on a type error.
+- `bun run test:core` runs the few `core` conformance tests (`packages/core/src/**/__tests__/*.test.ts`) with `bun test`. Keep them DOM-free; there is no DOM preload. Their fixtures live in `__tests__/fixtures/`.
 - `bun run test:angular` runs the Angular specs (`packages/angular/src/**/*.spec.ts`) with Vitest through the Angular unit-test builder, in jsdom. The specs read `@docx-editor.dev/core` from its `dist`, so run `bun run build:packages` first after a core change.
 
 - `bun run lint` runs oxlint with `.oxlintrc.json`. Its errors are the `max-lines` caps (1000 lines for most files, per-file caps up to 3500 for the handful already past it) and the repository rules in `scripts/oxlint/docx-rules.mjs` (HTML-from-strings sinks in `packages/*/src` non-test code, global `@keyframes` names, varargs array spread in `core/src/{store,layout}`, raw Word compatibility-mode comparisons outside `core/src/layout/compatibility/`) plus the host-window `no-restricted-globals`. Nothing else catches the caps, so adding to a large file passes the build. Extract; do not raise the cap — `scripts/check-max-lines-caps.mjs` also fails a cap that drifts more than 150 lines above its file, or names a file that no longer exists. Lint covers `examples/*/src` as well as `packages/*/src` — the examples hit the same line caps.
