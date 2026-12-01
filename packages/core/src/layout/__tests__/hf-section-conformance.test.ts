@@ -7,50 +7,19 @@
 // packages are built here so each rule has one small document.
 
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
-import { readOoxmlPackage, type OoxmlPackage } from '../../store/package/ooxml-package.ts';
+import type { OoxmlPackage } from '../../store/package/ooxml-package.ts';
 import {
-  resolveHeaderFooterPartsBySection,
   resolveHeaderFooterResolutionBySection,
   type HeaderFooterVariant,
 } from '../../store/package/hf-references.ts';
-import {
-  createFixedMeasurer,
-  layoutHeaderFooterStory,
-  layoutSemanticDocument,
-  type PageFurniture,
-} from '../index.ts';
+import { fixture, layoutPages, loadPackage as load, runs } from './support/furniture-pages.ts';
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const CT = 'http://schemas.openxmlformats.org/package/2006/content-types';
 const REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
 const WML = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
-const measurer = createFixedMeasurer(6, 14);
-
-function load(bytes: Uint8Array): OoxmlPackage {
-  const result = readOoxmlPackage(bytes);
-  if (!result.ok) throw new Error(`package read failed: ${result.reason}`);
-  return result.package;
-}
-
-const fixture = (name: string) =>
-  load(new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url))));
-
-/** Lay each resolved part out once, as the document furniture source does. */
-function sectionFurniture(pkg: OoxmlPackage): PageFurniture[] {
-  const story = (part: Parameters<typeof layoutHeaderFooterStory>[0]) =>
-    layoutHeaderFooterStory(part, 400, measurer, 'conformance');
-  const stories = (parts: ReadonlyMap<HeaderFooterVariant, Parameters<typeof story>[0]>) =>
-    new Map([...parts].map(([variant, part]) => [variant, story(part)] as const));
-  return resolveHeaderFooterPartsBySection(pkg).map((section) => ({
-    titlePage: section.titlePage,
-    evenAndOddHeaders: section.evenAndOddHeaders,
-    headers: stories(section.headers),
-    footers: stories(section.footers),
-  }));
-}
 
 interface PageFurnitureSummary {
   readonly header: string | null;
@@ -60,23 +29,12 @@ interface PageFurnitureSummary {
 }
 
 function pages(pkg: OoxmlPackage): PageFurnitureSummary[] {
-  const main = pkg.parts.get(pkg.mainDocumentPart);
-  if (!main) throw new Error('no main document part');
-  const layout = layoutSemanticDocument(main, 1, {
-    measurer,
-    sectionFurniture: sectionFurniture(pkg),
-  });
-  return layout.pages.map((page) => ({
+  return layoutPages(pkg).map((page) => ({
     header: page.header?.partName ?? null,
     footer: page.footer?.partName ?? null,
     variant: page.header?.variant ?? null,
     landscape: page.box.width > page.box.height,
   }));
-}
-
-/** Collapse consecutive equal values: the order of the runs is what a section sequence shows. */
-function runs<T>(values: readonly T[]): T[] {
-  return values.filter((value, index) => index === 0 || value !== values[index - 1]);
 }
 
 interface BuiltPart {
