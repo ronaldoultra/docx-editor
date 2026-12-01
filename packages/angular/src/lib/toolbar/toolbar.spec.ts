@@ -514,14 +514,15 @@ describe('per-control collapse', () => {
         () => group.querySelectorAll(':scope > [data-toolbar-item]').length * 30
       );
     }
-    for (const fixed of toolbar.querySelectorAll('[data-toolbar-fixed]'))
-      setWidth(fixed, 'offsetWidth', 100);
+    const fixedBlocks = toolbar.querySelectorAll('[data-toolbar-fixed]');
+    for (const fixed of fixedBlocks) setWidth(fixed, 'offsetWidth', 100);
     setWidth(toolbar.querySelector('.docx-toolbar__separator')!, 'offsetWidth', 1);
-    let total = 100;
+    let total = fixedBlocks.length * 100;
     for (const list of full.values()) total += list.length * 30 + 1;
-    // The one-control Insert group (`insert.keywords`) has no declared collapse place, so it
-    // leaves first; one more control's width keeps a partly collapsed group in the test.
-    setWidth(toolbar, 'clientWidth', total - 31 - 30 + 34 - 10);
+    // The Insert group (`insert.keywords`) is pinned, so it never leaves. Zoom leaves first;
+    // one more control's width keeps a partly collapsed group in the test.
+    expect(full.has('insert')).toBe(false);
+    setWidth(toolbar, 'clientWidth', total - 30 + 34 - 10);
     await flushObservers();
 
     const hidden: string[] = [];
@@ -534,8 +535,8 @@ describe('per-control collapse', () => {
       if (shown.length > 0 && shown.length < list.length) partial.push(id);
     }
     expect(hidden[0]).toBe('zoom.level');
-    expect(hidden.at(-1)).toBe('insert.keywords');
-    expect(hidden.length).toBe(3);
+    expect(hidden).not.toContain('insert.keywords');
+    expect(hidden.length).toBe(2);
     expect(partial.length).toBe(1);
 
     toolbar.querySelector<HTMLButtonElement>('[aria-label="More"]')!.click();
@@ -555,7 +556,6 @@ describe('per-control collapse', () => {
       label(
         `formattingBar.groups.${partial[0] === 'text' ? 'textFormatting' : partial[0]}` as TranslationKey
       ),
-      label('toolbar.insert' as TranslationKey),
     ]);
   });
 
@@ -641,7 +641,8 @@ describe('host groups', () => {
     expect(group?.getAttribute('aria-label')).toBe('Review navigation');
     const shape = barShape(toolbar);
     expect(shape.indexOf('review-nav')).toBe(shape.lastIndexOf('|') + 1);
-    expect(shape.filter((entry) => entry === 'fixed').length).toBe(1);
+    // The pinned review and insert groups.
+    expect(shape.filter((entry) => entry === 'fixed').length).toBe(2);
 
     await measure(toolbar, 420);
     expect(toolbar.querySelector('[data-toolbar-group="review-nav"]')).toBeNull();
@@ -666,8 +667,9 @@ describe('host groups', () => {
       toolbar.querySelector('[data-toolbar-group="font"] [aria-label="Extra"]')
     ).not.toBeNull();
     expect(toolbar.querySelector('[data-toolbar-group="zoom"]')).toBeNull();
-    // The review group lost every slot: no empty group, no trailing or doubled separator.
-    expect(shape).not.toContain('fixed');
+    // The review group lost every slot: no empty group, no trailing or doubled separator. Only
+    // the pinned insert group stays fixed.
+    expect(shape.filter((entry) => entry === 'fixed').length).toBe(1);
     expect(shape[shape.length - 1]).not.toBe('|');
     expect(shape.join(' ')).not.toContain('| |');
     const groups = [...toolbar.querySelectorAll('.docx-toolbar__group:not([hidden])')];
@@ -753,7 +755,7 @@ describe('slot templates', () => {
     const toolbar = toolbarOf(element);
     const fixed = [...toolbar.querySelectorAll('[data-toolbar-fixed]')].at(-1)!;
     expect(fixed.querySelector('button[data-slot="format.painter"]')).not.toBeNull();
-    expect(barShape(toolbar).filter((entry) => entry === 'fixed').length).toBe(2);
+    expect(barShape(toolbar).filter((entry) => entry === 'fixed').length).toBe(3);
   });
 });
 
