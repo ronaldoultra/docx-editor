@@ -17,6 +17,13 @@ The system SHALL render header and footer content through the semantic paint pip
 - **AND** the engine caret and selection overlay render inside that subtree
 - **AND** no CSS rule hides painted furniture children during edit
 
+#### Scenario: Geometry parity across modes on the #468 fixture
+
+- **WHEN** a document whose header holds a table, as in issue #468, is laid out with no scope open
+- **AND** the user opens that header's editing scope and the document is laid out again
+- **THEN** the header's box, column widths, row heights, cell padding, and text positions are identical in both layouts
+- **AND** the only allowed visual differences are the scope chrome (region label, options menu, and the dimmed body)
+
 ### Requirement: Editing is scoped semantic surface authority, not a parallel PM stack
 
 Header and footer stories SHALL be edited through the same semantic editing path as the body. Entering a scope SHALL bind `EditorScope { kind: 'headerFooter'; rId }` (or the equivalent view scope the engine publishes) and route mutations through `TreeDocOp`s on the canonical tree. The system SHALL NOT maintain a persistent hidden ProseMirror `EditorView` per `rId`, SHALL NOT project PM transactions into a parallel `Document.package.headers` / `.footers` map, and SHALL NOT use focus on a hidden PM view to decide toolbar routing.
