@@ -55,7 +55,7 @@ Header and footer distances already ship on `SectionProperties.margins`. Still m
 
 ### Modified Capabilities
 
-- `header-footer-editing`: the archived hidden-ProseMirror + off-screen `EditorView` model is **explicitly replaced** by scoped semantic editing on the painted surface. See `specs/header-footer-editing/spec.md` `## MODIFIED Requirements`.
+- `header-footer-editing`: the archived hidden-ProseMirror + off-screen `EditorView` model is **explicitly replaced** by scoped semantic editing on the painted surface. `specs/header-footer-editing/spec.md` modifies the single-renderer requirement, adds the scoped-editing requirements, and removes the nine hidden-ProseMirror requirements. List counters per story stay unchanged.
 
 ## Fixture evidence
 

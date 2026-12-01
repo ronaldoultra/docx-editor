@@ -24,9 +24,18 @@ The system SHALL render header and footer content through the semantic paint pip
 - **THEN** the header's box, column widths, row heights, cell padding, and text positions are identical in both layouts
 - **AND** the only allowed visual differences are the scope chrome (region label, options menu, and the dimmed body)
 
+## ADDED Requirements
+
 ### Requirement: Editing is scoped semantic surface authority, not a parallel PM stack
 
-Header and footer stories SHALL be edited through the same semantic editing path as the body. Entering a scope SHALL bind `EditorScope { kind: 'headerFooter'; rId }` (or the equivalent view scope the engine publishes) and route mutations through `TreeDocOp`s on the canonical tree. The system SHALL NOT maintain a persistent hidden ProseMirror `EditorView` per `rId`, SHALL NOT project PM transactions into a parallel `Document.package.headers` / `.footers` map, and SHALL NOT use focus on a hidden PM view to decide toolbar routing.
+Header and footer stories SHALL be edited through the same semantic editing path as the body. Entering a scope SHALL bind `EditorScope { kind: 'headerFooter'; rId }` (or the equivalent view scope the engine publishes) and route mutations through `TreeDocOp`s on the canonical tree. The system SHALL NOT keep a parallel ProseMirror stack for page furniture.
+
+#### Scenario: No parallel ProseMirror stack exists
+
+- **WHEN** a document with headers and footers is open, with or without a furniture scope
+- **THEN** no hidden ProseMirror `EditorView` exists for any header or footer `rId`
+- **AND** no ProseMirror transaction is projected into a parallel `Document.package.headers` / `.footers` map
+- **AND** toolbar routing does not depend on focus in a hidden view
 
 #### Scenario: One part shared across sections uses one canonical story
 
@@ -113,3 +122,60 @@ The scoped editing model SHALL preserve the read-only furniture capabilities tha
 
 - **WHEN** the user opens, edits a header, and saves
 - **THEN** the saved DOCX reopens with the edited header content in the correct `word/header*.xml` part
+- **AND** the header's own relationships (images, hyperlinks) stay in `word/_rels/header*.xml.rels`, not in `word/_rels/document.xml.rels`
+
+## REMOVED Requirements
+
+### Requirement: Persistent hidden HF ProseMirror EditorView per distinct part
+
+**Reason**: Scoped semantic editing on the painted surface replaces the hidden ProseMirror view per `rId`. The tree store holds one story per header or footer part.
+
+**Migration**: Use "Editing is scoped semantic surface authority, not a parallel PM stack". A shared `rId` is one canonical story, and history persists in the store, not in a view.
+
+### Requirement: PM projection synced to Document model
+
+**Reason**: Header and footer edits are `TreeDocOp`s on the canonical tree. No ProseMirror projection or `Document.package.headers` / `.footers` map exists to sync.
+
+**Migration**: Use "Editing is scoped semantic surface authority, not a parallel PM stack". Relationship ownership is in "Behavioral parity with read-only furniture capabilities".
+
+### Requirement: Painter consumes HF PM document directly
+
+**Reason**: The semantic paint pipeline lays out and paints header and footer parts from the canonical tree. There is no ProseMirror document to consume.
+
+**Migration**: Use "Single visible renderer for header and footer content".
+
+### Requirement: Click in painted HF routes to HF PM
+
+**Reason**: Pointer input in the painted furniture resolves to canonical positions in the open story, not to a ProseMirror view.
+
+**Migration**: Use "Click and keyboard input route through the scoped surface".
+
+### Requirement: Selection overlay draws HF carets and selections
+
+**Reason**: The engine paints its own caret and selection inside the painted furniture while a scope is open. There is no focused ProseMirror view to draw for.
+
+**Migration**: Use "Single visible renderer for header and footer content", scenario "Edit mode display".
+
+### Requirement: Toolbar commands route to focused EditorView
+
+**Reason**: Commands dispatch against the active `EditorScope`, not against the view that holds focus. Undo is one semantic history for every story.
+
+**Migration**: Use "Toolbar commands route through active scope" and "Editing is scoped semantic surface authority, not a parallel PM stack".
+
+### Requirement: Removal of `.hf-editor-pm` CSS patches
+
+**Reason**: The hidden ProseMirror view and its CSS patches no longer exist, so there is nothing to remove.
+
+**Migration**: Use "Single visible renderer for header and footer content": no CSS rule hides painted furniture during edit. The scope chrome is in `header-footer-authoring-surface`.
+
+### Requirement: Framework adapter uses the shared HF model
+
+**Reason**: The adapter renders the engine's painted furniture and adds only chrome. It owns no header or footer editing model.
+
+**Migration**: Use the chrome requirements in `header-footer-authoring-surface`.
+
+### Requirement: Behavioral parity with current HF capabilities
+
+**Reason**: Its scenarios name retired Playwright specs and per-variant ProseMirror views.
+
+**Migration**: Use "Behavioral parity with read-only furniture capabilities".

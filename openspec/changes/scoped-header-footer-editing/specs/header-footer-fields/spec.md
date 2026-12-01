@@ -51,10 +51,6 @@ The canonical tree SHALL type the complex field form — `w:fldChar` with `@w:fl
 
 `PAGE`, `NUMPAGES`, and `SECTIONPAGES` SHALL be evaluated during layout for the page the story is being attached to, and the evaluated text SHALL be what is measured. Evaluation SHALL NOT be a paint-time substitution into a line whose width was computed from the cached result: a line measured for `1` and painted with `12` mis-positions every tab stop, right-alignment, and centring on that line.
 
-**Shipped for `PAGE` and `NUMPAGES`:** `field-projection.ts` / `finalizePageFieldProjection`, pinned by `field-projection.test.ts` and `paginated-surface-hf.test.ts`. **`SECTIONPAGES` and `w:pgNumType` honouring are not shipped.**
-
-A header or footer story SHALL be laid out once per variant **per distinct evaluated-result geometry**. Pages whose field results measure to the same widths share one laid-out story; a page whose results measure differently gets its own. Evaluation SHALL apply no `TreeDocOp` and publish no `ModelChange`.
-
 #### Scenario: One footer, many pages
 
 - **WHEN** a footer containing `Page {PAGE} of {NUMPAGES}` applies to pages 3 through 9 of a 12-page document
@@ -70,16 +66,6 @@ A header or footer story SHALL be laid out once per variant **per distinct evalu
 
 - **WHEN** a centred footer reads `Page {PAGE} of {NUMPAGES}` across a document that crosses from single to double digits
 - **THEN** every page's text is centred on its own measured width
-
-#### Scenario: Layout is shared where the geometry is identical
-
-- **WHEN** twenty pages of a footer evaluate to results of identical measured width
-- **THEN** they share one laid-out story rather than producing twenty layouts
-
-#### Scenario: Evaluation does not mutate the tree
-
-- **WHEN** the same footer is laid out and painted across twenty pages
-- **THEN** no `TreeDocOp` is applied and no `ModelChange` is published, and the saved `w:instrText` is unchanged
 
 #### Scenario: Total pages is correct after pagination changes
 
@@ -107,6 +93,20 @@ A header or footer story SHALL be laid out once per variant **per distinct evalu
 
 - **WHEN** a 12-page document has a 4-page third section
 - **THEN** `NUMPAGES` in that section's footer paints 12 and `SECTIONPAGES` paints 4
+
+### Requirement: Furniture layout is shared per distinct evaluated-result geometry
+
+A header or footer story SHALL be laid out once per variant **per distinct evaluated-result geometry**. Pages whose field results measure to the same widths share one laid-out story; a page whose results measure differently gets its own. Evaluation SHALL apply no `TreeDocOp` and publish no `ModelChange`.
+
+#### Scenario: Layout is shared where the geometry is identical
+
+- **WHEN** twenty pages of a footer evaluate to results of identical measured width
+- **THEN** they share one laid-out story rather than producing twenty layouts
+
+#### Scenario: Evaluation does not mutate the tree
+
+- **WHEN** the same footer is laid out and painted across twenty pages
+- **THEN** no `TreeDocOp` is applied and no `ModelChange` is published, and the saved `w:instrText` is unchanged
 
 ### Requirement: A field behaves as one unit while editing
 
