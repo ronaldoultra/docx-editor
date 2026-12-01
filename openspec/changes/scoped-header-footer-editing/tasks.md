@@ -100,8 +100,8 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 - [x] 11.3 **Shipped:** demotion rule for malformed fields (§2.3 / §4)
 - [x] 11.4 **Shipped:** field atomicity in furniture/model addressing; body `TOC`/`REF`/`SEQ` remain character-editable / inert until a document-wide fields lane exists
 - [x] 11.5 **`ffData` legacy form fields deferred** — `design.md` §H7 and §10.5; not owned by this change
-- [ ] 11.6 Sweep remaining `EG_SectPrContents`: `w:pgBorders`, `w:vAlign`, `w:lnNumType`, `w:docGrid`, `w:bidi`, `w:rtlGutter`, `w:textDirection`, `w:formProt`, `w:noEndnote` — **open**
-- [ ] 11.7 Column geometry: `CT_Columns` `w:col` children with per-column `@w:w`/`@w:space` — **open**
+- [x] 11.6 Sweep remaining `EG_SectPrContents`: `w:pgBorders`, `w:vAlign`, `w:lnNumType`, `w:docGrid`, `w:bidi`, `w:rtlGutter`, `w:textDirection`, `w:formProt`, `w:noEndnote` — **done:** `packages/core/src/layout/__tests__/section-properties-sweep.test.ts`. Laid out: `w:pgBorders`, `w:vAlign`, `w:docGrid`, `w:bidi`, and `w:rtlGutter` (new: `geometryOfSection` puts the gutter on the right margin). `w:formProt` is an editing lock only (`forms-protection.ts`). Deferred, round-trip only, pinned as inert: `w:lnNumType`, `w:textDirection`, `w:noEndnote` (see `design.md` §Ownership). All eleven members round-trip in schema order
+- [x] 11.7 Column geometry: `CT_Columns` `w:col` children with per-column `@w:w`/`@w:space` — **shipped** in `section-properties.ts` (`columnDefinitions`) and `section-columns.ts` (`resolveSectionColumns`); `packages/core/src/layout/__tests__/column-geometry-conformance.test.ts` pins equal, unequal, three-column, incomplete-declaration fallback and right-to-left geometry
 - [x] 11.8 **Shipped:** story-content header/footer edits publish **`global`** impact (§5.6)
 - [x] 11.9 **`titlePg` on `continuous` sections deferred** — `design.md` §Ownership; mid-document fixture uses `nextPage` only
 - [x] 11.10 **Done:** `## MODIFIED` spec delta at `specs/header-footer-editing/spec.md`
