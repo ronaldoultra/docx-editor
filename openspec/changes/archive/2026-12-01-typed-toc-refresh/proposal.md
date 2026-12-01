@@ -43,7 +43,6 @@ None. Deferred “fields” lane remains inert for live TOC projection; this cha
 ## Impact
 
 - `packages/core` — detection, ops, surface orchestration, paint chrome.
-- `packages/i18n` — TOC update strings (no null fallbacks).
-- `docs/site/data/word-features.ts` — TOC feature claim.
-- API snapshots / changeset as needed.
-- Tests: generation, pagination shift, page rewrite, undo, locks, persistence, security bounds, chrome.
+- `packages/core/src/i18n` — TOC update strings (no null fallbacks).
+- `packages/angular` — TOC context menu rows.
+- Tests through the editor API (Angular specs or browser tests): generation, pagination shift, page rewrite, undo, locks, persistence, security bounds, chrome.
