@@ -1084,7 +1084,8 @@
       "notDocx": "This file is not a .docx document. Choose a .docx file, or save this file as .docx in a desktop word processor and then try again.",
       "tooLarge": "This file is too large or too complex to open here. Try a smaller copy, for example one with fewer pages or images.",
       "blocked": "This file contains content that the editor does not open, for security reasons. Save it again as .docx in a desktop word processor, and then try again.",
-      "unknown": "Something went wrong while opening this file. Try again. If the problem continues, try another copy of the file."
+      "unknown": "Something went wrong while opening this file. Try again. If the problem continues, try another copy of the file.",
+      "reportFill": "The report could not be created from this template and data. Check the data for missing or wrong values, and then try again."
     },
     "code": "Error code: {code}"
   },

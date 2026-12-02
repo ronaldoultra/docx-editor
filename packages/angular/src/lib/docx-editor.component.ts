@@ -19,7 +19,6 @@ import {
   type InputSignalWithTransform,
   type ModelSignal,
   type Signal,
-  type TemplateRef,
   type WritableSignal,
 } from '@angular/core';
 import type {
@@ -77,8 +76,6 @@ import {
   DocxEditorOpenFailureComponent,
   DocxOpenFailureActionsDirective,
   warnOpenFailureActions,
-  type DocxEditorOpenFailureMessage,
-  type DocxOpenFailureTemplateContext,
 } from './open-failure/open-failure.component';
 import { DocxEditorPageNumberComponent } from './page-number/page-number.component';
 import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
@@ -131,6 +128,16 @@ import {
   UnsupportedElementRegistry,
 } from './unsupported/unsupported-element-registry';
 import { DocxEditorViewportComponent } from './viewport.component';
+import type { DocxEditorOpenFailureOptions } from './open-failure/open-failure-options';
+
+export type { DocxEditorOpenFailureOptions } from './open-failure/open-failure-options';
+import type { DocxReportOptions } from './report/report-filler';
+import { DocxReportOpenFailureSource } from './report/report-open-failure';
+import {
+  injectReportFill,
+  type DocxReportFailure,
+  type DocxReportFilledEvent,
+} from './report/report-fill';
 
 /**
  * The DOCX bytes that `<docx-editor>` accepts.
@@ -234,37 +241,6 @@ export interface DocxEditorNavigationOptions {
   readonly onTabChange?: (tab: NavigationTab) => void;
 }
 
-/**
- * The options of the open-failure dialog in `<docx-editor>`. Each field sets the input or output
- * of `<docx-editor-open-failure>` with the same name.
- *
- * @public
- */
-export interface DocxEditorOpenFailureOptions {
-  /** The dialog title. Defaults to the translated `openFailure.title`. */
-  readonly title?: string;
-  /** Your own message in place of the packaged one. */
-  readonly message?: DocxEditorOpenFailureMessage;
-  /** Show the stable error code below the message. Defaults to `true`. */
-  readonly showCode?: boolean;
-  /** The label of the **Close** button. Defaults to the translated `common.close`. */
-  readonly closeLabel?: string;
-  /** Show the packaged **Close** button. Defaults to `true`. */
-  readonly showClose?: boolean;
-  /** Your own buttons before **Close**. A `docxOpenFailureActions` template wins. */
-  readonly actions?: TemplateRef<DocxOpenFailureTemplateContext>;
-  /** Your own dialog content in place of the packaged header, message, and buttons. */
-  readonly content?: TemplateRef<DocxOpenFailureTemplateContext>;
-  /** Classes for the dialog element, after the packaged `docx-dialog` class. */
-  readonly className?: string;
-  /** Inline styles for the dialog element. */
-  readonly styles?: Readonly<Record<string, string>>;
-  /** Your own labels. Defaults to the active translations. */
-  readonly t?: TFunction;
-  /** Receives the refused open when the user closes the dialog. */
-  readonly onDismiss?: (failure: DocumentOpenFailure) => void;
-}
-
 /** `true` or an attribute without a value shows the part with its defaults; `false` removes it. */
 function partOption<T extends object>(value: boolean | string | T | null | undefined): T | null {
   if (value !== null && typeof value === 'object') return value;
@@ -322,6 +298,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     { provide: PACKAGED_UNSUPPORTED_REGISTRY, useExisting: UnsupportedElementRegistry },
     RevisionStyleRegistry,
     { provide: PACKAGED_REVISION_STYLE_REGISTRY, useExisting: RevisionStyleRegistry },
+    DocxReportOpenFailureSource,
   ],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],
@@ -333,10 +310,10 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
       [class.dark]="dark()"
       [attr.dir]="chromeDir() ?? null"
     >
-      @if (document() !== null) {
+      @if (openDocument() !== null) {
         <ng-container
           docxEditorRoot
-          [document]="document() ?? undefined"
+          [document]="openDocument() ?? undefined"
           [mode]="mode()"
           [colorMode]="colorMode()"
           [locale]="locale()"
@@ -453,7 +430,11 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
             </docx-editor-viewport>
             <docx-editor-page-number />
             @if (chrome()) {
-              <docx-editor-loading overlay [indicator]="loadingIndicator()?.template" />
+              <docx-editor-loading
+                overlay
+                [when]="report.pending()"
+                [indicator]="loadingIndicator()?.template"
+              />
             }
           </div>
           <!-- A modal, so it shows with or without chrome: a refused open leaves blank pages. -->
@@ -484,6 +465,19 @@ export class DocxEditorComponent {
    * `null` destroys the engine and its document.
    */
   readonly document = input<DocxEditorDocument | null | undefined>(undefined);
+
+  /**
+   * A report template (DOCX bytes) to fill with `reportData`. While it is set, the component
+   * ignores `document`. A new reference of a report input aborts the running fill and fills
+   * again, and the new report replaces the open one with its edits and undo history.
+   */
+  readonly template = input<DocxEditorDocument | null | undefined>(undefined);
+  /** The data object of the report. Until it is set, the component shows its loading state. */
+  readonly reportData = input<unknown>(undefined);
+  /** The template schema, as parsed JSON. */
+  readonly reportSchema = input<unknown>(undefined);
+  /** The fill options, such as `strict` or `locale`. */
+  readonly reportOptions = input<DocxReportOptions | undefined>(undefined);
 
   /**
    * Show the editor chrome: the formatting toolbar above the pages, the bar on an open header or
@@ -760,6 +754,19 @@ export class DocxEditorComponent {
 
   /** Emits the brand id that the user picks in the brand control, or `null` for **None**. */
   readonly brandActiveChange = output<string | null>();
+
+  /** Emits after a report fill opened, with the fill warnings. */
+  readonly reportFilled = output<DocxReportFilledEvent>();
+
+  /** Emits the typed rejection of a refused report fill. */
+  readonly reportFailed = output<DocxReportFailure>();
+
+  /** @internal */
+  protected readonly report = injectReportFill(this);
+  /** The bytes that the root opens: the filled report while `template` is set. @internal */
+  protected readonly openDocument = computed(() =>
+    this.report.active() ? this.report.document() : this.document()
+  );
 
   private readonly zone = inject(NgZone);
   private readonly root = viewChild(DocxEditorRootDirective);

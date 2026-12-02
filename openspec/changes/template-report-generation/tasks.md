@@ -45,10 +45,10 @@
 
 ## 6. Angular component
 
-- [ ] 6.1 Add the `DocxReportFiller` type, the default filler (imports `@docx-editor.dev/core/template` on first use, runs outside the zone), and `provideDocxReportFiller()` in a new `packages/angular/src/lib/report/` folder; export them from the public API; verify `bun run build:packages` and `adapter-authority.test.ts` pass.
-- [ ] 6.2 Add the inputs `template`, `reportData`, `reportSchema`, `reportOptions` and the outputs `reportFilled`, `reportFailed` to `docx-editor.component.ts`; `template` wins over `document`; a new reference aborts the running fill; the filled bytes open through the `document` path; keep the file under its `max-lines` cap by putting the logic in `lib/report/`; verify specs for each scenario of "Fill a report from component inputs" and "New data fills the report again".
-- [ ] 6.3 Show a failed fill in the open-failure state with a new translated message in `packages/core/src/i18n/en.json` and `pt-BR.json`; verify a spec for a strict fill with a missing value.
-- [ ] 6.4 Verify editing and output: a spec that types in a filled report, undoes once, and saves; a spec that a host without `template` does not load the template engine; a zoneless spec.
+- [x] 6.1 Add the `DocxReportFiller` type, the default filler (imports `@docx-editor.dev/core/template` on first use, runs outside the zone), and `provideDocxReportFiller()` in a new `packages/angular/src/lib/report/` folder; export them from the public API; verify `bun run build:packages` and `adapter-authority.test.ts` pass.
+- [x] 6.2 Add the inputs `template`, `reportData`, `reportSchema`, `reportOptions` and the outputs `reportFilled`, `reportFailed` to `docx-editor.component.ts`; `template` wins over `document`; a new reference aborts the running fill; the filled bytes open through the `document` path; keep the file under its `max-lines` cap by putting the logic in `lib/report/`; verify specs for each scenario of "Fill a report from component inputs" and "New data fills the report again".
+- [x] 6.3 Show a failed fill in the open-failure state with a new translated message in `packages/core/src/i18n/en.json` and `pt-BR.json`; verify a spec for a strict fill with a missing value.
+- [x] 6.4 Verify editing and output: a spec that types in a filled report, undoes once, and saves; a spec that a host without `template` does not load the template engine; a zoneless spec.
 
 ## 7. Developer experience and example
 

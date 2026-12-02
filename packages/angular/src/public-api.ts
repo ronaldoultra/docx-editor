@@ -11,6 +11,16 @@ export {
   type DocxEditorOpenFailureOptions,
 } from './lib/docx-editor.component';
 export {
+  DOCX_REPORT_FILLER,
+  defaultDocxReportFiller,
+  provideDocxReportFiller,
+  type DocxReportFillRequest,
+  type DocxReportFiller,
+  type DocxReportOptions,
+} from './lib/report/report-filler';
+export type { DocxReportFailure, DocxReportFilledEvent } from './lib/report/report-fill';
+export type { DocxOpenFailure, DocxReportOpenFailure } from './lib/report/report-open-failure';
+export {
   DocxTitleBarLeftDirective,
   DocxTitleBarRightDirective,
 } from './lib/title-bar-slots.directive';

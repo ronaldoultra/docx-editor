@@ -1,4 +1,4 @@
-import { computed, isSignal, signal, type Signal } from '@angular/core';
+import { computed, inject, isSignal, signal, type Signal } from '@angular/core';
 import type {
   DocumentOpenFailure,
   DocumentOpenFailureReason,
@@ -7,6 +7,7 @@ import type {
 import type { TFunction } from '@docx-editor.dev/core/i18n';
 import { injectEditorState } from '../editor-state';
 import { injectTranslation } from '../i18n';
+import { DocxReportOpenFailureSource, type DocxOpenFailure } from '../report/report-open-failure';
 
 const MESSAGE_KEYS = {
   damaged: 'openFailure.reasons.damaged',
@@ -14,7 +15,8 @@ const MESSAGE_KEYS = {
   'too-large': 'openFailure.reasons.tooLarge',
   blocked: 'openFailure.reasons.blocked',
   unknown: 'openFailure.reasons.unknown',
-} as const satisfies Record<DocumentOpenFailureReason, string>;
+  report: 'openFailure.reasons.reportFill',
+} as const satisfies Record<DocumentOpenFailureReason | DocxOpenFailure['reason'], string>;
 
 const selectOpenFailure = (snapshot: EditorSnapshot): DocumentOpenFailure | null =>
   snapshot.openFailure ?? null;
@@ -23,7 +25,7 @@ const selectOpenFailure = (snapshot: EditorSnapshot): DocumentOpenFailure | null
  * Whether a `dismiss` argument names an older refusal. Anything that is not a failure, such as
  * the event of `(click)="dismiss($event)"`, means "the one on screen".
  */
-function isStaleFailure(shown: unknown, current: DocumentOpenFailure | null): boolean {
+function isStaleFailure(shown: unknown, current: DocxOpenFailure | null): boolean {
   return typeof shown === 'object' && shown !== null && 'reason' in shown && shown !== current;
 }
 
@@ -33,8 +35,11 @@ function isStaleFailure(shown: unknown, current: DocumentOpenFailure | null): bo
  * @public
  */
 export interface OpenFailureState {
-  /** The refused open, or `null` when there is none or the user dismissed it. */
-  readonly failure: Signal<DocumentOpenFailure | null>;
+  /**
+   * The refused open, or `null` when there is none or the user dismissed it. Inside
+   * `<docx-editor>`, a refused report fill shows here too, before an engine refusal.
+   */
+  readonly failure: Signal<DocxOpenFailure | null>;
   /** The packaged, translated message for {@link OpenFailureState.failure}. */
   readonly message: Signal<string | null>;
   /**
@@ -42,7 +47,7 @@ export interface OpenFailureState {
    * that your UI showed, such as from the close callback of a toast, so a late call cannot hide
    * a newer refusal. An event, or no argument, hides the refusal on screen.
    */
-  dismiss(failure?: DocumentOpenFailure | Event): void;
+  dismiss(failure?: DocxOpenFailure | Event): void;
 }
 
 /**
@@ -75,13 +80,15 @@ export interface OpenFailureOptions {
  * @public
  */
 export function injectOpenFailure(options: OpenFailureOptions = {}): OpenFailureState {
-  const current = injectEditorState(selectOpenFailure);
+  const engine = injectEditorState(selectOpenFailure);
+  const report = inject(DocxReportOpenFailureSource, { optional: true })?.failure;
+  const current = computed<DocxOpenFailure | null>(() => report?.() ?? engine());
   const ambient = injectTranslation().t;
   const own = options.t;
   const translate = (): TFunction => (isSignal(own) ? own() : own) ?? ambient();
   // Each refusal is a new object, so the dismissed one, kept by reference, lets the next
   // refusal of the same file show again.
-  const dismissed = signal<DocumentOpenFailure | null>(null);
+  const dismissed = signal<DocxOpenFailure | null>(null);
   const failure = computed(() => {
     const value = current();
     return value !== null && value !== dismissed() ? value : null;
@@ -93,7 +100,7 @@ export function injectOpenFailure(options: OpenFailureOptions = {}): OpenFailure
   return {
     failure,
     message,
-    dismiss: (shown?: DocumentOpenFailure | Event) => {
+    dismiss: (shown?: DocxOpenFailure | Event) => {
       if (!isStaleFailure(shown, current())) dismissed.set(current());
     },
   };

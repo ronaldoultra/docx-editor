@@ -11,7 +11,7 @@ import {
   type Type,
 } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { DocumentOpenFailure } from '@docx-editor.dev/core/contracts/editor';
+import type { DocxOpenFailure } from '../report/report-open-failure';
 import type { TFunction } from '@docx-editor.dev/core/i18n';
 import { blankDocumentBytes, type EditorModule } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -218,9 +218,7 @@ class PackagedHost {
 })
 class PackagedOptionsHost {
   readonly bytes = BROKEN;
-  readonly options = input<{ title?: string; onDismiss?: (failure: DocumentOpenFailure) => void }>(
-    {}
-  );
+  readonly options = input<{ title?: string; onDismiss?: (failure: DocxOpenFailure) => void }>({});
 }
 
 @Component({
@@ -350,7 +348,7 @@ describe('<docx-editor> and the open-failure dialog', () => {
     const fixture = TestBed.createComponent(PackagedOptionsHost);
     fixture.componentRef.setInput('options', {
       title: 'Custom title',
-      onDismiss: (failure: DocumentOpenFailure) => dismissed.push(failure.code),
+      onDismiss: (failure: DocxOpenFailure) => dismissed.push(failure.code),
     });
     document.body.append(fixture.nativeElement as HTMLElement);
     await settle(fixture);

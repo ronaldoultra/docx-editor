@@ -22,7 +22,7 @@ import {
   type OutputEmitterRef,
   type Signal,
 } from '@angular/core';
-import type { DocumentOpenFailure } from '@docx-editor.dev/core/contracts/editor';
+import type { DocxOpenFailure } from '../report/report-open-failure';
 import type { TFunction } from '@docx-editor.dev/core/i18n';
 import { DocxNativeDialogComponent } from '../dialog/native-dialog.component';
 import { injectTranslation } from '../i18n';
@@ -34,8 +34,8 @@ import { injectOpenFailure, type OpenFailureState } from './open-failure';
  * @public
  */
 export interface DocxEditorOpenFailureContext {
-  /** The refused open: its stable `code` and its `reason`. */
-  readonly failure: DocumentOpenFailure;
+  /** The refused open or report fill: its stable `code` and its `reason`. */
+  readonly failure: DocxOpenFailure;
   /** The packaged, translated message for the failure. */
   readonly message: string;
   /** Close the dialog. The `dismiss` output emits, as for **Close**. */
@@ -60,7 +60,7 @@ export interface DocxOpenFailureTemplateContext extends DocxEditorOpenFailureCon
  * @public
  */
 export type DocxEditorOpenFailureMessage =
-  string | ((failure: DocumentOpenFailure) => string) | TemplateRef<DocxOpenFailureTemplateContext>;
+  string | ((failure: DocxOpenFailure) => string) | TemplateRef<DocxOpenFailureTemplateContext>;
 
 const warnedActions = new Set<'both' | 'disabled'>();
 
@@ -329,7 +329,7 @@ export class DocxEditorOpenFailureComponent {
   readonly t: InputSignal<TFunction | undefined> = input<TFunction | undefined>(undefined);
 
   /** Emits the refused open when the user closes the dialog, by any route. */
-  readonly dismiss: OutputEmitterRef<DocumentOpenFailure> = output<DocumentOpenFailure>();
+  readonly dismiss: OutputEmitterRef<DocxOpenFailure> = output<DocxOpenFailure>();
 
   /** @internal */
   protected readonly messageId: string = `docx-open-failure-${nextMessageId++}-message`;
