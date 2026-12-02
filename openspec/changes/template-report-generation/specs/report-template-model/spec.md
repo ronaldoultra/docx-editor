@@ -8,7 +8,7 @@ Defines what makes a DOCX a report template: the `dx:` tag grammar on content co
 
 ### Requirement: Template markers are tagged content controls
 
-A template marker SHALL be a content control whose `w:tag` starts with `dx:`. The forms SHALL be `dx:field:<path>`, `dx:list:<path>`, `dx:if:<path>`, `dx:unless:<path>`, and `dx:image:<path>`. Content controls whose tag does not start with `dx:` SHALL NOT be markers. Matching of the `dx:` prefix and the kind SHALL be case-sensitive.
+A template marker SHALL be a content control whose `w:tag` starts with `dx:`. The forms SHALL be `dx:field:<path>`, `dx:list:<path>`, `dx:if:<path>`, `dx:unless:<path>`, and `dx:image:<path>`. Content controls whose tag does not start with `dx:` SHALL NOT be markers. Matching of the `dx:` prefix and the kind SHALL be case-sensitive. A tag that starts with `dx:` and names no known kind SHALL produce the error `invalid-tag`.
 
 #### Scenario: Field marker
 
@@ -19,6 +19,11 @@ A template marker SHALL be a content control whose `w:tag` starts with `dx:`. Th
 
 - **WHEN** a template holds a dropdown control with the tag `status`
 - **THEN** validation reports no marker for it
+
+#### Scenario: Unknown marker kind
+
+- **WHEN** a template holds a control with the tag `dx:loop:items`
+- **THEN** validation reports the error `invalid-tag`
 
 ### Requirement: Marker kinds and control levels
 

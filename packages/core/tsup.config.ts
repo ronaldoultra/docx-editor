@@ -137,6 +137,7 @@ const shared = {
     i18n: 'src/i18n/index.ts',
     fonts: 'src/fonts/index.ts',
     pdf: 'src/pdf/index.ts',
+    template: 'src/template/index.ts',
   },
   // Same reason the adapter sets it: tsup defaults to `node`, which resolves
   // bundled deps through their `node` export condition, and fflate's node build
@@ -184,6 +185,7 @@ const shared = {
       '@docx-editor.dev/core/i18n': resolve(here, 'src/i18n/index.ts'),
       '@docx-editor.dev/core/fonts': resolve(here, 'src/fonts/index.ts'),
       '@docx-editor.dev/core/pdf': resolve(here, 'src/pdf/index.ts'),
+      '@docx-editor.dev/core/template': resolve(here, 'src/template/index.ts'),
     };
   },
 } satisfies Options;

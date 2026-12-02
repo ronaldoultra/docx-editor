@@ -1,0 +1,10 @@
+{
+  "//": "Environment boundary for the template lane. Report templates fill in browsers, Web Workers, and Node.js, so this lane imports only the neutral store and contracts types; DOM globals must fail compilation.",
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "noEmit": true
+  },
+  "include": ["."],
+  "exclude": ["__tests__"]
+}

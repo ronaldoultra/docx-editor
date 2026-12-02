@@ -1,0 +1,31 @@
+// `@docx-editor.dev/core/template`: report templates. Content controls tagged `dx:` mark the
+// fields, lists, conditions, and images that a fill writes from a data object.
+//
+// The lane is runtime-neutral and DOM-free, so a template fills in a browser, a Web Worker,
+// or Node.js. Its value edge is `store`; it may name `contracts` types.
+
+export {
+  MAX_TEMPLATE_PATH_LENGTH,
+  MAX_TEMPLATE_PATH_SEGMENTS,
+  TEMPLATE_MARKER_KINDS,
+  TEMPLATE_TAG_PREFIX,
+  parseTemplateDataPath,
+  parseTemplateTag,
+  type TemplateDataPath,
+  type TemplateMarkerKind,
+  type TemplatePathFailure,
+  type TemplatePathParse,
+  type TemplateTagParse,
+} from './template-tag.ts';
+export {
+  MAX_TEMPLATE_MARKERS,
+  collectTemplateMarkers,
+  templateStoryParts,
+  type CollectTemplateMarkersOptions,
+  type TemplateCollectProblem,
+  type TemplateCollectProblemCode,
+  type TemplateListPrototype,
+  type TemplateMarker,
+  type TemplateMarkerCollection,
+  type TemplateStory,
+} from './template-markers.ts';

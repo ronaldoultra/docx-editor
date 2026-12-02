@@ -74,6 +74,10 @@
       "types": "./dist/pdf.d.ts",
       "import": "./dist/pdf.js"
     },
+    "./template": {
+      "types": "./dist/template.d.ts",
+      "import": "./dist/template.js"
+    },
     "./styles/editor.css": "./dist/editor.css",
     "./harfbuzz.wasm": "./dist/harfbuzz.wasm",
     "./package.json": "./package.json"
