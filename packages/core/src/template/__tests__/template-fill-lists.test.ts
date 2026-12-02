@@ -6,8 +6,8 @@ import { fillTemplate } from '../template-fill.ts';
 import { filled, partXml, rowTexts, textOf } from './template-fill-output.ts';
 import { cell, p, run, sdt, tbl, templateDocxBytes, tr } from './template-docx.ts';
 
-const fillXml = async (body: string, data: unknown) =>
-  partXml(filled(await fillTemplate(templateDocxBytes({ body }), data)).bytes);
+const fillXml = async (body: string, data: unknown, options = {}) =>
+  partXml(filled(await fillTemplate(templateDocxBytes({ body }), data, options)).bytes);
 
 const field = (path: string) => sdt(`dx:field:${path}`, run(path));
 
@@ -59,9 +59,14 @@ describe('fillTemplate: lists repeat their prototype', () => {
   test('a w15:repeatingSection list', async () => {
     const item = sdt('', p(field('name')), '<w15:repeatingSectionItem/>');
     const body = sdt('dx:list:items', item, '<w15:repeatingSection/>');
-    const xml = await fillXml(body, { items: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] });
-    expect(textOf(xml)).toBe('ABC');
-    expect(xml.split('<w15:repeatingSectionItem/>').length - 1).toBe(3);
+    const data = { items: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] };
+    const kept = await fillXml(body, data, { markers: 'keep' });
+    expect(textOf(kept)).toBe('ABC');
+    expect(kept.split('<w15:repeatingSectionItem/>').length - 1).toBe(3);
+    // By default no repeating section stays in the output.
+    const removed = await fillXml(body, data);
+    expect(textOf(removed)).toBe('ABC');
+    expect(removed).not.toContain('w15:repeatingSection');
   });
 
   test('a band of three rows', async () => {

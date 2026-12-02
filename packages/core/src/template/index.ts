@@ -109,3 +109,9 @@ export {
   type TemplateFillWarning,
   type TemplateFillWarningCode,
 } from './template-fill.ts';
+export {
+  DEFAULT_FILL_LIMITS,
+  TemplateFillAbortError,
+  type ResolvedFillLimits,
+  type TemplateFillLimits,
+} from './template-fill-limits.ts';

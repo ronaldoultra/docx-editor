@@ -46,6 +46,12 @@ export function isRepeatingSectionList(control: OoxmlNode): boolean {
   return contentControlPropertiesOf(control).type === 'repeatingSection';
 }
 
+/** The prototype nodes of a list: the first item of a repeating section, or the content. */
+export function listPrototypeNodes(control: OoxmlNode): readonly OoxmlNode[] {
+  if (isRepeatingSectionList(control)) return repeatingSectionItemsOf(control).slice(0, 1);
+  return contentControlContentNodeOf(control)?.children ?? [];
+}
+
 /** The number of content nodes of a rich text list control: the size of its prototype. */
 export function listPrototypeLength(control: OoxmlNode): number {
   return contentControlContentNodeOf(control)?.children.length ?? 0;

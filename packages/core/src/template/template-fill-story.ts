@@ -15,7 +15,17 @@ import type { OoxmlNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { formatTemplateValue } from './template-format.ts';
 import { firstDrawingId, readFillImage } from './template-fill-images.ts';
-import { expandedListCopies, fillListElements, listPrototypeLength } from './template-fill-list.ts';
+import {
+  expandedListCopies,
+  fillListElements,
+  listPrototypeLength,
+  listPrototypeNodes,
+} from './template-fill-list.ts';
+import {
+  countBlocks,
+  throwIfFillAborted,
+  type ResolvedFillLimits,
+} from './template-fill-limits.ts';
 import { emptyTableIds, isOnlyBlockOfCell } from './template-fill-structure.ts';
 import { scanParagraphKeywords } from './template-keywords.ts';
 import {
@@ -28,9 +38,6 @@ import {
 } from './template-lookup.ts';
 import type { TemplateSchema } from './template-schema.ts';
 import { parseTemplateTag, type TemplateDataPath } from './template-tag.ts';
-
-/** The longest string value fill writes, in UTF-16 code units. */
-export const MAX_FILL_STRING_LENGTH = 32_768;
 
 /** The deepest element nesting the walk follows. Deeper content is not filled. */
 const MAX_WALK_DEPTH = 256;
@@ -69,6 +76,10 @@ export interface FillStoryState {
   /** False leaves `{{ path }}` keyword text unchanged. */
   readonly keywords: boolean;
   readonly warnings: TemplateFillWarning[];
+  readonly limits: ResolvedFillLimits;
+  readonly signal: AbortSignal | undefined;
+  /** The blocks and rows of the stories so far, with every list copy counted. */
+  blocks: number;
   /** The first rejection. The walk stops once it is set. */
   failure: TemplateFillRejection | null;
 }
@@ -164,6 +175,15 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     });
   };
 
+  const limitExceeded = (path: TemplateDataPath, detail: string): void => {
+    state.failure = {
+      code: 'limit-exceeded',
+      path: path.text,
+      partName: transaction.partName,
+      detail,
+    };
+  };
+
   const apply = (op: TreeDocOp, path: TemplateDataPath): void => {
     if (transaction.apply(op)) return;
     state.failure ??= { code: 'fill-failed', path: path.text, partName: transaction.partName };
@@ -182,13 +202,8 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
       warn('type-mismatch', path, formatted.detail);
       return null;
     }
-    if (formatted.text.length > MAX_FILL_STRING_LENGTH) {
-      state.failure = {
-        code: 'limit-exceeded',
-        path: path.text,
-        partName: transaction.partName,
-        detail: `string-over-${MAX_FILL_STRING_LENGTH}`,
-      };
+    if (formatted.text.length > state.limits.maxStringLength) {
+      limitExceeded(path, `string-over-${state.limits.maxStringLength}`);
       return null;
     }
     return cleanFillText(formatted.text);
@@ -250,15 +265,13 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     depth: number
   ): void => {
     const lookup = lookupTemplateValue(frame.scope, path);
-    const read = fillListElements(lookup.found ? lookup.value : undefined);
+    const read = fillListElements(
+      lookup.found ? lookup.value : undefined,
+      state.limits.maxListElements
+    );
     if (!read.ok) {
       if (read.code === 'limit-exceeded') {
-        state.failure = {
-          code: 'limit-exceeded',
-          path: path.text,
-          partName: transaction.partName,
-          detail: read.detail,
-        };
+        limitExceeded(path, read.detail);
         return;
       }
       warn('type-mismatch', path, read.detail);
@@ -270,6 +283,13 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
       return;
     }
 
+    // Count the copies before they exist, so an oversized fill refuses before it allocates.
+    const added = countBlocks(listPrototypeNodes(control)) * (elements.length - 1);
+    if (state.blocks + added > state.limits.maxBlocks) {
+      limitExceeded(path, `blocks-over-${state.limits.maxBlocks}`);
+      return;
+    }
+    state.blocks += added;
     const prototypeLength = listPrototypeLength(control);
     apply({ op: 'expandRepeatingSection', controlId: control.id, count: elements.length }, path);
     if (state.failure) return;
@@ -303,7 +323,7 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
       warn('invalid-image', path, 'no-template-picture');
       return;
     }
-    const image = readFillImage(lookup.value);
+    const image = readFillImage(lookup.value, state.limits.maxImageBytes);
     if (!image.ok) {
       warn('invalid-image', path, image.detail);
       return;
@@ -313,6 +333,7 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
 
   const visit = (node: OoxmlNode, frame: WalkFrame, depth: number): void => {
     if (state.failure || node.kind === 'textValue' || depth > MAX_WALK_DEPTH) return;
+    throwIfFillAborted(state.signal);
     if (node.kind === 'paragraph' && state.keywords) {
       // Keywords first, from the template text, so a field value is never read as a keyword.
       // Then the controls of the paragraph, read again after the text ops.
@@ -351,7 +372,17 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     for (const child of node.children) visit(child, frame, depth + 1);
   };
 
-  visit(transaction.part().root, frame, 0);
+  const root = transaction.part().root;
+  state.blocks += countBlocks([root]);
+  if (state.blocks > state.limits.maxBlocks) {
+    state.failure = {
+      code: 'limit-exceeded',
+      partName: transaction.partName,
+      detail: `blocks-over-${state.limits.maxBlocks}`,
+    };
+    return;
+  }
+  visit(root, frame, 0);
   if (state.failure) return;
 
   // A table whose rows all went is removed: a table needs one row.

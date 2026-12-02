@@ -16,7 +16,18 @@ import { transactionStoryPart } from '../store/store/tree-store.ts';
 import { resolveTemplateLocale } from './template-format.ts';
 import { templateStoryParts } from './template-markers.ts';
 import { readTemplateSchema, type TemplateSchema } from './template-schema.ts';
+import {
+  contentControlPropertiesOf,
+  lockForbidsRemoval,
+} from '../store/package/content-control-nodes.ts';
+import { findNode } from '../store/package/ooxml-edit.ts';
 import { FILL_IMAGE_DECODE_PORT } from './template-fill-images.ts';
+import {
+  markerControlIds,
+  resolveFillLimits,
+  throwIfFillAborted,
+  type TemplateFillLimits,
+} from './template-fill-limits.ts';
 import {
   fillStory,
   type FillImageJob,
@@ -43,6 +54,15 @@ export interface FillTemplateOptions {
   readonly strict?: boolean;
   /** False leaves `{{ path }}` keyword text unchanged. On by default. */
   readonly keywords?: boolean;
+  /**
+   * `'remove'` (the default) takes every `dx:` control out of the output and keeps its filled
+   * content. `'keep'` keeps the controls and their tags. Other controls stay in both modes.
+   */
+  readonly markers?: 'remove' | 'keep';
+  /** Lower limits. A value above a default uses the default. */
+  readonly limits?: TemplateFillLimits;
+  /** Aborts the fill: it throws `TemplateFillAbortError` and returns no bytes. */
+  readonly signal?: AbortSignal;
 }
 
 /** The result of `fillTemplate`. */
@@ -56,6 +76,30 @@ export type FillTemplateResult =
         /** The `error` problems of an invalid template. */
         readonly problems?: readonly TemplateProblem[];
       });
+
+/**
+ * Take every `dx:` control out of one story and keep its content, inner controls first. A
+ * control whose lock forbids its removal is unlocked first: it is going anyway.
+ */
+function removeMarkerControls(
+  store: TreePackageStore,
+  scope: StoryScope
+): { readonly ok: true } | { readonly ok: false; readonly detail: string } {
+  const part = store.partFor(scope);
+  if (!part) return { ok: false, detail: 'no-story-part' };
+  const ids = markerControlIds(part);
+  if (ids.length === 0) return { ok: true };
+  const result = store.transact(scope, (context) => {
+    for (const controlId of ids) {
+      const control = findNode(part, controlId);
+      if (control && lockForbidsRemoval(contentControlPropertiesOf(control).lock)) {
+        context.apply({ op: 'setContentControlProperties', controlId, lock: 'unlocked' });
+      }
+      context.apply({ op: 'removeContentControl', controlId, keepContent: true });
+    }
+  });
+  return result.ok ? { ok: true } : { ok: false, detail: `markers-${result.reason}` };
+}
 
 function reject(
   rejection: TemplateFillRejection,
@@ -71,18 +115,25 @@ function reject(
 /**
  * Fill a report template with a data object. Returns the filled DOCX bytes and the warnings,
  * or a typed rejection. Runs without a DOM, in a browser, a Web Worker, or Node.js.
+ *
+ * An aborted `signal` makes the returned promise reject with `TemplateFillAbortError`. Fill
+ * checks the signal before each story, at each node of the walk, and after each image.
  */
 export async function fillTemplate(
   template: Uint8Array,
   data: unknown,
   options: FillTemplateOptions = {}
 ): Promise<FillTemplateResult> {
+  const { signal } = options;
+  throwIfFillAborted(signal);
+  const limits = resolveFillLimits(options.limits);
   const read = readOoxmlPackage(template);
   if (!read.ok) return reject({ code: 'invalid-template', detail: read.reason });
   const pkg = read.package;
 
   const validation = validateTemplatePackage(pkg, options.schema, {
     keywords: options.keywords !== false,
+    maxMarkers: limits.maxMarkers,
   });
   const errors = validation.problems.filter((problem) => problem.severity === 'error');
   if (errors.length > 0) {
@@ -101,13 +152,18 @@ export async function fillTemplate(
     locale: resolveTemplateLocale(options.locale, schema?.locale),
     strict: options.strict === true,
     keywords: options.keywords !== false,
+    limits,
+    signal,
+    blocks: 0,
     warnings: [],
     failure: null,
   };
+  const removeMarkers = options.markers !== 'keep';
 
   for (const story of templateStoryParts(store.currentPackage())) {
     const scope: StoryScope =
       story.story === 'body' ? { kind: 'body' } : { kind: 'headerFooter', rId: story.rId ?? '' };
+    throwIfFillAborted(signal);
     const resolved = store.resolveStory(scope);
     if (!resolved.ok) {
       return reject({ code: 'invalid-template', detail: `story-${resolved.reason}` });
@@ -139,6 +195,7 @@ export async function fillTemplate(
         FILL_IMAGE_DECODE_PORT,
         { expectedPackageRevision: store.packageRevision }
       );
+      throwIfFillAborted(signal);
       if (!replaced.ok) {
         state.warnings.push({
           code: 'invalid-image',
@@ -146,6 +203,12 @@ export async function fillTemplate(
           partName: story.part.name,
           detail: replaced.detail ?? replaced.reason,
         });
+      }
+    }
+    if (removeMarkers) {
+      const removed = removeMarkerControls(store, scope);
+      if (!removed.ok) {
+        return reject({ code: 'fill-failed', partName: story.part.name, detail: removed.detail });
       }
     }
   }
