@@ -19,7 +19,7 @@
 - [x] 2.5 Implement the schema reader (`version`, `locale`, `fields`, `products[].price` list paths, the closed date token set) with own-property reads only; verify tests for each type, an unknown type, a bad date pattern, and a `__proto__` key.
 - [x] 2.6 Implement the `{{ path }}` keyword scanner (paragraph text across runs, one linear pass, no regex, path grammar from 2.2, `invalid-keyword` across a control, field, or hyperlink boundary) and add keyword markers to the collector; verify tests for split runs, a keyword in a list prototype, `{{ total + tax }}`, and a boundary crossing.
 - [x] 2.7 Implement `validateTemplate` (markers, fonts, problems with codes and severities from the spec); verify one test per problem code in `report-template-model`.
-- [ ] 2.8 Implement `groupRows` and `attachRows` (key-change grouping, first-row fields, `totals` with count and rounded sums, `type-mismatch` for non-numbers, new objects, own properties only, 200,000-row and 3-level caps, forbidden names); verify one test per scenario of "Group flat rows", "Group sums", "Attach detail rows", and "Data helper limits", and a test that turns `sales-by-date.json` into the nested data of the fixture.
+- [x] 2.8 Implement `groupRows` and `attachRows` (key-change grouping, first-row fields, `totals` with count and rounded sums, `type-mismatch` for non-numbers, new objects, own properties only, 200,000-row and 3-level caps, forbidden names); verify one test per scenario of "Group flat rows", "Group sums", "Attach detail rows", and "Data helper limits", and a test that turns `sales-by-date.json` into the nested data of the fixture.
 
 ## 3. Fill engine
 

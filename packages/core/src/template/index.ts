@@ -68,3 +68,17 @@ export {
   type TemplateValidation,
   type ValidateTemplateOptions,
 } from './template-validate.ts';
+export {
+  MAX_DATA_ROWS,
+  MAX_GROUP_LEVELS,
+  MAX_SUM_DECIMALS,
+  attachRows,
+  groupRows,
+  type AttachRowsOptions,
+  type DataRecord,
+  type DataRefusalCode,
+  type DataResult,
+  type DataWarning,
+  type GroupLevel,
+  type GroupRowsOptions,
+} from './template-data.ts';
