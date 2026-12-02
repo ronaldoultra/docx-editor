@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "ng serve --port 4201",
     "build": "ng build",
-    "typecheck": "ngc -p tsconfig.app.json --noEmit"
+    "typecheck": "ngc -p tsconfig.app.json --noEmit",
+    "validate:report": "node scripts/validate-template.mjs public/report/template-sales-by-date.docx public/report/sales-by-date.schema.json"
   },
   "dependencies": {
     "@angular/cdk": "~20.2.0",

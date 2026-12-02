@@ -1,0 +1,302 @@
+---
+title: 'Report templates'
+description: 'Author a report template in Word, prepare the data, fill it, and export DOCX and PDF.'
+category: 'Guides'
+---
+
+A report template is a DOCX file that you author in Word. Content controls with a `dx:` tag mark the values, lists, conditions, and images. `fillTemplate` writes a data object into the template and returns a new DOCX. `exportPdf` turns that DOCX into a PDF. Both run in a browser, a Web Worker, or Node.js.
+
+This guide uses the "Sales by date" report as its example. The template, the data, and the schema are in `examples/angular/public/report/`.
+
+## Before you start
+
+The template functions are in the `@docx-editor.dev/core/template` entry. The PDF export is in `@docx-editor.dev/core/pdf`. The Angular component is in `@docx-editor.dev/angular`.
+
+Your API selects and loads the data. The template does no arithmetic and has no expressions. Calculate every value before the fill, or use `groupRows` and `attachRows` for groups, sums, and detail rows.
+
+## Author a template in Word
+
+You need only Word to author a template.
+
+1. Show the **Developer** tab: select **File** > **Options** > **Customize Ribbon**, and then select **Developer**.
+2. Select the text, the paragraphs, or the table rows that the marker covers.
+3. On the **Developer** tab, insert a content control:
+   - **Plain Text Content Control** for a value.
+   - **Rich Text Content Control** for a list, a condition, or a value with several paragraphs.
+   - **Picture Content Control** for an image.
+   - **Repeating Section Content Control** for a list, if you prefer Word's own list control.
+4. Select **Properties**, and type the marker in the **Tag** box, for example `dx:field:company`.
+
+The **Title** of the control is free text. Only the **Tag** is part of the template contract.
+
+## Marker tags
+
+A tag has the form `dx:<kind>:<path>`. The prefix and the kind are case-sensitive.
+
+| Tag | Control | What the fill does |
+| --- | --- | --- |
+| `dx:field:<path>` | Plain text or rich text, inline or block | Writes the formatted value. |
+| `dx:list:<path>` | Rich text or repeating section, block or row | Repeats the content once for each element of the array. |
+| `dx:if:<path>` | Rich text, inline, block, or row | Keeps the content when the value is truthy. Else removes it. |
+| `dx:unless:<path>` | Rich text, inline, block, or row | Keeps the content when the value is falsy. Else removes it. |
+| `dx:image:<path>` | Picture | Replaces the picture and keeps its size. |
+
+A value is falsy when it is missing, `null`, `false`, `0`, an empty string, or an empty array.
+
+A content control whose tag does not start with `dx:` is not a marker. The fill keeps it, so a dropdown or a date picker in the template stays in the report.
+
+### Data paths
+
+A path has one to eight segments, separated by `.`, such as `customer.address.city`. Each segment starts with a letter or `_`, and holds only letters, digits, and `_`. A path holds 256 characters or fewer. The segments `__proto__`, `constructor`, and `prototype` are invalid.
+
+Inside a list, a path reads the current element. Outside every list, a path reads the root data object. A path that starts with `$.` always reads the root, for example `dx:field:$.company` inside a list.
+
+### Text keywords
+
+For a simple value, you can type a keyword in place of a content control:
+
+```text
+Customer: {{ customer.name }}
+```
+
+A keyword uses the same path grammar and the same schema format as `dx:field`. Word can split the keyword across several runs, and the fill still finds it. The value takes the formatting of the first character of the keyword.
+
+A keyword cannot repeat, hide, or hold content. Use a content control for lists, conditions, and images. Text between `{{` and `}}` that is not a valid path, such as `{{ total + tax }}`, stays as text. A keyword that crosses a content control, field, or hyperlink boundary also stays as text, and validation reports `invalid-keyword`. To leave all keyword text unchanged, fill with `keywords: false`.
+
+## Row bands
+
+A report band is often several table rows: a group header row, the detail rows, and a group footer row. To repeat a band, select the rows and wrap them in one **Rich Text Content Control** with a `dx:list` tag. All the rows that the control wraps repeat together.
+
+Inside a band, a nested row-level `dx:list`, `dx:if`, or `dx:unless` wraps some of the rows. The "Sales by date" template nests three lists in one table, so every band keeps the column widths of the table:
+
+```mermaid
+flowchart TD
+  T[Table with a repeated column header row] --> D["dx:list:dias (one band for each date)"]
+  D --> DH[Date row: dx:field:DTACOMP]
+  D --> V["dx:list:vendas (one band for each sale)"]
+  V --> VR[Sale row: NUMERO, CLIENTE, VENDEDOR, QTD, TOTAL]
+  V --> P["dx:list:produtos (one row for each product)"]
+  D --> DF[Footer row: totals.count, totals.QTD, totals.TOTAL]
+  T --> G["Grand total row: {{ totals.count }} and the sums"]
+  T --> U["dx:unless:dias (message when there is no data)"]
+```
+
+Follow these rules for bands:
+
+- Mark the column header row as a header row (**Table Properties** > **Row** > **Repeat as header row at the top of each page**). The header row then repeats on each page.
+- To keep a group header row on the same page as its first detail row, set **Keep with next** on its paragraphs and clear **Allow row to break across pages**.
+- To clip long text in a row, set the row height to **Exactly**.
+- A vertical merge must not cross the edge of a band. Validation reports `unsupported-prototype-content` for it.
+- A list prototype cannot hold a footnote or endnote reference or a comment.
+- Lists nest at most 4 levels deep.
+
+For a subreport with other columns, use a nested row-level list with its own rows, or a nested table in a merged cell of the band.
+
+### Map a banded report designer
+
+If you come from a banded report designer, use this table to map its parts:
+
+| Report designer           | Report template                                              |
+| ------------------------- | ------------------------------------------------------------ |
+| Pipeline or dataset       | An array in the data object                                  |
+| Group band by a key       | One `groups` level of `groupRows`, and a row-level `dx:list` |
+| Group header band         | The first rows of the `dx:list` band                         |
+| Detail band               | A nested row-level `dx:list` over the `items` list           |
+| Group footer band         | The last rows of the `dx:list` band, with `totals.*` fields  |
+| Subreport linked by a key | `attachRows`, and a nested `dx:list` over the attached list  |
+| Sum or count variable     | `sum` and `count` of `groupRows`, read from `totals`         |
+| Summary band              | The root `totals` that `groupRows` returns                   |
+| "No data" band            | A `dx:unless` over the first list                            |
+
+## Prepare the data
+
+`groupRows` nests flat rows into groups, as group bands do. `attachRows` puts detail rows under their parent rows, as a linked subreport does. Both read own properties only and return new objects.
+
+The following code turns the flat sales and product rows of `sales-by-date.json` into the nested data of the template:
+
+```ts
+import { attachRows, groupRows, type DataRecord } from '@docx-editor.dev/core/template';
+
+function prepareSales(api: DataRecord): DataRecord {
+  // Put the products of each sale in `produtos`, in product order.
+  const sales = attachRows(api.vendas, api.produtos, { on: 'VENDA_ID', as: 'produtos' });
+  if (!sales.ok) throw new Error(`attachRows: ${sales.code}`);
+
+  // A new date group starts when DTACOMP changes from the previous row.
+  const byDate = groupRows(sales.data, {
+    groups: [{ by: 'DTACOMP', as: 'dias' }],
+    items: 'vendas',
+    sum: ['QTD', 'TOTAL'],
+  });
+  if (!byDate.ok) throw new Error(`groupRows: ${byDate.code}`);
+
+  return {
+    company: api.company,
+    title: api.title,
+    period: api.period,
+    ...byDate.data,
+    formas: api.formas,
+    prazos: api.prazos,
+  };
+}
+```
+
+The result holds `dias` and the grand `totals`. Each element of `dias` holds `key`, the fields of its first row (so `DTACOMP`), the list `vendas`, and `totals` with `count`, `QTD`, and `TOTAL`.
+
+**Sort the rows by the group keys first.** `groupRows` starts a new group each time a key changes, so unsorted rows show the same date twice. Sort in the API query, for example with `ORDER BY DTACOMP, NUMERO`.
+
+Sums read finite numbers only and round to `decimals` places, 2 by default. So `0.1 + 0.2` gives `0.3`. A value that is not a finite number counts as 0 and adds a `type-mismatch` warning to `warnings`.
+
+## Describe the fields in a schema
+
+A schema is optional. It gives each field a type and a format. A field with no schema entry is text.
+
+```json
+{
+  "version": 1,
+  "locale": "pt-BR",
+  "fields": {
+    "period.start": { "type": "date", "pattern": "dd/MM/yyyy" },
+    "dias[].vendas[].QTD": { "type": "number", "decimals": 0 },
+    "dias[].vendas[].TOTAL": { "type": "currency", "currency": "BRL" },
+    "dias[].totals.TOTAL": { "type": "currency", "currency": "BRL" },
+    "customer.active": { "type": "boolean", "trueLabel": "Sim", "falseLabel": "Não" }
+  }
+}
+```
+
+A key is the full path from the root. A list segment ends in `[]`, so `dias[].vendas[].TOTAL` is the `TOTAL` of each sale of each date.
+
+| Type       | Options                           | Example output in `pt-BR` |
+| ---------- | --------------------------------- | ------------------------- |
+| `text`     | None                              | `Mercearia Boa Vista`     |
+| `number`   | `decimals`                        | `1.234,5`                 |
+| `currency` | `currency` (ISO 4217), `decimals` | `R$ 1.234,50`             |
+| `date`     | `pattern`                         | `01/12/2026`              |
+| `boolean`  | `trueLabel`, `falseLabel`         | `Sim`                     |
+| `image`    | None                              | A picture                 |
+
+A `date` value is an ISO 8601 string, such as `2026-12-01`. A pattern uses only the tokens `d`, `dd`, `M`, `MM`, `MMM`, `MMMM`, `yy`, `yyyy`, `H`, `HH`, `mm`, and `ss`. Any other letter is a schema error. The locale comes from the fill options, then the schema, then `pt-BR`.
+
+## Fill the template
+
+`fillTemplate` takes the template bytes, the data, and the options. It never changes the template bytes:
+
+```ts
+import { fillTemplate } from '@docx-editor.dev/core/template';
+
+const result = await fillTemplate(template, prepareSales(api), { schema });
+if (result.ok) {
+  for (const warning of result.warnings) console.warn(warning.code, warning.path);
+  saveFile('sales.docx', result.bytes);
+} else {
+  console.error(result.code, result.path ?? result.detail);
+}
+```
+
+A missing value leaves the field empty and adds a `missing-value` warning. With `strict: true`, the first missing value or type mismatch rejects the fill, and you get no bytes.
+
+These options change the fill:
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `schema` | None | The parsed schema JSON. |
+| `locale` | Schema locale, then `pt-BR` | The locale of formatted values. |
+| `strict` | `false` | Rejects on a missing value or a type mismatch. |
+| `keywords` | `true` | `false` leaves `{{ path }}` text unchanged. |
+| `markers` | `'remove'` | `'keep'` keeps the `dx:` controls in the output. |
+| `limits` | The defaults below | Lower limits for this fill. |
+| `signal` | None | An `AbortSignal`. Abort rejects with `TemplateFillAbortError`. |
+
+By default, the output holds no `dx:` control, so the report is an ordinary document. Use `markers: 'keep'` only when you want to fill the output again.
+
+An image value is an object with `bytes` (a `Uint8Array`) and a `contentType` of `image/png`, `image/jpeg`, or `image/gif`. The fill checks the file signature. It never fetches a URL, so a string value keeps the template picture and adds an `invalid-image` warning.
+
+## Export a PDF
+
+Pass the filled bytes to `exportPdf`:
+
+```ts
+import { exportPdf } from '@docx-editor.dev/core/pdf';
+
+const pdf = await exportPdf(result.bytes, { fonts: myFontFaces });
+saveFile('sales.pdf', pdf.bytes);
+for (const warning of pdf.warnings) console.warn(warning.code);
+```
+
+For a large report, run both calls in a dedicated Web Worker. The worker needs no DOM. `examples/angular/src/app/report/report.worker.ts` shows a complete worker.
+
+## Fill a report in `<docx-editor>`
+
+`<docx-editor>` fills a template from its inputs and opens the filled report for editing:
+
+```html
+<docx-editor
+  [template]="template()"
+  [reportData]="data()"
+  [reportSchema]="schema()"
+  [reportOptions]="{ locale: 'pt-BR' }"
+  (reportFilled)="onFilled($event.warnings)"
+  (reportFailed)="onFailed($event.code)"
+/>
+```
+
+- While `template` is set, the component ignores `document`.
+- Until `reportData` is set, the component shows its loading state.
+- A new reference of `template`, `reportData`, `reportSchema`, or `reportOptions` starts a new fill and aborts a fill that still runs. **A new fill replaces the open report, and the user loses the edits and the undo history.** Send new data only on an explicit user action.
+- A refused fill emits `reportFailed` and shows the open-failure dialog.
+- `save()` gives the DOCX bytes, and the PDF export of the component gives the PDF. Both include the edits of the user.
+
+The component does not fetch data. Load the data with your own API, and prepare it before you set `reportData`.
+
+### Fill in a Web Worker
+
+The default filler loads `@docx-editor.dev/core/template` on first use and fills on the main thread. A host that never sets `template` does not load it. For a large report, provide a filler that posts the fill to a Web Worker:
+
+```ts
+import { provideDocxReportFiller, type DocxReportFiller } from '@docx-editor.dev/angular';
+
+const workerFiller: DocxReportFiller = ({ template, data, schema, options, signal }) =>
+  fillInWorker({ template, data, schema, options }, signal);
+
+bootstrapApplication(AppComponent, {
+  providers: [provideDocxReportFiller(workerFiller)],
+});
+```
+
+The filler returns the result of `fillTemplate`. When `signal` aborts, the component ignores the outcome, so a worker can finish the old fill or stop it.
+
+### Fill on the server
+
+To fill many reports in a batch job, call `fillTemplate` in Node.js, and pass the bytes to the `document` input or store them. You do not need the component for that path.
+
+## Validate templates in CI
+
+`validateTemplate` reads a template and an optional schema without changing them. It returns the markers, the fonts that the template names, and the problems. Each problem has a `code`, a `severity` (`error` or `warning`), and the path or tag that it concerns. `fillTemplate` runs the same validation first, so a template that validates fills the same way.
+
+`examples/angular/scripts/validate-template.mjs` fails a build on any `error` problem:
+
+```bash
+node scripts/validate-template.mjs public/report/template-sales-by-date.docx public/report/sales-by-date.schema.json
+```
+
+Add it to the build step of the project that ships the template. The errors are `invalid-template`, `invalid-tag`, `invalid-path`, `invalid-schema`, `too-many-markers`, `marker-control-mismatch`, `marker-inside-field`, `list-too-deep`, `empty-list-prototype`, and `unsupported-prototype-content`. The warnings are `invalid-keyword`, `extra-list-items`, `unknown-field`, and `unused-field`.
+
+## Fonts
+
+`validateTemplate` lists the font families that the template names. Supply a face for each family that the PDF must show exactly, with the `fonts` option of `exportPdf` or the `fonts` input of the component. A family with no face draws with a substitute, and `exportPdf` reports a `font-substituted` warning with the family names.
+
+## Limits
+
+The template and the data are untrusted input. The fill refuses with `limit-exceeded` above these limits. You can lower each limit with `limits`, but you cannot raise it.
+
+| Limit                              | Default  | Option            |
+| ---------------------------------- | -------- | ----------------- |
+| Elements in one list               | 10,000   | `maxListElements` |
+| Blocks and rows in the filled body | 200,000  | `maxBlocks`       |
+| Characters in one string           | 32,768   | `maxStringLength` |
+| Markers in one template            | 10,000   | `maxMarkers`      |
+| Bytes in one image                 | 10 MB    | `maxImageBytes`   |
+| List nesting                       | 4 levels | None              |
+
+`groupRows` and `attachRows` accept at most 200,000 rows and 3 group levels.

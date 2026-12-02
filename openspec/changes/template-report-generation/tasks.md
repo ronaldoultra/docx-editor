@@ -52,8 +52,8 @@
 
 ## 7. Developer experience and example
 
-- [ ] 7.1 Write `docs/guides/report-templates.mdx` (Google developer documentation style): author a template in Word with the Developer tab and the **Tag** property, the `dx:` grammar, `{{ path }}` keywords, row bands for group header, detail, and group footer, mapping from banded report designers (pipeline, group band, subreport, sum), `groupRows` and `attachRows` with the sort rule, the schema, the `<docx-editor>` report inputs, a new fill that drops edits, validation in CI, fonts, and limits; verify each code sample runs against the fixture.
-- [ ] 7.2 Add a `validate-template` script example that fails a build on any `error` problem; verify it exits non-zero on a broken fixture.
+- [x] 7.1 Write `docs/guides/report-templates.mdx` (Google developer documentation style): author a template in Word with the Developer tab and the **Tag** property, the `dx:` grammar, `{{ path }}` keywords, row bands for group header, detail, and group footer, mapping from banded report designers (pipeline, group band, subreport, sum), `groupRows` and `attachRows` with the sort rule, the schema, the `<docx-editor>` report inputs, a new fill that drops edits, validation in CI, fonts, and limits; verify each code sample runs against the fixture.
+- [x] 7.2 Add a `validate-template` script example that fails a build on any `error` problem; verify it exits non-zero on a broken fixture.
 - [ ] 7.3 Add the "Sales by date" example to `examples/angular`: template and schema assets from the 2.3 fixture, a mock API that returns flat sales, product, and payment datasets sorted by date, period and company parameters in the example form, data preparation with `groupRows` and `attachRows`, `<docx-editor>` with `template` and `reportData`, a Web Worker filler through `provideDocxReportFiller()`, a button that loads other data, and DOCX and PDF download; verify with `bun run test:e2e:angular` after an example build.
 
 ## 8. Integration checks
