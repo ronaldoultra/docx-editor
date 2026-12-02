@@ -58,4 +58,4 @@
 
 ## 8. Integration checks
 
-- [ ] 8.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, `bun run test:angular`, and `openspec validate template-report-generation --strict`; compare against the non-clean baseline of the active change.
+- [x] 8.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, `bun run test:angular`, and `openspec validate template-report-generation --strict`; compare against the non-clean baseline of the active change.
