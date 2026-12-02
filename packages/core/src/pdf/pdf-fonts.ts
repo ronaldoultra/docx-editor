@@ -20,6 +20,7 @@ import { fetchFontFile } from '../fonts/byte-cache.ts';
 import { FONT_ASSET_ROOT, PACKAGED_FAMILY_ALIASES } from '../fonts/index.ts';
 import { FONT_ASSET_MANIFEST, FONT_ASSET_URLS } from '../fonts/manifest.generated.ts';
 import { HARD_MAX_FONT_BYTES, HARD_MAX_FONT_SOURCES } from '../layout/font-resource.ts';
+import { isSymbolEncodedFamily } from '../layout/symbol-encoding.ts';
 
 /**
  * One font face that the host supplies for PDF export. The bytes are TrueType or OpenType.
@@ -66,6 +67,11 @@ export interface ResolvedPdfFace {
   readonly syntheticItalic: boolean;
   /** Fixed line box from a substitution plan, or undefined to read the face. */
   readonly lineBox?: LineBox;
+  /**
+   * The family that the document names, when no host face and no packaged plan covers it and
+   * this face stands in. The name comes from the file.
+   */
+  readonly substitutedFor?: string;
 }
 
 /** Faces for one export: host faces first, then the packaged substitutes. */
@@ -303,10 +309,18 @@ export async function createPdfFontSet(
       }
     }
     const fallback = fallbackFamily(family);
-    return (
+    const substitute =
       fromPlan(fallback, bold, italic) ??
-      (fallback === 'Arial' ? null : fromPlan('Arial', bold, italic))
-    );
+      (fallback === 'Arial' ? null : fromPlan('Arial', bold, italic));
+    // A family that only a plan's packaged files failed to cover is a standard font fallback,
+    // not a substitution: `standard-font-fallback` reports it. Symbol-encoded families draw
+    // their Unicode twins by design, so they are not reported either.
+    return substitute &&
+      family !== null &&
+      !planByName.has(fold(family)) &&
+      !isSymbolEncodedFamily(family)
+      ? { ...substitute, substitutedFor: family }
+      : substitute;
   };
 
   await loadPlans(cachedFamilies());

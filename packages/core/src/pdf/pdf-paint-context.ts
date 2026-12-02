@@ -12,21 +12,59 @@ export interface PdfExportWarning {
     | 'image-not-loaded'
     | 'equation-not-painted'
     | 'font-not-resolved'
+    | 'font-substituted'
     | 'standard-font-fallback';
-  /** How many times the export met this case. */
+  /**
+   * How many times the export met this case. For `font-substituted`, the number of families
+   * in `families`.
+   */
   readonly count: number;
+  /**
+   * For `font-substituted`: the families that the document names and that no face covers,
+   * as the document writes them. A substitute face draws them. The names come from the file.
+   */
+  readonly families?: readonly string[];
 }
+
+/** Substituted family names that one export reports at most. The names come from the file. */
+export const MAX_SUBSTITUTED_FAMILIES = 32;
+/** Characters of one reported family name at most. A longer name is cut. */
+export const MAX_FAMILY_NAME_LENGTH = 64;
 
 /** Counts warnings by code, so a large document reports each case once. */
 export class PdfWarningCollector {
   readonly #counts = new Map<PdfExportWarning['code'], number>();
+  /** Substituted families by folded name, with the name as the document first wrote it. */
+  readonly #families = new Map<string, string>();
 
   add(code: PdfExportWarning['code']): void {
     this.#counts.set(code, (this.#counts.get(code) ?? 0) + 1);
   }
 
+  /**
+   * Note that a substitute face drew text of `family`. The warning lists each family once, at
+   * most {@link MAX_SUBSTITUTED_FAMILIES} of them, each cut to
+   * {@link MAX_FAMILY_NAME_LENGTH} characters.
+   */
+  substituted(family: string): void {
+    const name = family.trim().slice(0, MAX_FAMILY_NAME_LENGTH);
+    const key = name.toLowerCase();
+    if (key === '' || this.#families.has(key)) return;
+    if (this.#families.size >= MAX_SUBSTITUTED_FAMILIES) return;
+    this.#families.set(key, name);
+    this.#counts.set('font-substituted', this.#families.size);
+  }
+
   list(): readonly PdfExportWarning[] {
-    return Object.freeze([...this.#counts].map(([code, count]) => Object.freeze({ code, count })));
+    return Object.freeze(
+      [...this.#counts].map(([code, count]) =>
+        Object.freeze(
+          code === 'font-substituted'
+            ? { code, count, families: Object.freeze([...this.#families.values()]) }
+            : { code, count }
+        )
+      )
+    );
   }
 }
 

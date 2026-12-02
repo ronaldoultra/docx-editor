@@ -40,8 +40,8 @@
 
 ## 5. PDF and Web Worker
 
-- [ ] 5.1 Prove that `fillTemplate` and `exportPdf` run in a dedicated Web Worker (HarfBuzz, font faces, no DOM) with a Playwright test in `examples/angular`; verify the worker returns PDF bytes.
-- [ ] 5.2 Verify the PDF of the filled sales fixture: same page count as the engine layout, no control chrome, no `dx:` text, and a font warning for a font with no face; add the test beside the existing PDF export tests.
+- [x] 5.1 Prove that `fillTemplate` and `exportPdf` run in a dedicated Web Worker (HarfBuzz, font faces, no DOM) with a Playwright test in `examples/angular`; verify the worker returns PDF bytes.
+- [x] 5.2 Verify the PDF of the filled sales fixture: same page count as the engine layout, no control chrome, no `dx:` text, and a font warning for a font with no face; add the test beside the existing PDF export tests.
 
 ## 6. Angular component
 

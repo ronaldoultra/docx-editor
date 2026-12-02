@@ -276,6 +276,8 @@ function paintSpan(
     ctx.warnings.add('font-not-resolved');
     return;
   }
+  if (face.substitutedFor !== undefined && span.text.trim() !== '')
+    ctx.warnings.substituted(face.substitutedFor);
   const sizePt = style.fontSizePt * glyphSizeFactorOf(style);
   const boxX = origin.x + span.box.x;
   const lineTop = origin.y + line.box.y;
@@ -347,6 +349,7 @@ export function paintListMarker(
       ctx.warnings.add('font-not-resolved');
       continue;
     }
+    if (face.substitutedFor !== undefined) ctx.warnings.substituted(face.substitutedFor);
     const sizePt = piece.style.fontSizePt * glyphSizeFactorOf(piece.style);
     const runs = casePieces(drawableText(face, piece.text.replace(/\t/g, '')), piece.style).map(
       (part) => ({
