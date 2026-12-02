@@ -41,6 +41,9 @@ type RemoveRepeatingSectionItemOp = Extract<TreeDocOp, { op: 'removeRepeatingSec
  * `count - 1` clones of the prototype follow it. Clones get fresh identities and no bookmarks
  * (see `clone-identities.ts`).
  *
+ * A rich text control repeats its whole content instead (the plain list form of report
+ * templates): the content is the prototype, and `count - 1` clones of it follow it.
+ *
  * @internal Report fill only. No editor command issues it.
  */
 export interface ExpandRepeatingSectionOp {
@@ -74,16 +77,18 @@ export function cloneRepeatingSectionItem(
 /** The repeating section `controlId` names, or the rejection that refuses an op on it. */
 function sectionFor(
   part: OoxmlPart,
-  controlId: unknown
+  controlId: unknown,
+  contentForm = false
 ): { readonly section: OoxmlContentControlNode } | { readonly rejection: TreeOpRejection } {
   if (typeof controlId !== 'string' || controlId.length === 0) {
     return { rejection: 'unknown-control' };
   }
   const control = findContentControl(part, controlId);
   if (!control || control.kind !== 'contentControl') return { rejection: 'unknown-control' };
-  if (contentControlPropertiesOf(control).type !== 'repeatingSection') {
-    return { rejection: 'typeMismatch' };
-  }
+  const type = contentControlPropertiesOf(control).type;
+  const repeats =
+    type === 'repeatingSection' || (contentForm && (type === 'richText' || type === 'untyped'));
+  if (!repeats) return { rejection: 'typeMismatch' };
   if (
     isBoundContentControl(control) ||
     contentControlAncestorsOf(part, control.id).some(isBoundContentControl)
@@ -94,14 +99,22 @@ function sectionFor(
   return { section: control };
 }
 
+function isContentForm(control: OoxmlContentControlNode): boolean {
+  return contentControlPropertiesOf(control).type !== 'repeatingSection';
+}
+
 export function validateExpandRepeatingSection(
   part: OoxmlPart,
   op: ExpandRepeatingSectionOp
 ): TreeOpRejection | null {
-  const found = sectionFor(part, op.controlId);
+  const found = sectionFor(part, op.controlId, true);
   if ('rejection' in found) return found.rejection;
   if (!Number.isInteger(op.count) || op.count < 1 || op.count > MAX_REPEATING_SECTION_ITEMS) {
     return 'invalidArgs';
+  }
+  if (isContentForm(found.section)) {
+    if (!contentControlContentNodeOf(found.section)?.children.length) return 'invalidArgs';
+    return op.count > 1 ? itemCloneRefusal(part, found.section) : null;
   }
   const prototype = repeatingSectionItemsOf(found.section)[0];
   if (!prototype) return 'invalidArgs';
@@ -142,10 +155,20 @@ export function applyExpandRepeatingSection(
   if (rejection) return { ok: false, reason: rejection };
   const section = findContentControl(part, op.controlId) as OoxmlContentControlNode;
   const content = contentControlContentNodeOf(section);
-  const prototype = repeatingSectionItemsOf(section)[0]!;
   if (!content) return { ok: false, reason: 'tree-invariant' };
 
   const nextId = createNodeIdAllocator(part, 'paste');
+  if (isContentForm(section)) {
+    const allocator = createCloneIdentityAllocator(part, nextId);
+    const next: OoxmlNode[] = [...content.children];
+    for (let copy = 1; copy < op.count; copy += 1) {
+      const cloned = allocator.clone(content.children);
+      if (!cloned) return { ok: false, reason: 'fragment-resource-budget' };
+      for (const node of cloned) next.push(node);
+    }
+    return withSectionContent(part, section, next, nextId, options);
+  }
+  const prototype = repeatingSectionItemsOf(section)[0]!;
   const clones = cloneRepeatingSectionItem(
     createCloneIdentityAllocator(part, nextId),
     prototype,

@@ -13,12 +13,14 @@ import { findNode } from '../store/package/ooxml-edit.ts';
 import type { OoxmlNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { formatTemplateValue } from './template-format.ts';
+import { expandedListCopies, fillListElements, listPrototypeLength } from './template-fill-list.ts';
 import { emptyTableIds, isOnlyBlockOfCell } from './template-fill-structure.ts';
 import { scanParagraphKeywords } from './template-keywords.ts';
 import {
   hasTemplateValue,
   isTemplateTruthy,
   lookupTemplateValue,
+  elementScope,
   rootScope,
   type TemplateScope,
 } from './template-lookup.ts';
@@ -216,6 +218,66 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     }
   };
 
+  /** Remove a control and its content. The last block of a cell stays as an empty paragraph. */
+  const removeWithContent = (controlId: string, path: TemplateDataPath): void => {
+    const op: TreeDocOp = isOnlyBlockOfCell(transaction.part(), controlId)
+      ? { op: 'fillContentControlText', controlId, text: '' }
+      : { op: 'removeContentControl', controlId, keepContent: false };
+    apply(op, path);
+  };
+
+  /**
+   * Repeat a list prototype once for each element, then fill each copy against its element.
+   * Outer lists expand before the lists inside their copies (design D4).
+   */
+  const fillList = (
+    control: OoxmlNode,
+    path: TemplateDataPath,
+    frame: WalkFrame,
+    depth: number
+  ): void => {
+    const lookup = lookupTemplateValue(frame.scope, path);
+    const read = fillListElements(lookup.found ? lookup.value : undefined);
+    if (!read.ok) {
+      if (read.code === 'limit-exceeded') {
+        state.failure = {
+          code: 'limit-exceeded',
+          path: path.text,
+          partName: transaction.partName,
+          detail: read.detail,
+        };
+        return;
+      }
+      warn('type-mismatch', path, read.detail);
+    }
+    const elements = read.ok ? read.elements : [];
+    if (state.failure) return;
+    if (elements.length === 0) {
+      removeWithContent(control.id, path);
+      return;
+    }
+
+    const prototypeLength = listPrototypeLength(control);
+    apply({ op: 'expandRepeatingSection', controlId: control.id, count: elements.length }, path);
+    if (state.failure) return;
+    const expanded = findNode(transaction.part(), control.id);
+    const copies = expanded && expandedListCopies(expanded, elements.length, prototypeLength);
+    if (!copies) {
+      state.failure = {
+        code: 'fill-failed',
+        path: path.text,
+        partName: transaction.partName,
+        detail: 'list-copies',
+      };
+      return;
+    }
+    const listKey = `${schemaKeyIn(frame, path)}[]`;
+    for (let index = 0; index < copies.length && !state.failure; index += 1) {
+      const itemFrame: WalkFrame = { scope: elementScope(frame.scope, elements[index]), listKey };
+      for (const node of copies[index]!) visit(node, itemFrame, depth + 1);
+    }
+  };
+
   const visit = (node: OoxmlNode, frame: WalkFrame, depth: number): void => {
     if (state.failure || node.kind === 'textValue' || depth > MAX_WALK_DEPTH) return;
     if (node.kind === 'paragraph' && state.keywords) {
@@ -240,13 +302,13 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
         // or table rows, by the level of the control.
         const truthy = isTemplateTruthy(lookupTemplateValue(frame.scope, parsed.path));
         if (truthy !== (parsed.kind === 'if')) {
-          // The last block of a cell stays as one empty paragraph: a cell needs one.
-          const op: TreeDocOp = isOnlyBlockOfCell(transaction.part(), node.id)
-            ? { op: 'fillContentControlText', controlId: node.id, text: '' }
-            : { op: 'removeContentControl', controlId: node.id, keepContent: false };
-          apply(op, parsed.path);
+          removeWithContent(node.id, parsed.path);
           return;
         }
+      }
+      if (parsed.status === 'marker' && parsed.kind === 'list') {
+        fillList(node, parsed.path, frame, depth);
+        return;
       }
     }
     for (const child of node.children) visit(child, frame, depth + 1);

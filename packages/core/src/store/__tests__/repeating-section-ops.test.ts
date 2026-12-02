@@ -176,6 +176,19 @@ describe('expandRepeatingSection', () => {
     const unknown: TreeDocOp = { op: 'expandRepeatingSection', controlId: 'missing', count: 2 };
     expect(validateTreeOp(part, unknown)).toBe('unknown-control');
   });
+
+  test('a rich text control repeats its whole content', () => {
+    // The row section without `w15:repeatingSection` is a rich text control around rows.
+    const pkg = fixtureEdited((xml) =>
+      xml.replace('<w:id w:val="1004"/><w15:repeatingSection/>', '<w:id w:val="1004"/>')
+    );
+    const before = pkg.parts.get(DOCUMENT)!;
+    const after = apply(before, expand(before, 'rows', 4));
+    const rows = tableRows(after).map(textOf);
+    expect(rows).toHaveLength(1 + 4 * 3);
+    expect(rows.slice(4, 7)).toEqual(rows.slice(1, 4));
+    expect(duplicates(after)).toEqual([]);
+  });
 });
 
 /** The fixture with `document.xml` rewritten by `edit`. */
