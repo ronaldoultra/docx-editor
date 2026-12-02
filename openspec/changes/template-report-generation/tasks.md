@@ -2,8 +2,8 @@
 
 ## 1. Repeating section model
 
-- [ ] 1.1 Create a Word-authored fixture `packages/core/src/store/__tests__/fixtures/repeating-sections.docx` with a block-level and a row-level `w15:repeatingSection` (one item each, one holding a nested control and a bookmark, the row-level item wrapping three rows); verify it opens in Word without a repair prompt.
-- [ ] 1.2 Type `w15:repeatingSection` and `w15:repeatingSectionItem` in `store/package/content-control-nodes.ts` at block and row level; verify with a `bun run test:core` test that the summary reports `repeatingSection` with its item count and that both D9 oracles match the fixture.
+- [x] 1.1 Create a Word-authored fixture `packages/core/src/store/__tests__/fixtures/repeating-sections.docx` with a block-level and a row-level `w15:repeatingSection` (one item each, one holding a nested control and a bookmark, the row-level item wrapping three rows); verify it opens in Word without a repair prompt.
+- [x] 1.2 Type `w15:repeatingSection` and `w15:repeatingSectionItem` in `store/package/content-control-nodes.ts` at block and row level; verify with a `bun run test:core` test that the summary reports `repeatingSection` with its item count and that both D9 oracles match the fixture.
 - [ ] 1.3 Add the clone identity allocator beside `store/store/building-block-identities.ts` (fresh `w14:paraId`, `w14:textId`, control `w:id`, dropped bookmarks); verify with a test that a package-wide scan finds no duplicate after 100 clones.
 - [ ] 1.4 Add the internal op `expandRepeatingSection { controlId, count }` to `tree-op-types.ts`, `tree-op-kinds.ts`, and the collaboration coverage contract; the clone routine copies a list of rows, not one row; verify `bun run build:packages` passes, a test expands a row section to 50 items in one op, and a test expands a three-row item.
 - [ ] 1.5 Implement `addRepeatingSectionItem` and `removeRepeatingSectionItem` over the same clone routine, replacing the `unsupported` branch in `tree-op-apply.ts`; verify tests for add at end, add at index, remove, index out of range (`invalidArgs`), undo, and a `contentLocked` section (`locked`).

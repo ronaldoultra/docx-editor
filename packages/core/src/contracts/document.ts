@@ -334,4 +334,9 @@ export interface ContentControlSummary {
   readonly alias?: string;
   readonly controlType: ContentControlType;
   readonly locked?: boolean;
+  /**
+   * The number of `w15:repeatingSectionItem` controls directly inside a repeating section.
+   * Present only when `controlType` is `repeatingSection`.
+   */
+  readonly itemCount?: number;
 }

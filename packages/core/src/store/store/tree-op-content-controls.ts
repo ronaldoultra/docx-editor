@@ -1288,7 +1288,10 @@ export function planValue(
         properties.type !== 'richText' &&
         properties.type !== 'plainText' &&
         properties.type !== 'comboBox' &&
-        properties.type !== 'untyped'
+        properties.type !== 'untyped' &&
+        // Read as untyped before these kinds existed. An item is a rich text container.
+        properties.type !== 'repeatingSection' &&
+        properties.type !== 'repeatingSectionItem'
       ) {
         return 'typeMismatch';
       }

@@ -39,6 +39,7 @@ import {
   type TreeDocOp,
 } from '@docx-editor.dev/core/store';
 import { isInlineRunContainer, MAX_INLINE_CONTAINER_DEPTH } from '../store/package/ooxml-shared.ts';
+import { repeatingSectionItemsOf } from '../store/package/content-control-nodes.ts';
 import { paragraphInlineLengthOf } from '../store/store/tree-op-segments.ts';
 import type { TreeApplyResult, TreeDocxSessionView } from '../binding/tree-session.ts';
 import type { ParagraphAnchorIndex } from '../binding/paragraph-anchors.ts';
@@ -170,12 +171,16 @@ function summaryOf(control: OoxmlElement, part?: OoxmlPart): ContentControlSumma
   const tag = childVal(properties, 'tag');
   const alias = childVal(properties, 'alias');
   const locked = part ? effectiveContentLocked(part, control) : contentEditingLocked(properties);
+  const controlType = controlTypeOf(properties);
   return {
     id: control.id,
-    controlType: controlTypeOf(properties),
+    controlType,
     ...(tag !== undefined ? { tag } : {}),
     ...(alias !== undefined ? { alias } : {}),
     ...(locked ? { locked: true } : {}),
+    ...(controlType === 'repeatingSection'
+      ? { itemCount: repeatingSectionItemsOf(control).length }
+      : {}),
   };
 }
 
@@ -183,10 +188,20 @@ const summaryByControlNode = new WeakMap<
   OoxmlElement,
   {
     readonly properties: OoxmlElement | undefined;
+    /** The `w:sdtContent`: a repeating section's item count is read from it. */
+    readonly content: OoxmlNode | undefined;
     readonly lockAncestors: string;
     readonly summary: ContentControlSummary;
   }
 >();
+
+function contentNodeOf(control: OoxmlElement): OoxmlNode | undefined {
+  return control.children.find(
+    (child) =>
+      child.kind === 'contentControlContent' ||
+      (child.kind !== 'textValue' && child.localName === 'sdtContent')
+  );
+}
 
 function contentLockAncestorKey(part: OoxmlPart, control: OoxmlElement): string {
   const parts: string[] = [];
@@ -218,13 +233,19 @@ function freezeContentControlSummaries(
 function summaryForEntry(entry: ContentControlEntry, part: OoxmlPart): ContentControlSummary {
   const control = entry.node;
   const properties = propertiesOf(control);
+  const content = contentNodeOf(control);
   const lockAncestors = contentLockAncestorKey(part, control);
   const cached = summaryByControlNode.get(control);
-  if (cached && cached.properties === properties && cached.lockAncestors === lockAncestors) {
+  if (
+    cached &&
+    cached.properties === properties &&
+    cached.content === content &&
+    cached.lockAncestors === lockAncestors
+  ) {
     return cached.summary;
   }
   const summary = freezeContentControlSummary(summaryOf(control, part));
-  summaryByControlNode.set(control, { properties, lockAncestors, summary });
+  summaryByControlNode.set(control, { properties, content, lockAncestors, summary });
   return summary;
 }
 
