@@ -13,9 +13,11 @@ import { findNode } from '../store/package/ooxml-edit.ts';
 import type { OoxmlNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { formatTemplateValue } from './template-format.ts';
+import { emptyTableIds, isOnlyBlockOfCell } from './template-fill-structure.ts';
 import { scanParagraphKeywords } from './template-keywords.ts';
 import {
   hasTemplateValue,
+  isTemplateTruthy,
   lookupTemplateValue,
   rootScope,
   type TemplateScope,
@@ -233,9 +235,35 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
         apply({ op: 'fillContentControlText', controlId: node.id, text: text ?? '' }, parsed.path);
         return;
       }
+      if (parsed.status === 'marker' && (parsed.kind === 'if' || parsed.kind === 'unless')) {
+        // A falsy `dx:if` or a truthy `dx:unless` goes with its content: inline text, blocks,
+        // or table rows, by the level of the control.
+        const truthy = isTemplateTruthy(lookupTemplateValue(frame.scope, parsed.path));
+        if (truthy !== (parsed.kind === 'if')) {
+          // The last block of a cell stays as one empty paragraph: a cell needs one.
+          const op: TreeDocOp = isOnlyBlockOfCell(transaction.part(), node.id)
+            ? { op: 'fillContentControlText', controlId: node.id, text: '' }
+            : { op: 'removeContentControl', controlId: node.id, keepContent: false };
+          apply(op, parsed.path);
+          return;
+        }
+      }
     }
     for (const child of node.children) visit(child, frame, depth + 1);
   };
 
   visit(transaction.part().root, frame, 0);
+  if (state.failure) return;
+
+  // A table whose rows all went is removed: a table needs one row.
+  for (const tableId of emptyTableIds(transaction.part())) {
+    if (!transaction.apply({ op: 'deleteBlock', blockId: tableId })) {
+      state.failure = {
+        code: 'fill-failed',
+        partName: transaction.partName,
+        detail: 'empty-table',
+      };
+      return;
+    }
+  }
 }

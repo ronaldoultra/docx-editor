@@ -2,44 +2,9 @@
 // the requirements "Field values" and "Missing values", plus a field in every story.
 
 import { describe, expect, test } from 'bun:test';
-import { strFromU8, unzipSync } from 'fflate';
-import { fillTemplate, type FillTemplateResult } from '../template-fill.ts';
+import { fillTemplate } from '../template-fill.ts';
+import { filled, partXml, textOf } from './template-fill-output.ts';
 import { cell, p, run, sdt, tbl, templateDocxBytes, tr } from './template-docx.ts';
-
-type Filled = Extract<FillTemplateResult, { ok: true }>;
-
-function filled(result: FillTemplateResult): Filled {
-  if (!result.ok) throw new Error(`fill rejected: ${result.code} ${result.detail ?? ''}`);
-  return result;
-}
-
-/** The XML of one part of a filled package. */
-function partXml(bytes: Uint8Array, name = 'word/document.xml'): string {
-  const file = unzipSync(bytes)[name];
-  if (!file) throw new Error(`no part ${name}`);
-  return strFromU8(file);
-}
-
-/** The text of every `w:t` in document order, with `w:br` as `\n` and `w:tab` as `\t`. */
-function textOf(xml: string): string {
-  let text = '';
-  let index = 0;
-  while (index < xml.length) {
-    const open = xml.indexOf('<w:', index);
-    if (open < 0) break;
-    if (xml.startsWith('<w:br/>', open) || xml.startsWith('<w:br ', open)) text += '\n';
-    else if (xml.startsWith('<w:tab/>', open)) text += '\t';
-    else if (xml.startsWith('<w:t>', open) || xml.startsWith('<w:t ', open)) {
-      const start = xml.indexOf('>', open) + 1;
-      const end = xml.indexOf('</w:t>', start);
-      text += xml.slice(start, end);
-      index = end;
-      continue;
-    }
-    index = open + 3;
-  }
-  return text;
-}
 
 const BOLD_RED = '<w:rPr><w:b/><w:color w:val="FF0000"/></w:rPr>';
 const styledRun = (text: string) => `<w:r>${BOLD_RED}<w:t>${text}</w:t></w:r>`;
