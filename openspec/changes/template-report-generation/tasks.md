@@ -23,7 +23,7 @@
 
 ## 3. Fill engine
 
-- [ ] 3.1 Implement data lookup (current element, `$.` root, own properties, truthiness rules) and the formatters (`text`, `number`, `currency`, `date`, `boolean`) through `Intl`; verify tests for `R$ 1.234,50`, `01/12/2026`, `type-mismatch`, and an inherited `toString`.
+- [x] 3.1 Implement data lookup (current element, `$.` root, own properties, truthiness rules) and the formatters (`text`, `number`, `currency`, `date`, `boolean`) through `Intl`; verify tests for `R$ 1.234,50`, `01/12/2026`, `type-mismatch`, and an inherited `toString`.
 - [ ] 3.2 Implement `fillTemplate` for fields in every story: run formatting from the first run, `\n` and `\t` mapping, control characters removed, `w:showingPlcHdr` cleared, `missing-value` warnings, and `strict` rejection; verify tests per scenario of the requirements "Field values" and "Missing values".
 - [ ] 3.3 Implement keyword fill (one text op per keyword, first-character run formatting, one pass, `missing-value`, `keywords: false`); verify one test per scenario of the requirement "Text keyword values".
 - [ ] 3.4 Implement conditionals (`dx:if`, `dx:unless`) at inline, block, and row level; verify tests for a hidden discount row and the empty list message.

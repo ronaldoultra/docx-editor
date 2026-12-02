@@ -82,3 +82,21 @@ export {
   type GroupLevel,
   type GroupRowsOptions,
 } from './template-data.ts';
+export {
+  elementScope,
+  hasTemplateValue,
+  isTemplateTruthy,
+  lookupTemplateValue,
+  rootScope,
+  type TemplateLookup,
+  type TemplateScope,
+} from './template-lookup.ts';
+export {
+  DEFAULT_TEMPLATE_LOCALE,
+  formatTemplateDate,
+  formatTemplateValue,
+  parseTemplateIsoDate,
+  resolveTemplateLocale,
+  type TemplateDateValue,
+  type TemplateFormatResult,
+} from './template-format.ts';
