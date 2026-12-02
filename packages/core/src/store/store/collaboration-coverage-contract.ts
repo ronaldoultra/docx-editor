@@ -60,6 +60,7 @@ export const COLLABORATION_UNCOVERED: CollaborationCoverageContract = Object.fre
     ['addRepeatingSectionItem', REPEATING_SECTION_REASON],
     ['removeRepeatingSectionItem', REPEATING_SECTION_REASON],
     ['expandRepeatingSection', EXPAND_REPEATING_SECTION_REASON],
+    ['fillContentControlText', EXPAND_REPEATING_SECTION_REASON],
   ]),
   // Every accepted property, wrap target, and control type replicates today; none is excused.
   paragraphProperties: new Map<AcceptedParagraphProperty, string>(),

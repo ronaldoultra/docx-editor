@@ -19,6 +19,7 @@ import {
   validateExpandRepeatingSection,
   validateRemoveRepeatingSectionItem,
 } from './repeating-section-ops.ts';
+import { validateFillContentControlText } from './fill-control-text-op.ts';
 // Pre-application validation for tree ops (tree-ops seam).
 //
 // `validateTreeOp` runs BEFORE any tree work so a rejected op leaves the tree, revision
@@ -439,6 +440,7 @@ export function validateTreeOp(
   if (op.op === 'setLegacyCheckbox') return validateSetLegacyCheckbox(part, op);
   if (op.op === 'insertBuildingBlock') return validateInsertBuildingBlock(part, op);
   if (op.op === 'expandRepeatingSection') return validateExpandRepeatingSection(part, op);
+  if (op.op === 'fillContentControlText') return validateFillContentControlText(part, op);
   if (op.op === 'insertBookmark' || op.op === 'deleteBookmark') return validateBookmarkOp(part, op);
   if (op.op === 'refreshFieldResults') {
     return validateRefreshFieldResults(part, op);

@@ -100,3 +100,12 @@ export {
   type TemplateDateValue,
   type TemplateFormatResult,
 } from './template-format.ts';
+export {
+  fillTemplate,
+  type FillTemplateOptions,
+  type FillTemplateResult,
+  type TemplateFillRejection,
+  type TemplateFillRejectionCode,
+  type TemplateFillWarning,
+  type TemplateFillWarningCode,
+} from './template-fill.ts';

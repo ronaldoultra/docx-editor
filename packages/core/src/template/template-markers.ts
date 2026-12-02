@@ -147,10 +147,13 @@ export interface CollectTemplateMarkersOptions {
 }
 
 /** The story parts in reading order: the main document, then its headers and footers. */
-export function templateStoryParts(
-  pkg: OoxmlPackage
-): readonly { readonly story: TemplateStory; readonly part: OoxmlPart }[] {
-  const stories: { story: TemplateStory; part: OoxmlPart }[] = [];
+export function templateStoryParts(pkg: OoxmlPackage): readonly {
+  readonly story: TemplateStory;
+  readonly part: OoxmlPart;
+  /** The relationship id of a header or footer part. Absent for the body. */
+  readonly rId?: string;
+}[] {
+  const stories: { story: TemplateStory; part: OoxmlPart; rId?: string }[] = [];
   const main = pkg.parts.get(pkg.mainDocumentPart);
   if (main) stories.push({ story: 'body', part: main });
   const seen = new Set<string>([pkg.mainDocumentPart]);
@@ -169,7 +172,7 @@ export function templateStoryParts(
     const part = pkg.parts.get(name);
     if (!part) continue;
     seen.add(name);
-    stories.push({ story, part });
+    stories.push({ story, part, rId: record.id });
   }
   return stories;
 }

@@ -8,6 +8,7 @@ import type { SetTextFormFieldDefaultOp, CommitTextFormFieldOp } from './text-fo
 import type { SetLegacyCheckboxOp } from './legacy-checkbox-fields.ts';
 import type { InsertBuildingBlockOp } from './building-block-insert.ts';
 import type { ExpandRepeatingSectionOp } from './repeating-section-ops.ts';
+import type { FillContentControlTextOp } from './fill-control-text-op.ts';
 import type { InsertBookmarkOp, DeleteBookmarkOp } from './tree-op-bookmarks.ts';
 import type {
   InsertParagraphBesideTableOp,
@@ -1132,6 +1133,7 @@ export type TreeDocOp =
   | SetLegacyDropdownOp
   | InsertBuildingBlockOp
   | ExpandRepeatingSectionOp
+  | FillContentControlTextOp
   | InsertBookmarkOp
   | DeleteBookmarkOp
   | {

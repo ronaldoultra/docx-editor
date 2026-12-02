@@ -408,6 +408,12 @@ const TREE_OP_REACH: {
     intent: 'value',
     replacesContent: true,
   }),
+  fillContentControlText: (op) => ({
+    kind: 'control',
+    controlId: op.controlId,
+    intent: 'value',
+    replacesContent: true,
+  }),
   // TABLE TOPOLOGY restructures the table itself: a row or a column arrives or leaves and every
   // cell after it shifts. The TABLE is therefore the node they rearrange — naming only the row
   // or the grid column would ask permission of one cell while rewriting the rest around it.

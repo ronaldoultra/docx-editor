@@ -1,0 +1,191 @@
+// The walk of one story during fill (design D4).
+//
+// The walk reads the working story part of the open transaction, finds each `dx:` control,
+// and stages the tree op that fills it. Ids of nodes outside an op's control stay the same,
+// so the walk can keep the nodes it read before the op.
+//
+// Every value is host data and every tag comes from the template, so both are untrusted. A
+// lookup reads own data properties only, a value is cut of control characters before it is
+// written, and a string over the limit refuses the fill.
+
+import { contentControlPropertiesOf } from '../store/package/content-control-nodes.ts';
+import type { OoxmlNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
+import type { TreeDocOp } from '../store/store/tree-op-types.ts';
+import { formatTemplateValue } from './template-format.ts';
+import {
+  hasTemplateValue,
+  lookupTemplateValue,
+  rootScope,
+  type TemplateScope,
+} from './template-lookup.ts';
+import type { TemplateSchema } from './template-schema.ts';
+import { parseTemplateTag, type TemplateDataPath } from './template-tag.ts';
+
+/** The longest string value fill writes, in UTF-16 code units. */
+export const MAX_FILL_STRING_LENGTH = 32_768;
+
+/** The deepest element nesting the walk follows. Deeper content is not filled. */
+const MAX_WALK_DEPTH = 256;
+
+/** Why a value did not fill. The field is empty. */
+export type TemplateFillWarningCode = 'missing-value' | 'type-mismatch';
+
+export interface TemplateFillWarning {
+  readonly code: TemplateFillWarningCode;
+  /** The marker path as written, such as `customer.phone` or `$.company.name`. */
+  readonly path: string;
+  /** The part that holds the marker. */
+  readonly partName: string;
+  /** A short reason. Not a user-facing message. */
+  readonly detail?: string;
+}
+
+/** Why a fill returned no bytes. */
+export type TemplateFillRejectionCode =
+  'invalid-template' | 'missing-value' | 'type-mismatch' | 'limit-exceeded' | 'fill-failed';
+
+export interface TemplateFillRejection {
+  readonly code: TemplateFillRejectionCode;
+  readonly path?: string;
+  readonly partName?: string;
+  /** A short reason. Not a user-facing message. */
+  readonly detail?: string;
+}
+
+/** What every story of one fill shares. */
+export interface FillStoryState {
+  readonly data: unknown;
+  readonly schema: TemplateSchema | null;
+  readonly locale: string;
+  readonly strict: boolean;
+  readonly warnings: TemplateFillWarning[];
+  /** The first rejection. The walk stops once it is set. */
+  failure: TemplateFillRejection | null;
+}
+
+/** The open transaction of one story. */
+export interface FillStoryTransaction {
+  readonly partName: string;
+  /** Stage one op. False once the transaction has failed. */
+  apply(op: TreeDocOp): boolean;
+  /** The story part with every staged op applied. */
+  part(): OoxmlPart;
+}
+
+/** Where the walk is: the data scope and the schema key of the enclosing list. */
+interface WalkFrame {
+  readonly scope: TemplateScope;
+  /** The schema key of the innermost enclosing list, such as `dias[].vendas[]`, or ''. */
+  readonly listKey: string;
+}
+
+/** The schema key of a value path in a frame. A `$.` path starts again at the root. */
+function schemaKeyIn(frame: WalkFrame, path: TemplateDataPath): string {
+  const own = path.segments.join('.');
+  return path.root || frame.listKey === '' ? own : `${frame.listKey}.${own}`;
+}
+
+function isRemovedCharacter(code: number): boolean {
+  if (code === 0x09 || code === 0x0a) return false;
+  return code < 0x20 || (code >= 0x7f && code <= 0x9f) || code === 0xfffe || code === 0xffff;
+}
+
+/**
+ * The text a value writes: `\r\n` and `\r` become `\n`, other control characters and lone
+ * surrogates go. One pass, no regex.
+ */
+export function cleanFillText(text: string): string {
+  let clean = '';
+  let start = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    let keep: string | null = null;
+    if (code === 0x0d) {
+      keep = text.charCodeAt(index + 1) === 0x0a ? '' : '\n';
+    } else if (isRemovedCharacter(code)) {
+      keep = '';
+    } else if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        index += 1;
+        continue;
+      }
+      keep = '';
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      keep = '';
+    }
+    if (keep === null) continue;
+    clean += text.slice(start, index) + keep;
+    start = index + 1;
+  }
+  return start === 0 ? text : clean + text.slice(start);
+}
+
+/** Fill every marker of one story. Sets `state.failure` and stops on a rejection. */
+export function fillStory(state: FillStoryState, transaction: FillStoryTransaction): void {
+  const frame: WalkFrame = { scope: rootScope(state.data), listKey: '' };
+
+  const warn = (code: TemplateFillWarningCode, path: TemplateDataPath, detail?: string) => {
+    if (state.strict) {
+      state.failure = {
+        code,
+        path: path.text,
+        partName: transaction.partName,
+        ...(detail ? { detail } : {}),
+      };
+      return;
+    }
+    state.warnings.push({
+      code,
+      path: path.text,
+      partName: transaction.partName,
+      ...(detail ? { detail } : {}),
+    });
+  };
+
+  const apply = (op: TreeDocOp, path: TemplateDataPath): void => {
+    if (transaction.apply(op)) return;
+    state.failure ??= { code: 'fill-failed', path: path.text, partName: transaction.partName };
+  };
+
+  /** The text of a field value, or null when the field stays empty. */
+  const fieldText = (frame: WalkFrame, path: TemplateDataPath): string | null => {
+    const lookup = lookupTemplateValue(frame.scope, path);
+    if (!hasTemplateValue(lookup)) {
+      warn('missing-value', path);
+      return null;
+    }
+    const format = state.schema?.fields.get(schemaKeyIn(frame, path))?.format;
+    const formatted = formatTemplateValue(lookup.value, format, state.locale);
+    if (!formatted.ok) {
+      warn('type-mismatch', path, formatted.detail);
+      return null;
+    }
+    if (formatted.text.length > MAX_FILL_STRING_LENGTH) {
+      state.failure = {
+        code: 'limit-exceeded',
+        path: path.text,
+        partName: transaction.partName,
+        detail: `string-over-${MAX_FILL_STRING_LENGTH}`,
+      };
+      return null;
+    }
+    return cleanFillText(formatted.text);
+  };
+
+  const visit = (node: OoxmlNode, frame: WalkFrame, depth: number): void => {
+    if (state.failure || node.kind === 'textValue' || depth > MAX_WALK_DEPTH) return;
+    if (node.kind === 'contentControl') {
+      const parsed = parseTemplateTag(contentControlPropertiesOf(node).tag ?? '');
+      if (parsed.status === 'marker' && parsed.kind === 'field') {
+        const text = fieldText(frame, parsed.path);
+        if (state.failure) return;
+        apply({ op: 'fillContentControlText', controlId: node.id, text: text ?? '' }, parsed.path);
+        return;
+      }
+    }
+    for (const child of node.children) visit(child, frame, depth + 1);
+  };
+
+  visit(transaction.part().root, frame, 0);
+}
