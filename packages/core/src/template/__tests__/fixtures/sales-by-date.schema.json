@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "locale": "pt-BR",
+  "fields": {
+    "company": {
+      "type": "text"
+    },
+    "title": {
+      "type": "text"
+    },
+    "period.start": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy"
+    },
+    "period.end": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy"
+    },
+    "dias[].DTACOMP": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy"
+    },
+    "dias[].vendas[].NUMERO": {
+      "type": "text"
+    },
+    "dias[].vendas[].CLIENTE": {
+      "type": "text"
+    },
+    "dias[].vendas[].VENDEDOR": {
+      "type": "text"
+    },
+    "dias[].vendas[].QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].vendas[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "dias[].vendas[].produtos[].CODIGO": {
+      "type": "text"
+    },
+    "dias[].vendas[].produtos[].DESCRICAO": {
+      "type": "text"
+    },
+    "dias[].vendas[].produtos[].UNITARIO": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "dias[].vendas[].produtos[].QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].vendas[].produtos[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "dias[].totals.count": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].totals.QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].totals.TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "totals.count": {
+      "type": "number",
+      "decimals": 0
+    },
+    "totals.QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "totals.TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "formas[].FORMA": {
+      "type": "text"
+    },
+    "formas[].QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "formas[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "prazos[].PRAZO": {
+      "type": "text"
+    },
+    "prazos[].QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "prazos[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    }
+  }
+}

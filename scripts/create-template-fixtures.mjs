@@ -12,6 +12,7 @@
 // - `template-sales-by-date.docx`, the template.
 // - `sales-by-date.json`, flat sales, product, and payment rows, as a host API returns them.
 //   All names are fictional.
+// - `sales-by-date.schema.json`, the template schema: the type and format of each path.
 //
 // Template content:
 //
@@ -488,3 +489,49 @@ console.log(`wrote ${fileURLToPath(template)} (${bytes.length} bytes)`);
 const json = new URL('sales-by-date.json', OUT);
 writeFileSync(json, `${JSON.stringify(data, null, 2)}\n`);
 console.log(`wrote ${fileURLToPath(json)}`);
+
+// ---------------------------------------------------------------------------------------------
+// Schema. Keys are full paths from the root of the prepared data; `[]` marks a list.
+
+const BRL = { type: 'currency', currency: 'BRL' };
+const COUNT = { type: 'number', decimals: 0 };
+const DATE = { type: 'date', pattern: 'dd/MM/yyyy' };
+const TEXT = { type: 'text' };
+const totalsOf = (prefix) => ({
+  [`${prefix}totals.count`]: COUNT,
+  [`${prefix}totals.QTD`]: COUNT,
+  [`${prefix}totals.TOTAL`]: BRL,
+});
+const summaryOf = (list, key) => ({
+  [`${list}[].${key}`]: TEXT,
+  [`${list}[].QTD`]: COUNT,
+  [`${list}[].TOTAL`]: BRL,
+});
+const schema = {
+  version: 1,
+  locale: 'pt-BR',
+  fields: {
+    company: TEXT,
+    title: TEXT,
+    'period.start': DATE,
+    'period.end': DATE,
+    'dias[].DTACOMP': DATE,
+    'dias[].vendas[].NUMERO': TEXT,
+    'dias[].vendas[].CLIENTE': TEXT,
+    'dias[].vendas[].VENDEDOR': TEXT,
+    'dias[].vendas[].QTD': COUNT,
+    'dias[].vendas[].TOTAL': BRL,
+    'dias[].vendas[].produtos[].CODIGO': TEXT,
+    'dias[].vendas[].produtos[].DESCRICAO': TEXT,
+    'dias[].vendas[].produtos[].UNITARIO': BRL,
+    'dias[].vendas[].produtos[].QTD': COUNT,
+    'dias[].vendas[].produtos[].TOTAL': BRL,
+    ...totalsOf('dias[].'),
+    ...totalsOf(''),
+    ...summaryOf('formas', 'FORMA'),
+    ...summaryOf('prazos', 'PRAZO'),
+  },
+};
+const schemaFile = new URL('sales-by-date.schema.json', OUT);
+writeFileSync(schemaFile, `${JSON.stringify(schema, null, 2)}\n`);
+console.log(`wrote ${fileURLToPath(schemaFile)}`);
