@@ -1,0 +1,265 @@
+// `validateTemplate` (`template-report-generation` task 2.7): one test per problem code of
+// `report-template-model`, plus the valid fixture, fonts, and an unreadable package.
+
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { strToU8, unzipSync, zipSync } from 'fflate';
+import { validateTemplate, type TemplateProblem } from '../template-validate.ts';
+import { cell, fieldParagraph, p, run, sdt, tbl, templateDocxBytes, tr } from './template-docx.ts';
+
+const FIXTURES = new URL('./fixtures/', import.meta.url);
+const fixtureBytes = () =>
+  new Uint8Array(readFileSync(new URL('template-sales-by-date.docx', FIXTURES)));
+const fixtureSchema = () =>
+  JSON.parse(readFileSync(new URL('sales-by-date.schema.json', FIXTURES), 'utf8')) as unknown;
+
+const validate = (body: string, schema?: unknown) =>
+  validateTemplate(templateDocxBytes({ body }), schema);
+const codes = (problems: readonly TemplateProblem[]) =>
+  problems.map((problem) => [problem.code, problem.severity]);
+
+const schemaOf = (fields: Record<string, unknown>) => ({ version: 1, fields });
+const TEXT = { type: 'text' };
+const REPEATING_SECTION = '<w15:repeatingSection/>';
+const REPEATING_ITEM = '<w15:repeatingSectionItem/>';
+
+describe('validateTemplate: the reference fixture', () => {
+  test('a valid template with its schema has no problem (spec scenario "Valid template")', () => {
+    const bytes = fixtureBytes();
+    const before = bytes.slice();
+    const { markers, fonts, problems } = validateTemplate(bytes, fixtureSchema());
+    expect(problems).toEqual([]);
+    expect(markers.length).toBeGreaterThan(30);
+    expect(fonts).toEqual(['Calibri']);
+    // Validation does not change the template.
+    expect(bytes).toEqual(before);
+  });
+});
+
+describe('validateTemplate: one test per problem code', () => {
+  test('invalid-path (spec scenario "Forbidden segment")', () => {
+    const { problems } = validate(p(sdt('dx:field:item.__proto__', run('x'), '<w:text/>')));
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'invalid-path',
+        severity: 'error',
+        tag: 'dx:field:item.__proto__',
+      }),
+    ]);
+  });
+
+  test('invalid-tag', () => {
+    expect(codes(validate(p(sdt('dx:loop:items', run('x')))).problems)).toEqual([
+      ['invalid-tag', 'error'],
+    ]);
+  });
+
+  test('marker-control-mismatch (spec scenario "Image marker on a text control")', () => {
+    const { problems } = validate(p(sdt('dx:image:product.photo', run('x'), '<w:text/>')));
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'marker-control-mismatch',
+        severity: 'error',
+        path: 'product.photo',
+        detail: 'image-control-type',
+      }),
+    ]);
+  });
+
+  test('marker-control-mismatch for a list on a dropdown and a field on a row', () => {
+    const dropdown = '<w:dropDownList><w:listItem w:displayText="A" w:value="A"/></w:dropDownList>';
+    const body =
+      p(sdt('dx:list:items', run('x'), dropdown)) +
+      tbl(sdt('dx:field:name', tr(cell('a'), cell('b')), '<w:text/>')) +
+      p('');
+    expect(validate(body).problems.map((problem) => problem.detail)).toEqual([
+      'list-control-type',
+      'field-level',
+    ]);
+  });
+
+  test('unsupported-prototype-content (spec scenario "Prototype with a footnote")', () => {
+    const footnote = '<w:r><w:footnoteReference w:id="1"/></w:r>';
+    const { problems } = validate(sdt('dx:list:products', p(run('Item') + footnote)));
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'unsupported-prototype-content',
+        severity: 'error',
+        path: 'products',
+        detail: 'footnoteReference',
+      }),
+    ]);
+  });
+
+  test('unsupported-prototype-content for a comment', () => {
+    const body = sdt(
+      'dx:list:products',
+      p('<w:commentRangeStart w:id="0"/>' + run('Item') + '<w:commentRangeEnd w:id="0"/>')
+    );
+    expect(validate(body).problems.map((problem) => problem.detail)).toEqual(['commentRangeStart']);
+  });
+
+  test('list-too-deep (spec scenario "List nested too deep")', () => {
+    let body = fieldParagraph('name');
+    for (const name of ['e', 'd', 'c', 'b', 'a']) body = sdt(`dx:list:${name}`, body);
+    const { markers, problems } = validate(body);
+    expect(problems).toEqual([
+      expect.objectContaining({ code: 'list-too-deep', severity: 'error', path: 'e' }),
+    ]);
+    expect(problems[0]!.marker).toBe(markers.find((marker) => marker.path.text === 'e')!.index);
+  });
+
+  test('empty-list-prototype for a repeating section with no item', () => {
+    const body = sdt('dx:list:products', p(run('')), REPEATING_SECTION);
+    expect(codes(validate(body).problems)).toEqual([['empty-list-prototype', 'error']]);
+  });
+
+  test('extra-list-items (spec scenario "Repeating section with more than one item")', () => {
+    const item = (text: string) => sdt('', p(run(text)), REPEATING_ITEM);
+    const body = sdt('dx:list:products', item('1') + item('2') + item('3'), REPEATING_SECTION);
+    const { markers, problems } = validate(body);
+    expect(problems).toEqual([
+      expect.objectContaining({ code: 'extra-list-items', severity: 'warning', detail: '3' }),
+    ]);
+    const list = markers[0]!;
+    expect(list.form === 'control' && list.prototype?.itemCount).toBe(3);
+  });
+
+  test('marker-inside-field', () => {
+    const body = sdt('dx:field:note', p(run('a')) + sdt('dx:if:flag', p(run('b'))));
+    expect(validate(body).problems).toEqual([
+      expect.objectContaining({ code: 'marker-inside-field', severity: 'error', path: 'flag' }),
+    ]);
+  });
+
+  test('too-many-markers (spec scenario "Too many markers")', () => {
+    const control = sdt('dx:field:name', run('x'), '<w:text/>');
+    const body = Array.from({ length: 11 }, () => p(control.repeat(1000))).join('');
+    const { markers, problems } = validate(body);
+    expect(markers).toHaveLength(10_000);
+    expect(codes(problems)).toEqual([['too-many-markers', 'error']]);
+  });
+
+  test('invalid-keyword (spec scenario "Keyword across a control boundary")', () => {
+    const body = p(run('{{ customer.') + sdt('name', run('name }}'), '<w:text/>'));
+    expect(codes(validate(body).problems)).toEqual([['invalid-keyword', 'warning']]);
+  });
+
+  test('invalid-schema (spec scenario "Unknown type")', () => {
+    const { problems } = validate(fieldParagraph('order.total'), {
+      version: 1,
+      fields: { 'order.total': { type: 'money' } },
+    });
+    expect(problems).toContainEqual(
+      expect.objectContaining({ code: 'invalid-schema', severity: 'error', path: 'order.total' })
+    );
+  });
+
+  test('unknown-field (spec scenario "Marker with no schema field")', () => {
+    const { problems } = validate(
+      fieldParagraph('customer.name') + fieldParagraph('customer.phone'),
+      schemaOf({ 'customer.name': TEXT })
+    );
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'unknown-field',
+        severity: 'warning',
+        path: 'customer.phone',
+      }),
+    ]);
+  });
+
+  test('unused-field (spec scenario "Schema field with no marker")', () => {
+    const { problems } = validate(
+      fieldParagraph('customer.name'),
+      schemaOf({ 'customer.name': TEXT, 'customer.email': TEXT })
+    );
+    expect(problems).toEqual([
+      { code: 'unused-field', severity: 'warning', path: 'customer.email' },
+    ]);
+  });
+
+  test('invalid-template (unreadable bytes)', () => {
+    expect(validateTemplate(strToU8('not a docx'))).toEqual({
+      markers: [],
+      fonts: [],
+      problems: [expect.objectContaining({ code: 'invalid-template', severity: 'error' })],
+    });
+  });
+});
+
+describe('validateTemplate: schema keys', () => {
+  test('a field in a list matches the list key, and a $. path matches the root key', () => {
+    const body = sdt(
+      'dx:list:products',
+      fieldParagraph('price') + fieldParagraph('$.order.number') + p(run('{{ name }}'))
+    );
+    const { problems } = validate(
+      body,
+      schemaOf({
+        'products[].price': { type: 'number' },
+        'products[].name': TEXT,
+        'order.number': TEXT,
+      })
+    );
+    expect(problems).toEqual([]);
+  });
+
+  test('a list path with segments keeps them before the list mark', () => {
+    const body = sdt('dx:list:order.lines', sdt('dx:list:taxes', fieldParagraph('rate')));
+    const { problems } = validate(body, schemaOf({ 'order.lines[].taxes[].rate': TEXT }));
+    expect(problems).toEqual([]);
+  });
+
+  test('without a schema there is no field check (spec: every field is text)', () => {
+    expect(validate(fieldParagraph('anything')).problems).toEqual([]);
+  });
+
+  test('an ordinary control is not a marker (spec scenario)', () => {
+    const dropdown = '<w:dropDownList><w:listItem w:displayText="A" w:value="A"/></w:dropDownList>';
+    const { markers, problems } = validate(p(sdt('status', run('A'), dropdown)));
+    expect(markers).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+});
+
+describe('validateTemplate: fonts', () => {
+  test('direct names and theme slots, each once', () => {
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const body =
+      p('<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>a</w:t></w:r>') +
+      p('<w:r><w:rPr><w:rFonts w:asciiTheme="majorHAnsi"/></w:rPr><w:t>b</w:t></w:r>');
+    const files = unzipSync(templateDocxBytes({ body }));
+    const theme =
+      `<a:theme xmlns:a="${A}" name="T"><a:themeElements><a:fontScheme name="F">` +
+      '<a:majorFont><a:latin typeface="Calibri Light"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>' +
+      '<a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont>' +
+      '</a:fontScheme></a:themeElements></a:theme>';
+    const styles =
+      `<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr>` +
+      '<w:rFonts w:asciiTheme="minorHAnsi" w:hAnsiTheme="minorHAnsi" w:eastAsia="SimSun"/>' +
+      '</w:rPr></w:rPrDefault></w:docDefaults></w:styles>';
+    files['word/theme/theme1.xml'] = strToU8(theme);
+    files['word/styles.xml'] = strToU8(styles);
+    files['word/_rels/document.xml.rels'] = strToU8(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        `<Relationship Id="rId1" Type="${R}/theme" Target="theme/theme1.xml"/>` +
+        `<Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/>` +
+        '</Relationships>'
+    );
+    const types = new TextDecoder()
+      .decode(files['[Content_Types].xml'])
+      .replace(
+        '</Types>',
+        '<Override PartName="/word/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>' +
+          '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+          '</Types>'
+      );
+    files['[Content_Types].xml'] = strToU8(types);
+    const { fonts } = validateTemplate(zipSync(files));
+    // Within one `w:rFonts`, direct names come before theme slots.
+    expect(fonts).toEqual(['Arial', 'Calibri Light', 'SimSun', 'Calibri']);
+  });
+});

@@ -58,3 +58,13 @@ export {
   type TemplateKeyword,
   type TemplateParagraphKeywords,
 } from './template-keywords.ts';
+export { MAX_TEMPLATE_FONTS, templateFonts } from './template-fonts.ts';
+export {
+  MAX_TEMPLATE_LIST_DEPTH,
+  validateTemplate,
+  validateTemplatePackage,
+  type TemplateProblem,
+  type TemplateProblemCode,
+  type TemplateValidation,
+  type ValidateTemplateOptions,
+} from './template-validate.ts';
