@@ -56,6 +56,7 @@ import { paragraphIdsWithin } from './tree-op-blocks.ts';
 import { fromEdit, TEXT_DEPS } from './tree-op-nodes.ts';
 import { isWmlElement, wmlAttributeValue, wmlChildNamed } from './tree-op-table-shared.ts';
 import { readEditableTableTopology, type EditableTableTopology } from './tree-op-table-topology.ts';
+import { readTableResizeTopology } from './tree-op-table-resize-rows.ts';
 import {
   rowHasVerticalMerge,
   rowHidesCellInWrapper,
@@ -1616,8 +1617,8 @@ export function validateTableResizeOp(
   if (shape) return shape;
 
   const resolved = resolveTableTopologyLimits(limits);
-  const topologyResult = readEditableTableTopology(part.root, op.tableId, resolved);
-  if (!topologyResult.ok) return mapTopologyRejection(topologyResult.reason);
+  const topologyResult = readTableResizeTopology(part.root, op.tableId, resolved);
+  if (!topologyResult.ok) return topologyResult.reason;
 
   const { topology } = topologyResult;
   if (op.op === 'setTableRowHeight') {
@@ -1679,12 +1680,8 @@ function applySetTableColumnWidths(
   const rejection = validateTableResizeOp(part, op, limits);
   if (rejection) return { ok: false, reason: rejection };
 
-  const topologyResult = readEditableTableTopology(
-    part.root,
-    op.tableId,
-    resolveTableTopologyLimits(limits)
-  );
-  if (!topologyResult.ok) return { ok: false, reason: mapTopologyRejection(topologyResult.reason) };
+  const topologyResult = readTableResizeTopology(part.root, op.tableId, limits);
+  if (!topologyResult.ok) return topologyResult;
 
   const { topology } = topologyResult;
   const leftIndex = resolveGridColumnIndex(topology, op.leftGridColumnId);
@@ -1766,12 +1763,8 @@ function applySetTableRightEdgeWidth(
   const rejection = validateTableResizeOp(part, op, limits);
   if (rejection) return { ok: false, reason: rejection };
 
-  const topologyResult = readEditableTableTopology(
-    part.root,
-    op.tableId,
-    resolveTableTopologyLimits(limits)
-  );
-  if (!topologyResult.ok) return { ok: false, reason: mapTopologyRejection(topologyResult.reason) };
+  const topologyResult = readTableResizeTopology(part.root, op.tableId, limits);
+  if (!topologyResult.ok) return topologyResult;
 
   const { topology } = topologyResult;
   const lastIndex = topology.gridColumns.length - 1;
@@ -1842,8 +1835,8 @@ function applySetTableRowHeight(
   const rejection = validateTableResizeOp(part, op);
   if (rejection) return { ok: false, reason: rejection };
 
-  const topologyResult = readEditableTableTopology(part.root, op.tableId);
-  if (!topologyResult.ok) return { ok: false, reason: mapTopologyRejection(topologyResult.reason) };
+  const topologyResult = readTableResizeTopology(part.root, op.tableId);
+  if (!topologyResult.ok) return topologyResult;
   const row = topologyResult.topology.rows.find((entry) => entry.row.id === op.rowId)?.row;
   if (!row) return { ok: false, reason: 'unknown-row' };
 
