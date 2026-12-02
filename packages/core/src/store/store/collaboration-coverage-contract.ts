@@ -46,9 +46,9 @@ export interface CollaborationCoverageContract {
 }
 
 const REPEATING_SECTION_REASON =
-  'Repeating-section items are refused at apply time (reason "unsupported"): the op reaches ' +
-  'no store mutation, so there is no journal to replicate. Promote by implementing the op, ' +
-  'then add a coverage fixture.';
+  'Repeating-section item ops mutate the store, but no editor command issues them yet and no ' +
+  'replay-convergence fixture covers the cloned identities. Promote by wiring the editor ' +
+  'command, then add a coverage fixture.';
 
 const EXPAND_REPEATING_SECTION_REASON =
   'Internal report fill op: fill runs on a private store before any session opens the ' +

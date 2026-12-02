@@ -14,7 +14,11 @@ import { coveredTextFormDefinitionRefusal } from './text-form-field-deletion.ts'
 import { validateTextFormFieldDefault } from './tree-op-field-results.ts';
 import { validateSetLegacyCheckbox } from './legacy-checkbox-fields.ts';
 import { validateInsertBuildingBlock } from './building-block-insert.ts';
-import { validateExpandRepeatingSection } from './repeating-section-ops.ts';
+import {
+  validateAddRepeatingSectionItem,
+  validateExpandRepeatingSection,
+  validateRemoveRepeatingSectionItem,
+} from './repeating-section-ops.ts';
 // Pre-application validation for tree ops (tree-ops seam).
 //
 // `validateTreeOp` runs BEFORE any tree work so a rejected op leaves the tree, revision
@@ -400,9 +404,8 @@ export function validateTreeOp(
     return 'invalidArgs';
   }
 
-  if (op.op === 'addRepeatingSectionItem' || op.op === 'removeRepeatingSectionItem') {
-    return 'unsupported';
-  }
+  if (op.op === 'addRepeatingSectionItem') return validateAddRepeatingSectionItem(part, op);
+  if (op.op === 'removeRepeatingSectionItem') return validateRemoveRepeatingSectionItem(part, op);
 
   if (op.op === 'setContentControlValue') {
     if (typeof op.value !== 'string') return 'typeMismatch';

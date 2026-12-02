@@ -215,7 +215,11 @@ import { isDrawingTreeDocOp } from './tree-op-drawings.ts';
 import { applyInsertFragment } from './tree-op-fragment.ts';
 import { applyDrawingContentEdit } from './drawing-content-edit.ts';
 import { applyInsertBuildingBlock } from './building-block-insert.ts';
-import { applyExpandRepeatingSection } from './repeating-section-ops.ts';
+import {
+  applyAddRepeatingSectionItem,
+  applyExpandRepeatingSection,
+  applyRemoveRepeatingSectionItem,
+} from './repeating-section-ops.ts';
 import { applyBookmarkOp, isBookmarkTreeOp, withBookmarkEditRules } from './tree-op-bookmarks.ts';
 import { healedTableProperties, tableIdOf } from './tree-op-table-heal.ts';
 import { closesAnOpenRange, opensARange, zeroLengthGoesToHead } from './tree-op-split-markers.ts';
@@ -441,8 +445,9 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
   ) {
     return { ok: false, reason: 'invalidArgs', detail: 'package-lifecycle-op' };
   }
-  if (op.op === 'addRepeatingSectionItem' || op.op === 'removeRepeatingSectionItem') {
-    return { ok: false, reason: 'unsupported' };
+  if (op.op === 'addRepeatingSectionItem') return applyAddRepeatingSectionItem(part, op, options);
+  if (op.op === 'removeRepeatingSectionItem') {
+    return applyRemoveRepeatingSectionItem(part, op, options);
   }
 
   const paragraph = findNode(part, op.paragraphId) as OoxmlParagraphNode;

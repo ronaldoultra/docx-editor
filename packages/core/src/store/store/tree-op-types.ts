@@ -630,13 +630,16 @@ export type TreeDocOp =
       readonly revision?: RevisionAttributionInput;
     }
   | {
-      /** Repeating-section item insert — unsupported at this layer (out of scope). */
+      /**
+       * Insert a copy of a repeating section item at `index`, or after the last item. The copy
+       * comes from the item before `index`, or from the first item when `index` is 0.
+       */
       readonly op: 'addRepeatingSectionItem';
       readonly controlId: string;
       readonly index?: number;
     }
   | {
-      /** Repeating-section item remove — unsupported at this layer (out of scope). */
+      /** Remove the repeating section item at `index`. The last item is never removed. */
       readonly op: 'removeRepeatingSectionItem';
       readonly controlId: string;
       readonly index: number;

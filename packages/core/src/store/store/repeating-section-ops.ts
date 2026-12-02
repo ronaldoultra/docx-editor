@@ -13,6 +13,7 @@ import type { OoxmlContentControlNode, OoxmlNode, OoxmlPart } from '../package/o
 import {
   contentControlContentNodeOf,
   contentControlPropertiesOf,
+  lockForbidsRemoval,
   repeatingSectionItemsOf,
 } from '../package/content-control-nodes.ts';
 import { createCloneIdentityAllocator, type CloneIdentityAllocator } from './clone-identities.ts';
@@ -27,7 +28,10 @@ import {
   parentOf,
   TEXT_DEPS,
 } from './tree-op-nodes.ts';
-import type { TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
+import type { TreeDocOp, TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
+
+type AddRepeatingSectionItemOp = Extract<TreeDocOp, { op: 'addRepeatingSectionItem' }>;
+type RemoveRepeatingSectionItemOp = Extract<TreeDocOp, { op: 'removeRepeatingSectionItem' }>;
 
 /**
  * Make a repeating section hold exactly `count` items, all copies of its first item.
@@ -157,4 +161,88 @@ export function applyExpandRepeatingSection(
     if (!items.has(child)) next.push(child);
   }
   return withSectionContent(part, section, next, nextId, options);
+}
+
+const isIndex = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+/**
+ * `addRepeatingSectionItem`: insert a copy of an item at `index` (0 to the item count), or
+ * after the last item when `index` is absent. The copy comes from the item before `index`, or
+ * from the first item when `index` is 0.
+ */
+export function validateAddRepeatingSectionItem(
+  part: OoxmlPart,
+  op: AddRepeatingSectionItemOp
+): TreeOpRejection | null {
+  const found = sectionFor(part, op.controlId);
+  if ('rejection' in found) return found.rejection;
+  const count = repeatingSectionItemsOf(found.section).length;
+  if (count === 0) return 'invalidArgs';
+  if (count >= MAX_REPEATING_SECTION_ITEMS) return 'invalidArgs';
+  if (op.index !== undefined && (!isIndex(op.index) || op.index > count)) return 'invalidArgs';
+  return null;
+}
+
+export function applyAddRepeatingSectionItem(
+  part: OoxmlPart,
+  op: AddRepeatingSectionItemOp,
+  options?: EditOptions
+): TreeOpResult {
+  const rejection = validateAddRepeatingSectionItem(part, op);
+  if (rejection) return { ok: false, reason: rejection };
+  const section = findContentControl(part, op.controlId) as OoxmlContentControlNode;
+  const content = contentControlContentNodeOf(section);
+  if (!content) return { ok: false, reason: 'tree-invariant' };
+  const items = repeatingSectionItemsOf(section);
+  const index = op.index ?? items.length;
+  const source = items[Math.max(index - 1, 0)]!;
+  // The copy lands after the item before `index`, or before the first item when `index` is 0.
+  const anchor = index === 0 ? items[0]! : items[index - 1]!;
+
+  const nextId = createNodeIdAllocator(part, 'paste');
+  const clones = cloneRepeatingSectionItem(createCloneIdentityAllocator(part, nextId), source, 1);
+  if (!clones) return { ok: false, reason: 'fragment-resource-budget' };
+
+  const next: OoxmlNode[] = [];
+  for (const child of content.children) {
+    if (child === anchor && index === 0) for (const clone of clones) next.push(clone);
+    next.push(child);
+    if (child === anchor && index !== 0) for (const clone of clones) next.push(clone);
+  }
+  return withSectionContent(part, section, next, nextId, options);
+}
+
+/**
+ * `removeRepeatingSectionItem`: remove the item at `index`.
+ *
+ * The last item stays: Word keeps at least one item in a section, and a section without an item
+ * has no prototype left to add from. Removing it is `invalidArgs`.
+ */
+export function validateRemoveRepeatingSectionItem(
+  part: OoxmlPart,
+  op: RemoveRepeatingSectionItemOp
+): TreeOpRejection | null {
+  const found = sectionFor(part, op.controlId);
+  if ('rejection' in found) return found.rejection;
+  const items = repeatingSectionItemsOf(found.section);
+  if (!isIndex(op.index) || op.index >= items.length) return 'invalidArgs';
+  if (items.length === 1) return 'invalidArgs';
+  if (lockForbidsRemoval(contentControlPropertiesOf(items[op.index]!).lock)) return 'locked';
+  return null;
+}
+
+export function applyRemoveRepeatingSectionItem(
+  part: OoxmlPart,
+  op: RemoveRepeatingSectionItemOp,
+  options?: EditOptions
+): TreeOpResult {
+  const rejection = validateRemoveRepeatingSectionItem(part, op);
+  if (rejection) return { ok: false, reason: rejection };
+  const section = findContentControl(part, op.controlId) as OoxmlContentControlNode;
+  const content = contentControlContentNodeOf(section);
+  if (!content) return { ok: false, reason: 'tree-invariant' };
+  const removed = repeatingSectionItemsOf(section)[op.index]!;
+  const next = content.children.filter((child) => child !== removed);
+  return withSectionContent(part, section, next, createNodeIdAllocator(part), options);
 }
