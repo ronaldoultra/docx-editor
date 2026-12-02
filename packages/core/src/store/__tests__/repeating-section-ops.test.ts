@@ -178,14 +178,30 @@ describe('expandRepeatingSection', () => {
   });
 });
 
-/** The fixture with extra `w:sdtPr` content after the `w:id` of control `id`. */
-function fixtureWith(id: number, properties: string): OoxmlPackage {
+/** The fixture with `document.xml` rewritten by `edit`. */
+function fixtureEdited(edit: (xml: string) => string): OoxmlPackage {
   const files = unzipSync(new Uint8Array(readFileSync(FIXTURE)));
   const xml = strFromU8(files['word/document.xml']!);
-  const marker = `<w:id w:val="${id}"/>`;
-  if (!xml.includes(marker)) throw new Error(`no control ${id}`);
-  files['word/document.xml'] = strToU8(xml.replace(marker, marker + properties));
+  const edited = edit(xml);
+  if (edited === xml) throw new Error('the edit changed nothing');
+  files['word/document.xml'] = strToU8(edited);
   return open(zipSync(files));
+}
+
+/** The fixture with extra `w:sdtPr` content after the `w:id` of control `id`. */
+function fixtureWith(id: number, properties: string): OoxmlPackage {
+  const marker = `<w:id w:val="${id}"/>`;
+  return fixtureEdited((xml) => xml.replace(marker, marker + properties));
+}
+
+/** `xml` with the `nth` (from 1) occurrence of `find` replaced. */
+function replaceNth(xml: string, find: string, nth: number, replacement: string): string {
+  let at = -1;
+  for (let count = 0; count < nth; count += 1) {
+    at = xml.indexOf(find, at + 1);
+    if (at < 0) throw new Error(`occurrence ${nth} of ${find} not found`);
+  }
+  return xml.slice(0, at) + replacement + xml.slice(at + find.length);
 }
 
 function firstParagraphId(node: OoxmlNode): string | null {
@@ -345,5 +361,105 @@ describe('addRepeatingSectionItem and removeRepeatingSectionItem', () => {
     const controlId = sectionTagged(part, 'items').id;
     const two = apply(part, { op: 'addRepeatingSectionItem', controlId });
     expect(refusal(two, { op: 'removeRepeatingSectionItem', controlId, index: 0 })).toBe('locked');
+  });
+});
+
+describe('content a clone cannot copy safely', () => {
+  const BOOKMARK_END = '<w:bookmarkEnd w:id="0"/>';
+  const NARROW_CELL = '<w:tcW w:w="3120" w:type="dxa"/></w:tcPr>';
+  const WIDE_CELL = '<w:gridSpan w:val="3"/></w:tcPr>';
+  const SECTION_END = '</w:sdtContent></w:sdt></w:sdtContent></w:sdt></w:tbl>';
+
+  /** Every clone op on section `tag` refuses with `unsupported`, and nothing changes. */
+  function expectRefused(pkg: OoxmlPackage, tag: string): void {
+    const store = new TreeDocumentStore(pkg, DOCUMENT);
+    const controlId = sectionTagged(store.part, tag).id;
+    const before = canonicalOoxmlFingerprint(store.part);
+    const ops: TreeDocOp[] = [
+      { op: 'addRepeatingSectionItem', controlId },
+      { op: 'addRepeatingSectionItem', controlId, index: 0 },
+      { op: 'expandRepeatingSection', controlId, count: 3 },
+    ];
+    for (const op of ops) {
+      expect(refusal(store.part, op)).toBe('unsupported');
+      expect(store.transact((ctx) => void ctx.apply(op)).ok).toBe(false);
+    }
+    expect(canonicalOoxmlFingerprint(store.part)).toBe(before);
+    // Expanding to one item clones nothing, so it stays allowed.
+    expect(refusal(store.part, { op: 'expandRepeatingSection', controlId, count: 1 })).toBe(
+      'applied'
+    );
+  }
+
+  test('an item with a footnote or an endnote reference', () => {
+    for (const kind of ['footnote', 'endnote']) {
+      const reference = `<w:r><w:${kind}Reference w:id="1"/></w:r>`;
+      expectRefused(
+        fixtureEdited((xml) => xml.replace(BOOKMARK_END, BOOKMARK_END + reference)),
+        'items'
+      );
+    }
+  });
+
+  test('an item with a comment range and reference', () => {
+    const comment =
+      '<w:commentRangeStart w:id="0"/>' +
+      BOOKMARK_END +
+      '<w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r>';
+    expectRefused(
+      fixtureEdited((xml) => xml.replace(BOOKMARK_END, comment)),
+      'items'
+    );
+  });
+
+  test('a row item whose first row continues a merge from the row above', () => {
+    const pkg = fixtureEdited((xml) => {
+      // The header row's first cell starts the merge; the item's first row (cell 4) continues it.
+      const started = replaceNth(
+        xml,
+        NARROW_CELL,
+        1,
+        '<w:tcW w:w="3120" w:type="dxa"/><w:vMerge w:val="restart"/></w:tcPr>'
+      );
+      return replaceNth(
+        started,
+        NARROW_CELL,
+        4,
+        '<w:tcW w:w="3120" w:type="dxa"/><w:vMerge/></w:tcPr>'
+      );
+    });
+    expectRefused(pkg, 'rows');
+  });
+
+  test('a row item whose last row starts a merge that continues below it', () => {
+    const below =
+      '<w:tr><w:tc><w:tcPr><w:tcW w:w="9360" w:type="dxa"/><w:gridSpan w:val="3"/>' +
+      '<w:vMerge/></w:tcPr><w:p><w:r><w:t>Below</w:t></w:r></w:p></w:tc></w:tr>';
+    const pkg = fixtureEdited((xml) => {
+      const started = replaceNth(
+        xml,
+        WIDE_CELL,
+        2,
+        '<w:gridSpan w:val="3"/><w:vMerge w:val="restart"/></w:tcPr>'
+      );
+      return started.replace(SECTION_END, SECTION_END.replace('</w:tbl>', below + '</w:tbl>'));
+    });
+    expectRefused(pkg, 'rows');
+  });
+
+  test('a merge that starts and ends inside the item clones', () => {
+    const pkg = fixtureEdited((xml) => {
+      const started = replaceNth(
+        xml,
+        WIDE_CELL,
+        1,
+        '<w:gridSpan w:val="3"/><w:vMerge w:val="restart"/></w:tcPr>'
+      );
+      // The first wide cell now carries the merge start, so the next match is the second row.
+      return replaceNth(started, WIDE_CELL, 1, '<w:gridSpan w:val="3"/><w:vMerge/></w:tcPr>');
+    });
+    const part = pkg.parts.get(DOCUMENT)!;
+    const after = apply(part, expand(part, 'rows', 3));
+    expect(tableRows(after)).toHaveLength(1 + 3 * 3);
   });
 });

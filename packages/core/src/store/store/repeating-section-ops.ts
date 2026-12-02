@@ -17,6 +17,7 @@ import {
   repeatingSectionItemsOf,
 } from '../package/content-control-nodes.ts';
 import { createCloneIdentityAllocator, type CloneIdentityAllocator } from './clone-identities.ts';
+import { itemCloneRefusal } from './repeating-section-safety.ts';
 import { withParagraphDiff } from './content-control-value-content.ts';
 import { replaceControlContent } from './tree-op-apply.ts';
 import {
@@ -102,7 +103,9 @@ export function validateExpandRepeatingSection(
   if (!Number.isInteger(op.count) || op.count < 1 || op.count > MAX_REPEATING_SECTION_ITEMS) {
     return 'invalidArgs';
   }
-  if (repeatingSectionItemsOf(found.section).length === 0) return 'invalidArgs';
+  const prototype = repeatingSectionItemsOf(found.section)[0];
+  if (!prototype) return 'invalidArgs';
+  if (op.count > 1) return itemCloneRefusal(part, prototype);
   return null;
 }
 
@@ -181,7 +184,8 @@ export function validateAddRepeatingSectionItem(
   if (count === 0) return 'invalidArgs';
   if (count >= MAX_REPEATING_SECTION_ITEMS) return 'invalidArgs';
   if (op.index !== undefined && (!isIndex(op.index) || op.index > count)) return 'invalidArgs';
-  return null;
+  const items = repeatingSectionItemsOf(found.section);
+  return itemCloneRefusal(part, items[Math.max((op.index ?? count) - 1, 0)]!);
 }
 
 export function applyAddRepeatingSectionItem(
