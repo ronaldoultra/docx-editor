@@ -23,11 +23,13 @@ import { WML_NAMESPACE_URI } from '../store/package/ooxml-shared.ts';
 import type {
   OoxmlContentControlNode,
   OoxmlNode,
+  OoxmlParagraphNode,
   OoxmlPart,
   OoxmlTableRowNode,
 } from '../store/package/ooxml-tree.ts';
 import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
 import { resolveRelationship } from '../store/package/relationships.ts';
+import { scanParagraphKeywords } from './template-keywords.ts';
 import {
   parseTemplateTag,
   type TemplateDataPath,
@@ -60,36 +62,68 @@ export interface TemplateListPrototype {
   readonly rows: readonly OoxmlNode[];
 }
 
-/** One `dx:` marker. */
-export interface TemplateMarker {
-  /** The position of the marker in document order, over all stories. */
+/** What every marker has. */
+interface TemplateMarkerBase {
+  /**
+   * The position of the marker in the collection. Controls follow document order. The
+   * keywords of a paragraph follow the controls inside that paragraph.
+   */
   readonly index: number;
-  readonly tag: string;
-  readonly kind: TemplateMarkerKind;
   readonly path: TemplateDataPath;
   readonly story: TemplateStory;
   readonly partName: string;
-  readonly node: OoxmlContentControlNode;
-  readonly controlType: ContentControlKind;
-  readonly level: ContentControlLevel;
   /** The `index` of the nearest enclosing marker, or null at the top. */
   readonly parent: number | null;
   /** The number of enclosing markers. */
   readonly depth: number;
   /** The number of `dx:list` markers that hold this one, plus 1 when it is a list. */
   readonly listDepth: number;
+}
+
+/** One `dx:` content control marker. */
+export interface TemplateControlMarker extends TemplateMarkerBase {
+  readonly form: 'control';
+  readonly tag: string;
+  readonly kind: TemplateMarkerKind;
+  readonly node: OoxmlContentControlNode;
+  readonly controlType: ContentControlKind;
+  readonly level: ContentControlLevel;
   /** The prototype of a `dx:list` marker. */
   readonly prototype?: TemplateListPrototype;
 }
 
+/** One `{{ path }}` text keyword: a scalar field marker (design D9). */
+export interface TemplateKeywordMarker extends TemplateMarkerBase {
+  readonly form: 'keyword';
+  readonly kind: 'keyword';
+  /** The paragraph that holds the keyword. */
+  readonly paragraph: OoxmlParagraphNode;
+  /** Model offsets of the whole `{{ … }}` text in the paragraph, as text ops address it. */
+  readonly start: number;
+  readonly end: number;
+  /** The keyword text as written. */
+  readonly text: string;
+}
+
+export type TemplateMarker = TemplateControlMarker | TemplateKeywordMarker;
+
 /** The problems the walk finds. Their codes and severities come from the spec. */
 export type TemplateCollectProblemCode =
-  'invalid-tag' | 'invalid-path' | 'too-many-markers' | 'unsupported-prototype-content';
+  | 'invalid-tag'
+  | 'invalid-path'
+  | 'too-many-markers'
+  | 'unsupported-prototype-content'
+  | 'invalid-keyword';
 
 export interface TemplateCollectProblem {
   readonly code: TemplateCollectProblemCode;
-  readonly severity: 'error';
+  /** `invalid-keyword` is a warning; the other codes are errors. */
+  readonly severity: 'error' | 'warning';
   readonly partName: string;
+  /** The paragraph and model offsets of an `invalid-keyword` candidate. */
+  readonly paragraphId?: string;
+  readonly start?: number;
+  readonly end?: number;
   /** The tag of the control the problem concerns. */
   readonly tag?: string;
   /** The `index` of the marker the problem concerns. */
@@ -108,6 +142,8 @@ export interface TemplateMarkerCollection {
 export interface CollectTemplateMarkersOptions {
   /** A lower marker cap. Values above `MAX_TEMPLATE_MARKERS` use that cap. */
   readonly maxMarkers?: number;
+  /** False turns the `{{ path }}` keyword scan off. On by default. */
+  readonly keywords?: boolean;
 }
 
 /** The story parts in reading order: the main document, then its headers and footers. */
@@ -282,7 +318,63 @@ export function collectTemplateMarkers(
   const markers: TemplateMarker[] = [];
   const problems: TemplateCollectProblem[] = [];
   const tables = new WeakMap<OoxmlNode, TableRows>();
+  const markerByNode = new Map<OoxmlContentControlNode, TemplateControlMarker>();
+  const scanKeywords = options.keywords !== false;
   let truncated = false;
+
+  /** Add the keywords of a paragraph, after the controls inside it. */
+  const visitKeywords = (
+    paragraph: OoxmlParagraphNode,
+    frame: Frame,
+    story: TemplateStory,
+    partName: string
+  ): void => {
+    const { keywords, invalid } = scanParagraphKeywords(paragraph);
+    for (const candidate of invalid) {
+      problems.push({
+        code: 'invalid-keyword',
+        severity: 'warning',
+        partName,
+        paragraphId: paragraph.id,
+        start: candidate.start,
+        end: candidate.end,
+        detail: candidate.detail,
+      });
+    }
+    for (const keyword of keywords) {
+      if (markers.length >= cap) {
+        truncated = true;
+        problems.push({ code: 'too-many-markers', severity: 'error', partName });
+        return;
+      }
+      // The innermost marker control around the keyword in its paragraph, else the frame's.
+      let parent: TemplateMarker | null = frame.marker;
+      for (let index = keyword.controls.length - 1; index >= 0; index -= 1) {
+        const enclosing = markerByNode.get(keyword.controls[index]!);
+        if (enclosing) {
+          parent = enclosing;
+          break;
+        }
+      }
+      markers.push(
+        Object.freeze({
+          form: 'keyword',
+          kind: 'keyword',
+          index: markers.length,
+          path: keyword.path,
+          story,
+          partName,
+          parent: parent?.index ?? null,
+          depth: parent ? parent.depth + 1 : 0,
+          listDepth: parent?.listDepth ?? 0,
+          paragraph,
+          start: keyword.start,
+          end: keyword.end,
+          text: keyword.text,
+        } satisfies TemplateKeywordMarker)
+      );
+    }
+  };
 
   const visitControl = (
     control: OoxmlContentControlNode,
@@ -326,7 +418,8 @@ export function collectTemplateMarkers(
     const level = contentControlLevelOf(control);
     const listDepth = frame.listDepth + (parsed.kind === 'list' ? 1 : 0);
     const prototype = parsed.kind === 'list' ? prototypeOf(control, properties.type) : undefined;
-    const marker: TemplateMarker = Object.freeze({
+    const marker: TemplateControlMarker = Object.freeze({
+      form: 'control',
       index: markers.length,
       tag,
       kind: parsed.kind,
@@ -342,6 +435,7 @@ export function collectTemplateMarkers(
       ...(prototype ? { prototype: Object.freeze(prototype) } : {}),
     });
     markers.push(marker);
+    markerByNode.set(control, marker);
 
     // A row-level band must not cut a vertical merge: its copies would merge into each other.
     if (level === 'row' && parsed.kind !== 'field' && parsed.kind !== 'image' && frame.table) {
@@ -404,6 +498,9 @@ export function collectTemplateMarkers(
         story,
         partName
       );
+      if (child.kind === 'paragraph' && scanKeywords && !truncated) {
+        visitKeywords(child, frame, story, partName);
+      }
     }
   };
 

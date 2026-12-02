@@ -24,6 +24,8 @@ export {
   type CollectTemplateMarkersOptions,
   type TemplateCollectProblem,
   type TemplateCollectProblemCode,
+  type TemplateControlMarker,
+  type TemplateKeywordMarker,
   type TemplateListPrototype,
   type TemplateMarker,
   type TemplateMarkerCollection,
@@ -50,3 +52,9 @@ export {
   type TemplateSchemaRead,
   type TemplateSchemaSegment,
 } from './template-schema.ts';
+export {
+  scanParagraphKeywords,
+  type TemplateInvalidKeyword,
+  type TemplateKeyword,
+  type TemplateParagraphKeywords,
+} from './template-keywords.ts';
