@@ -9,9 +9,11 @@
 // written, and a string over the limit refuses the fill.
 
 import { contentControlPropertiesOf } from '../store/package/content-control-nodes.ts';
+import { findNode } from '../store/package/ooxml-edit.ts';
 import type { OoxmlNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { formatTemplateValue } from './template-format.ts';
+import { scanParagraphKeywords } from './template-keywords.ts';
 import {
   hasTemplateValue,
   lookupTemplateValue,
@@ -58,6 +60,8 @@ export interface FillStoryState {
   readonly schema: TemplateSchema | null;
   readonly locale: string;
   readonly strict: boolean;
+  /** False leaves `{{ path }}` keyword text unchanged. */
+  readonly keywords: boolean;
   readonly warnings: TemplateFillWarning[];
   /** The first rejection. The walk stops once it is set. */
   failure: TemplateFillRejection | null;
@@ -173,8 +177,54 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     return cleanFillText(formatted.text);
   };
 
+  /**
+   * Replace each keyword of a paragraph with its value (design D9). The keywords come from one
+   * scan before any of them is filled, and fill runs from the last to the first, so the
+   * offsets stay valid and a value that holds keyword text is not filled again.
+   */
+  const fillKeywords = (paragraphId: string, frame: WalkFrame): void => {
+    const paragraph = findNode(transaction.part(), paragraphId);
+    if (!paragraph || paragraph.kind !== 'paragraph') return;
+    const { keywords } = scanParagraphKeywords(paragraph);
+    for (let index = keywords.length - 1; index >= 0 && !state.failure; index -= 1) {
+      const keyword = keywords[index]!;
+      const text = fieldText(frame, keyword.path) ?? '';
+      if (state.failure) return;
+      // The value goes in front of the keyword with a right bias, so it joins the run of the
+      // first keyword character and takes its formatting. Then the keyword text goes.
+      let offset = keyword.start;
+      let start = 0;
+      for (let at = 0; at <= text.length && !state.failure; at += 1) {
+        if (at < text.length && text.charCodeAt(at) !== 0x09) continue;
+        // A line break is `\v` in written text; `\n` would be a paragraph mark.
+        const piece = text.slice(start, at).replaceAll('\n', '\v');
+        const bias = offset === keyword.start ? ('right' as const) : ('left' as const);
+        if (piece.length > 0) {
+          apply({ op: 'insertText', paragraphId, offset, text: piece, bias }, keyword.path);
+          offset += piece.length;
+        }
+        if (at < text.length) {
+          apply({ op: 'insertTab', paragraphId, offset, bias }, keyword.path);
+          offset += 1;
+        }
+        start = at + 1;
+      }
+      const length = keyword.end - keyword.start;
+      apply({ op: 'deleteText', paragraphId, start: offset, end: offset + length }, keyword.path);
+    }
+  };
+
   const visit = (node: OoxmlNode, frame: WalkFrame, depth: number): void => {
     if (state.failure || node.kind === 'textValue' || depth > MAX_WALK_DEPTH) return;
+    if (node.kind === 'paragraph' && state.keywords) {
+      // Keywords first, from the template text, so a field value is never read as a keyword.
+      // Then the controls of the paragraph, read again after the text ops.
+      fillKeywords(node.id, frame);
+      const current = findNode(transaction.part(), node.id);
+      if (!current || current.kind === 'textValue') return;
+      for (const child of current.children) visit(child, frame, depth + 1);
+      return;
+    }
     if (node.kind === 'contentControl') {
       const parsed = parseTemplateTag(contentControlPropertiesOf(node).tag ?? '');
       if (parsed.status === 'marker' && parsed.kind === 'field') {

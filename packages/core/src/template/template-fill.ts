@@ -39,6 +39,8 @@ export interface FillTemplateOptions {
   readonly locale?: string;
   /** True rejects on the first missing value or type mismatch, with no bytes. */
   readonly strict?: boolean;
+  /** False leaves `{{ path }}` keyword text unchanged. On by default. */
+  readonly keywords?: boolean;
 }
 
 /** The result of `fillTemplate`. */
@@ -77,7 +79,9 @@ export async function fillTemplate(
   if (!read.ok) return reject({ code: 'invalid-template', detail: read.reason });
   const pkg = read.package;
 
-  const validation = validateTemplatePackage(pkg, options.schema);
+  const validation = validateTemplatePackage(pkg, options.schema, {
+    keywords: options.keywords !== false,
+  });
   const errors = validation.problems.filter((problem) => problem.severity === 'error');
   if (errors.length > 0) {
     return reject({ code: 'invalid-template', detail: errors[0]!.code }, errors);
@@ -94,6 +98,7 @@ export async function fillTemplate(
     schema,
     locale: resolveTemplateLocale(options.locale, schema?.locale),
     strict: options.strict === true,
+    keywords: options.keywords !== false,
     warnings: [],
     failure: null,
   };
