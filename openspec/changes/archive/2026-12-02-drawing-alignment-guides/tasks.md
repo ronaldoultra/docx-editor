@@ -45,7 +45,7 @@
 - [x] 8.1 Turn on a 12-column grid with a 12 pt gutter in `examples/angular`. Verify with `bun run build:packages` and an example build.
 - [x] 8.2 Add an e2e test in `examples/angular/e2e/`: drop two blocks, move the second near the top of the first, and check that the tops are equal after release. Verify with `bun run test:e2e:angular`.
 - [x] 8.3 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate drawing-alignment-guides --strict`. Compare the results with the baseline of the active change.
-- [ ] 8.4 Open a saved file with a snapped, margin-anchored box in Word. Verify that the box is at the same place and that `settings.xml` did not change.
+- [x] 8.4 Open a saved file with a snapped, margin-anchored box in Word. Verify that the box is at the same place and that `settings.xml` did not change.
 
 ## Workflow follow-up
 
