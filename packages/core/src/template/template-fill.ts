@@ -16,8 +16,10 @@ import { transactionStoryPart } from '../store/store/tree-store.ts';
 import { resolveTemplateLocale } from './template-format.ts';
 import { templateStoryParts } from './template-markers.ts';
 import { readTemplateSchema, type TemplateSchema } from './template-schema.ts';
+import { FILL_IMAGE_DECODE_PORT } from './template-fill-images.ts';
 import {
   fillStory,
+  type FillImageJob,
   type FillStoryState,
   type TemplateFillRejection,
   type TemplateFillWarning,
@@ -111,10 +113,12 @@ export async function fillTemplate(
       return reject({ code: 'invalid-template', detail: `story-${resolved.reason}` });
     }
     const storyStore = resolved.store;
+    const images: FillImageJob[] = [];
     const result = store.transact(scope, (context) => {
       fillStory(state, {
         partName: story.part.name,
         apply: (op) => context.apply(op),
+        image: (job) => images.push(job),
         part: () => transactionStoryPart(storyStore),
       });
     });
@@ -124,6 +128,25 @@ export async function fillTemplate(
         code: 'fill-failed',
         detail: `${result.reason}${result.detail ? `:${result.detail.slice(0, 200)}` : ''}`,
       });
+    }
+    // Pictures change through `replaceImage`, one package unit each, after the story ops.
+    for (const job of images) {
+      const replaced = await store.replaceImage(
+        scope,
+        job.drawingNodeId,
+        job.bytes,
+        job.mime,
+        FILL_IMAGE_DECODE_PORT,
+        { expectedPackageRevision: store.packageRevision }
+      );
+      if (!replaced.ok) {
+        state.warnings.push({
+          code: 'invalid-image',
+          path: job.path.text,
+          partName: story.part.name,
+          detail: replaced.detail ?? replaced.reason,
+        });
+      }
     }
   }
 

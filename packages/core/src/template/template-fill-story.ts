@@ -10,9 +10,11 @@
 
 import { contentControlPropertiesOf } from '../store/package/content-control-nodes.ts';
 import { findNode } from '../store/package/ooxml-edit.ts';
+import type { SupportedImageMime } from '../store/package/image-resources.ts';
 import type { OoxmlNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { formatTemplateValue } from './template-format.ts';
+import { firstDrawingId, readFillImage } from './template-fill-images.ts';
 import { expandedListCopies, fillListElements, listPrototypeLength } from './template-fill-list.ts';
 import { emptyTableIds, isOnlyBlockOfCell } from './template-fill-structure.ts';
 import { scanParagraphKeywords } from './template-keywords.ts';
@@ -33,8 +35,8 @@ export const MAX_FILL_STRING_LENGTH = 32_768;
 /** The deepest element nesting the walk follows. Deeper content is not filled. */
 const MAX_WALK_DEPTH = 256;
 
-/** Why a value did not fill. The field is empty. */
-export type TemplateFillWarningCode = 'missing-value' | 'type-mismatch';
+/** Why a value did not fill. A field is empty; an image keeps the template picture. */
+export type TemplateFillWarningCode = 'missing-value' | 'type-mismatch' | 'invalid-image';
 
 export interface TemplateFillWarning {
   readonly code: TemplateFillWarningCode;
@@ -76,8 +78,18 @@ export interface FillStoryTransaction {
   readonly partName: string;
   /** Stage one op. False once the transaction has failed. */
   apply(op: TreeDocOp): boolean;
+  /** Queue an image for `replaceImage`, which runs after the story transaction. */
+  image(job: FillImageJob): void;
   /** The story part with every staged op applied. */
   part(): OoxmlPart;
+}
+
+/** One picture to replace after the story transaction. */
+export interface FillImageJob {
+  readonly drawingNodeId: string;
+  readonly path: TemplateDataPath;
+  readonly bytes: Uint8Array;
+  readonly mime: SupportedImageMime;
 }
 
 /** Where the walk is: the data scope and the schema key of the enclosing list. */
@@ -134,7 +146,8 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
   const frame: WalkFrame = { scope: rootScope(state.data), listKey: '' };
 
   const warn = (code: TemplateFillWarningCode, path: TemplateDataPath, detail?: string) => {
-    if (state.strict) {
+    // Strict mode refuses a missing value or a type mismatch; an invalid image only warns.
+    if (state.strict && code !== 'invalid-image') {
       state.failure = {
         code,
         path: path.text,
@@ -278,6 +291,26 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     }
   };
 
+  /** Check an image value and queue it. A missing or invalid image keeps the template picture. */
+  const queueImage = (control: OoxmlNode, path: TemplateDataPath, frame: WalkFrame): void => {
+    const lookup = lookupTemplateValue(frame.scope, path);
+    if (!hasTemplateValue(lookup)) {
+      warn('missing-value', path);
+      return;
+    }
+    const drawingNodeId = firstDrawingId(control);
+    if (!drawingNodeId) {
+      warn('invalid-image', path, 'no-template-picture');
+      return;
+    }
+    const image = readFillImage(lookup.value);
+    if (!image.ok) {
+      warn('invalid-image', path, image.detail);
+      return;
+    }
+    transaction.image({ drawingNodeId, path, bytes: image.bytes, mime: image.mime });
+  };
+
   const visit = (node: OoxmlNode, frame: WalkFrame, depth: number): void => {
     if (state.failure || node.kind === 'textValue' || depth > MAX_WALK_DEPTH) return;
     if (node.kind === 'paragraph' && state.keywords) {
@@ -305,6 +338,10 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
           removeWithContent(node.id, parsed.path);
           return;
         }
+      }
+      if (parsed.status === 'marker' && parsed.kind === 'image') {
+        queueImage(node, parsed.path, frame);
+        return;
       }
       if (parsed.status === 'marker' && parsed.kind === 'list') {
         fillList(node, parsed.path, frame, depth);
