@@ -14,6 +14,7 @@ import { coveredTextFormDefinitionRefusal } from './text-form-field-deletion.ts'
 import { validateTextFormFieldDefault } from './tree-op-field-results.ts';
 import { validateSetLegacyCheckbox } from './legacy-checkbox-fields.ts';
 import { validateInsertBuildingBlock } from './building-block-insert.ts';
+import { validateExpandRepeatingSection } from './repeating-section-ops.ts';
 // Pre-application validation for tree ops (tree-ops seam).
 //
 // `validateTreeOp` runs BEFORE any tree work so a rejected op leaves the tree, revision
@@ -434,6 +435,7 @@ export function validateTreeOp(
   if (op.op === 'setLegacyDropdown') return validateSetLegacyDropdown(part, op);
   if (op.op === 'setLegacyCheckbox') return validateSetLegacyCheckbox(part, op);
   if (op.op === 'insertBuildingBlock') return validateInsertBuildingBlock(part, op);
+  if (op.op === 'expandRepeatingSection') return validateExpandRepeatingSection(part, op);
   if (op.op === 'insertBookmark' || op.op === 'deleteBookmark') return validateBookmarkOp(part, op);
   if (op.op === 'refreshFieldResults') {
     return validateRefreshFieldResults(part, op);

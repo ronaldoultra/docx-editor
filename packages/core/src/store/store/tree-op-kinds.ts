@@ -48,6 +48,7 @@ export const TREE_DOC_OP_KINDS = [
   'insertInlineContentControl',
   'addRepeatingSectionItem',
   'removeRepeatingSectionItem',
+  'expandRepeatingSection',
   'deleteBlock',
   'insertTable',
   'moveTable',
