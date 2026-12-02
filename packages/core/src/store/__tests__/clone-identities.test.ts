@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { readOoxmlPackage } from '../package/ooxml-package.ts';
-import { createNodeIdAllocator } from '../package/ooxml-edit.ts';
+import { createNodeIdAllocator, insertChildren, partIdentities } from '../package/ooxml-edit.ts';
 import { W14_NAMESPACE_URI, WML_NAMESPACE_URI } from '../package/ooxml-shared.ts';
 import type { OoxmlNode, OoxmlPart } from '../package/ooxml-tree.ts';
 import {
@@ -135,5 +135,33 @@ describe('clone identity allocator', () => {
     collect(allocator.clone([item!])!, copyIds);
     for (const id of copyIds.paraIds) expect(otherIds.paraIds).not.toContain(id);
     for (const id of copyIds.controlIds) expect(otherIds.controlIds).not.toContain(id);
+  });
+
+  test('an allocator after an edit does not reuse an identity that the edit introduced', () => {
+    const part = documentPart();
+    // Read the identities of `part` now, so the edit below must add to them through the index.
+    partIdentities(part);
+    // A second copy of the package mints the same values that `part` would mint next.
+    const other = documentPart();
+    const [otherItem] = repeatingSectionItemsOf(sectionTagged(other, 'items'));
+    const foreign = createCloneIdentityAllocator(
+      other,
+      createNodeIdAllocator(other, 'paste')
+    ).clone([otherItem!])!;
+    const body = part.root.children.find(
+      (child) => child.kind !== 'textValue' && child.localName === 'body'
+    )!;
+    const edited = insertChildren(part, body.id, 0, foreign);
+    if (!edited.ok) throw new Error(JSON.stringify(edited.issues));
+
+    const [item] = repeatingSectionItemsOf(sectionTagged(edited.part, 'items'));
+    const copies = createCloneIdentityAllocator(
+      edited.part,
+      createNodeIdAllocator(edited.part, 'paste')
+    ).clone([item!])!;
+    const all = empty();
+    collect([edited.part.root, ...copies], all);
+    expect(duplicates(all.paraIds)).toEqual([]);
+    expect(duplicates(all.controlIds)).toEqual([]);
   });
 });

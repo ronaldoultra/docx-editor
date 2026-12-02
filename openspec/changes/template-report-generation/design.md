@@ -143,7 +143,7 @@ Alternative: aggregate markers such as `dx:sum:products.total`. Rejected: they b
 
 ## Risks / Trade-offs
 
-- [25,000 `setContentControlValue` ops for 5,000 rows of 5 fields are slow in one transaction] → Measure in task 4. If a fill misses the target, add an internal `setContentControlValues` batch op that writes many controls in one validation pass.
+- [A fill sends many tree ops in one transaction, and an op whose cost grows with the document makes the fill quadratic] → Task 4 measured it: the cause was a per-op identity scan, the marker cleanup order, and a whole-table merge check, not the value writes. The fixes made the fill linear. The remaining gap to the target is an open issue in `notes/open-issues.md`.
 - [Word rejects a clone with a duplicate identity] → The identity test checks uniqueness over the whole package. A manual Word open check is part of the fixture tasks.
 - [HarfBuzz or font loading fails inside a Web Worker] → Task 5 proves the worker path first. The fallback is the main thread with a progress indicator in the example.
 - [Output is not byte-deterministic because of zip timestamps or map order] → Task 4 tests two fills for byte identity; fix the writer inputs if needed.

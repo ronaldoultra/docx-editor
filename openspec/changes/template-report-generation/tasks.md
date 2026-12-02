@@ -35,8 +35,8 @@
 
 ## 4. Performance
 
-- [ ] 4.1 Add a benchmark script that runs `groupRows` and `attachRows` over 5,000 sales with 3 products each, fills `template-sales-by-date.docx`, and exports it with `exportPdf` in Node.js; record the time per phase in the change notes.
-- [ ] 4.2 If fill misses the 10-second target, add an internal batch op for many control values and rerun 4.1; verify the target is met or record the measured gap as an open issue.
+- [x] 4.1 Add a benchmark script that runs `groupRows` and `attachRows` over 5,000 sales with 3 products each, fills `template-sales-by-date.docx`, and exports it with `exportPdf` in Node.js; record the time per phase in the change notes.
+- [x] 4.2 If fill misses the 10-second target, remove the per-op costs that the 4.1 profile shows and rerun 4.1; verify the target is met or record the measured gap as an open issue. (The profile showed a per-op identity scan, the marker cleanup order, and a whole-table merge check, not the control value writes that this task first named.)
 
 ## 5. PDF and Web Worker
 

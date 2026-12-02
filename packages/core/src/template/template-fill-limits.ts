@@ -92,16 +92,33 @@ function isMarker(node: OoxmlNode): boolean {
  * The ids of the controls that `markers: 'remove'` takes away, inner controls first: every
  * `dx:` control, and the items of a `dx:` repeating section, so no `w15` repeating section
  * stays in the output.
+ *
+ * The order is by nesting level, the deepest level first, and in document order inside one
+ * level. A removal puts the content of its control into the parent, so the parent gets wider.
+ * When the deepest controls go first, no later removal passes through a parent that an
+ * earlier removal made wide. In document order, the controls of each date in a report passed
+ * through the list content that the dates before them had made wide, and the cost grew with
+ * the square of the report length.
  */
 export function markerControlIds(part: OoxmlPart): readonly string[] {
-  const ids: string[] = [];
-  const walk = (node: OoxmlNode, depth: number): void => {
-    if (node.kind === 'textValue' || depth > MAX_DEPTH) return;
-    for (const child of node.children) walk(child, depth + 1);
-    if (node.kind !== 'contentControl' || !isMarker(node)) return;
-    for (const item of repeatingSectionItemsOf(node)) ids.push(item.id);
-    ids.push(node.id);
+  const levels: string[][] = [];
+  const add = (id: string, level: number): void => {
+    (levels[level] ??= []).push(id);
   };
-  walk(part.root, 0);
+  const walk = (node: OoxmlNode, depth: number, level: number): void => {
+    if (node.kind === 'textValue' || depth > MAX_DEPTH) return;
+    const marker = node.kind === 'contentControl' && isMarker(node);
+    // A section's items sit one level inside the section, and their content one more.
+    const inner = marker ? level + 2 : level;
+    for (const child of node.children) walk(child, depth + 1, inner);
+    if (!marker) return;
+    for (const item of repeatingSectionItemsOf(node)) add(item.id, level + 1);
+    add(node.id, level);
+  };
+  walk(part.root, 0, 0);
+  const ids: string[] = [];
+  for (let level = levels.length - 1; level >= 0; level -= 1) {
+    for (const id of levels[level] ?? []) ids.push(id);
+  }
   return ids;
 }

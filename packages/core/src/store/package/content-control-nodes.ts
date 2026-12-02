@@ -439,6 +439,20 @@ function dateOf(typeElement: OoxmlElement): ContentControlDateFormat {
  */
 export function contentControlPropertiesOf(control: OoxmlNode): ContentControlProperties {
   const sdtPr = contentControlPropertiesContainerOf(control);
+  if (!sdtPr) return readContentControlProperties(undefined);
+  // The properties come from the `w:sdtPr` subtree only, and a tree node never changes, so
+  // one read serves every later call. Lock checks read each enclosing control on every op.
+  let properties = propertiesCache.get(sdtPr);
+  if (!properties) {
+    properties = Object.freeze(readContentControlProperties(sdtPr));
+    propertiesCache.set(sdtPr, properties);
+  }
+  return properties;
+}
+
+const propertiesCache = new WeakMap<OoxmlElement, ContentControlProperties>();
+
+function readContentControlProperties(sdtPr: OoxmlElement | undefined): ContentControlProperties {
   const alias = wmlAttribute(namedChild(sdtPr, WML_NAMESPACE_URI, 'alias') ?? EMPTY, 'val');
   const tag = wmlAttribute(namedChild(sdtPr, WML_NAMESPACE_URI, 'tag') ?? EMPTY, 'val');
   const id = parseContentControlId(

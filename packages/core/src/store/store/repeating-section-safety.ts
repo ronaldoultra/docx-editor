@@ -107,14 +107,49 @@ function rowsOf(node: OoxmlElement): OoxmlElement[] {
   );
 }
 
-function enclosingTable(part: OoxmlPart, node: OoxmlNode): OoxmlElement | null {
-  let current = parentNodeOf(part, node.id);
-  while (current) {
-    const isTable =
-      current.kind === 'table' ||
-      (current.namespaceUri === WML_NAMESPACE_URI && current.localName === 'tbl');
-    if (isTable) return current;
-    current = parentNodeOf(part, current.id);
+const isTable = (node: OoxmlNode): boolean => node.kind === 'table' || isWml(node, 'tbl');
+
+/** A row-level content control or its content element: what sits between a table and a row. */
+const isRowWrapper = (node: OoxmlNode): boolean =>
+  node.kind === 'contentControl' ||
+  node.kind === 'contentControlContent' ||
+  isWml(node, 'sdt') ||
+  isWml(node, 'sdtContent');
+
+/** The deepest wrapper nesting the row search follows, as `flattenContentControls` does. */
+const MAX_WRAPPER_DEPTH = 64;
+
+/** The first row in `node`: the node itself, or the first row inside its wrappers. */
+function firstRowIn(node: OoxmlNode, depth = 0): OoxmlElement | null {
+  if (node.kind === 'textValue') return null;
+  if (isRow(node)) return node;
+  if (!isRowWrapper(node) || depth >= MAX_WRAPPER_DEPTH) return null;
+  for (const child of node.children) {
+    const row = firstRowIn(child, depth + 1);
+    if (row) return row;
+  }
+  return null;
+}
+
+/**
+ * The row that follows `row` in its table, through any row-level controls, or null.
+ *
+ * It climbs from the row to the table and reads only the siblings after each step. Reading
+ * every row of the table made each expansion of a report list cost the table length.
+ */
+function nextRowAfter(part: OoxmlPart, row: OoxmlNode): OoxmlElement | null {
+  let current = row;
+  for (let depth = 0; depth <= MAX_WRAPPER_DEPTH; depth += 1) {
+    const parent = parentNodeOf(part, current.id);
+    if (!parent) return null;
+    const siblings = parent.children;
+    let at = siblings.findIndex((child) => child.id === current.id);
+    for (at += 1; at > 0 && at < siblings.length; at += 1) {
+      const next = firstRowIn(siblings[at]!);
+      if (next) return next;
+    }
+    if (isTable(parent) || !isRowWrapper(parent)) return null;
+    current = parent;
   }
   return null;
 }
@@ -124,11 +159,8 @@ function crossesVerticalMerge(part: OoxmlPart, item: OoxmlElement): boolean {
   const rows = rowsOf(item);
   if (rows.length === 0) return false;
   if (verticalMerges(rows[0]!).continued.size > 0) return true;
-  const table = enclosingTable(part, item);
-  if (!table) return false;
-  const tableRows = rowsOf(table);
   const last = rows[rows.length - 1]!;
-  const next = tableRows[tableRows.indexOf(last) + 1];
+  const next = nextRowAfter(part, last);
   if (!next) return false;
   const { merged } = verticalMerges(last);
   for (const column of verticalMerges(next).continued) if (merged.has(column)) return true;

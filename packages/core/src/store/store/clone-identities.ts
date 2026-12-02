@@ -1,8 +1,9 @@
 // Fresh identities for cloned repeating section items (`template-report-generation` D5).
 //
 // A clone of an item must not share an identity with any node already in the package, or
-// Word reports the file as damaged. One allocator reads the roots once and records every
-// `w14:paraId` and content control `w:id` in use. Each clone then draws fresh values:
+// Word reports the file as damaged. The allocator reads the identities in use from the part
+// index (`partIdentities`), which keeps them up to date edit by edit, so an op does not read
+// the whole part again. Each clone then draws fresh values:
 //
 // - a fresh tree node id on every node, from the caller's node id allocator;
 // - a fresh `w14:paraId` and `w14:textId` on every element that carries a `w14:paraId`
@@ -18,9 +19,10 @@ import {
   resolveAllocationActor,
   stripedDecimalIdSequence,
 } from '../package/actor-scoped-ids.ts';
+import { partIdentities } from '../package/ooxml-edit.ts';
 import type { OoxmlAttribute, OoxmlElement, OoxmlNode, OoxmlPart } from '../package/ooxml-tree.ts';
+import { recordSubtreeIdentities } from '../package/part-identities.ts';
 import {
-  isValidParaId,
   mintedParagraphIdentityAttributes,
   mintParaId,
   paraIdOf,
@@ -37,8 +39,6 @@ export interface CloneIdentityAllocator {
    */
   clone(nodes: readonly OoxmlNode[]): readonly OoxmlNode[] | null;
 }
-
-const DECIMAL_ID_PATTERN = /^-?\d{1,10}$/;
 
 function isWml(node: OoxmlElement, localName: string): boolean {
   return node.namespaceUri === WML_NAMESPACE_URI && node.localName === localName;
@@ -64,33 +64,6 @@ function controlIdValue(node: OoxmlElement, parent: OoxmlElement | undefined): s
 }
 
 /**
- * Records the identities in use under `roots`. Iterative, so a deep file cannot overflow the
- * stack.
- */
-function scanIdentities(
-  roots: readonly OoxmlNode[],
-  paraIds: Set<string>,
-  controlIds: Set<string>
-): void {
-  const stack: Array<{ node: OoxmlNode; parent: OoxmlElement | undefined }> = roots.map((node) => ({
-    node,
-    parent: undefined,
-  }));
-  for (let entry = stack.pop(); entry; entry = stack.pop()) {
-    const { node, parent } = entry;
-    if (node.kind === 'textValue') continue;
-    const paraId = paraIdOf(node);
-    if (paraId !== null && isValidParaId(paraId)) paraIds.add(paraId.toUpperCase());
-    const controlId = controlIdValue(node, parent);
-    if (controlId !== undefined) {
-      controlIds.add(controlId);
-      if (DECIMAL_ID_PATTERN.test(controlId)) controlIds.add(String(Number(controlId)));
-    }
-    for (const child of node.children) stack.push({ node: child, parent: node });
-  }
-}
-
-/**
  * Creates the allocator for one op on `part`.
  *
  * `otherRoots` are the roots of the other story parts (headers, footers) whose identities a
@@ -101,16 +74,16 @@ export function createCloneIdentityAllocator(
   nextNodeId: () => string,
   otherRoots: readonly OoxmlNode[] = []
 ): CloneIdentityAllocator {
-  const paraIds = new Set<string>();
-  const controlIds = new Set<string>();
-  scanIdentities([part.root, ...otherRoots], paraIds, controlIds);
+  const identities = partIdentities(part);
+  // Other parts' identities join this part's sets. A larger set is safe (`part-identities.ts`).
+  if (otherRoots.length > 0) recordSubtreeIdentities(identities, otherRoots);
+  const { paraIds, controlIds } = identities;
   const w14Prefix = w14RootPrefix(part.root);
 
   const actor = resolveAllocationActor();
   const stripedControlIds = actor
     ? stripedDecimalIdSequence(controlIds, actor, MAX_DECIMAL_ID)
     : null;
-  let nextControlId = 1;
   let exhausted = false;
 
   const mintControlId = (): string => {
@@ -123,15 +96,19 @@ export function createCloneIdentityAllocator(
       controlIds.add(id);
       return id;
     }
-    while (nextControlId <= MAX_DECIMAL_ID && controlIds.has(String(nextControlId))) {
-      nextControlId += 1;
+    // The frontier lives on the part index, so the next op resumes here.
+    while (
+      identities.nextControlId <= MAX_DECIMAL_ID &&
+      controlIds.has(String(identities.nextControlId))
+    ) {
+      identities.nextControlId += 1;
     }
-    if (nextControlId > MAX_DECIMAL_ID) {
+    if (identities.nextControlId > MAX_DECIMAL_ID) {
       exhausted = true;
       return '0';
     }
-    const id = String(nextControlId);
-    nextControlId += 1;
+    const id = String(identities.nextControlId);
+    identities.nextControlId += 1;
     controlIds.add(id);
     return id;
   };

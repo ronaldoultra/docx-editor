@@ -3,7 +3,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fillTemplate } from '../template-fill.ts';
-import { TemplateFillAbortError } from '../template-fill-limits.ts';
+import { readOoxmlPackage } from '../../store/package/ooxml-package.ts';
+import { enclosingContentControls } from '../../store/store/tree-op-content-controls.ts';
+import { TemplateFillAbortError, markerControlIds } from '../template-fill-limits.ts';
 import { filled, partXml, rowTexts, textOf } from './template-fill-output.ts';
 import { cell, p, run, sdt, tbl, templateDocxBytes, tr } from './template-docx.ts';
 
@@ -56,6 +58,23 @@ describe('fillTemplate: output cleanup', () => {
     const result = filled(await fillTemplate(bytes, { dias: [], formas: [], prazos: [] }));
     for (const name of ['word/document.xml', 'word/header1.xml']) {
       expect(partXml(result.bytes, name)).not.toContain('dx:');
+    }
+  });
+});
+
+describe('fillTemplate: cleanup order', () => {
+  test('markers go by nesting level, the deepest first', () => {
+    const bytes = new Uint8Array(readFileSync(new URL('template-sales-by-date.docx', FIXTURES)));
+    const read = readOoxmlPackage(bytes);
+    if (!read.ok) throw new Error(read.reason);
+    const part = read.package.parts.get('/word/document.xml')!;
+    const ids = markerControlIds(part);
+    // The date band holds the sale band, which holds the product band: at least 3 levels.
+    const levels = ids.map((id) => enclosingContentControls(part, id).length);
+    expect(new Set(levels).size).toBeGreaterThanOrEqual(3);
+    // A removal widens the parent of its control, so a later removal must not pass through it.
+    for (let index = 1; index < levels.length; index += 1) {
+      expect(levels[index]!).toBeLessThanOrEqual(levels[index - 1]!);
     }
   });
 });
