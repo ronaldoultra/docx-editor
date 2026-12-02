@@ -21,6 +21,8 @@ import {
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { SAMPLE_BRANDS, loadSampleBrands } from './brands/sample-brands';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
+import { ReportWorkerProbeComponent } from './report/report-worker-probe.component';
+import { SalesReportComponent } from './report/sales-report.component';
 import { SAMPLE_KEYWORDS } from './keywords/sample-keywords';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
 import { EXAMPLE_SNAP } from './text-blocks/example-snap';
@@ -28,12 +30,26 @@ import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-/** `packaged` shows `<docx-editor>`. `composed` shows the composition API. */
-type Variant = 'packaged' | 'composed';
+/**
+ * `packaged` shows `<docx-editor>`. `composed` shows the composition API. `report` shows the
+ * "Sales by date" report example.
+ */
+type Variant = 'packaged' | 'composed' | 'report';
+
+function startVariant(): Variant {
+  const query = new URLSearchParams(location.search);
+  if (query.has('report')) return 'report';
+  return query.has('composed') ? 'composed' : 'packaged';
+}
 
 @Component({
   selector: 'app-root',
-  imports: [DocxEditorComponent, ComposedEditorComponent],
+  imports: [
+    DocxEditorComponent,
+    ComposedEditorComponent,
+    ReportWorkerProbeComponent,
+    SalesReportComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="toolbar">
@@ -51,11 +67,13 @@ type Variant = 'packaged' | 'composed';
             Componente &lt;docx-editor&gt;
           </option>
           <option value="composed" [selected]="variant() === 'composed'">API de composição</option>
+          <option value="report" [selected]="variant() === 'report'">Relatório de vendas</option>
         </select>
       </label>
-      <button type="button" [disabled]="!bytes() || saving()" (click)="save()">Salvar</button>
-      <button type="button" [disabled]="!bytes()" (click)="close()">Fechar</button>
+      <button type="button" [disabled]="!fileEditor() || saving()" (click)="save()">Salvar</button>
+      <button type="button" [disabled]="!fileEditor()" (click)="close()">Fechar</button>
       <span class="status" data-testid="status">{{ status() }}</span>
+      <app-report-worker-probe />
     </div>
     @if (variant() === 'packaged') {
       <div class="options">
@@ -96,7 +114,9 @@ type Variant = 'packaged' | 'composed';
         </label>
       </div>
     }
-    @if (bytes(); as document) {
+    @if (variant() === 'report') {
+      <app-sales-report />
+    } @else if (bytes(); as document) {
       @if (variant() === 'packaged') {
         <docx-editor
           [document]="document"
@@ -139,9 +159,9 @@ type Variant = 'packaged' | 'composed';
 export class AppComponent {
   protected readonly bytes = signal<ArrayBuffer | null>(null);
   protected readonly fileName = signal('documento.docx');
-  protected readonly variant = signal<Variant>(
-    new URLSearchParams(location.search).has('composed') ? 'composed' : 'packaged'
-  );
+  protected readonly variant = signal<Variant>(startVariant());
+  /** True when an editor shows the open file. The report example has its own downloads. */
+  protected readonly fileEditor = computed(() => !!this.bytes() && this.variant() !== 'report');
   protected readonly author = signal('Exemplo Angular');
   protected readonly colorMode = signal<DocxEditorColorMode>('dark');
   /** Packaged metric-compatible substitutes for Word's default font families. */
@@ -269,6 +289,7 @@ export class AppComponent {
   }
 
   protected async save() {
+    if (!this.fileEditor()) return;
     const editor = this.variant() === 'packaged' ? this.packaged() : this.composed();
     if (!editor) return;
     this.saving.set(true);

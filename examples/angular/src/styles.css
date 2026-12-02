@@ -161,3 +161,13 @@ app-composed-editor {
   opacity: 0.4;
   cursor: default;
 }
+
+/* The "Sales by date" report example. */
+
+app-sales-report {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
