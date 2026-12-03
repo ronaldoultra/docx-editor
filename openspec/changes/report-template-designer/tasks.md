@@ -24,7 +24,7 @@
 - [x] 3.5 Implement `retagTemplateMarker` and `removeTemplateMarker` (one undo step, tag and title together, keyword text removal, native repeating sections kept); verify one test per scenario of "Change and remove a marker" and a test that a Word repeating section keeps its form after a rename and a save.
 - [x] 3.5b List each `dx:` control whose tag cannot be read (`invalid-tag`, `invalid-path`) as an `invalid` outline entry in document order: `invalidControls` in `collectTemplateMarkers`, the merge in `templateOutline` with outline indices for `parent` and `parentList`, and `retagTemplateMarker` and `removeTemplateMarker` over it (the kind of the tag kept, `invalid-level` when there is none); verify tests for "Fix a broken path", "Unknown kind", the outline order, and a removal that keeps the content.
 - [x] 3.6 Implement `validateOpenTemplate(schema?)` with the 500 ms debounce, stale result drop, and position mapping through node ids; verify tests for `invalid-path` with a position, the problem gone after a fix, and a dropped stale result.
-- [ ] 3.7 Measure validation on a 300-page template built by filling the sales fixture with `markers: 'keep'`; record the time in `notes/performance.md`; if it is over 50 ms, record an open issue for the worker path of design D5.
+- [x] 3.7 Measure validation on a 300-page template built by filling the sales fixture with `markers: 'keep'`; record the time in `notes/performance.md`; if it is over 50 ms, record an open issue for the worker path of design D5.
 - [ ] 3.8 Verify the facade end to end: a test that designs the "Field", "row band list", and "condition" template from a blank document through the facade only, saves it, and fills it with `fillTemplate` with no `error` problem.
 
 ## 4. Design view chrome
