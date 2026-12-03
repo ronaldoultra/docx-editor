@@ -10,10 +10,10 @@
 
 ## 2. Template lane: catalog, scope, and inference
 
-- [ ] 2.1 Implement `fieldCatalog(schema?, sample?)` in `template/template-catalog.ts` (schema keys with `[]`, type, list scope, source, `type-mismatch` notes, own properties only, forbidden keys skipped, limits of 100 elements, 8 levels, and 2,000 paths with `limit-exceeded`); verify one test per scenario of "Field catalog from a schema and sample data", "Schema type wins over the sample type", and "Untrusted sample data".
-- [ ] 2.2 Implement `fieldsInScope(catalog, scope)` (relative paths, `$.` root paths, outer list paths hidden); verify tests for the root scope and the `dias[].vendas[]` scope of `sales-by-date.json`.
-- [ ] 2.3 Implement `inferSchema(sample)` in `template/template-infer-schema.ts`; verify one test per scenario of "Infer a schema from sample data", and a test that `readTemplateSchema` accepts the output for `sales-by-date.json`.
-- [ ] 2.4 Export the new functions and types from `template/index.ts`; verify `bun run build:packages` passes and `node scripts/check-lane-boundaries.mjs` passes.
+- [x] 2.1 Implement `fieldCatalog(schema?, sample?)` in `template/template-catalog.ts` (schema keys with `[]`, type, list scope, source, `type-mismatch` notes, own properties only, forbidden keys skipped, limits of 100 elements, 8 levels, and 2,000 paths with `limit-exceeded`); verify one test per scenario of "Field catalog from a schema and sample data", "Schema type wins over the sample type", and "Untrusted sample data".
+- [x] 2.2 Implement `fieldsInScope(catalog, scope)` (relative paths, `$.` root paths, outer list paths hidden); verify tests for the root scope and the `dias[].vendas[]` scope of `sales-by-date.json`.
+- [x] 2.3 Implement `inferSchema(sample)` in `template/template-infer-schema.ts`; verify one test per scenario of "Infer a schema from sample data", and a test that `readTemplateSchema` accepts the output for `sales-by-date.json`.
+- [x] 2.4 Export the new functions and types from `template/index.ts`; verify `bun run build:packages` passes and `node scripts/check-lane-boundaries.mjs` passes.
 
 ## 3. Editor designer facade
 

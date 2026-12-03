@@ -115,3 +115,29 @@ export {
   type ResolvedFillLimits,
   type TemplateFillLimits,
 } from './template-fill-limits.ts';
+export {
+  MAX_SAMPLE_DEPTH,
+  MAX_SAMPLE_LIST_ELEMENTS,
+  MAX_SAMPLE_PATHS,
+  type SampleLimit,
+  type SampleLimitProblem,
+  type SampleValueType,
+} from './template-sample-walk.ts';
+export {
+  fieldCatalog,
+  fieldsInScope,
+  type TemplateCatalogEntry,
+  type TemplateCatalogNote,
+  type TemplateCatalogProblem,
+  type TemplateCatalogSource,
+  type TemplateCatalogType,
+  type TemplateFieldCatalog,
+  type TemplateScopedField,
+} from './template-catalog.ts';
+export {
+  INFERRED_DATE_PATTERN,
+  inferSchema,
+  type InferredFieldDefinition,
+  type InferredTemplateSchema,
+  type TemplateSchemaInference,
+} from './template-infer-schema.ts';
