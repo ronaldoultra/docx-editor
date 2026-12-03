@@ -81,6 +81,7 @@ import {
   registerUsedFontFaces,
 } from './surface-measurement.ts';
 import { createParagraphMarkVisibility } from './surface-paragraph-mark-visibility.ts';
+import { createSurfaceTemplateDesign } from './surface-template-design.ts';
 import { pointerStoryTransitions } from './surface-pointer-stories.ts';
 import {
   PROGRESSIVE_OPEN_FIRST_BLOCKS,
@@ -207,6 +208,7 @@ import { keyedRangeRectsWithTextboxes } from './textbox-presence-layout.ts';
 import {
   discardRetainedPaint,
   paintSemanticLayoutWithAuthorSlots,
+  type PaintOptions,
 } from '../output/semantic-paint.ts';
 import { createInputMethodLane } from './surface-ime-deletion.ts';
 // By module path: the roster walk is an engine internal, not part of the output barrel's
@@ -1179,6 +1181,11 @@ export function mountPaginatedSurface(
     flushPendingInputAndLayout,
     () => render(false)
   );
+  const templateDesign = createSurfaceTemplateDesign(
+    options.templateDesign ?? null,
+    flushPendingInputAndLayout,
+    () => render(false)
+  );
   // Declared before the first paint, like `paragraphMarks`: `render` paints its marks.
   const bookmarks = createSurfaceBookmarks({
     session: gatedSession,
@@ -2097,18 +2104,7 @@ export function mountPaginatedSurface(
     setHoveredTocControlId(null);
   }
 
-  function contentControlChromeOptions():
-    | {
-        readonly showAll?: boolean;
-        readonly activeIds?: ReadonlySet<string>;
-        readonly hoverIds?: ReadonlySet<string>;
-        readonly checkedIds?: ReadonlySet<string>;
-        readonly additionalBoundaries?: readonly ContentControlBoundaryRecord[];
-        readonly tocControlIds?: ReadonlySet<string>;
-        readonly suppressedIds?: ReadonlySet<string>;
-        readonly readOnly?: boolean;
-      }
-    | undefined {
+  function contentControlChromeOptions(): PaintOptions['contentControlChrome'] {
     const active = contentControlAtCaret();
     const emptyTocBeginIds = emptyTocPlaceholderParagraphIds(session.part());
     const tocs = detectBodyTocs(session.part());
@@ -2144,11 +2140,13 @@ export function mountPaginatedSurface(
     // painter still paints every widget, and an unchecked checkbox on a viewing-mode
     // document produced no other chrome to carry the flag.
     const readOnly = contentControlRefusal() !== null;
+    const templateMarkers = templateDesign.markers(contentControlsInLayout(currentLayout));
     if (
       !showAllContentControls &&
       !activeIds &&
       !hoverIds &&
       !readOnly &&
+      !templateMarkers &&
       checkedIds.size === 0 &&
       additionalBoundaries.length === 0 &&
       tocControlIds.size === 0
@@ -2156,6 +2154,7 @@ export function mountPaginatedSurface(
       return undefined;
     }
     return {
+      ...(templateMarkers ? { templateMarkers } : {}),
       ...(readOnly ? { readOnly: true } : {}),
       ...(showAllContentControls ? { showAll: true } : {}),
       ...(activeIds ? { activeIds } : {}),
@@ -5401,6 +5400,7 @@ export function mountPaginatedSurface(
     collaborationSession: () => collaborationSession ?? null,
     remotePresenceColor,
     setShowParagraphMarks: paragraphMarks.set,
+    setTemplateDesign: templateDesign.set,
     setRevisionMarkup: markupSettings.set,
     setUnsupportedElementRules: (rules) => {
       const projection = createUnsupportedElementProjection(validateUnsupportedElementRules(rules));

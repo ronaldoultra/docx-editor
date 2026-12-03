@@ -33,9 +33,17 @@ import {
   type TemplateDesignerValidation,
 } from './template-designer-validate.ts';
 import { catalogKeyOf, wrapLevelOf, type TemplateWrapLevel } from './template-designer-wrap.ts';
+import {
+  templateDesignView,
+  type TemplateDesignLabel,
+  type TemplateDesignLabelKind,
+} from './template-designer-design-view.ts';
+import type { TemplateDesignView } from './surface-template-design.ts';
 
 export {
   joinListScope,
+  type TemplateDesignLabel,
+  type TemplateDesignLabelKind,
   TEMPLATE_VALIDATION_DELAY_MS,
   type TemplateDesignerProblem,
   type TemplateDesignerRefusalCode,
@@ -117,6 +125,11 @@ export interface TemplateDesignerOptions {
   readonly catalog?: () => TemplateLane.TemplateFieldCatalog | null | undefined;
   /** The quiet time that `validateOpenTemplate` waits for, in milliseconds. Default 500. */
   readonly validationDelayMs?: number;
+  /**
+   * The design view label of a marker, such as `Lista dias` in `pt-BR`. The default is the
+   * kind keyword and the written path, such as `list dias`.
+   */
+  readonly designLabel?: TemplateDesignLabel;
 }
 
 export interface TemplateDesigner {
@@ -175,6 +188,13 @@ export interface TemplateDesigner {
   validateOpenTemplate(schema?: unknown): Promise<TemplateDesignerValidation | null>;
   /** Drop the pending validation, such as when the designer closes. It resolves `null`. */
   cancelValidation(): void;
+  /**
+   * Turn the design view of the current surface on or off: a kind and path label on each
+   * `dx:` control, and a bracket in the page margin beside each row-level band. The labels
+   * and brackets are page furniture; they are not saved and not exported. A surface that the
+   * editor mounts later starts with the design view off. False when no surface is mounted.
+   */
+  setDesignView(on: boolean): boolean;
 }
 
 /** The deepest ancestry the scope walk follows. A deeper tree gives the root scope. */
@@ -203,6 +223,7 @@ function listPathsAbove(
 class SurfaceTemplateDesigner implements TemplateDesigner {
   private outline: { pkg: OoxmlPackage; entries: readonly TemplateOutlineEntry[] } | null = null;
   private readonly validation: TemplateValidationScheduler;
+  private designView: TemplateDesignView | null = null;
 
   constructor(
     private readonly host: TemplateDesignerHost,
@@ -225,6 +246,14 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
 
   cancelValidation(): void {
     this.validation.cancel();
+  }
+
+  setDesignView(on: boolean): boolean {
+    const surface = this.host.surface;
+    if (!surface) return false;
+    this.designView ??= templateDesignView(this.template, this.options.designLabel);
+    surface.setTemplateDesign(on ? this.designView : null);
+    return true;
   }
 
   scopeAt(selection?: SemanticSelection): string {

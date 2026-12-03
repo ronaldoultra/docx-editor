@@ -668,6 +668,8 @@ export type {
 export { runChromeExport, ChromeExportError } from './chrome-export.ts';
 export { createTemplateDesigner, TEMPLATE_VALIDATION_DELAY_MS } from './template-designer.ts';
 export type {
+  TemplateDesignLabel,
+  TemplateDesignLabelKind,
   TemplateDesigner,
   TemplateDesignerHost,
   TemplateDesignerOptions,
@@ -683,6 +685,11 @@ export type {
   TemplateWrapKind,
   TemplateWrapLevel,
 } from './template-designer.ts';
+export type {
+  TemplateDesignView,
+  TemplateMarkerChrome,
+  TemplateMarkerChromeMap,
+} from './surface-template-design.ts';
 export type {
   ChromeExportView,
   ChromePrintSettings,

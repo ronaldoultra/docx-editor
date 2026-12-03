@@ -17,6 +17,7 @@ import type {
 import type { EquationActivation } from './surface-equations.ts';
 import type { HyperlinkActivation } from './surface-navigation.ts';
 import type { BookmarkMarkOptionsSource } from './bookmark-chrome.ts';
+import type { TemplateDesignView } from './surface-template-design.ts';
 import type { TextMeasurer } from '@docx-editor.dev/core/layout';
 import type { ContentLockPolicy } from '../store/package/ooxml-edit.ts';
 import type { PaginatedSurfaceState, SurfaceEditingMode } from './paginated-surface-contract.ts';
@@ -126,6 +127,12 @@ export interface PaginatedSurfaceOptions {
   readonly onToggleParagraphMarks?: () => void;
   /** Show bracket marks at bookmarks. Paint-level; the document does not change. */
   readonly showBookmarks?: boolean;
+  /**
+   * Report template design view: a kind and path label on each `dx:` content control and a
+   * bracket beside each row-level band. The template designer supplies it. Paint-level
+   * furniture; the document does not change. Omitted means no marker chrome.
+   */
+  readonly templateDesign?: TemplateDesignView;
   /**
    * How tracked changes are coloured: by AUTHOR (the default), by kind, or by author with
    * host-pinned colours. A paint-level option like {@link fieldShading}: it changes no

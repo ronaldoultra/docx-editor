@@ -29,9 +29,9 @@
 
 ## 4. Design view chrome
 
-- [ ] 4.1 Add the `templateDesign` surface option and paint a kind and path label on each `dx:` control as `contenteditable=false` furniture with `data-docx-marker`, colored with new `--doc-*` tokens in the core stylesheet; verify a browser test that the label shows and cannot be selected.
-- [ ] 4.2 Paint the nested band brackets in the page margin for row-level `dx:` controls, split per page when a band breaks across pages; verify a browser test for three nested brackets on the sales template.
-- [ ] 4.3 Verify that labels and brackets are not saved, not in the PDF export, and not painted when `templateDesign` is off; add a test for each.
+- [x] 4.1 Add the `templateDesign` surface option and paint a kind and path label on each `dx:` control as `contenteditable=false` furniture with `data-docx-marker`, colored with new `--doc-*` tokens in the core stylesheet; verify a browser test that the label shows and cannot be selected.
+- [x] 4.2 Paint the nested band brackets in the page margin for row-level `dx:` controls, split per page when a band breaks across pages; verify a browser test for three nested brackets on the sales template.
+- [x] 4.3 Verify that labels and brackets are not saved, not in the PDF export, and not painted when `templateDesign` is off; add a test for each.
 
 ## 5. Report chrome slots and i18n
 

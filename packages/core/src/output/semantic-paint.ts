@@ -85,6 +85,10 @@ import type {
 import { paintPageNoteAreas } from './semantic-paint-notes.ts';
 import { paintContentControlChrome } from './semantic-paint-content-controls.ts';
 import {
+  templateMarkerChromeKey,
+  type TemplateMarkerChromeMap,
+} from './semantic-paint-template-markers.ts';
+import {
   paintPageChangeBars,
   reconcilePageChangeBars,
   type ChangeBarsMode,
@@ -371,6 +375,11 @@ export interface PaintOptions {
      * widget carrying `data-disabled-reason`.
      */
     readonly readOnly?: boolean;
+    /**
+     * Design view marker chrome by control id: a label on each `dx:` control and a bracket
+     * beside each row-level band. Folded into the paint-reuse key.
+     */
+    readonly templateMarkers?: TemplateMarkerChromeMap;
   };
   readonly drawingStrings?: DrawingPaintStrings;
   readonly imageUrlPort?: PaintImageUrlPort;
@@ -2265,7 +2274,7 @@ export function paintSemanticLayoutWithAuthorSlots(
   // `hoverIds` is absent ON PURPOSE — see its doc comment. Including it made a pointer
   // entering a TOC rebuild every page, which detached the node the gesture started on.
   const chromeKey = chrome
-    ? `${chrome.showAll === true ? '1' : '0'}:${chrome.activeIds ? [...chrome.activeIds].sort().join(',') : ''}:${chrome.checkedIds ? [...chrome.checkedIds].sort().join(',') : ''}:${chrome.tocControlIds ? [...chrome.tocControlIds].sort().join(',') : ''}:${chrome.suppressedIds ? [...chrome.suppressedIds].sort().join(',') : ''}:${chrome.readOnly === true ? 'ro' : ''}`
+    ? `${chrome.showAll === true ? '1' : '0'}:${chrome.activeIds ? [...chrome.activeIds].sort().join(',') : ''}:${chrome.checkedIds ? [...chrome.checkedIds].sort().join(',') : ''}:${chrome.tocControlIds ? [...chrome.tocControlIds].sort().join(',') : ''}:${chrome.suppressedIds ? [...chrome.suppressedIds].sort().join(',') : ''}:${chrome.readOnly === true ? 'ro' : ''}:${templateMarkerChromeKey(chrome.templateMarkers)}`
     : '';
   const drawingStrings = options.drawingStrings ?? DEFAULT_DRAWING_PAINT_STRINGS;
   const breakStrings = options.breakMarkStrings ?? DEFAULT_BREAK_MARK_STRINGS;

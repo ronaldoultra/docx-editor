@@ -224,8 +224,9 @@ function collectControlLists(part: OoxmlPart): readonly (readonly CollectedContr
       }
       if (child.kind === 'table') {
         if (contentControlSubtreeToken(child, depth) === '') continue;
+        // A row-level control is a child of the table too, and holds rows of its own.
         for (const row of child.children) {
-          if (row.kind !== 'tableRow') continue;
+          if (row.kind !== 'tableRow' && !isContentControl(row)) continue;
           walkBlocks([row], depth, lockStack, containerDepth);
         }
         continue;

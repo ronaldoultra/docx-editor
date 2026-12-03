@@ -8,6 +8,10 @@ import type {
   PageRecord,
 } from '@docx-editor.dev/core/layout';
 import type { PaintOptions } from './semantic-paint.ts';
+import {
+  paintTemplateBandBrackets,
+  paintTemplateMarkerLabel,
+} from './semantic-paint-template-markers.ts';
 
 /**
  * Height of the control label tab, in SCREEN pixels: `.docx-content-control-label` is 14px of
@@ -71,23 +75,36 @@ export function paintContentControlChrome(
   const activeIds = chrome?.activeIds;
   const hoverIds = chrome?.hoverIds;
   const tocControlIds = chrome?.tocControlIds;
+  const markers = chrome?.templateMarkers;
   for (const control of controls) {
     const isToc = tocControlIds?.has(control.id) === true;
     const active = !isToc && activeIds?.has(control.id) === true;
     const hovered = hoverIds?.has(control.id) === true;
+    const marker = markers?.get(control.id);
+    const layer = paintContentControlBoundary(
+      document,
+      page,
+      control,
+      options.scale,
+      active,
+      hovered,
+      showAll || active || (isToc && hovered) || marker !== undefined,
+      chrome?.checkedIds?.has(control.id),
+      isToc,
+      chrome?.readOnly === true,
+      marker !== undefined
+    );
+    if (marker) {
+      // Design view: the marker label replaces the alias tab, and the box always shows.
+      layer.dataset.templateKind = marker.kind;
+      const label = paintTemplateMarkerLabel(document, page, control, marker, options.scale);
+      if (label) layer.append(label);
+    }
+    pageElement.append(layer);
+  }
+  if (markers && markers.size > 0) {
     pageElement.append(
-      paintContentControlBoundary(
-        document,
-        page,
-        control,
-        options.scale,
-        active,
-        hovered,
-        showAll || active || (isToc && hovered),
-        chrome?.checkedIds?.has(control.id),
-        isToc,
-        chrome?.readOnly === true
-      )
+      ...paintTemplateBandBrackets(document, page, controls, markers, options.scale)
     );
   }
 }
@@ -157,7 +174,8 @@ function paintContentControlBoundary(
   boundaryVisible: boolean,
   checked: boolean | undefined,
   isToc: boolean,
-  readOnly: boolean
+  readOnly: boolean,
+  templateMarker: boolean
 ): HTMLElement {
   const layer = document.createElement('div');
   layer.className = 'docx-content-control-chrome';
@@ -209,7 +227,7 @@ function paintContentControlBoundary(
   }
 
   const first = control.fragments.find((fragment) => fragment.pageIndex === page.index);
-  if (first && control.alias) {
+  if (first && control.alias && !templateMarker) {
     const label = document.createElement('div');
     label.className = 'docx-content-control-label';
     label.dataset.docxMarker = '';

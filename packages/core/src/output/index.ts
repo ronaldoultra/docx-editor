@@ -21,6 +21,10 @@ export {
   type PaintOptions,
 } from './semantic-paint.ts';
 export type { BreakMarkStrings } from './semantic-break-marks.ts';
+export type {
+  TemplateMarkerChrome,
+  TemplateMarkerChromeMap,
+} from './semantic-paint-template-markers.ts';
 // The PDF writer extends a span's marks over the same gaps screen paint draws inside it.
 export {
   followingGapPaint,

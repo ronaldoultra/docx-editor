@@ -19,6 +19,7 @@ import type { HyperlinkOps } from './surface-hyperlinks.ts';
 import type { EquationOps } from './surface-equations.ts';
 import type { TocRemovalRefusal } from './surface-toc-commands.ts';
 import type { SurfaceNavigation } from './surface-navigation.ts';
+import type { TemplateDesignView } from './surface-template-design.ts';
 import type {
   CellSelection,
   NavigationCommand,
@@ -543,6 +544,8 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   setUnsupportedElementRules(rules: readonly UnsupportedElementRule[]): void;
   /** Toggle paragraph-end furniture without layout or document changes. */
   setShowParagraphMarks(show: boolean): void;
+  /** Turn the report template design view on with a view, or off with `null`. Paint-level. */
+  setTemplateDesign(view: TemplateDesignView | null): void;
   /**
    * Hand remote-caret label content to the host, or take it back with `null`.
    *
