@@ -171,6 +171,15 @@ export type ContainerRef =
  */
 export type DocTarget = DocAnchor | DocLocation | DocRange;
 
+/**
+ * One content control, by the `id` that its `ContentControlSummary` gives. It reaches a
+ * control that a paragraph anchor cannot name exactly: a row-level control, a control in a
+ * header or footer, or the outer one of two controls around the same content.
+ */
+export interface ContentControlRef {
+  controlId: string;
+}
+
 /** A span between two positions. The endpoints may be addressed either way, independently. */
 export interface DocRange {
   from: DocAnchor | DocLocation;

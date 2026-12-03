@@ -61,6 +61,7 @@ export {
 export { MAX_TEMPLATE_FONTS, templateFonts } from './template-fonts.ts';
 export {
   MAX_TEMPLATE_LIST_DEPTH,
+  templateKindMismatch,
   validateTemplate,
   validateTemplatePackage,
   type TemplateProblem,

@@ -19,7 +19,7 @@ import type {
 } from '@docx-editor.dev/core/contracts/editor';
 import type { ContentControlFilter, ContentControlType } from '../contracts/types.ts';
 import type { ContentControlSummary } from '../contracts/document.ts';
-import type { DocAnchor, DocLocation, DocRange } from '../contracts/types.ts';
+import type { ContentControlRef, DocAnchor, DocLocation, DocRange } from '../contracts/types.ts';
 import {
   WML_NAMESPACE_URI,
   contentControlContentChildren,
@@ -61,6 +61,13 @@ import {
   resolveContentControlWrap,
   type WrapContentControlCommand,
 } from './content-control-wrap.ts';
+import {
+  docTargetOf,
+  isContentControlRef,
+  resolveContentControlRef,
+  targetedContentControlOps,
+  type TargetedContentControlCommand,
+} from './content-control-target-ops.ts';
 
 const W14_NAMESPACE_URI = 'http://schemas.microsoft.com/office/word/2010/wordml';
 const W15_NAMESPACE_URI = 'http://schemas.microsoft.com/office/word/2012/wordml';
@@ -379,10 +386,7 @@ export function inlineContentControlsAt(
 // ─── Command dispatch ────────────────────────────────────────────────────────
 
 export type ContentControlEditorCommand =
-  | InsertContentControlCommand
-  | WrapContentControlCommand
-  | { type: 'setContentControlValue'; target?: DocTarget; value: string }
-  | { type: 'removeContentControl'; target?: DocTarget };
+  InsertContentControlCommand | WrapContentControlCommand | TargetedContentControlCommand;
 
 export function isContentControlEditorCommand(command: {
   type: string;
@@ -391,6 +395,7 @@ export function isContentControlEditorCommand(command: {
     command.type === 'insertContentControl' ||
     isWrapContentControlCommand(command) ||
     command.type === 'setContentControlValue' ||
+    command.type === 'setContentControlProperties' ||
     command.type === 'removeContentControl'
   );
 }
@@ -560,8 +565,9 @@ function resolveDocAnchorControl(
 /** Resolve a public `DocTarget` (or the caret) to canonical control node identity. */
 export function resolveContentControlTarget(
   surface: PaginatedSurface,
-  target?: DocTarget
+  target?: DocTarget | ContentControlRef
 ): TargetResolution {
+  if (isContentControlRef(target)) return resolveContentControlRef(surface, target);
   if (target === undefined) {
     const at = contentControlAtOf(surface);
     if (!at) {
@@ -648,7 +654,14 @@ function gateContentControlCommand(
   //
   // What a non-body scope still cannot have is an EXPLICIT `DocLocation` or `DocAnchor` target:
   // both resolve against `session.part()`, the body's. The refusal narrows to that, and says so.
-  if (options?.scope && options.scope.kind !== 'body' && command.target !== undefined) {
+  // A `ContentControlRef` names its own part, so it passes in any scope.
+  const target = command.target;
+  if (
+    options?.scope &&
+    options.scope.kind !== 'body' &&
+    target !== undefined &&
+    !isContentControlRef(target)
+  ) {
     return {
       ok: false,
       refusal: {
@@ -727,11 +740,9 @@ export function canContentControlCommand(
   if (!resolved.ok) {
     return { ok: false, code: resolved.code, reason: resolved.reason };
   }
-  const op: TreeDocOp =
-    command.type === 'setContentControlValue'
-      ? { op: 'setContentControlValue', controlId: resolved.controlId, value: command.value }
-      : { op: 'removeContentControl', controlId: resolved.controlId };
-  return storeVerdict(surface!, op, resolved.controlId);
+  // The first op decides: the item removals of a repeating section follow from it.
+  const [op] = targetedContentControlOps(surface!, command, resolved.controlId);
+  return storeVerdict(surface!, op!, resolved.controlId);
 }
 
 /** What the store itself would say about this op, in the vocabulary `can` answers. */
@@ -815,7 +826,7 @@ export function execContentControlCommand(
   if (isWrapContentControlCommand(command)) return execWrapContentControl(surface, command);
   const resolved = resolveContentControlTarget(surface, command.target);
   if (!resolved.ok) {
-    const target = resolved.target ?? command.target;
+    const target = resolved.target ?? docTargetOf(command.target);
     return {
       ok: false,
       code: resolved.code,
@@ -828,10 +839,7 @@ export function execContentControlCommand(
   // control edit that shrinks the caret paragraph makes the later flush refuse.
   surface.flushPendingInput();
   const mark = selectionMarkOf(surface.state().selection);
-  const op: TreeDocOp =
-    command.type === 'setContentControlValue'
-      ? { op: 'setContentControlValue', controlId: resolved.controlId, value: command.value }
-      : { op: 'removeContentControl', controlId: resolved.controlId };
+  const ops = targetedContentControlOps(surface, command, resolved.controlId);
 
   // The STORY the control is in, from its own id. Left to default, this wrote against the body
   // store, which has never heard of a control in a header — so the facade refused a verb the
@@ -841,13 +849,13 @@ export function execContentControlCommand(
   // must ask the collaboration gate and carry the actor, like every other lane.
   const result = applyGatedSurfaceTreeOps(
     surface,
-    [op],
+    ops,
     mark,
     mark,
     storyScopeOfNodeId(surface.session, resolved.controlId, { kind: 'body' })
   );
   if (result.rejected) {
-    return treeOpRejectionToExecResult(result.reason ?? 'unsupported', command.target);
+    return treeOpRejectionToExecResult(result.reason ?? 'unsupported', docTargetOf(command.target));
   }
 
   surface.layout();

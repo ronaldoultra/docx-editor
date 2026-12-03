@@ -28,6 +28,7 @@ import type {
   ExecResult,
   Extent,
   RunFormatting,
+  ContentControlRef,
 } from './types';
 // Declared in the store lane; `types.ts` re-exports them for the contract.
 export type {
@@ -60,6 +61,7 @@ export type {
   ContainerRef,
   ContentControl,
   ContentControlFilter,
+  ContentControlRef,
   ContentControlType,
   DocAnchor,
   DocAnchorRange,
@@ -275,8 +277,22 @@ export interface DocEdits {
    * `unsupported`. One undo step.
    */
   wrapRowsInContentControl: { target: DocTarget; tag?: string; title?: string };
-  setContentControlValue: { target: DocTarget; value: string };
-  removeContentControl: { target: DocTarget };
+  setContentControlValue: { target: DocTarget | ContentControlRef; value: string };
+  /**
+   * Set the tag (`w:tag`) and the title (`w:alias`) of a control. `null` removes the property,
+   * and an omitted one stays. The type, the lock, a data binding, and every other property
+   * stay, so a Word repeating section keeps its form. One undo step.
+   */
+  setContentControlProperties: {
+    target: DocTarget | ContentControlRef;
+    tag?: string | null;
+    title?: string | null;
+  };
+  /**
+   * Remove a control and keep its content. A repeating section takes its items with it, so
+   * the content of each item stays and no item is left without its section. One undo step.
+   */
+  removeContentControl: { target: DocTarget | ContentControlRef };
   addRepeatingSectionItem: { target: DocTarget; index?: number };
   removeRepeatingSectionItem: { target: DocTarget; index: number };
 }

@@ -674,6 +674,7 @@ export type {
   TemplateDesignerRefusalCode,
   TemplateDesignerResult,
   TemplateInsertKind,
+  TemplateMarkerChange,
   TemplateMarkerInsert,
   TemplateMarkerWrap,
   TemplateOutlineEntry,

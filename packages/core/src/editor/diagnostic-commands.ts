@@ -94,6 +94,7 @@ const COMMANDS: Readonly<Record<EditorCommand['type'], true>> = {
   setChartFormat: true,
   setChartType: true,
   setCellFill: true,
+  setContentControlProperties: true,
   setContentControlValue: true,
   setEditingMode: true,
   setHeaderFooterOptions: true,

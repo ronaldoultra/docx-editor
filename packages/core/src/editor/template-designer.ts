@@ -9,8 +9,11 @@
 import type { EditorCommand } from '../contracts/editor.ts';
 import type { ExecErrorCode, ExecResult } from '../contracts/types.ts';
 import type { SemanticSelection } from '../layout/semantic-interaction.ts';
-import { contentControlPropertiesOf } from '../store/package/content-control-nodes.ts';
-import { parentNodeOf } from '../store/package/ooxml-edit.ts';
+import {
+  contentControlLevelOf,
+  contentControlPropertiesOf,
+} from '../store/package/content-control-nodes.ts';
+import { findNode, parentNodeOf } from '../store/package/ooxml-edit.ts';
 import type { OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type * as TemplateLane from '../template/index.ts';
 import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
@@ -70,6 +73,17 @@ export interface TemplateMarkerWrap {
   readonly path: string;
 }
 
+/** A change of a marker: a new kind, a new written path, or both. An omitted one stays. */
+export interface TemplateMarkerChange {
+  /** The new kind of a control marker. A keyword keeps its form and takes no kind. */
+  readonly kind?: TemplateLane.TemplateMarkerKind;
+  /**
+   * The new path as the tag writes it: relative to the list scope of the marker, or with
+   * `$.`. It is written as given, so a path that validation refuses still shows as a problem.
+   */
+  readonly path?: string;
+}
+
 /** The result of a designer action. A refusal leaves the document unchanged. */
 export type TemplateDesignerResult =
   | { readonly ok: true; readonly changed: boolean; readonly path: string }
@@ -123,6 +137,22 @@ export interface TemplateDesigner {
    * refused with `not-a-list`, and an image path of another type with `not-an-image`.
    */
   wrapTemplateMarker(marker: TemplateMarkerWrap): TemplateDesignerResult;
+  /**
+   * Change the kind or the path of a marker of the current outline. A control gets its new tag
+   * and title in one undo step, and keeps its type, so a Word repeating section stays one. A
+   * kind that the control type or level does not allow is refused with `invalid-level`. A
+   * keyword gets its new `{{ path }}` text. An entry of an older outline that no longer names
+   * a marker is refused with `unknown-marker`.
+   */
+  retagTemplateMarker(
+    marker: TemplateOutlineEntry,
+    change: TemplateMarkerChange
+  ): TemplateDesignerResult;
+  /**
+   * Remove a marker of the current outline in one undo step. A control goes and its content
+   * stays; a repeating section takes its items with it. A keyword's text is deleted.
+   */
+  removeTemplateMarker(marker: TemplateOutlineEntry): TemplateDesignerResult;
 }
 
 /** The deepest ancestry the scope walk follows. A deeper tree gives the root scope. */
@@ -264,6 +294,76 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     return isImage ? null : { ok: false, code: 'not-an-image', reason: `"${key}" is not an image` };
   }
 
+  retagTemplateMarker(
+    marker: TemplateOutlineEntry,
+    change: TemplateMarkerChange
+  ): TemplateDesignerResult {
+    const found = this.currentEntry(marker);
+    if (!found.ok) return found;
+    const { entry, surface } = found;
+    const path = change.path ?? entry.path;
+    if (path.trim() === '' || /[{}]/.test(path) || [...path].some((char) => char < ' ')) {
+      return { ok: false, code: 'invalid-path', reason: 'a path is not empty and has no braces' };
+    }
+    if (entry.form === 'keyword') {
+      if (change.kind !== undefined) {
+        return { ok: false, code: 'invalid-level', reason: 'a keyword holds a path, not a kind' };
+      }
+      if (!entry.selection) return unknownMarker();
+      surface.setSelection(entry.selection);
+      return this.run({ type: 'replaceText', text: `{{ ${path} }}` }, path);
+    }
+    const kind = change.kind ?? (entry.kind as TemplateLane.TemplateMarkerKind);
+    if (kind !== entry.kind) {
+      const part = surface.session.currentPackage().parts.get(entry.partName);
+      const node = part ? findNode(part, entry.nodeId) : null;
+      if (!node) return unknownMarker();
+      const type = contentControlPropertiesOf(node).type;
+      const mismatch = this.template.templateKindMismatch(kind, type, contentControlLevelOf(node));
+      if (mismatch) return { ok: false, code: 'invalid-level', reason: mismatch };
+    }
+    const command: EditorCommand = {
+      type: 'setContentControlProperties',
+      target: { controlId: entry.nodeId },
+      tag: `${this.template.TEMPLATE_TAG_PREFIX}${kind}:${path}`,
+      title: this.titleOf(kind, path),
+    };
+    return this.run(command, path);
+  }
+
+  removeTemplateMarker(marker: TemplateOutlineEntry): TemplateDesignerResult {
+    const found = this.currentEntry(marker);
+    if (!found.ok) return found;
+    const { entry, surface } = found;
+    if (entry.form === 'control') {
+      return this.run(
+        { type: 'removeContentControl', target: { controlId: entry.nodeId } },
+        entry.path
+      );
+    }
+    if (!entry.selection) return unknownMarker();
+    surface.setSelection(entry.selection);
+    return this.run({ type: 'deleteText' }, entry.path);
+  }
+
+  /** The entry of the current outline that `marker` names, with the surface that holds it. */
+  private currentEntry(
+    marker: TemplateOutlineEntry
+  ):
+    | { ok: true; entry: TemplateOutlineEntry; surface: PaginatedSurface }
+    | Extract<TemplateDesignerResult, { ok: false }> {
+    const surface = this.host.surface;
+    if (!surface) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    const entry = this.templateMarkers().find(
+      (current) =>
+        current.form === marker.form &&
+        current.nodeId === marker.nodeId &&
+        current.path === marker.path &&
+        (current.form === 'control' || sameSelection(current.selection, marker.selection))
+    );
+    return entry ? { ok: true, entry, surface } : unknownMarker();
+  }
+
   private titleOf(kind: TemplateLane.TemplateMarkerKind, path: string): string {
     return this.options.title?.(kind, path) ?? path;
   }
@@ -273,6 +373,20 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     if (!result.ok) return { ok: false, code: result.code, reason: result.reason };
     return { ok: true, changed: result.changed, path };
   }
+}
+
+function unknownMarker(): Extract<TemplateDesignerResult, { ok: false }> {
+  return { ok: false, code: 'unknown-marker', reason: 'the marker is not in the current outline' };
+}
+
+function sameSelection(a: SemanticSelection | null, b: SemanticSelection | null): boolean {
+  if (!a || !b) return a === b;
+  return (
+    a.anchor.paragraphId === b.anchor.paragraphId &&
+    a.anchor.offset === b.anchor.offset &&
+    a.head.paragraphId === b.head.paragraphId &&
+    a.head.offset === b.head.offset
+  );
 }
 
 /**

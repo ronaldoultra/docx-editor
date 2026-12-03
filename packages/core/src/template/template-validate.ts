@@ -9,6 +9,10 @@
 import { readOoxmlPackage, type OoxmlPackage } from '../store/package/ooxml-package.ts';
 import { WML_NAMESPACE_URI } from '../store/package/ooxml-shared.ts';
 import type { OoxmlNode } from '../store/package/ooxml-tree.ts';
+import type {
+  ContentControlKind,
+  ContentControlLevel,
+} from '../store/package/content-control-nodes.ts';
 import { templateFonts } from './template-fonts.ts';
 import {
   collectTemplateMarkers,
@@ -17,6 +21,7 @@ import {
   type TemplateMarker,
 } from './template-markers.ts';
 import { readTemplateSchema, type TemplateSchema } from './template-schema.ts';
+import type { TemplateMarkerKind } from './template-tag.ts';
 
 /** The deepest list nesting a template can have. */
 export const MAX_TEMPLATE_LIST_DEPTH = 4;
@@ -105,7 +110,18 @@ const RICH_TEXT = new Set(['richText', 'untyped']);
 
 /** Why a control cannot carry its marker kind, or null when it can. */
 function controlMismatch(marker: TemplateControlMarker): string | null {
-  const { kind, controlType, level } = marker;
+  return templateKindMismatch(marker.kind, marker.controlType, marker.level);
+}
+
+/**
+ * Why a control of `controlType` at `level` cannot carry a marker of `kind`, such as
+ * `list-level`, or null when it can. The designer reads the same rule before a change of kind.
+ */
+export function templateKindMismatch(
+  kind: TemplateMarkerKind,
+  controlType: ContentControlKind,
+  level: ContentControlLevel
+): string | null {
   switch (kind) {
     case 'field':
       if (controlType !== 'plainText' && !RICH_TEXT.has(controlType)) return 'field-control-type';
