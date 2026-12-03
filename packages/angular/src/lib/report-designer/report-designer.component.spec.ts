@@ -1,0 +1,256 @@
+// `<docx-report-designer>` inputs and save (`angular-report-designer`: "Designer inputs" and
+// "Save the template and the schema").
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { docx } from '../../testing/docx';
+import { configureZoneless, engineOf, settle } from '../../testing/harness';
+import { DocxReportDesignerComponent } from './report-designer.component';
+import type { DocxReportTemplateChange } from './report-designer-state';
+
+/** A fixture of the core template tests. `node:fs` loads at run time, where specs run in Node. */
+async function readFixture(name: string): Promise<Uint8Array> {
+  const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as {
+    readFileSync(path: string): Uint8Array;
+  };
+  const cwd = (globalThis as unknown as { process: { cwd(): string } }).process.cwd();
+  const base = cwd.replaceAll('\\', '/').replace(/\/packages\/angular\/?$/, '');
+  return new Uint8Array(
+    fs.readFileSync(`${base}/packages/core/src/template/__tests__/fixtures/${name}`)
+  );
+}
+
+const SALES = await readFixture('template-sales-by-date.docx');
+const SALES_SCHEMA = JSON.parse(
+  new TextDecoder().decode(await readFixture('sales-by-date.schema.json'))
+) as { version: 1; locale: string; fields: Record<string, unknown> };
+
+const field = (tag: string, text: string): string =>
+  `<w:p><w:sdt><w:sdtPr><w:tag w:val="${tag}"/><w:text/></w:sdtPr><w:sdtContent>` +
+  `<w:r><w:t>${text}</w:t></w:r></w:sdtContent></w:sdt></w:p>`;
+
+const COMPANY = docx(field('dx:field:company', 'Company'));
+const BROKEN = docx(field('dx:field:a..b', 'Broken'));
+
+@Component({
+  selector: 'spec-report-designer-host',
+  imports: [DocxReportDesignerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-report-designer
+    [template]="template()"
+    [schema]="schema()"
+    [sampleData]="sampleData()"
+    (templateChange)="changes.push($event)"
+  />`,
+})
+class DesignerHost {
+  readonly template = signal<Uint8Array | undefined>(undefined);
+  readonly schema = signal<unknown>(undefined);
+  readonly sampleData = signal<unknown>(undefined);
+  readonly changes: DocxReportTemplateChange[] = [];
+  readonly designer = viewChild.required(DocxReportDesignerComponent);
+}
+
+async function mount(
+  setup: (host: DesignerHost) => void = () => {}
+): Promise<{ fixture: ComponentFixture<DesignerHost>; host: DesignerHost }> {
+  const fixture = TestBed.createComponent(DesignerHost);
+  setup(fixture.componentInstance);
+  document.body.append(fixture.nativeElement as HTMLElement);
+  await settle(fixture);
+  // The template lane and the designer load with `import()`.
+  await waitFor(fixture, () => fixture.componentInstance.designer().state.designer() !== null);
+  return { fixture, host: fixture.componentInstance };
+}
+
+async function waitFor(
+  fixture: ComponentFixture<unknown>,
+  condition: () => boolean,
+  rounds = 40
+): Promise<void> {
+  for (let round = 0; round < rounds && !condition(); round += 1) await settle(fixture, 1);
+  expect(condition()).toBe(true);
+}
+
+function engine(host: DesignerHost): DocxEditorInstance {
+  const editor = (host.designer() as unknown as { root(): { context: { editor(): unknown } } })
+    .root()
+    .context.editor() as DocxEditorInstance | null;
+  return engineOf(editor);
+}
+
+function labels(): string[] {
+  return [...document.querySelectorAll<HTMLElement>('.docx-template-marker-label')].map(
+    (label) => label.textContent ?? ''
+  );
+}
+
+describe('docx-report-designer', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  test('with no template it opens a blank document in design view', async () => {
+    const { fixture, host } = await mount();
+    const editor = engine(host);
+    expect(editor.surface!.session.bodyText()).toBe('');
+    expect(editor.surface!.layout().pages.length).toBe(1);
+
+    // Design view: a marker inserted at the caret shows its label.
+    const result = host.designer().state.designer()!.insertTemplateMarker({
+      kind: 'field',
+      path: 'company',
+    });
+    expect(result.ok).toBe(true);
+    await settle(fixture);
+    expect(labels()).toEqual(['Field company']);
+    expect(
+      host
+        .designer()
+        .state.markers()
+        .map((marker) => marker.path)
+    ).toEqual(['company']);
+  });
+
+  test('a new sample data reference updates the fields and keeps the document', async () => {
+    const { fixture, host } = await mount((h) => {
+      h.template.set(COMPANY);
+      h.sampleData.set({ company: 'ACME' });
+    });
+    const editor = engine(host);
+    const state = host.designer().state;
+    await waitFor(fixture, () => state.catalog() !== null);
+    expect([...state.catalog()!.entries.keys()]).toEqual(['company']);
+
+    const paragraphId = editor.surface!.session.paragraphIds()[0]!;
+    editor.surface!.setSelection({
+      anchor: { paragraphId, offset: 0 },
+      head: { paragraphId, offset: 0 },
+    });
+    expect(editor.exec({ type: 'insertText', text: 'Hi ' }).ok).toBe(true);
+    await settle(fixture);
+    const text = editor.surface!.session.bodyText();
+    const selection = editor.surface!.state().selection;
+    expect(editor.snapshot().canUndo).toBe(true);
+
+    host.sampleData.set({ company: 'ACME', title: 'Sales' });
+    await settle(fixture);
+    expect([...state.catalog()!.entries.keys()]).toEqual(['company', 'title']);
+    expect(engine(host)).toBe(editor);
+    expect(editor.surface!.session.bodyText()).toBe(text);
+    expect(editor.surface!.state().selection).toEqual(selection);
+    expect(editor.snapshot().canUndo).toBe(true);
+  });
+
+  test('a new schema reference updates the fields and keeps the document', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(COMPANY));
+    const editor = engine(host);
+    const state = host.designer().state;
+    await waitFor(fixture, () => state.catalog() !== null);
+    expect(state.catalog()!.entries.size).toBe(0);
+    const text = editor.surface!.session.bodyText();
+
+    host.schema.set({ version: 1, fields: { company: { type: 'text' } } });
+    await settle(fixture);
+    expect([...state.catalog()!.entries.keys()]).toEqual(['company']);
+    expect(engine(host)).toBe(editor);
+    expect(editor.surface!.session.bodyText()).toBe(text);
+  });
+
+  test('a new template reference opens the new template and drops the undo history', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(COMPANY));
+    const editor = engine(host);
+    const paragraphId = editor.surface!.session.paragraphIds()[0]!;
+    editor.surface!.setSelection({
+      anchor: { paragraphId, offset: 0 },
+      head: { paragraphId, offset: 0 },
+    });
+    expect(editor.exec({ type: 'insertText', text: 'Hi ' }).ok).toBe(true);
+    await settle(fixture);
+    expect(editor.snapshot().canUndo).toBe(true);
+
+    host.template.set(SALES);
+    await settle(fixture);
+    const state = host.designer().state;
+    await waitFor(fixture, () => state.markers().some((marker) => marker.path === 'dias'));
+    expect(engine(host).snapshot().canUndo).not.toBe(true);
+    // The new document shows in design view too.
+    await waitFor(fixture, () => labels().includes('List dias'));
+  });
+
+  test('save after a format change returns the format, and templateChange emits the same', async () => {
+    const { version, locale, fields } = SALES_SCHEMA;
+    const schema = { version, locale, fields: { ...fields } };
+    delete schema.fields['dias[].vendas[].TOTAL'];
+    const { fixture, host } = await mount((h) => {
+      h.template.set(SALES);
+      h.schema.set(schema);
+    });
+    const state = host.designer().state;
+    await waitFor(fixture, () => state.schemaRead() !== null);
+
+    expect(
+      state.setFieldFormat('dias[].vendas[].TOTAL', { type: 'currency', currency: 'BRL' })
+    ).toEqual([]);
+    const saved = await host.designer().save();
+    await settle(fixture);
+
+    expect(saved.schema.fields['dias[].vendas[].TOTAL']).toEqual({
+      type: 'currency',
+      currency: 'BRL',
+    });
+    expect(saved.schema.locale).toBe('pt-BR');
+    // The host's own schema object is not changed.
+    expect(schema.fields['dias[].vendas[].TOTAL']).toBeUndefined();
+    expect(saved.template.byteLength).toBeGreaterThan(0);
+    expect(host.changes).toHaveLength(1);
+    expect(host.changes[0]!.template).toBe(saved.template);
+    expect(host.changes[0]!.schema).toBe(saved.schema);
+  });
+
+  test('a format that the schema refuses leaves the schema unchanged', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(COMPANY));
+    const state = host.designer().state;
+    await waitFor(fixture, () => state.schemaRead() !== null);
+    state.setFieldFormat('company', { type: 'date', pattern: 'dd/MM/yyyy' });
+    const before = state.schema();
+
+    const problems = state.setFieldFormat('company', { type: 'date', pattern: 'dd/QQ/yyyy' });
+    expect(problems.length).toBeGreaterThan(0);
+    expect(state.schema()).toBe(before);
+  });
+
+  test('save infers a type for each used path that has no format', async () => {
+    const { fixture, host } = await mount((h) => {
+      h.template.set(COMPANY);
+      h.schema.set({ version: 1, fields: { unused: { type: 'number' } } });
+      h.sampleData.set({ company: 'ACME' });
+    });
+    await waitFor(fixture, () => host.designer().state.markers().length === 1);
+    const saved = await host.designer().save();
+    expect(saved.schema.fields).toEqual({
+      unused: { type: 'number' },
+      company: { type: 'text' },
+    });
+  });
+
+  test('save with an error problem still returns the bytes and lists the error', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(BROKEN));
+    await waitFor(fixture, () => host.designer().state.markers().length === 1);
+    const saved = await host.designer().save();
+    expect(saved.template.byteLength).toBeGreaterThan(0);
+    expect(saved.problems.map((problem) => problem.code)).toContain('invalid-path');
+    expect(saved.problems.every((problem) => problem.severity === 'error')).toBe(true);
+    expect(host.changes).toHaveLength(1);
+  });
+
+  test('the saved template holds no design view label', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(SALES));
+    await waitFor(fixture, () => labels().length > 0);
+    const saved = await host.designer().save();
+    const designed = engine(host);
+    host.designer().state.designer()!.setDesignView(false);
+    await settle(fixture);
+    expect(new Uint8Array(await designed.save())).toEqual(saved.template);
+  });
+});

@@ -21,6 +21,15 @@ export {
 export type { DocxReportFailure, DocxReportFilledEvent } from './lib/report/report-fill';
 export type { DocxOpenFailure, DocxReportOpenFailure } from './lib/report/report-open-failure';
 export {
+  DocxReportDesignerComponent,
+  type DocxReportDesignerTemplate,
+} from './lib/report-designer/report-designer.component';
+export type {
+  DocxReportFieldDefinition,
+  DocxReportSchemaJson,
+  DocxReportTemplateChange,
+} from './lib/report-designer/report-designer-state';
+export {
   DocxTitleBarLeftDirective,
   DocxTitleBarRightDirective,
 } from './lib/title-bar-slots.directive';
