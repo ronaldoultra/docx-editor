@@ -1,6 +1,6 @@
 // The marker inspector of `<docx-report-designer>` (`angular-report-designer`: "Marker
 // inspector").
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DocxEditorInstance, TemplateOutlineEntry } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
