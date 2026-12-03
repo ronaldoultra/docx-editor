@@ -6,6 +6,7 @@ import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { docx } from '../../testing/docx';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
+import type { DocxEditorColorMode } from '../color-mode';
 import { DocxReportDesignerComponent } from './report-designer.component';
 import type { DocxReportTemplateChange } from './report-designer-state';
 
@@ -41,6 +42,7 @@ const BROKEN = docx(field('dx:field:a..b', 'Broken'));
     [template]="template()"
     [schema]="schema()"
     [sampleData]="sampleData()"
+    [colorMode]="colorMode()"
     (templateChange)="changes.push($event)"
   />`,
 })
@@ -48,6 +50,7 @@ class DesignerHost {
   readonly template = signal<Uint8Array | undefined>(undefined);
   readonly schema = signal<unknown>(undefined);
   readonly sampleData = signal<unknown>(undefined);
+  readonly colorMode = signal<DocxEditorColorMode>('light');
   readonly changes: DocxReportTemplateChange[] = [];
   readonly designer = viewChild.required(DocxReportDesignerComponent);
 }
@@ -110,6 +113,60 @@ describe('docx-report-designer', () => {
         .state.markers()
         .map((marker) => marker.path)
     ).toEqual(['company']);
+  });
+
+  test('colorMode dark puts the frame in dark mode, and a change applies at once', async () => {
+    const { fixture, host } = await mount((h) => h.colorMode.set('dark'));
+    const frame = () =>
+      document.querySelector<HTMLElement>('[data-testid="docx-report-designer"]')!;
+    expect(frame().classList.contains('dark')).toBe(true);
+
+    host.colorMode.set('light');
+    await settle(fixture);
+    expect(frame().classList.contains('dark')).toBe(false);
+  });
+
+  test('design view shows the menu bar and the toolbar, and File > Save runs save()', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(COMPANY));
+    const chrome = document.querySelector(
+      '[data-testid="docx-report-designer-modebar"]'
+    )!.parentElement!;
+    const menubar = chrome.querySelector<HTMLElement>('[data-testid="docx-menubar"]');
+    expect(menubar).not.toBeNull();
+    const menus = [...menubar!.querySelectorAll<HTMLElement>('[role=menuitem]')].map((item) =>
+      item.textContent?.trim()
+    );
+    expect(menus).toEqual(['File', 'Format', 'Insert', 'Review']);
+    expect(chrome.querySelector('fieldset[docxEditorToolbar]')).not.toBeNull();
+
+    (host.designer() as unknown as { menuSave: () => void }).menuSave();
+    await waitFor(fixture, () => host.changes.length === 1);
+    expect(host.changes[0]!.template.byteLength).toBeGreaterThan(0);
+  });
+
+  test('the Fields pane sits before the page, and the other panes after it', async () => {
+    await mount((h) => h.template.set(COMPANY));
+    const workspace = document.querySelector('[data-testid="docx-report-designer-workspace"]')!;
+    const order = [...workspace.children].map(
+      (child) => child.getAttribute('data-testid') ?? child.tagName.toLowerCase()
+    );
+    expect(order).toEqual([
+      'docx-report-designer-catalog',
+      'docx-editor-scroll',
+      'docx-report-designer-panes',
+    ]);
+    expect(
+      workspace.querySelector('[data-testid="docx-report-designer-catalog"]')!.children
+    ).toHaveLength(1);
+    expect(
+      [...workspace.querySelector('[data-testid="docx-report-designer-panes"]')!.children].map(
+        (pane) => pane.tagName.toLowerCase()
+      )
+    ).toEqual([
+      'docx-report-structure-pane',
+      'docx-report-marker-inspector',
+      'docx-report-problems-pane',
+    ]);
   });
 
   test('a new sample data reference updates the fields and keeps the document', async () => {

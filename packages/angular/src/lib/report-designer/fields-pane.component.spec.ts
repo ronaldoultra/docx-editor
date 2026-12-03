@@ -192,6 +192,20 @@ describe('docx-report-designer fields pane', () => {
     ).toEqual([['list', 'items', 'block']]);
   });
 
+  test('the twisty of a list entry collapses it and inserts nothing', async () => {
+    const { fixture, host } = await mount();
+    const items = row('items');
+    expect(items.getAttribute('aria-expanded')).toBe('true');
+    items.querySelector<HTMLElement>('[data-testid=docx-report-twisty]')!.click();
+    await settle(fixture);
+    expect(row('items').getAttribute('aria-expanded')).toBe('false');
+    expect(host.designer().state.markers()).toHaveLength(0);
+    row('items').querySelector<HTMLElement>('[data-testid=docx-report-twisty]')!.click();
+    await settle(fixture);
+    expect(row('items').getAttribute('aria-expanded')).toBe('true');
+    expect(host.designer().state.markers()).toHaveLength(0);
+  });
+
   test('the tree is operable with the keyboard', async () => {
     const { fixture, host, editor } = await mount();
     caretInText(editor);

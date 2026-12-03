@@ -129,6 +129,22 @@ describe('docx-report-designer structure pane', () => {
     expect(host.designer().state.scope()).toBe('dias[].vendas[].produtos[]');
   });
 
+  test('the twisty collapses and expands an entry and selects nothing', async () => {
+    const { fixture, editor } = await mount();
+    const before = editor.surface!.state().selection;
+    const twisty = (): HTMLElement =>
+      row('list', 'dias').querySelector<HTMLElement>('[data-testid=docx-report-twisty]')!;
+    twisty().click();
+    await settle(fixture);
+    expect(row('list', 'dias').getAttribute('aria-expanded')).toBe('false');
+    expect(rowOf('list', 'vendas')).toBeNull();
+    twisty().click();
+    await settle(fixture);
+    expect(row('list', 'dias').getAttribute('aria-expanded')).toBe('true');
+    expect(row('list', 'vendas').getAttribute('aria-level')).toBe('2');
+    expect(editor.surface!.state().selection).toEqual(before);
+  });
+
   test('collapses and expands an entry with the arrow keys', async () => {
     const { fixture } = await mount();
     const dias = row('list', 'dias');

@@ -91,9 +91,13 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
           >
             <span class="docx-report-tree__label">
               @if (row.expandable) {
-                <span class="docx-report-tree__twisty" aria-hidden="true">{{
-                  row.expanded ? '▾' : '▸'
-                }}</span>
+                <span
+                  class="docx-report-tree__twisty"
+                  aria-hidden="true"
+                  data-testid="docx-report-twisty"
+                  (click)="$event.stopPropagation(); onTwistyClick(row)"
+                  >{{ row.expanded ? '▾' : '▸' }}</span
+                >
               }
               <span class="docx-report-tree__name">{{ row.entry.name }}</span>
               <span class="docx-report-tree__type">{{ row.entry.type }}</span>
@@ -242,6 +246,12 @@ export class DocxReportFieldsPaneComponent {
     }
     event.preventDefault();
     if (target !== null && target >= 0) this.focusRow(rows[target]!.entry.key);
+  }
+
+  /** The twisty only expands or collapses its row. It never activates the row. @internal */
+  protected onTwistyClick(row: FieldRow): void {
+    this.activeKey.set(row.entry.key);
+    this.toggle(row);
   }
 
   private toggle(row: FieldRow): void {

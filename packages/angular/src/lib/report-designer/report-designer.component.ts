@@ -23,10 +23,12 @@ import {
 } from '@angular/core';
 import type { DocumentSource } from '@docx-editor.dev/core/contracts/editor';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
+import type { DocxEditorColorMode } from '../color-mode';
 import { DOCX_EDITOR_SCOPED } from '../context';
 import { DocxEditorContentComponent } from '../content.component';
 import { DocxEditorI18n, injectChromeDir } from '../i18n';
 import { DocxEditorRootDirective, type DocxEditorTranslate } from '../root.directive';
+import { DocxEditorMenuComponent } from '../menu/menu-bar.component';
 import { DocxEditorToolbarComponent } from '../toolbar/toolbar.component';
 import { DocxEditorViewportComponent } from '../viewport.component';
 import { DocxReportFieldsPaneComponent } from './fields-pane.component';
@@ -70,6 +72,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
   encapsulation: ViewEncapsulation.None,
   imports: [
     DocxEditorRootDirective,
+    DocxEditorMenuComponent,
     DocxEditorToolbarComponent,
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
@@ -93,10 +96,14 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
         #designRoot="docxEditorRoot"
         [document]="document()"
         mode="edit"
+        [colorMode]="colorMode()"
         [translate]="translate()"
       >
         <div class="docx-report-designer-chrome">
           <div class="docx-report-designer-modebar" data-testid="docx-report-designer-modebar">
+            @if (view() === 'design') {
+              <div docxEditorMenu class="docx-report-designer-menu" [saveHandler]="menuSave"></div>
+            }
             <div
               class="docx-report-designer-switch"
               role="group"
@@ -164,6 +171,13 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
         </div>
         <div class="docx-report-designer-workspace" data-testid="docx-report-designer-workspace">
           @if (view() === 'design') {
+            <aside
+              class="docx-report-designer-panes docx-report-designer-panes--start"
+              data-testid="docx-report-designer-catalog"
+              [attr.aria-label]="t()('report.panes.fields')"
+            >
+              <docx-report-fields-pane [state]="state" />
+            </aside>
             <docx-editor-viewport class="docx-report-designer-viewport">
               <docx-editor-content />
             </docx-editor-viewport>
@@ -172,6 +186,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
               docxEditorRoot
               [document]="preview.bytes()"
               mode="view"
+              [colorMode]="colorMode()"
               [translate]="translate()"
             >
               <docx-editor-viewport
@@ -183,12 +198,11 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
             </ng-container>
           }
           <aside
-            class="docx-report-designer-panes"
+            class="docx-report-designer-panes docx-report-designer-panes--end"
             data-testid="docx-report-designer-panes"
             [attr.aria-label]="t()('report.toolbar.group')"
           >
             @if (view() === 'design') {
-              <docx-report-fields-pane [state]="state" />
               <docx-report-structure-pane [state]="state" />
               <docx-report-marker-inspector [state]="state" />
             }
@@ -221,6 +235,12 @@ export class DocxReportDesignerComponent {
    */
   readonly sampleData: InputSignal<unknown> = input<unknown>(undefined);
 
+  /**
+   * The color theme of the chrome, for the design view and the preview. `'system'` follows the
+   * operating system.
+   */
+  readonly colorMode: InputSignal<DocxEditorColorMode> = input<DocxEditorColorMode>('light');
+
   /** Translations over the default catalogs. */
   readonly i18n: InputSignal<Translations | undefined> = input<Translations | undefined>(undefined);
 
@@ -228,6 +248,11 @@ export class DocxReportDesignerComponent {
   readonly translate: InputSignal<DocxEditorTranslate | undefined> = input<
     DocxEditorTranslate | undefined
   >(undefined);
+
+  /** File > Save in the menu bar runs `save()`, so the schema comes with the bytes. @internal */
+  protected readonly menuSave = (): void => {
+    void this.save().catch(() => undefined);
+  };
 
   /** Emits the template bytes, the schema, and the `error` problems after each `save()`. */
   readonly templateChange: OutputEmitterRef<DocxReportTemplateChange> =

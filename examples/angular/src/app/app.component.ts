@@ -123,7 +123,7 @@ function startVariant(): Variant {
     @if (variant() === 'report') {
       <app-sales-report />
     } @else if (variant() === 'designer') {
-      <app-report-designer-page />
+      <app-report-designer-page [(colorMode)]="colorMode" />
     } @else if (bytes(); as document) {
       @if (variant() === 'packaged') {
         <docx-editor

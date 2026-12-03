@@ -46,6 +46,9 @@ export const REPORT_DESIGNER_STYLES = `
     cursor: pointer;
     outline: none;
   }
+  docx-report-designer .docx-report-designer-menu {
+    min-width: 0;
+  }
   docx-report-designer .docx-report-designer-modebar > .docx-report-designer-switch__button {
     border: 1px solid var(--doc-border);
     border-radius: 4px;
@@ -88,10 +91,50 @@ export const REPORT_DESIGNER_STYLES = `
     flex: none;
     display: flex;
     flex-direction: column;
-    width: 280px;
+    width: 300px;
     min-height: 0;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
     background-color: var(--doc-surface);
+  }
+  docx-report-designer .docx-report-designer-panes--start {
+    width: 260px;
+    border-inline-end: 1px solid var(--doc-border);
+  }
+  docx-report-designer .docx-report-designer-panes--end {
     border-inline-start: 1px solid var(--doc-border);
+  }
+  /* Each pane keeps its natural height, so two panes never overlap. A pane with a long list
+     scrolls that list inside its own share of the column. */
+  docx-report-designer .docx-report-designer-panes > * {
+    flex: none;
+  }
+  docx-report-designer .docx-report-designer-panes > * + * {
+    border-top: 1px solid var(--doc-border);
+  }
+  docx-report-designer .docx-report-designer-panes--start > docx-report-fields-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  docx-report-designer .docx-report-designer-panes--end > docx-report-structure-pane {
+    flex: 1 1 auto;
+    min-height: 140px;
+  }
+  docx-report-designer .docx-report-designer-panes--end > docx-report-problems-pane {
+    flex: 0 1 auto;
+    min-height: 96px;
+    max-height: 40%;
+  }
+  docx-report-designer .docx-report-designer-panes--end > docx-report-problems-pane:only-child {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+  @media (max-width: 1100px) {
+    docx-report-designer .docx-report-designer-panes--start {
+      width: 220px;
+    }
+    docx-report-designer .docx-report-designer-panes--end {
+      width: 260px;
+    }
   }
 `;

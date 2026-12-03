@@ -35,6 +35,8 @@ const PANE_STYLES = `
 /** The tree that the Fields and Structure panes share. @internal */
 const TREE_STYLES = `
   .docx-report-tree {
+    flex: 1 1 auto;
+    min-height: 0;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -50,7 +52,8 @@ const TREE_STYLES = `
     cursor: pointer;
     outline: none;
   }
-  .docx-report-tree__item:hover {
+  .docx-report-tree__item:hover,
+  .docx-report-tree__item[aria-selected='true'] {
     background: var(--doc-bg-hover);
   }
   .docx-report-tree__item:focus-visible {
@@ -67,10 +70,13 @@ const TREE_STYLES = `
     min-width: 0;
   }
   .docx-report-tree__twisty {
+    flex: none;
     width: 10px;
     color: var(--doc-text-muted);
+    cursor: pointer;
   }
   .docx-report-tree__name {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -80,15 +86,36 @@ const TREE_STYLES = `
     font-size: 11px;
   }
   .docx-report-tree__action {
+    flex: none;
     margin-inline-start: auto;
-    padding: 1px 6px;
+    padding: 0 6px;
     font: inherit;
     font-size: 11px;
+    line-height: 18px;
+    white-space: nowrap;
     color: var(--doc-primary);
     background: transparent;
-    border: 1px solid var(--doc-border);
+    border: 1px solid transparent;
     border-radius: 4px;
     cursor: pointer;
+  }
+  .docx-report-tree__action:hover {
+    background: var(--doc-surface);
+    border-color: var(--doc-border);
+  }
+  /* The row actions show on the row under the pointer and on the selected row. A device with
+     no hover shows them always. */
+  @media (hover: hover) {
+    .docx-report-tree__action,
+    .docx-report-tree__actions {
+      visibility: hidden;
+    }
+    .docx-report-tree__item:hover .docx-report-tree__action,
+    .docx-report-tree__item:hover .docx-report-tree__actions,
+    .docx-report-tree__item[aria-selected='true'] .docx-report-tree__action,
+    .docx-report-tree__item[aria-selected='true'] .docx-report-tree__actions {
+      visibility: visible;
+    }
   }
   .docx-report-tree__reason {
     font-size: 11px;
@@ -102,12 +129,16 @@ const STRUCTURE_STYLES = `
     color: var(--doc-error);
   }
   .docx-report-tree__actions {
+    flex: none;
     display: flex;
-    gap: 4px;
+    gap: 2px;
     margin-inline-start: auto;
   }
   .docx-report-tree__actions .docx-report-tree__action {
     margin-inline-start: 0;
+  }
+  .docx-report-tree__action[data-testid='docx-report-remove'] {
+    color: var(--doc-error);
   }
   .docx-report-tree__rename {
     flex: 1;
@@ -165,6 +196,8 @@ const PROBLEMS_STYLES = `
     color: var(--doc-error);
   }
   .docx-report-problems {
+    flex: 1 1 auto;
+    min-height: 0;
     margin: 0;
     padding: 0;
     list-style: none;

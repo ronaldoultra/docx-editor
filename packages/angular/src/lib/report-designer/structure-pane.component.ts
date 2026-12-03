@@ -80,9 +80,13 @@ function keyOf(entry: TemplateOutlineEntry): string {
           >
             <span class="docx-report-tree__label">
               @if (row.expandable) {
-                <span class="docx-report-tree__twisty" aria-hidden="true">{{
-                  row.expanded ? '▾' : '▸'
-                }}</span>
+                <span
+                  class="docx-report-tree__twisty"
+                  aria-hidden="true"
+                  data-testid="docx-report-twisty"
+                  (click)="$event.stopPropagation(); onTwistyClick(row)"
+                  >{{ row.expanded ? '▾' : '▸' }}</span
+                >
               }
               <span class="docx-report-tree__type">{{ kindLabel(row.entry) }}</span>
               @if (row.key === editingKey()) {
@@ -331,6 +335,12 @@ export class DocxReportStructurePaneComponent {
       },
       { injector: this.injector }
     );
+  }
+
+  /** The twisty only expands or collapses its row. It never activates the row. @internal */
+  protected onTwistyClick(row: StructureRow): void {
+    this.activeKey.set(row.key);
+    this.toggle(row);
   }
 
   private toggle(row: StructureRow): void {

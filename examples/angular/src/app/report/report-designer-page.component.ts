@@ -9,12 +9,14 @@ import {
   Component,
   DestroyRef,
   inject,
+  model,
   signal,
   viewChild,
 } from '@angular/core';
 import {
   DocxReportDesignerComponent,
   provideDocxReportFiller,
+  type DocxEditorColorMode,
   type DocxReportFiller,
   type DocxReportTemplateChange,
 } from '@docx-editor.dev/angular';
@@ -60,6 +62,14 @@ const fillInWorker: DocxReportFiller = ({ template, data, schema, options, signa
       >
         Baixar esquema
       </button>
+      <label>
+        Tema
+        <select data-testid="designer-theme" (change)="colorMode.set(pickColorMode($event))">
+          <option value="dark" [selected]="colorMode() === 'dark'">Escuro</option>
+          <option value="light" [selected]="colorMode() === 'light'">Claro</option>
+          <option value="system" [selected]="colorMode() === 'system'">Sistema</option>
+        </select>
+      </label>
       <span class="status" data-testid="designer-status" [attr.data-errors]="errors()">{{
         status()
       }}</span>
@@ -69,12 +79,15 @@ const fillInWorker: DocxReportFiller = ({ template, data, schema, options, signa
         [template]="template()"
         [schema]="schema()"
         [sampleData]="sampleData()"
+        [colorMode]="colorMode()"
         (templateChange)="onSaved($event)"
       />
     }
   `,
 })
 export class ReportDesignerPageComponent {
+  /** The chrome theme. The app shares it with the packaged editor. */
+  readonly colorMode = model<DocxEditorColorMode>('dark');
   /** The template bytes. A new reference opens a new template. */
   protected readonly template = signal<Uint8Array | null>(null);
   protected readonly schema = signal<unknown>(undefined);
@@ -134,6 +147,10 @@ export class ReportDesignerPageComponent {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected pickColorMode(event: Event): DocxEditorColorMode {
+    return (event.target as HTMLSelectElement).value as DocxEditorColorMode;
   }
 
   protected onSaved(change: DocxReportTemplateChange) {
