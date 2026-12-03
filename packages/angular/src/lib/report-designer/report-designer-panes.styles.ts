@@ -121,8 +121,47 @@ const STRUCTURE_STYLES = `
   }
 `;
 
+/** The labeled form of the marker inspector. @internal */
+const INSPECTOR_STYLES = `
+  .docx-report-pane__subtitle {
+    margin: 4px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .docx-report-pane__note {
+    margin: 0;
+    font-size: 11px;
+    color: var(--doc-text-subtle);
+    overflow-wrap: anywhere;
+  }
+  .docx-report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .docx-report-form__row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+  }
+  .docx-report-form__row input,
+  .docx-report-form__row select {
+    min-width: 0;
+    padding: 2px 4px;
+    font: inherit;
+    color: var(--doc-text);
+    background: var(--doc-bg-input);
+    border: 1px solid var(--doc-border-input);
+    border-radius: 4px;
+  }
+`;
+
 /** @internal */
 export const REPORT_FIELDS_PANE_STYLES = PANE_STYLES + TREE_STYLES;
 
 /** @internal */
 export const REPORT_STRUCTURE_PANE_STYLES = PANE_STYLES + TREE_STYLES + STRUCTURE_STYLES;
+
+/** @internal */
+export const REPORT_INSPECTOR_STYLES = PANE_STYLES + INSPECTOR_STYLES;

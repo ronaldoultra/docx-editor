@@ -197,7 +197,7 @@ export class DocxReportStructurePaneComponent {
 
   /** Give the marker of a row a new written path. */
   rename(row: StructureRow, path: string): TemplateDesignerResult {
-    const result = this.state().renameMarker(row.entry, path.trim());
+    const result = this.state().retagMarker(row.entry, { path: path.trim() });
     this.status.set(refusalMessage(this.t(), result));
     return result;
   }

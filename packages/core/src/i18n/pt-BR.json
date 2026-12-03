@@ -1561,7 +1561,31 @@
       "kind": "Tipo",
       "format": "Formato",
       "noMarker": "Selecione um marcador para ver as propriedades.",
-      "schemaError": "O esquema não foi alterado: {reason}"
+      "schemaError": "O esquema não foi alterado: {reason}",
+      "type": "Tipo de dado",
+      "types": {
+        "inferred": "Pelos dados",
+        "text": "Texto",
+        "number": "Número",
+        "currency": "Moeda",
+        "date": "Data",
+        "boolean": "Sim ou não",
+        "image": "Imagem"
+      },
+      "decimals": "Casas decimais",
+      "currency": "Código da moeda",
+      "pattern": "Padrão de data",
+      "trueLabel": "Texto para sim",
+      "falseLabel": "Texto para não",
+      "schemaKey": "Campo do esquema {key}",
+      "noFormat": "Este tipo de marcador não tem formato.",
+      "errors": {
+        "badPattern": "o padrão de data não é válido",
+        "badCurrency": "o código da moeda deve ter três letras maiúsculas",
+        "badDecimals": "as casas decimais devem ser um número inteiro de 0 a 20",
+        "badLabel": "o texto é longo demais",
+        "invalid": "o formato não é válido"
+      }
     },
     "problems": {
       "empty": "Nenhum problema.",

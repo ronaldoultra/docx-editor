@@ -27,6 +27,7 @@ import {
   type TemplateDesigner,
   type TemplateDesignerResult,
   type TemplateDesignerValidation,
+  type TemplateMarkerChange,
   type TemplateOutlineEntry,
 } from '@docx-editor.dev/core/editor';
 import type * as TemplateLane from '@docx-editor.dev/core/template';
@@ -86,8 +87,8 @@ export interface ReportDesignerSources {
 
 const EMPTY_SCHEMA: DocxReportSchemaJson = Object.freeze({ version: 1, fields: Object.freeze({}) });
 
-/** The control and label kinds that have a catalog entry of their own. */
-const VALUE_KINDS: ReadonlySet<string> = new Set(['field', 'keyword', 'image']);
+/** The control and label kinds that have a catalog entry, and so a schema format, of their own. */
+export const VALUE_KINDS: ReadonlySet<string> = new Set(['field', 'keyword', 'image']);
 
 /** A plain object with no prototype tricks: own enumerable keys only. */
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -166,6 +167,9 @@ export class ReportDesignerState {
   /** The list scope at the caret, such as `dias[].vendas[]`, or `''` at the root. */
   readonly scope: Signal<string>;
 
+  /** The marker at the caret: the innermost one that holds it, or null. */
+  readonly markerAtCaret: Signal<TemplateOutlineEntry | null>;
+
   /** The latest live validation, or null before the first one completes. */
   readonly validation: Signal<TemplateDesignerValidation | null> =
     this.validationSignal.asReadonly();
@@ -192,6 +196,11 @@ export class ReportDesignerState {
       sources.revision();
       const designer = this.designerSignal();
       return designer ? untracked(() => designer.scopeAt()) : '';
+    });
+    this.markerAtCaret = computed(() => {
+      sources.revision();
+      const designer = this.designerSignal();
+      return designer ? untracked(() => designer.markerAt()) : null;
     });
 
     void import('@docx-editor.dev/core/template').then((template) => {
@@ -258,11 +267,11 @@ export class ReportDesignerState {
     return true;
   }
 
-  /** Give a marker of the outline a new written path, in one undo step. */
-  renameMarker(entry: TemplateOutlineEntry, path: string): TemplateDesignerResult {
+  /** Give a marker of the outline a new kind or written path, in one undo step. */
+  retagMarker(entry: TemplateOutlineEntry, change: TemplateMarkerChange): TemplateDesignerResult {
     const designer = this.designerSignal();
     if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
-    return this.zone.runOutsideAngular(() => designer.retagTemplateMarker(entry, { path }));
+    return this.zone.runOutsideAngular(() => designer.retagTemplateMarker(entry, change));
   }
 
   /** Remove a marker of the outline, in one undo step. A control's content stays. */

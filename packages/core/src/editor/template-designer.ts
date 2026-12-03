@@ -147,6 +147,13 @@ export interface TemplateDesigner {
    */
   templateMarkers(): readonly TemplateOutlineEntry[];
   /**
+   * The marker of the current outline at a selection: the innermost inline marker (field,
+   * keyword, or inline control) whose content holds the head, else the nearest control that
+   * holds the head's paragraph. Null outside every marker and when no document is open. The
+   * default selection is the live selection of the editor.
+   */
+  markerAt(selection?: SemanticSelection): TemplateOutlineEntry | null;
+  /**
    * Insert a field or keyword marker at the selection. A field at a collapsed caret is an empty
    * plain text control; over a selection inside one paragraph it wraps the selected text. A
    * keyword is the text `{{ path }}`, which replaces the selection. A key outside the list
@@ -220,6 +227,27 @@ function listPathsAbove(
   return null;
 }
 
+/** The inline marker with the shortest content range that holds a position in its paragraph. */
+function innermostInlineAt(
+  entries: readonly TemplateOutlineEntry[],
+  at: SemanticSelection['head']
+): TemplateOutlineEntry | null {
+  let best: TemplateOutlineEntry | null = null;
+  let bestSpan = Number.POSITIVE_INFINITY;
+  for (const entry of entries) {
+    const range = entry.selection;
+    if (entry.level !== 'inline' || !range) continue;
+    if (range.anchor.paragraphId !== at.paragraphId) continue;
+    if (range.head.paragraphId !== at.paragraphId) continue;
+    const from = Math.min(range.anchor.offset, range.head.offset);
+    const to = Math.max(range.anchor.offset, range.head.offset);
+    if (at.offset < from || at.offset > to || to - from > bestSpan) continue;
+    best = entry;
+    bestSpan = to - from;
+  }
+  return best;
+}
+
 class SurfaceTemplateDesigner implements TemplateDesigner {
   private outline: { pkg: OoxmlPackage; entries: readonly TemplateOutlineEntry[] } | null = null;
   private readonly validation: TemplateValidationScheduler;
@@ -276,6 +304,28 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
       this.outline = outline;
     }
     return outline.entries;
+  }
+
+  markerAt(selection?: SemanticSelection): TemplateOutlineEntry | null {
+    const surface = this.host.surface;
+    if (!surface) return null;
+    const head = (selection ?? surface.state().selection).head;
+    const entries = this.templateMarkers();
+    const inline = innermostInlineAt(entries, head);
+    if (inline) return inline;
+    const part = partOfNodeId(surface.session, head.paragraphId);
+    if (!part) return null;
+    const controls = new Map<string, TemplateOutlineEntry>();
+    for (const entry of entries) if (entry.form === 'control') controls.set(entry.nodeId, entry);
+    let id = head.paragraphId;
+    for (let depth = 0; depth <= MAX_ANCESTRY; depth += 1) {
+      const parent = parentNodeOf(part, id);
+      if (!parent) return null;
+      const found = controls.get(parent.id);
+      if (found) return found;
+      id = parent.id;
+    }
+    return null;
   }
 
   insertTemplateMarker(marker: TemplateMarkerInsert): TemplateDesignerResult {

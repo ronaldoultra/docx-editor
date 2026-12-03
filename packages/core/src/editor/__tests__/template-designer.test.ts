@@ -131,3 +131,35 @@ describe('templateMarkers', () => {
     expect((await createTemplateDesigner(hostAt(null))).templateMarkers()).toEqual([]);
   });
 });
+
+describe('markerAt', () => {
+  test('a caret in an inline field gives the field, and beside it the enclosing band', async () => {
+    const paragraphId = paragraphOfTag(body, 'dx:field:DTACOMP');
+    const designer = await createTemplateDesigner(hostAt(paragraphId));
+    const field = designer.templateMarkers().find((entry) => entry.path === 'DTACOMP')!;
+    const at = (offset: number) => {
+      const point = { paragraphId, offset: field.selection!.anchor.offset + offset };
+      return designer.markerAt({ anchor: point, head: point });
+    };
+    expect(at(1)).toBe(field);
+    expect(at(-1)).toMatchObject({ kind: 'list', path: 'dias', level: 'row' });
+  });
+
+  test('the live caret in a produtos row gives the field that holds it', async () => {
+    const designer = await createTemplateDesigner(hostAt(paragraphOfTag(body, 'dx:field:CODIGO')));
+    expect(designer.markerAt()).toMatchObject({ kind: 'field', path: 'CODIGO' });
+  });
+
+  test('a keyword holds its own text', async () => {
+    const designer = await createTemplateDesigner(hostAt(null));
+    const surfaceDesigner = await createTemplateDesigner(
+      hostAt(paragraphOfTag(body, 'dx:field:CODIGO'))
+    );
+    const keyword = surfaceDesigner
+      .templateMarkers()
+      .find((entry) => entry.kind === 'keyword' && entry.path === 'totals.TOTAL')!;
+    const point = { ...keyword.selection!.head, offset: keyword.selection!.head.offset - 2 };
+    expect(surfaceDesigner.markerAt({ anchor: point, head: point })).toBe(keyword);
+    expect(designer.markerAt()).toBeNull();
+  });
+});

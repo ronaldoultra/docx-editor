@@ -1561,7 +1561,31 @@
       "kind": "Kind",
       "format": "Format",
       "noMarker": "Select a marker to see its properties.",
-      "schemaError": "The schema was not changed: {reason}"
+      "schemaError": "The schema was not changed: {reason}",
+      "type": "Type",
+      "types": {
+        "inferred": "From the data",
+        "text": "Text",
+        "number": "Number",
+        "currency": "Currency",
+        "date": "Date",
+        "boolean": "Yes or no",
+        "image": "Image"
+      },
+      "decimals": "Decimals",
+      "currency": "Currency code",
+      "pattern": "Date pattern",
+      "trueLabel": "Text for yes",
+      "falseLabel": "Text for no",
+      "schemaKey": "Schema field {key}",
+      "noFormat": "This kind of marker has no format.",
+      "errors": {
+        "badPattern": "the date pattern is not valid",
+        "badCurrency": "the currency code must be three capital letters",
+        "badDecimals": "the decimals must be a whole number from 0 to 20",
+        "badLabel": "the text is too long",
+        "invalid": "the format is not valid"
+      }
     },
     "problems": {
       "empty": "No problems.",
