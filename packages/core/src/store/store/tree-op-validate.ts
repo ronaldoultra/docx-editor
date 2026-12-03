@@ -20,7 +20,10 @@ import {
   validateRemoveRepeatingSectionItem,
 } from './repeating-section-ops.ts';
 import { validateFillContentControlText } from './fill-control-text-op.ts';
-import { validateWrapBlocksInContentControl } from './tree-op-content-control-wrap.ts';
+import {
+  validateWrapBlocksInContentControl,
+  validateWrapRowsInContentControl,
+} from './tree-op-content-control-wrap.ts';
 // Pre-application validation for tree ops (tree-ops seam).
 //
 // `validateTreeOp` runs BEFORE any tree work so a rejected op leaves the tree, revision
@@ -359,6 +362,7 @@ export function validateTreeOp(
   }
   if (op.op === 'insertContentControl') return validateInsertContentControl(part, op);
   if (op.op === 'wrapBlocksInContentControl') return validateWrapBlocksInContentControl(part, op);
+  if (op.op === 'wrapRowsInContentControl') return validateWrapRowsInContentControl(part, op);
 
   // Package-level furniture ops cannot run against a single part. Shape-check here so
   // applyTreeOp refuses them; TreePackageStore.applyLifecycleOp is the commit path.

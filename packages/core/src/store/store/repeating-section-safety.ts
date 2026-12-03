@@ -154,17 +154,41 @@ function nextRowAfter(part: OoxmlPart, row: OoxmlNode): OoxmlElement | null {
   return null;
 }
 
+/**
+ * The first grid column (0-based) where a `w:vMerge` crosses the edge of the rows from `first` to
+ * `last`: a merge that `first` continues from the row above, or one that `last` takes part in and
+ * the row below continues. Null when every merge stays inside or outside the rows.
+ *
+ * Shared by the repeating section clone and the row wrap (`report-template-designer` §1.2), so a
+ * wrap and a fill refuse the same tables.
+ */
+export function verticalMergeCrossingColumn(
+  part: OoxmlPart,
+  first: OoxmlElement,
+  last: OoxmlElement
+): number | null {
+  const fromAbove = smallest(verticalMerges(first).continued, () => true);
+  if (fromAbove !== null) return fromAbove;
+  const next = nextRowAfter(part, last);
+  if (!next) return null;
+  const { merged } = verticalMerges(last);
+  return smallest(verticalMerges(next).continued, (column) => merged.has(column));
+}
+
+/** The smallest column that passes `keep`, or null. A loop: no varargs spread in the store. */
+function smallest(columns: ReadonlySet<number>, keep: (column: number) => boolean): number | null {
+  let found: number | null = null;
+  for (const column of columns) {
+    if (keep(column) && (found === null || column < found)) found = column;
+  }
+  return found;
+}
+
 /** Whether a merge in a row-level item continues from a row above it or into a row below. */
 function crossesVerticalMerge(part: OoxmlPart, item: OoxmlElement): boolean {
   const rows = rowsOf(item);
   if (rows.length === 0) return false;
-  if (verticalMerges(rows[0]!).continued.size > 0) return true;
-  const last = rows[rows.length - 1]!;
-  const next = nextRowAfter(part, last);
-  if (!next) return false;
-  const { merged } = verticalMerges(last);
-  for (const column of verticalMerges(next).continued) if (merged.has(column)) return true;
-  return false;
+  return verticalMergeCrossingColumn(part, rows[0]!, rows[rows.length - 1]!) !== null;
 }
 
 /** `unsupported` when `item` holds content a clone cannot copy safely, else null. */

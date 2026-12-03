@@ -84,6 +84,7 @@ export const TREE_DOC_OP_KINDS = [
   'setContentControlProperties',
   'insertContentControl',
   'wrapBlocksInContentControl',
+  'wrapRowsInContentControl',
   'insertFragment',
   'moveInlineDrawing',
   'insertDrawing',

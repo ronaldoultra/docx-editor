@@ -221,7 +221,11 @@ import {
   applyRemoveRepeatingSectionItem,
 } from './repeating-section-ops.ts';
 import { applyFillContentControlText } from './fill-control-text-op.ts';
-import { applyWrapBlocksInContentControl } from './tree-op-content-control-wrap.ts';
+import {
+  applyWrapBlocksInContentControl,
+  applyWrapRowsInContentControl,
+  rowWrapRefusal,
+} from './tree-op-content-control-wrap.ts';
 import { applyBookmarkOp, isBookmarkTreeOp, withBookmarkEditRules } from './tree-op-bookmarks.ts';
 import { healedTableProperties, tableIdOf } from './tree-op-table-heal.ts';
 import { closesAnOpenRange, opensARange, zeroLengthGoesToHead } from './tree-op-split-markers.ts';
@@ -265,6 +269,7 @@ export function applyTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOption
 
 function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOptions): TreeOpResult {
   const rejection = validateTreeOp(part, op, options);
+  if (rejection && op.op === 'wrapRowsInContentControl') return rowWrapRefusal(part, op, rejection);
   if (rejection) return { ok: false, reason: rejection };
 
   if (op.op === 'replaceStoryBlocks') {
@@ -347,6 +352,7 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
   if (op.op === 'wrapBlocksInContentControl') {
     return applyWrapBlocksInContentControl(part, op, options);
   }
+  if (op.op === 'wrapRowsInContentControl') return applyWrapRowsInContentControl(part, op, options);
   if (op.op === 'fillContentControlText') return applyFillContentControlText(part, op, options);
   if (isBookmarkTreeOp(op)) return applyBookmarkOp(part, op, options);
   if (op.op === 'insertTable') return applyInsertTable(part, op, options);

@@ -308,6 +308,11 @@ const TREE_OP_REACH: {
     kind: 'nodes',
     targets: [{ nodeId: op.firstBlockId }, { nodeId: op.lastBlockId }],
   }),
+  // The same for rows: the controls around the two end rows are the ones that enclose the range.
+  wrapRowsInContentControl: (op) => ({
+    kind: 'nodes',
+    targets: [{ nodeId: op.firstRowId }, { nodeId: op.lastRowId }],
+  }),
   insertFragment: (op) => siblingAt(op.paragraphId, op.offset),
   // A split at a control's edge moves the whole control to one side of the break and changes
   // nothing it holds, so neither edge is inside. A split WITHIN it is, and the range says so.
