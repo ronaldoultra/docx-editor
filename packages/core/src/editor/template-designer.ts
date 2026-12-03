@@ -6,6 +6,8 @@
 // the same pattern as the `pdf` lane in `runChromeExport`. A host that never opens the
 // designer never loads the template lane.
 
+import type { EditorCommand } from '../contracts/editor.ts';
+import type { ExecErrorCode, ExecResult } from '../contracts/types.ts';
 import type { SemanticSelection } from '../layout/semantic-interaction.ts';
 import { contentControlPropertiesOf } from '../store/package/content-control-nodes.ts';
 import { parentNodeOf } from '../store/package/ooxml-edit.ts';
@@ -19,8 +21,9 @@ import {
   templateOutline,
   type TemplateOutlineEntry,
 } from './template-designer-outline.ts';
+import { writtenPathAt, type TemplateDesignerRefusalCode } from './template-designer-paths.ts';
 
-export { joinListScope, type TemplateOutlineEntry };
+export { joinListScope, type TemplateDesignerRefusalCode, type TemplateOutlineEntry };
 
 /** The template lane module, as `import()` gives it. */
 type TemplateModule = typeof TemplateLane;
@@ -31,6 +34,38 @@ type TemplateModule = typeof TemplateLane;
  */
 export interface TemplateDesignerHost {
   readonly surface: PaginatedSurface | null;
+  /** The editor's own command path, so mode, protection, locks, and undo apply as usual. */
+  exec(command: EditorCommand): ExecResult;
+}
+
+/** The marker kinds that `insertTemplateMarker` places at the selection. */
+export type TemplateInsertKind = 'field' | 'keyword';
+
+/** A marker to insert: the kind and the catalog key of its data path. */
+export interface TemplateMarkerInsert {
+  readonly kind: TemplateInsertKind;
+  /**
+   * The catalog key, such as `dias[].vendas[].TOTAL`, or a root path with `$.`, such as
+   * `$.company`. The designer writes it relative to the list scope at the caret.
+   */
+  readonly path: string;
+}
+
+/** The result of a designer action. A refusal leaves the document unchanged. */
+export type TemplateDesignerResult =
+  | { readonly ok: true; readonly changed: boolean; readonly path: string }
+  | {
+      readonly ok: false;
+      readonly code: TemplateDesignerRefusalCode | ExecErrorCode;
+      readonly reason: string;
+    };
+
+export interface TemplateDesignerOptions {
+  /**
+   * The control title (`w:alias`) for a marker, such as `Lista: vendas` in `pt-BR`. The host
+   * passes a translated label. The default is the written path.
+   */
+  readonly title?: (kind: TemplateLane.TemplateMarkerKind, path: string) => string;
 }
 
 export interface TemplateDesigner {
@@ -47,6 +82,13 @@ export interface TemplateDesigner {
    * same revision returns the same array. Empty when no document is open.
    */
   templateMarkers(): readonly TemplateOutlineEntry[];
+  /**
+   * Insert a field or keyword marker at the selection. A field at a collapsed caret is an empty
+   * plain text control; over a selection inside one paragraph it wraps the selected text. A
+   * keyword is the text `{{ path }}`, which replaces the selection. A key outside the list
+   * scope at the caret is refused with `out-of-scope`.
+   */
+  insertTemplateMarker(marker: TemplateMarkerInsert): TemplateDesignerResult;
 }
 
 /** The deepest ancestry the scope walk follows. A deeper tree gives the root scope. */
@@ -77,7 +119,8 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
 
   constructor(
     private readonly host: TemplateDesignerHost,
-    private readonly template: TemplateModule
+    private readonly template: TemplateModule,
+    private readonly options: TemplateDesignerOptions
   ) {}
 
   scopeAt(selection?: SemanticSelection): string {
@@ -102,14 +145,51 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     }
     return outline.entries;
   }
+
+  insertTemplateMarker(marker: TemplateMarkerInsert): TemplateDesignerResult {
+    if (!this.host.surface) {
+      return { ok: false, code: 'no-document', reason: 'no document is open' };
+    }
+    if (marker.kind !== 'field' && marker.kind !== 'keyword') {
+      return { ok: false, code: 'invalid-level', reason: 'only a field or a keyword is inserted' };
+    }
+    const written = writtenPathAt(marker.path, this.scopeAt(), (path) => {
+      return this.template.parseTemplateDataPath(path).ok;
+    });
+    if (!written.ok) return written;
+    if (written.list) {
+      return { ok: false, code: 'invalid-level', reason: 'a list is wrapped, not inserted' };
+    }
+    const command: EditorCommand =
+      marker.kind === 'keyword'
+        ? { type: 'replaceText', text: `{{ ${written.path} }}` }
+        : {
+            type: 'insertContentControl',
+            subtype: 'plainText',
+            tag: `${this.template.TEMPLATE_TAG_PREFIX}field:${written.path}`,
+            title: this.titleOf('field', written.path),
+          };
+    return this.run(command, written.path);
+  }
+
+  private titleOf(kind: TemplateLane.TemplateMarkerKind, path: string): string {
+    return this.options.title?.(kind, path) ?? path;
+  }
+
+  private run(command: EditorCommand, path: string): TemplateDesignerResult {
+    const result = this.host.exec(command);
+    if (!result.ok) return { ok: false, code: result.code, reason: result.reason };
+    return { ok: true, changed: result.changed, path };
+  }
 }
 
 /**
  * Create a template designer over an editor. The first call loads the template lane.
  */
 export async function createTemplateDesigner(
-  editor: TemplateDesignerHost
+  editor: TemplateDesignerHost,
+  options: TemplateDesignerOptions = {}
 ): Promise<TemplateDesigner> {
   const template = await import('../template/index.ts');
-  return new SurfaceTemplateDesigner(editor, template);
+  return new SurfaceTemplateDesigner(editor, template, options);
 }

@@ -670,6 +670,11 @@ export { createTemplateDesigner } from './template-designer.ts';
 export type {
   TemplateDesigner,
   TemplateDesignerHost,
+  TemplateDesignerOptions,
+  TemplateDesignerRefusalCode,
+  TemplateDesignerResult,
+  TemplateInsertKind,
+  TemplateMarkerInsert,
   TemplateOutlineEntry,
 } from './template-designer.ts';
 export type {
