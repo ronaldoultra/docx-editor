@@ -245,6 +245,33 @@ export class ReportDesignerState {
     return result;
   }
 
+  /**
+   * Select a marker of the outline in the document and move the keyboard focus there. False
+   * when the marker holds no paragraph or no surface is mounted.
+   */
+  selectMarker(entry: TemplateOutlineEntry): boolean {
+    const surface = this.sources.editor()?.surface;
+    if (!surface || !entry.selection) return false;
+    const selection = entry.selection;
+    this.zone.runOutsideAngular(() => surface.setSelection(selection));
+    this.focusDocument();
+    return true;
+  }
+
+  /** Give a marker of the outline a new written path, in one undo step. */
+  renameMarker(entry: TemplateOutlineEntry, path: string): TemplateDesignerResult {
+    const designer = this.designerSignal();
+    if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    return this.zone.runOutsideAngular(() => designer.retagTemplateMarker(entry, { path }));
+  }
+
+  /** Remove a marker of the outline, in one undo step. A control's content stays. */
+  removeMarker(entry: TemplateOutlineEntry): TemplateDesignerResult {
+    const designer = this.designerSignal();
+    if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    return this.zone.runOutsideAngular(() => designer.removeTemplateMarker(entry));
+  }
+
   /** Move the keyboard focus to the pages. */
   focusDocument(): void {
     const editor = this.sources.editor();

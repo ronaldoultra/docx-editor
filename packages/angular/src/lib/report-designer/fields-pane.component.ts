@@ -19,10 +19,10 @@ import {
   type Signal,
 } from '@angular/core';
 import type { TemplateDesignerResult } from '@docx-editor.dev/core/editor';
-import type { TranslationKey } from '@docx-editor.dev/core/i18n';
 import type { TemplateCatalogEntry } from '@docx-editor.dev/core/template';
 import { injectTranslation } from '../i18n';
 import type { ReportDesignerState } from './report-designer-state';
+import { refusalMessage } from './report-designer-refusals';
 import { REPORT_FIELDS_PANE_STYLES } from './report-designer-panes.styles';
 
 /** One visible row of the tree. */
@@ -39,17 +39,6 @@ interface FieldRow {
 
 /** What the person can do with an entry. */
 type FieldAction = 'field' | 'list' | 'image' | null;
-
-/** The translation key of each designer refusal. */
-const REFUSAL_KEYS: Readonly<Record<string, TranslationKey>> = {
-  'no-document': 'report.refusal.noDocument',
-  'invalid-path': 'report.refusal.invalidPath',
-  'out-of-scope': 'report.refusal.outOfScope',
-  'invalid-level': 'report.refusal.invalidLevel',
-  'not-a-list': 'report.refusal.notAList',
-  'not-an-image': 'report.refusal.notAnImage',
-  'unknown-marker': 'report.refusal.unknownMarker',
-};
 
 function actionOf(entry: TemplateCatalogEntry): FieldAction {
   if (entry.type === 'list') return 'list';
@@ -200,9 +189,7 @@ export class DocxReportFieldsPaneComponent {
       return null;
     }
     const result = this.state().placeMarker(action, row.entry.key);
-    this.status.set(
-      result.ok ? '' : this.t()(REFUSAL_KEYS[result.code] ?? 'report.refusal.invalidLevel')
-    );
+    this.status.set(refusalMessage(this.t(), result));
     return result;
   }
 

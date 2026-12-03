@@ -96,5 +96,33 @@ const TREE_STYLES = `
   }
 `;
 
+/** The rename editor and the row actions of the Structure pane. @internal */
+const STRUCTURE_STYLES = `
+  .docx-report-tree__item--invalid .docx-report-tree__type {
+    color: var(--doc-error);
+  }
+  .docx-report-tree__actions {
+    display: flex;
+    gap: 4px;
+    margin-inline-start: auto;
+  }
+  .docx-report-tree__actions .docx-report-tree__action {
+    margin-inline-start: 0;
+  }
+  .docx-report-tree__rename {
+    flex: 1;
+    min-width: 0;
+    padding: 1px 4px;
+    font: inherit;
+    color: var(--doc-text);
+    background: var(--doc-bg-input);
+    border: 1px solid var(--doc-border-input);
+    border-radius: 4px;
+  }
+`;
+
 /** @internal */
 export const REPORT_FIELDS_PANE_STYLES = PANE_STYLES + TREE_STYLES;
+
+/** @internal */
+export const REPORT_STRUCTURE_PANE_STYLES = PANE_STYLES + TREE_STYLES + STRUCTURE_STYLES;

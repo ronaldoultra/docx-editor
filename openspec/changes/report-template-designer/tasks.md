@@ -42,7 +42,7 @@
 
 - [x] 6.1 Create `packages/angular/src/lib/report-designer/` with `report-designer.component.ts` and `report-designer-state.ts`: inputs `template`, `schema`, `sampleData`, `save()`, output `templateChange`, a `docxEditorRoot` with the existing toolbar and viewport, and `templateDesign` on; export it from the public API; verify `bun run build:packages`, `adapter-authority.test.ts`, and specs for each scenario of "Designer inputs" and "Save the template and the schema".
 - [x] 6.2 Add `fields-pane.component.ts` (catalog tree, scope at the caret, unavailable entries with the reason, insert on activate, keyboard navigation); verify specs for each scenario of "Fields pane".
-- [ ] 6.3 Add `structure-pane.component.ts` (marker outline tree, select, rename, remove); verify specs for each scenario of "Structure pane".
+- [x] 6.3 Add `structure-pane.component.ts` (marker outline tree, select, rename, remove); verify specs for each scenario of "Structure pane".
 - [ ] 6.4 Add `marker-inspector.component.ts` (path, kind, and schema format editing; schema errors shown, schema kept); verify specs for each scenario of "Marker inspector".
 - [ ] 6.5 Add `problems-pane.component.ts` (translated messages, severity, error count, move to position); verify specs for each scenario of "Problems pane".
 - [ ] 6.6 Implement the **Design** / **Preview** switch over `DocxReportFiller`: detach the design editor, open the filled bytes in a `view` editor, show fill warnings as preview problems, cancel through the `AbortSignal`, attach the design editor again on return; verify specs for "Preview and return", "Warning link", "No sample data", and a refused fill.
