@@ -153,8 +153,9 @@ export interface TemplateDesigner {
    * Change the kind or the path of a marker of the current outline. A control gets its new tag
    * and title in one undo step, and keeps its type, so a Word repeating section stays one. A
    * kind that the control type or level does not allow is refused with `invalid-level`. A
-   * keyword gets its new `{{ path }}` text. An entry of an older outline that no longer names
-   * a marker is refused with `unknown-marker`.
+   * keyword gets its new `{{ path }}` text. An `invalid` entry takes the kind of its tag when
+   * that kind is known, else the change must give one (`invalid-level`). An entry of an older
+   * outline that no longer names a marker is refused with `unknown-marker`.
    */
   retagTemplateMarker(
     marker: TemplateOutlineEntry,
@@ -242,8 +243,7 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     const pkg = surface.session.currentPackage();
     let outline = this.outline;
     if (outline?.pkg !== pkg) {
-      const { markers } = this.template.collectTemplateMarkers(pkg);
-      outline = { pkg, entries: templateOutline(pkg, markers) };
+      outline = { pkg, entries: templateOutline(pkg, this.template.collectTemplateMarkers(pkg)) };
       this.outline = outline;
     }
     return outline.entries;
@@ -352,7 +352,14 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
       surface.setSelection(entry.selection);
       return this.run({ type: 'replaceText', text: `{{ ${path} }}` }, path);
     }
-    const kind = change.kind ?? (entry.kind as TemplateLane.TemplateMarkerKind);
+    const kind =
+      change.kind ??
+      (entry.kind === 'invalid'
+        ? entry.taggedKind
+        : (entry.kind as TemplateLane.TemplateMarkerKind));
+    if (!kind) {
+      return { ok: false, code: 'invalid-level', reason: 'the tag names no known kind; give one' };
+    }
     if (kind !== entry.kind) {
       const part = surface.session.currentPackage().parts.get(entry.partName);
       const node = part ? findNode(part, entry.nodeId) : null;

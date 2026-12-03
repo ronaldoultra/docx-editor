@@ -334,3 +334,77 @@ describe('a Word repeating section', () => {
     expect(h.fingerprint()).toBe(before);
   });
 });
+
+describe('a control whose tag cannot be read', () => {
+  const invalidEntries = (h: Harness) =>
+    h.designer.templateMarkers().filter((entry) => entry.kind === 'invalid');
+
+  test('a broken path stays in the outline as an invalid entry, in document order', async () => {
+    const h = await salesHarness();
+    const vendas = h.marker('vendas');
+    h.designer.retagTemplateMarker(vendas, { path: 'total+tax' });
+
+    const outline = h.designer.templateMarkers();
+    const invalid = outline.find((entry) => entry.nodeId === vendas.nodeId)!;
+    expect(invalid).toMatchObject({
+      index: vendas.index,
+      form: 'control',
+      kind: 'invalid',
+      problem: 'invalid-path',
+      taggedKind: 'list',
+      path: 'total+tax',
+      tag: 'dx:list:total+tax',
+      level: 'row',
+      scope: 'dias[]',
+      parent: h.marker('dias').index,
+    });
+    expect(invalid.selection).toEqual(vendas.selection);
+    expect(outline.map((entry) => entry.index)).toEqual(outline.map((_, at) => at));
+    // The markers inside it now resolve in the scope of the list around it.
+    expect(h.marker('produtos')).toMatchObject({ scope: 'dias[]', parent: h.marker('dias').index });
+  });
+
+  test('a retag with a path fixes it in one undo step, and keeps the kind of its tag', async () => {
+    const h = await salesHarness();
+    const vendas = h.marker('vendas');
+    h.designer.retagTemplateMarker(vendas, { path: 'total+tax' });
+    const broken = h.fingerprint();
+    const invalid = invalidEntries(h)[0]!;
+
+    expect(h.designer.retagTemplateMarker(invalid, { path: 'vendas' })).toMatchObject({
+      ok: true,
+      path: 'vendas',
+    });
+    expect(invalidEntries(h)).toEqual([]);
+    expect(h.marker('vendas')).toMatchObject({ kind: 'list', nodeId: vendas.nodeId });
+    expect(h.marker('produtos').scope).toBe('dias[].vendas[]');
+    h.session.undo();
+    expect(h.fingerprint()).toBe(broken);
+  });
+
+  test('an unknown kind needs a kind in the change', async () => {
+    const tagged = `<w:sdt><w:sdtPr><w:alias w:val="Items"/><w:tag w:val="dx:loop:items"/></w:sdtPr><w:sdtContent>${p('Item')}</w:sdtContent></w:sdt>`;
+    const h = await harness(docxBytes(tagged + p('After')));
+    const [invalid] = invalidEntries(h);
+    expect(invalid).toMatchObject({ problem: 'invalid-tag', path: 'items', level: 'block' });
+    expect(invalid!.taggedKind).toBeUndefined();
+
+    expectRefused(h.designer.retagTemplateMarker(invalid!, { path: 'items' }), 'invalid-level');
+    expectRefused(
+      h.designer.retagTemplateMarker(invalid!, { kind: 'image', path: 'items' }),
+      'invalid-level'
+    );
+    expect(h.designer.retagTemplateMarker(invalid!, { kind: 'list' }).ok).toBe(true);
+    expect(h.controls()).toMatchObject([{ tag: 'dx:list:items', alias: 'list: items' }]);
+  });
+
+  test('a removal takes the control and keeps its content', async () => {
+    const tagged = `<w:sdt><w:sdtPr><w:tag w:val="dx:field:a+b"/><w:text/></w:sdtPr><w:sdtContent>${p('Value')}</w:sdtContent></w:sdt>`;
+    const h = await harness(docxBytes(tagged + p('After')));
+    const [invalid] = invalidEntries(h);
+    expect(invalid).toMatchObject({ problem: 'invalid-path', taggedKind: 'field' });
+    expect(h.designer.removeTemplateMarker(invalid!).ok).toBe(true);
+    expect(h.controls()).toEqual([]);
+    expect(h.bodyTexts()).toEqual(['Value', 'After']);
+  });
+});

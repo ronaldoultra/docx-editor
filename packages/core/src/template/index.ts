@@ -25,6 +25,7 @@ export {
   type TemplateCollectProblem,
   type TemplateCollectProblemCode,
   type TemplateControlMarker,
+  type TemplateInvalidControl,
   type TemplateKeywordMarker,
   type TemplateListPrototype,
   type TemplateMarker,

@@ -20,12 +20,7 @@ const FIXTURE = new URL(
   import.meta.url
 );
 
-interface SalesDesigner {
-  readonly designer: TemplateDesigner;
-  readonly exec: (command: EditorCommand) => ExecResult;
-}
-
-async function salesDesigner(validationDelayMs: number): Promise<SalesDesigner> {
+async function salesDesigner(validationDelayMs: number): Promise<TemplateDesigner> {
   const opened = openTreeSession(new Uint8Array(readFileSync(FIXTURE)));
   if (!opened.ok) throw new Error(`open failed: ${opened.reason}`);
   const session = opened.session;
@@ -44,7 +39,7 @@ async function salesDesigner(validationDelayMs: number): Promise<SalesDesigner> 
     if (!isContentControlEditorCommand(command)) throw new Error(`unexpected ${command.type}`);
     return runContentControlCommand(command, surface, 'edit');
   };
-  return { designer: await createTemplateDesigner({ surface, exec }, { validationDelayMs }), exec };
+  return createTemplateDesigner({ surface, exec }, { validationDelayMs });
 }
 
 /** The first body field of the outline. */
@@ -68,14 +63,14 @@ const pathProblems = (result: Awaited<ReturnType<TemplateDesigner['validateOpenT
 
 describe('validateOpenTemplate', () => {
   test('the sales template validates with no error', async () => {
-    const { designer } = await salesDesigner(0);
+    const designer = await salesDesigner(0);
     const result = await designer.validateOpenTemplate();
     expect(result).not.toBeNull();
     expect(result!.errorCount).toBe(0);
   });
 
   test('a broken path gives invalid-path at the position of its control (spec "Broken path")', async () => {
-    const { designer } = await salesDesigner(0);
+    const designer = await salesDesigner(0);
     const field = firstField(designer);
     retag(designer, field.nodeId, 'total+tax');
 
@@ -93,26 +88,20 @@ describe('validateOpenTemplate', () => {
   });
 
   test('the problem goes after the path is fixed (spec "Problem fixed")', async () => {
-    const { designer, exec } = await salesDesigner(0);
+    const designer = await salesDesigner(0);
     const field = firstField(designer);
     retag(designer, field.nodeId, 'total+tax');
     expect(pathProblems(await designer.validateOpenTemplate())).toHaveLength(1);
 
-    // A control with a broken path is no marker, so the outline no longer lists it: the fix
-    // goes through the control properties, as the problem's node id names them.
-    const fixed = exec({
-      type: 'setContentControlProperties',
-      target: { controlId: field.nodeId },
-      tag: 'dx:field:total',
-    });
-    expect(fixed.ok).toBe(true);
+    // The broken control stays in the outline as an invalid entry, so a retag fixes it.
+    retag(designer, field.nodeId, 'total');
     const result = await designer.validateOpenTemplate();
     expect(pathProblems(result)).toEqual([]);
     expect(result!.errorCount).toBe(0);
   });
 
   test('a schema problem without a marker has no selection, a marker problem has one', async () => {
-    const { designer } = await salesDesigner(0);
+    const designer = await salesDesigner(0);
     const field = firstField(designer);
     retag(designer, field.nodeId, 'notInSchema');
     const result = await designer.validateOpenTemplate({
@@ -126,7 +115,7 @@ describe('validateOpenTemplate', () => {
   });
 
   test('a newer request drops the pending one', async () => {
-    const { designer } = await salesDesigner(20);
+    const designer = await salesDesigner(20);
     const field = firstField(designer);
     const stale = designer.validateOpenTemplate();
     retag(designer, field.nodeId, 'total+tax');
@@ -137,14 +126,14 @@ describe('validateOpenTemplate', () => {
   });
 
   test('cancelValidation drops the pending request', async () => {
-    const { designer } = await salesDesigner(20);
+    const designer = await salesDesigner(20);
     const pending = designer.validateOpenTemplate();
     designer.cancelValidation();
     expect(await pending).toBeNull();
   });
 
   test('a change during the wait starts the quiet time again and the result is current', async () => {
-    const { designer } = await salesDesigner(40);
+    const designer = await salesDesigner(40);
     const field = firstField(designer);
     const started = performance.now();
     const pending = designer.validateOpenTemplate();

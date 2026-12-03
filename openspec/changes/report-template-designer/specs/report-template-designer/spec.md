@@ -99,6 +99,20 @@ The designer SHALL change the kind or the path of a marker in one undo step, by 
 - **WHEN** the person removes the `produtos` list marker
 - **THEN** its rows stay in the table with no control around them
 
+### Requirement: Invalid markers in the outline
+
+A `dx:` control whose tag cannot be read (`invalid-tag` or `invalid-path`) SHALL stay in the marker outline as an `invalid` entry in document order, so that the person can change or remove it. A change of an `invalid` entry SHALL keep the kind of its tag when that kind is known. The designer SHALL refuse it with `invalid-level` when the tag names no known kind and the change gives none.
+
+#### Scenario: Fix a broken path
+
+- **WHEN** the person changes the path of the `vendas` list to `total+tax`, and then changes the path of its `invalid` entry to `vendas`
+- **THEN** the outline lists the control as an `invalid` entry between the two changes, and the tag is `dx:list:vendas` after the second change
+
+#### Scenario: Unknown kind
+
+- **WHEN** the document holds a control tagged `dx:loop:items` and the person changes only its path
+- **THEN** the designer refuses the change with `invalid-level`
+
 ### Requirement: Live template validation
 
 The designer SHALL validate the current document and schema after each change, at most once each 500 ms while changes continue. Each problem SHALL keep its code and severity from `validateTemplate`, and SHALL carry a position in the document when it concerns a marker or a keyword.

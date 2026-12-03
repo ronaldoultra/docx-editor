@@ -31,6 +31,7 @@ import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
 import { resolveRelationship } from '../store/package/relationships.ts';
 import { scanParagraphKeywords } from './template-keywords.ts';
 import {
+  TEMPLATE_TAG_PREFIX,
   parseTemplateTag,
   type TemplateDataPath,
   type TemplateMarkerKind,
@@ -134,8 +135,32 @@ export interface TemplateCollectProblem {
   readonly detail?: string;
 }
 
+/**
+ * A `dx:` content control whose tag cannot be read: an unknown kind (`invalid-tag`) or a path
+ * that does not parse (`invalid-path`). It is no marker, so fill and validation skip it, but a
+ * designer lists it so that the person can fix or remove it.
+ */
+export interface TemplateInvalidControl {
+  readonly code: 'invalid-tag' | 'invalid-path';
+  readonly tag: string;
+  /** The marker kind that the tag names, when the kind is known (an `invalid-path`). */
+  readonly kind?: TemplateMarkerKind;
+  /** The path part of the tag as written, after `dx:<kind>:`, or `''` when it has none. */
+  readonly path: string;
+  readonly node: OoxmlContentControlNode;
+  readonly level: ContentControlLevel;
+  readonly story: TemplateStory;
+  readonly partName: string;
+  /** The `index` of the nearest enclosing marker, or null at the top. */
+  readonly parent: number | null;
+  /** The number of markers before it in document order: it comes before that marker index. */
+  readonly before: number;
+}
+
 export interface TemplateMarkerCollection {
   readonly markers: readonly TemplateMarker[];
+  /** The `dx:` controls whose tag cannot be read, in document order. */
+  readonly invalidControls: readonly TemplateInvalidControl[];
   readonly problems: readonly TemplateCollectProblem[];
   /** True when the walk stopped at `MAX_TEMPLATE_MARKERS`. */
   readonly truncated: boolean;
@@ -300,6 +325,13 @@ function prototypeOf(
   return { form: 'content', itemCount: 1, nodes, rows };
 }
 
+/** The path part of a `dx:<kind>:<path>` tag as written, or `''` when it has none. */
+function writtenPathOfTag(tag: string): string {
+  const rest = tag.slice(TEMPLATE_TAG_PREFIX.length);
+  const colon = rest.indexOf(':');
+  return colon < 0 ? '' : rest.slice(colon + 1);
+}
+
 interface Frame {
   readonly marker: TemplateMarker | null;
   readonly listDepth: number;
@@ -322,6 +354,7 @@ export function collectTemplateMarkers(
   );
   const markers: TemplateMarker[] = [];
   const problems: TemplateCollectProblem[] = [];
+  const invalidControls: TemplateInvalidControl[] = [];
   const tables = new WeakMap<OoxmlNode, TableRows>();
   const markerByNode = new Map<OoxmlContentControlNode, TemplateControlMarker>();
   const scanKeywords = options.keywords !== false;
@@ -393,6 +426,22 @@ export function collectTemplateMarkers(
     const controlFrame: Frame = { ...frame, controlDepth: frame.controlDepth + 1 };
 
     if (parsed.status !== 'marker') {
+      if (parsed.status === 'unknown-kind' || parsed.status === 'invalid-path') {
+        invalidControls.push(
+          Object.freeze({
+            code: parsed.status === 'unknown-kind' ? 'invalid-tag' : 'invalid-path',
+            tag,
+            ...(parsed.status === 'invalid-path' ? { kind: parsed.kind } : {}),
+            path: writtenPathOfTag(tag),
+            node: control,
+            level: contentControlLevelOf(control),
+            story,
+            partName,
+            parent: frame.marker?.index ?? null,
+            before: markers.length,
+          })
+        );
+      }
       if (parsed.status === 'unknown-kind') {
         problems.push({
           code: 'invalid-tag',
@@ -530,6 +579,7 @@ export function collectTemplateMarkers(
 
   return Object.freeze({
     markers: Object.freeze(markers),
+    invalidControls: Object.freeze(invalidControls),
     problems: Object.freeze(problems),
     truncated,
   });

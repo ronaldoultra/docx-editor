@@ -23,6 +23,7 @@ import { paragraphLength } from '../store/store/tree-op-segments.ts';
 import type {
   TemplateDataPath,
   TemplateMarker,
+  TemplateMarkerCollection,
   TemplateMarkerKind,
   TemplateStory,
 } from '../template/index.ts';
@@ -34,7 +35,15 @@ export interface TemplateOutlineEntry {
   readonly index: number;
   /** `control` for a `dx:` content control, `keyword` for a `{{ path }}` text. */
   readonly form: 'control' | 'keyword';
-  readonly kind: TemplateMarkerKind | 'keyword';
+  /**
+   * The marker kind. `invalid` is a `dx:` control whose tag cannot be read: it is no marker,
+   * so fill skips it, and the outline lists it so that a retag can fix it.
+   */
+  readonly kind: TemplateMarkerKind | 'keyword' | 'invalid';
+  /** Why an `invalid` entry is invalid: the validation problem code of its control. */
+  readonly problem?: 'invalid-tag' | 'invalid-path';
+  /** The kind that the tag of an `invalid` entry names, when it is a known kind. */
+  readonly taggedKind?: TemplateMarkerKind;
   /** The data path as written, with a `$.` prefix when it has one. */
   readonly path: string;
   /** The control level. A keyword is `inline`. */
@@ -43,9 +52,9 @@ export interface TemplateOutlineEntry {
   readonly partName: string;
   /** The list scope the path resolves in, such as `dias[].vendas[]`, or `''` at the root. */
   readonly scope: string;
-  /** The `index` of the nearest enclosing marker, or null at the top. */
+  /** The outline `index` of the nearest enclosing marker, or null at the top. */
   readonly parent: number | null;
-  /** The `index` of the nearest enclosing `dx:list` marker, or null outside every list. */
+  /** The outline `index` of the nearest enclosing `dx:list` marker, or null outside every list. */
   readonly parentList: number | null;
   /** The control node id, or the paragraph id of a keyword. */
   readonly nodeId: string;
@@ -141,26 +150,72 @@ export function markerSelection(
   return part ? controlSelection(part, marker.node) : null;
 }
 
-/** The outline of a marker collection. Parents come before their children in the collection. */
+/**
+ * The outline of a marker collection: its markers and its invalid controls, merged in document
+ * order. Parents come before their children in the collection.
+ */
 export function templateOutline(
   pkg: OoxmlPackage,
-  markers: readonly TemplateMarker[]
+  collection: Pick<TemplateMarkerCollection, 'markers' | 'invalidControls'>
 ): readonly TemplateOutlineEntry[] {
+  const { markers, invalidControls } = collection;
+  // Per marker index: the list paths above and inside it, and its nearest enclosing list.
   const listPaths: (readonly TemplateDataPath[])[] = [];
   const parentLists: (number | null)[] = [];
+  // Per marker index: its position in the outline.
+  const outlineIndex: number[] = [];
   const entries: TemplateOutlineEntry[] = [];
+  const at = (markerIndex: number | null) =>
+    markerIndex === null ? null : (outlineIndex[markerIndex] ?? null);
+  const scopeOf = (parent: number | null) => (parent === null ? [] : listPaths[parent]!);
+  const parentListOf = (parent: number | null): number | null => {
+    if (parent === null) return null;
+    const parentMarker = markers[parent];
+    return parentMarker?.form === 'control' && parentMarker.kind === 'list'
+      ? parent
+      : parentLists[parent]!;
+  };
+
+  let invalidAt = 0;
+  const addInvalidBefore = (before: number): void => {
+    for (; invalidAt < invalidControls.length; invalidAt += 1) {
+      const control = invalidControls[invalidAt]!;
+      if (control.before > before) return;
+      const part = pkg.parts.get(control.partName);
+      entries.push(
+        Object.freeze({
+          index: entries.length,
+          form: 'control',
+          kind: 'invalid',
+          problem: control.code,
+          ...(control.kind ? { taggedKind: control.kind } : {}),
+          path: control.path,
+          level: control.level,
+          story: control.story,
+          partName: control.partName,
+          scope: joinListScope(scopeOf(control.parent)),
+          parent: at(control.parent),
+          parentList: at(parentListOf(control.parent)),
+          nodeId: control.node.id,
+          tag: control.tag,
+          selection: part ? controlSelection(part, control.node) : null,
+        })
+      );
+    }
+  };
+
   for (const marker of markers) {
+    addInvalidBefore(marker.index);
     const parent = marker.parent;
-    const parentMarker = parent === null ? undefined : markers[parent];
-    const parentIsList = parentMarker?.form === 'control' && parentMarker.kind === 'list';
-    const enclosing = parent === null ? [] : listPaths[parent]!;
-    const parentList = parent === null ? null : parentIsList ? parent : parentLists[parent]!;
+    const enclosing = scopeOf(parent);
+    const parentList = parentListOf(parent);
     const isList = marker.form === 'control' && marker.kind === 'list';
     listPaths.push(isList ? [...enclosing, marker.path] : enclosing);
     parentLists.push(parentList);
+    outlineIndex.push(entries.length);
     entries.push(
       Object.freeze({
-        index: marker.index,
+        index: entries.length,
         form: marker.form,
         kind: marker.kind,
         path: marker.path.text,
@@ -168,13 +223,14 @@ export function templateOutline(
         story: marker.story,
         partName: marker.partName,
         scope: joinListScope(enclosing),
-        parent,
-        parentList,
+        parent: at(parent),
+        parentList: at(parentList),
         nodeId: marker.form === 'control' ? marker.node.id : marker.paragraph.id,
         ...(marker.form === 'control' ? { tag: marker.tag } : {}),
         selection: markerSelection(pkg, marker),
       })
     );
   }
+  addInvalidBefore(Number.POSITIVE_INFINITY);
   return Object.freeze(entries);
 }
