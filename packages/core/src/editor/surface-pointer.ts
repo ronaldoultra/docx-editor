@@ -82,6 +82,8 @@ export interface EnterHeaderFooterPointerRequest extends ActiveHeaderFooterPoint
 /** What the controller needs from the surface it drives. */
 export interface PointerHost {
   readonly pagesLayer: HTMLElement;
+  /** A press put the caret on a control's trailing edge: inside it, or after it. */
+  leaveControlAt?(position: SemanticPosition, hitControlId: string | null): void;
   /** The element the pages are mounted in. Read per use: the surface can move to another one. */
   readonly container: HTMLElement;
   /** Window-level listeners that follow the pages to another window. */
@@ -984,7 +986,7 @@ export function createPointerController(
         clientX: event.clientX,
         clientY: event.clientY,
       };
-      publish(() =>
+      publish(() => {
         host.setSelection(
           absorbAtomicControls(
             layout,
@@ -992,8 +994,9 @@ export function createPointerController(
             { atomic: atomicInlineControls }
           ),
           hit.caret
-        )
-      );
+        );
+        if (granularity === 'character') host.leaveControlAt?.(hit.position, hit.contentControlId);
+      });
     }
   };
 

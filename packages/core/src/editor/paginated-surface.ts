@@ -252,6 +252,8 @@ import type {
   SurfaceEditingMode,
 } from './paginated-surface-contract.ts';
 import { absorbAtomicControls, leaveAtomicControl } from './surface-atomic-controls.ts';
+import { landingAfterPrompt, retainedPromptOf } from './surface-typing-prompt.ts';
+import { arrowOnControlEdge, controlExitAtPress } from './surface-control-exit.ts';
 import { createSurfaceBookmarks, storyContentBox } from './surface-bookmarks.ts';
 import { createSurfaceCaret } from './surface-caret.ts';
 import { createSurfaceClipboardOps } from './surface-clipboard-ops.ts';
@@ -4346,6 +4348,8 @@ export function mountPaginatedSurface(
     deleteSelectionPlan,
     typingSelectionPlan,
     retainPromptBoundary,
+    leaveControl,
+    controlLeft,
     clearPromptBoundary,
     promptBoundary,
     deleteSelectionOps,
@@ -4542,12 +4546,14 @@ export function mountPaginatedSurface(
       const insertOps: TreeDocOp[] = [
         ...plan.ops,
         plan.outsidePromptId && insertion.op === 'insertText'
-          ? { ...insertion, bias: 'left' }
+          ? { ...insertion, bias: plan.outsideBias ?? 'left' }
           : insertion,
       ];
       // Typing at a prompt's edge replaces the prompt, so the text lands where the prompt
-      // began; a caret counted from the pressed offset sat past the paragraph's new end.
-      const landing = typedLanding(target.paragraphId, target.offset, text.length);
+      // began, unless the caret sits after it; see `surface-typing-prompt.ts`.
+      const landing =
+        landingAfterPrompt(plan, target.offset, text.length) ??
+        typedLanding(target.paragraphId, target.offset, text.length);
       const redoMark = { paragraphId: target.paragraphId, start: landing, end: landing };
       // Letters in a right-to-left script start a `w:rtl` run, joined to the caret format.
       const formatOps = typedDirectionOps(target, landing, text, pendingOps);
@@ -4560,7 +4566,7 @@ export function mountPaginatedSurface(
             redoMark
           ),
         () => {
-          retainPromptBoundary(plan.outsidePromptId);
+          retainPromptBoundary(retainedPromptOf(plan));
           return collapsedAt({ paragraphId: target.paragraphId, offset: landing });
         }
       );
@@ -4804,6 +4810,10 @@ export function mountPaginatedSurface(
       // Arrow keys move from the caret AFTER the typed text, over the layout
       // that includes it.
       flushPendingInputAndLayout();
+      // A control's trailing edge has two stops, inside and after it; see `surface-control-exit`.
+      const edge =
+        !extend && arrowOnControlEdge(editingLayout(), selection, command, controlLeft());
+      if (edge) return leaveControl('exit' in edge ? edge.exit : undefined);
       if (
         !extend &&
         (command === 'left' || command === 'right') &&
@@ -6183,7 +6193,9 @@ export function mountPaginatedSurface(
       // without the flag. The press places the caret itself, so nothing is left to show.
       layout: () => {
         caretFollowPending = false;
-        caretView.without(flushLayout);
+        // Queued typing too: it lands before the press anyway, and a hit on a layout without it
+        // pointed past the end of a paragraph whose prompt the typing had just replaced.
+        caretView.without(flushPendingInputAndLayout);
         return editingLayout();
       },
       measurer: () => measurer,
@@ -6191,9 +6203,10 @@ export function mountPaginatedSurface(
       // `none`: a press lands where the reader LOOKS, and moving the paper under a double
       // click sent its second press elsewhere — a blank footer band never opened.
       setSelection: (next, caret) => {
-        clearPromptBoundary();
+        retainPromptBoundary(undefined); // A move clears the control side too; a re-assert keeps it.
         setSelection(next, false, 'none', caret);
       },
+      leaveControlAt: (at, hitId) => leaveControl(controlExitAtPress(editingLayout(), at, hitId)),
       cellSelection: () => cellSelection,
       setCellSelection: (next) => setCellSelection(next),
       // `preventScroll`: the pages layer is the WHOLE document tall, and focusing it scrolls

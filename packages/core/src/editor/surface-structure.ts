@@ -6,6 +6,7 @@
 // that read `numbering.xml` or `w:sectPr`, so they sit together rather than in the
 // composition root.
 
+import { retainedPromptOf, type TypingOutsidePrompt } from './surface-typing-prompt.ts';
 import type { TreeApplyResult, TreeDocxSessionView } from '@docx-editor.dev/core/binding';
 import {
   findNode,
@@ -112,7 +113,7 @@ export interface SurfaceStructureDeps extends ListSwitchReads {
    * transaction deleted vetoes the whole transaction.
    */
   deleteSelectionPlan(): RangeDeletionPlan;
-  typingSelectionPlan?(): RangeDeletionPlan & { readonly outsidePromptId?: string };
+  typingSelectionPlan?(): RangeDeletionPlan & TypingOutsidePrompt;
   retainPromptBoundary?(controlId?: string): void;
   /** The model text of one paragraph, for telling an empty list item from a filled one. */
   paragraphTextOf(paragraphId: string): string;
@@ -554,7 +555,7 @@ export function createSurfaceStructure(deps: SurfaceStructureDeps): StructureMet
   }
 
   function insertInlineUnit(op: 'insertTab' | 'insertHardBreak' | 'insertPageBreak'): void {
-    const plan: RangeDeletionPlan & { readonly outsidePromptId?: string } =
+    const plan: RangeDeletionPlan & TypingOutsidePrompt =
       deps.typingSelectionPlan?.() ?? deleteSelectionPlan();
     const start = plan.replaceAt ?? plan.collapseTo;
     commit(
@@ -566,13 +567,13 @@ export function createSurfaceStructure(deps: SurfaceStructureDeps): StructureMet
               op,
               paragraphId: start.paragraphId,
               offset: start.offset,
-              ...(plan.outsidePromptId ? { bias: 'left' as const } : {}),
+              ...(plan.outsidePromptId ? { bias: plan.outsideBias ?? ('left' as const) } : {}),
             },
           ],
           selectionMark()
         ),
       () => {
-        deps.retainPromptBoundary?.(plan.outsidePromptId);
+        deps.retainPromptBoundary?.(retainedPromptOf(plan));
         return collapsedAt({ ...start, offset: start.offset + 1 });
       }
     );

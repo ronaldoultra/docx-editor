@@ -6,6 +6,7 @@
 // because a chart part has no tracked form. A token that is not the latest copy refuses too,
 // rather than pasting the chart's name as text.
 
+import type { TypingOutsidePrompt } from './surface-typing-prompt.ts';
 import type { TreeApplyResult } from '@docx-editor.dev/core/binding';
 import type { TreeDocOp } from '@docx-editor.dev/core/store';
 import {
@@ -62,7 +63,7 @@ export function pasteCopiedChart(deps: SurfaceClipboardDeps, html: string | null
     return false;
   }
   deps.flushPendingInputAndLayout();
-  const plan: RangeDeletionPlan & { readonly outsidePromptId?: string } =
+  const plan: RangeDeletionPlan & TypingOutsidePrompt =
     deps.typingSelectionPlan?.() ?? deps.deleteSelectionPlan();
   const target = plan.replaceAt ?? plan.collapseTo;
   const scope = deps.storyScope();
@@ -77,7 +78,7 @@ export function pasteCopiedChart(deps: SurfaceClipboardDeps, html: string | null
         paragraphId: target.paragraphId,
         offset: target.offset,
         priorOps: plan.ops as unknown as TreeDocOp[],
-        ...(plan.outsidePromptId ? { bias: 'left' as const } : {}),
+        ...(plan.outsidePromptId ? { bias: plan.outsideBias ?? ('left' as const) } : {}),
         ...(actorId ? { actorId } : {}),
       });
       if (result.ok) drawingNodeId = result.drawingNodeId ?? null;

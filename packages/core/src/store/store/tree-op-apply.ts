@@ -1,4 +1,4 @@
-import { insertsBeforePrompt } from './tree-op-prompt-bias.ts';
+import { insertsBesidePrompt } from './tree-op-prompt-bias.ts';
 import { withDisplayedHyphens } from '../package/hyphen-text.ts';
 import { withTailStyle } from './tree-op-paragraph-tail.ts';
 import { withInsertionHints } from './tree-op-text-splice-hints.ts';
@@ -298,7 +298,7 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
       prompt &&
       paragraph?.kind === 'paragraph' &&
       op.inside === undefined &&
-      insertsBeforePrompt(paragraph, op.offset, prompt.control, op.bias);
+      insertsBesidePrompt(paragraph, op.offset, prompt.control, op.bias);
     if (prompt && !before) {
       // The caret's paragraph is the one the prompt is emptied into, so the insert below
       // still finds it. A prompt whose content cannot be emptied in place is refused, not

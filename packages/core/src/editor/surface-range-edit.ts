@@ -72,6 +72,8 @@ import {
   type PlannedDeletion,
   type Prompt,
 } from './surface-prompt-deletion.ts';
+import { isAfterControl } from './surface-control-exit.ts';
+import { typingAfterPrompt, type TypingOutsidePrompt } from './surface-typing-prompt.ts';
 
 /** What this lane borrows from the mount closure. Mutable state arrives as a getter. */
 export interface SurfaceRangeEditDeps {
@@ -133,8 +135,13 @@ export interface SurfaceRangeEditOps {
   splitEndsTheParagraph(position: SemanticPosition): boolean;
   deleteSelectionPlan(trackedAuthor?: string): RangeDeletionPlan;
   /** Typing keeps an ending prompt when the range starts outside that prompt. */
-  typingSelectionPlan(): RangeDeletionPlan & { readonly outsidePromptId?: string };
+  typingSelectionPlan(): RangeDeletionPlan & TypingOutsidePrompt;
   retainPromptBoundary(controlId?: string): void;
+  /** Put the caret after the control it ends (undefined: inside); see `surface-control-exit.ts`. */
+  leaveControl(controlId: string | undefined): void;
+  /** The control the caret was put after, until the caret moves. */
+  controlLeft(): string | undefined;
+  /** Clears both sides: the prompt boundary and the control the caret left. */
   clearPromptBoundary(): void;
   promptBoundary(): string | undefined;
   deleteSelectionOps(): readonly TreeDocOp[];
@@ -427,6 +434,7 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
   }
 
   let outsidePromptId: string | undefined;
+  let afterControlId: string | undefined;
   function typingOutsidePrompt(): boolean {
     const selection = deps.selection();
     if (
@@ -444,11 +452,20 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     );
   }
 
-  function typingSelectionPlan(): RangeDeletionPlan & { readonly outsidePromptId?: string } {
+  function typingSelectionPlan(): RangeDeletionPlan & TypingOutsidePrompt {
     const { from, to } = orderedRange();
     if (planCells()) return deleteSelectionPlan();
     if (typingOutsidePrompt()) return { ...deleteSelectionPlan(), outsidePromptId };
     const part = partOfNodeId(session, to.paragraphId) ?? session.part();
+    const caret = deps.selection();
+    const collapsed =
+      caret.anchor.paragraphId === caret.head.paragraphId &&
+      caret.anchor.offset === caret.head.offset;
+    const after = collapsed ? typingAfterPrompt(part, to.paragraphId, to.offset) : null;
+    if (after) return { ...deleteSelectionPlan(), ...after };
+    if (afterControlId && isAfterControl(deps.layout(), caret, afterControlId)) {
+      return { ...deleteSelectionPlan(), outsidePromptId: afterControlId, outsideBias: 'right' };
+    }
     const prompt = promptsIn(part, to.paragraphId).find(
       (item) => to.offset > item.start && to.offset < item.end
     );
@@ -820,7 +837,12 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     retainPromptBoundary: (controlId) => {
       outsidePromptId = controlId;
     },
+    leaveControl: (controlId) => {
+      afterControlId = controlId;
+    },
+    controlLeft: () => afterControlId,
     clearPromptBoundary: () => {
+      afterControlId = undefined;
       outsidePromptId = undefined;
     },
     promptBoundary: () => (typingOutsidePrompt() ? outsidePromptId : undefined),

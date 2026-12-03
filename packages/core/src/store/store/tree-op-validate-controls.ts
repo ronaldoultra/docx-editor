@@ -1,4 +1,4 @@
-import { insertsBeforePrompt } from './tree-op-prompt-bias.ts';
+import { insertsAfterPrompt, insertsBeforePrompt } from './tree-op-prompt-bias.ts';
 import {
   isInsertableText,
   LINE_BREAK_TEXT,
@@ -111,7 +111,15 @@ export function contentControlAtCaret(
     }
     return afterControl;
   }
-  if (beforeControl && isShowingPlaceholder(beforeControl)) return beforeControl;
+  if (beforeControl && isShowingPlaceholder(beforeControl)) {
+    if (insertsAfterPrompt(paragraph, start, beforeControl, bias)) {
+      return innermostContentControlAround(
+        part,
+        insertionDestination(paragraph, start, null, bias).landingNodeId
+      );
+    }
+    return beforeControl;
+  }
   // A `w:temporary` control at either side of the caret is claimed EAGERLY, like a
   // placeholder: its contract is unwrap-on-first-edit, and a keystroke at its boundary is
   // that edit (pinned by the temporary-unwrap tests).

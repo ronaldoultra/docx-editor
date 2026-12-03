@@ -1,4 +1,5 @@
 import { promptsIn } from './surface-prompt-deletion.ts';
+import { retainedPromptOf, type TypingOutsidePrompt } from './surface-typing-prompt.ts';
 import { equationPlainText } from './surface-equations.ts';
 import {
   CHART_CLIPBOARD_REASON,
@@ -79,7 +80,7 @@ export interface SurfaceClipboardDeps {
   textFormFieldId?(): string | null;
   /** The control that owns text inserted at the caret, as `type()` names it. */
   insertOwner?(): string | undefined;
-  typingSelectionPlan?(): RangeDeletionPlan & { readonly outsidePromptId?: string };
+  typingSelectionPlan?(): RangeDeletionPlan & TypingOutsidePrompt;
   retainPromptBoundary?(controlId?: string): void;
   richPasteAllowed?(): boolean;
   paragraphIds?(): readonly string[];
@@ -189,7 +190,7 @@ export function createSurfaceClipboardOps(deps: SurfaceClipboardDeps): SurfaceCl
     // the caret's paragraph with a single insert, and one `splitParagraphMany` cuts that
     // paragraph at every newline offset in a single pass — one rebuild of the body's child
     // sequence, however many paragraphs the clipboard carried.
-    const plan: RangeDeletionPlan & { readonly outsidePromptId?: string } =
+    const plan: RangeDeletionPlan & TypingOutsidePrompt =
       deps.typingSelectionPlan?.() ?? deps.deleteSelectionPlan();
     // WHERE THE REPLACEMENT GOES, the same question `type()` answers: in suggesting mode a
     // deletion keeps the characters it strikes, so the replacement belongs AFTER them.
@@ -220,7 +221,7 @@ export function createSurfaceClipboardOps(deps: SurfaceClipboardDeps): SurfaceCl
         offset: target.offset,
         text: joined,
         ...(inside === undefined ? {} : { inside }),
-        ...(plan.outsidePromptId ? { bias: 'left' as const } : {}),
+        ...(plan.outsidePromptId ? { bias: plan.outsideBias ?? ('left' as const) } : {}),
       });
       ops.push(...pendingOps);
     }
@@ -252,7 +253,7 @@ export function createSurfaceClipboardOps(deps: SurfaceClipboardDeps): SurfaceCl
     deps.commit(
       () => deps.withoutPendingOnRejection(ops, withoutFormat, deps.selectionMark(), redoMark),
       () => {
-        deps.retainPromptBoundary?.(plan.outsidePromptId);
+        deps.retainPromptBoundary?.(retainedPromptOf(plan));
         if (boundaries.length === 0) {
           return collapsedAt({
             paragraphId: target.paragraphId,
@@ -377,7 +378,7 @@ export function createSurfaceClipboardOps(deps: SurfaceClipboardDeps): SurfaceCl
     if (deps.storyScope().kind !== 'body') return false;
     if (deps.cellSelection()) return false;
     deps.flushPendingInputAndLayout();
-    const plan: RangeDeletionPlan & { readonly outsidePromptId?: string } =
+    const plan: RangeDeletionPlan & TypingOutsidePrompt =
       deps.typingSelectionPlan?.() ?? deps.deleteSelectionPlan();
     // Suggesting: the selection is struck, not removed, and the paste is one proposal.
     const priorOps = suggestion
@@ -427,18 +428,13 @@ export function createSurfaceClipboardOps(deps: SurfaceClipboardDeps): SurfaceCl
         } as unknown as TreeApplyResult;
       },
       () => {
-        deps.retainPromptBoundary?.(plan.outsidePromptId);
-        if (plan.outsidePromptId) {
+        const kept = retainedPromptOf(plan);
+        deps.retainPromptBoundary?.(kept);
+        if (kept) {
           const part = session.part();
-          for (
-            let node = parentNodeOf(part, plan.outsidePromptId);
-            node;
-            node = parentNodeOf(part, node.id)
-          ) {
+          for (let node = parentNodeOf(part, kept); node; node = parentNodeOf(part, node.id)) {
             if (node.kind !== 'paragraph') continue;
-            const prompt = promptsIn(part, node.id).find(
-              (entry) => entry.control.id === plan.outsidePromptId
-            );
+            const prompt = promptsIn(part, node.id).find((entry) => entry.control.id === kept);
             if (prompt) return collapsedAt({ paragraphId: node.id, offset: prompt.start });
             break;
           }
