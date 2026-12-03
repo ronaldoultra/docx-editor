@@ -57,6 +57,11 @@ import {
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import { partOfNodeId, storyScopeOfNodeId } from './surface-scope.ts';
 import { selectionMarkOf } from './surface-selection-ops.ts';
+import {
+  isWrapContentControlCommand,
+  resolveContentControlWrap,
+  type WrapContentControlCommand,
+} from './content-control-wrap.ts';
 
 const W14_NAMESPACE_URI = 'http://schemas.microsoft.com/office/word/2010/wordml';
 const W15_NAMESPACE_URI = 'http://schemas.microsoft.com/office/word/2012/wordml';
@@ -434,6 +439,7 @@ export function inlineContentControlsAt(
 
 export type ContentControlEditorCommand =
   | InsertContentControlCommand
+  | WrapContentControlCommand
   | { type: 'setContentControlValue'; target?: DocTarget; value: string }
   | { type: 'removeContentControl'; target?: DocTarget };
 
@@ -442,6 +448,7 @@ export function isContentControlEditorCommand(command: {
 }): command is ContentControlEditorCommand {
   return (
     command.type === 'insertContentControl' ||
+    isWrapContentControlCommand(command) ||
     command.type === 'setContentControlValue' ||
     command.type === 'removeContentControl'
   );
@@ -770,6 +777,11 @@ export function canContentControlCommand(
     if (!insertion.ok) return { ok: false, code: insertion.code, reason: insertion.reason };
     return storeVerdict(surface!, insertion.op, insertion.span.paragraphId);
   }
+  if (isWrapContentControlCommand(command)) {
+    const wrap = resolveContentControlWrap(surface!, command);
+    if (!wrap.ok) return { ok: false, code: wrap.code, reason: wrap.reason };
+    return storeVerdict(surface!, wrap.op, wrap.paragraphId);
+  }
   const resolved = resolveContentControlTarget(surface!, command.target);
   if (!resolved.ok) {
     return { ok: false, code: resolved.code, reason: resolved.reason };
@@ -859,6 +871,7 @@ export function execContentControlCommand(
   command: ContentControlEditorCommand
 ): ExecResult {
   if (command.type === 'insertContentControl') return execInsertContentControl(surface, command);
+  if (isWrapContentControlCommand(command)) return execWrapContentControl(surface, command);
   const resolved = resolveContentControlTarget(surface, command.target);
   if (!resolved.ok) {
     const target = resolved.target ?? command.target;
@@ -946,6 +959,27 @@ function execInsertContentControl(
     return treeOpRejectionToExecResult(result.reason ?? 'unsupported', command.target);
   }
 
+  surface.layout();
+  return { ok: true, changed: result.committed };
+}
+
+/** Commit a block or row wrap. The wrapped nodes keep their ids, so the selection stays. */
+function execWrapContentControl(
+  surface: PaginatedSurface,
+  command: WrapContentControlCommand
+): ExecResult {
+  surface.flushPendingInput();
+  const wrap = resolveContentControlWrap(surface, command);
+  if (!wrap.ok) {
+    const target = wrap.target ?? command.target;
+    return { ok: false, code: wrap.code, reason: wrap.reason, ...(target ? { target } : {}) };
+  }
+  const mark = selectionMarkOf(surface.state().selection);
+  const scope = storyScopeOfNodeId(surface.session, wrap.paragraphId, { kind: 'body' });
+  const result = applyGatedSurfaceTreeOps(surface, [wrap.op], mark, mark, scope);
+  if (result.rejected) {
+    return treeOpRejectionToExecResult(result.reason ?? 'unsupported', command.target);
+  }
   surface.layout();
   return { ok: true, changed: result.committed };
 }

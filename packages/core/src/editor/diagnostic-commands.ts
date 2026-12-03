@@ -133,6 +133,8 @@ const COMMANDS: Readonly<Record<EditorCommand['type'], true>> = {
   transformImage: true,
   undo: true,
   unlinkHeaderFooterFromPrevious: true,
+  wrapBlocksInContentControl: true,
+  wrapRowsInContentControl: true,
 };
 
 /**

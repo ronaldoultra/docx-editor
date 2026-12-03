@@ -257,6 +257,24 @@ export interface DocEdits {
     tag?: string;
     title?: string;
   };
+  /**
+   * Wrap the blocks a range covers in a NEW block-level rich text control.
+   *
+   * Each end of the range climbs to the block that holds it, under the deepest container both
+   * ends share: a body, a cell, a header or footer, or a block control. So a range from a body
+   * paragraph into a table cell wraps the paragraph and the whole table. The blocks keep their
+   * content and their ids. `title` is Word's `w:alias`, and `tag` is `w:tag`. One undo step.
+   */
+  wrapBlocksInContentControl: { target: DocTarget; tag?: string; title?: string };
+  /**
+   * Wrap the table rows a range covers in a NEW row-level rich text control.
+   *
+   * Each end of the range climbs to its row in the nearest table that holds both ends. The range
+   * may hold a row control only whole: one that cuts a row control in two is refused with
+   * `invalidArgs`. A vertical merge across the first or the last row is refused with
+   * `unsupported`. One undo step.
+   */
+  wrapRowsInContentControl: { target: DocTarget; tag?: string; title?: string };
   setContentControlValue: { target: DocTarget; value: string };
   removeContentControl: { target: DocTarget };
   addRepeatingSectionItem: { target: DocTarget; index?: number };
