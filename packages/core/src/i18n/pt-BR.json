@@ -1069,7 +1069,10 @@
     "noGoToView": "Ir para não está disponível aqui",
     "noBookmarkDialog": "Não é possível adicionar indicadores aqui",
     "groupMemberMove": "Uma forma dentro de um grupo não se move, não muda de tamanho nem é excluída sozinha. Pressione Esc para selecionar o grupo.",
-    "groupMemberProperties": "Uma forma dentro de um grupo usa a quebra, o texto alternativo e as propriedades do grupo. Pressione Esc para selecionar o grupo."
+    "groupMemberProperties": "Uma forma dentro de um grupo usa a quebra, o texto alternativo e as propriedades do grupo. Pressione Esc para selecionar o grupo.",
+    "noReportDesigner": "Abra o designer de relatórios para usar isto.",
+    "listNeedsBlocks": "Uma lista precisa de parágrafos inteiros ou linhas de tabela. Selecione-os primeiro.",
+    "mixedTableLevels": "Selecione só linhas da tabela, ou só conteúdo fora da tabela."
   },
   "equationPopup": {
     "apply": "Aplicar",
@@ -1513,6 +1516,94 @@
     "applyFailed": "Não foi possível aplicar a marca: {reason}",
     "disabled": {
       "noBrands": "Nenhuma marca de cliente disponível."
+    }
+  },
+  "report": {
+    "toolbar": {
+      "group": "Relatório",
+      "insertField": "Inserir campo",
+      "wrapList": "Repetir como lista",
+      "wrapCondition": "Mostrar se",
+      "wrapImage": "Imagem dos dados",
+      "preview": "Visualizar"
+    },
+    "panes": {
+      "fields": "Campos",
+      "structure": "Estrutura",
+      "inspector": "Marcador",
+      "problems": "Problemas"
+    },
+    "kinds": {
+      "field": "Campo",
+      "list": "Lista",
+      "if": "Se",
+      "unless": "Se não",
+      "image": "Imagem",
+      "keyword": "Palavra-chave",
+      "invalid": "Inválido"
+    },
+    "controlTitle": "{kind}: {path}",
+    "designLabel": "{kind} {path}",
+    "fields": {
+      "empty": "Nenhum campo. Adicione um esquema ou dados de exemplo.",
+      "unavailable": "Indisponível aqui: {reason}",
+      "outOfList": "Mova o cursor para dentro da lista {list} para usar este campo.",
+      "wrapAsList": "Envolver como lista",
+      "insert": "Inserir"
+    },
+    "structure": {
+      "empty": "O modelo não tem marcadores.",
+      "rename": "Renomear",
+      "remove": "Remover"
+    },
+    "inspector": {
+      "path": "Caminho dos dados",
+      "kind": "Tipo",
+      "format": "Formato",
+      "noMarker": "Selecione um marcador para ver as propriedades.",
+      "schemaError": "O esquema não foi alterado: {reason}"
+    },
+    "problems": {
+      "empty": "Nenhum problema.",
+      "errorCount": "{count, plural, one {# erro} other {# erros}}",
+      "severity": {
+        "error": "Erro",
+        "warning": "Aviso"
+      },
+      "goTo": "Ir para o marcador",
+      "previewWarning": "Aviso da visualização: {message}",
+      "invalidTemplate": "Não é possível ler o modelo.",
+      "invalidTag": "A tag \"{tag}\" não é um marcador válido.",
+      "invalidPath": "O caminho de dados \"{path}\" não é válido.",
+      "invalidKeyword": "Esta palavra-chave não é um marcador válido.",
+      "invalidSchema": "A entrada do esquema \"{path}\" não é válida.",
+      "tooManyMarkers": "O modelo tem marcadores demais.",
+      "markerControlMismatch": "Este tipo de marcador não serve para este tipo de controle.",
+      "markerInsideField": "Um marcador não pode ficar dentro de um campo.",
+      "listTooDeep": "As listas estão aninhadas em níveis demais.",
+      "emptyListPrototype": "A lista \"{path}\" não tem conteúdo para repetir.",
+      "extraListItems": "A lista \"{path}\" tem mais de um item. Só o primeiro item se repete.",
+      "unsupportedPrototypeContent": "A lista \"{path}\" tem conteúdo que não pode se repetir.",
+      "unknownField": "O esquema não tem o campo \"{path}\".",
+      "unusedField": "O modelo não usa o campo do esquema \"{path}\"."
+    },
+    "refusal": {
+      "noDocument": "Nenhum documento está aberto.",
+      "invalidPath": "O caminho de dados não é válido.",
+      "outOfScope": "Este campo não está disponível aqui. Mova o cursor para dentro da lista dele.",
+      "invalidLevel": "Este marcador não serve para a seleção.",
+      "notAList": "Este caminho de dados não é uma lista.",
+      "notAnImage": "Este caminho de dados não é uma imagem.",
+      "unknownMarker": "Este marcador não está mais no documento."
+    },
+    "preview": {
+      "design": "Design",
+      "preview": "Visualização",
+      "loading": "Gerando a visualização…",
+      "cancel": "Cancelar",
+      "noSampleData": "Adicione dados de exemplo para ver a visualização.",
+      "failed": "Não foi possível gerar a visualização: {reason}",
+      "readOnly": "A visualização é somente leitura."
     }
   }
 }

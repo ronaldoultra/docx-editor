@@ -35,8 +35,8 @@
 
 ## 5. Report chrome slots and i18n
 
-- [ ] 5.1 Add the `report` group to `CHROME_GROUPS` with `report.insertField`, `report.wrapList`, `report.wrapCondition`, `report.wrapImage`, and `report.preview`, wired through `commandForSlot` and `toolbarCommandState` with disabled reasons; verify tests for a disabled `report.wrapList` on a text selection and all slots disabled outside a designer.
-- [ ] 5.2 Add the designer strings (pane titles, kind labels, control titles, problem messages for each `TemplateProblemCode`, refusal reasons, preview states) to `packages/core/src/i18n/en.json` and `pt-BR.json`; verify both files hold the same keys with a short script run.
+- [x] 5.1 Add the `report` group to `CHROME_GROUPS` with `report.insertField`, `report.wrapList`, `report.wrapCondition`, `report.wrapImage`, and `report.preview`, wired through `commandForSlot` and `toolbarCommandState` with disabled reasons; verify tests for a disabled `report.wrapList` on a text selection and all slots disabled outside a designer.
+- [x] 5.2 Add the designer strings (pane titles, kind labels, control titles, problem messages for each `TemplateProblemCode`, refusal reasons, preview states) to `packages/core/src/i18n/en.json` and `pt-BR.json`; verify both files hold the same keys with a short script run.
 
 ## 6. Angular component
 

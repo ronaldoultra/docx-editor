@@ -46,6 +46,7 @@ import type { HyperlinkActivation } from './surface-navigation.ts';
 import type { EquationActivation } from './surface-equations.ts';
 import type { BookmarkStory } from '../contracts/editor-bookmarks.ts';
 import type { BrandChromeOptions } from './brand-chrome.ts';
+import type { ReportChromeHandlers } from './report-chrome.ts';
 
 /**
  * Everything {@link createDocxEditor} accepts. Every field is optional.
@@ -404,6 +405,13 @@ export interface DocxEditorInstance extends Editor {
    * restores the list registered before.
    */
   setBrandChrome(options: BrandChromeOptions): Unsubscribe;
+  /**
+   * Register the report template designer UI behind the `report.*` controls. A press of an
+   * enabled control calls `onRequest` with its slot. While no designer is registered, every
+   * `report.*` control is disabled. Returns an unsubscribe that restores the designer
+   * registered before.
+   */
+  setReportChrome(handlers: ReportChromeHandlers): Unsubscribe;
   /**
    * Choose which bookmarks Show bookmarks marks and customize each mark. Returns an
    * unsubscribe that restores the previous options.

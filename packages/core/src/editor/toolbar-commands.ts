@@ -53,6 +53,7 @@ import { LINK_PROBE, NO_LINK_VIEW, linkControlState, linkRequestsOf } from './li
 import { chartChromeState, chartInsertCommand, runChartControl } from './chart-chrome.ts';
 import { runShapeControl, shapeChromeState } from './shape-chrome.ts';
 import { brandControlState, runBrandControl } from './brand-chrome.ts';
+import { isReportChromeSlot, reportControlState, runReportControl } from './report-chrome.ts';
 import {
   chartSlotIsToggle,
   commandForObjectSlotValue,
@@ -466,6 +467,8 @@ export function toolbarCommandState(editor: Editor | null, id: ChromeSlotId): To
   if (id === 'review.addComment') return addCommentState(editor);
   if (id === 'text.link') return linkControlState(editor);
   if (id === 'design.brand') return brandControlState(editor);
+  const report = reportControlState(editor, id);
+  if (report) return report;
   if (id === 'review.authors') {
     const capability = editor.can({ type: 'toggleReviewPane' });
     if (!capability.ok) {
@@ -807,13 +810,17 @@ export function runToolbarCommand(
   }
   // These slots run on the surface and never reach `exec`, so the option cannot be honored
   // there; refused rather than dropped, so a caller is never told a group it did not get.
-  if (options?.historyGroup !== undefined && SURFACE_RUN_SLOTS.has(id)) {
+  if (
+    options?.historyGroup !== undefined &&
+    (SURFACE_RUN_SLOTS.has(id) || isReportChromeSlot(id))
+  ) {
     return { ok: false, code: 'unsupported', reason: `${id} does not take a history group` };
   }
   const chartRun =
     runChartControl(editor, id, value) ??
     runShapeControl(editor, id) ??
     runBrandControl(editor, id, value) ??
+    runReportControl(editor, id) ??
     runObjectControl(editor, id, value, options);
   if (chartRun) return chartRun;
   if (id === 'format.painter') {

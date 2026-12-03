@@ -11,6 +11,7 @@ import { bookmarkDialogResult } from './docx-editor-bookmarks.ts';
 import { editorError } from './docx-editor-support.ts';
 import type { EditorTranslate } from './docx-editor-host-config.ts';
 import { createBrandChrome } from './brand-chrome.ts';
+import { createReportChrome } from './report-chrome.ts';
 
 /** The English refusal while no keywords pane is registered; `keywords.unavailable` translates it. */
 export const NO_KEYWORDS_PANE = 'no keywords pane is registered';
@@ -156,15 +157,19 @@ export function createEditorViews(host: {
     hasDocument: () => host.surface() !== null,
   });
   const brands = createBrandChrome({ changed: chromeChanged, translate: host.translate });
+  const reports = createReportChrome(chromeChanged);
   return {
     popupChrome: {
       ...popupChrome,
       /** What the `design.brand` control asks of the registered brand list. */
       brands: brands.requests,
+      /** What the `report.*` controls ask of the registered designer chrome. */
+      reports: reports.requests,
       setters: {
         ...popupChrome.setters,
         setKeywordsPaneChrome: () => keywordsPane.register(),
         setBrandChrome: brands.register,
+        setReportChrome: reports.register,
       },
     },
     /** Whether no chrome registration changed since the last call. */

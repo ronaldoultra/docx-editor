@@ -52,6 +52,11 @@ export const DISABLED_REASON_KEYS: Readonly<Record<string, TranslationKey>> = Ob
   'no link view is registered': 'disabledReason.noLinkView',
   'no Go To view is registered': 'disabledReason.noGoToView',
   'no bookmark dialog is registered': 'disabledReason.noBookmarkDialog',
+  // Keyed on `NO_REPORT_DESIGNER` and `LIST_NEEDS_BLOCKS` in the engine's `report-chrome.ts`,
+  // and on the mixed-level refusal of `template-designer-wrap.ts`; the sentences must stay the same.
+  'no report designer is open': 'disabledReason.noReportDesigner',
+  'a list wraps blocks or table rows': 'disabledReason.listNeedsBlocks',
+  'the selection holds table rows and blocks outside the table': 'disabledReason.mixedTableLevels',
   'nothing to undo': 'disabledReason.nothingToUndo',
   'nothing to redo': 'disabledReason.nothingToRedo',
   'the selection is already at the outermost level': 'disabledReason.outermostLevel',

@@ -3,6 +3,7 @@ import { FILE_CHROME_GROUP } from './file-chrome-controls.ts';
 import { REVIEW_CHROME_GROUP } from './review-chrome-controls.ts';
 import { INSERT_CHROME_GROUP } from './insert-chrome-controls.ts';
 import { DESIGN_CHROME_GROUP } from './design-chrome-controls.ts';
+import { REPORT_CHROME_GROUP } from './report-chrome-controls.ts';
 import { CHART_CHROME_GROUP, SHAPE_CHROME_GROUP } from './object-chrome-controls.ts';
 import type { ChromeMenu } from './chrome-menu-entries.ts';
 // Legacy editor chrome, expressed as data (interactive-paginated-editing M6V.1).
@@ -631,6 +632,7 @@ export const CHROME_GROUPS = [
   FILE_CHROME_GROUP,
   INSERT_CHROME_GROUP,
   DESIGN_CHROME_GROUP,
+  REPORT_CHROME_GROUP,
 ] as const;
 
 // `satisfies`-style conformance check, phrased as a plain annotated alias because the
@@ -674,7 +676,8 @@ export type ChromeGroupId =
   | 'paragraph'
   | 'file'
   | 'insert'
-  | 'design';
+  | 'design'
+  | 'report';
 
 /**
  * The public slot vocabulary: `${groupId}.${controlId}` for every control that actually
@@ -785,7 +788,12 @@ export type ChromeSlotId =
   | 'insert.goToBookmark'
   | 'insert.watermark'
   | 'insert.keywords'
-  | 'design.brand';
+  | 'design.brand'
+  | 'report.insertField'
+  | 'report.wrapList'
+  | 'report.wrapCondition'
+  | 'report.wrapImage'
+  | 'report.preview';
 
 /**
  * Every control id in the chrome, as a literal union. Unique WITHIN a group, not

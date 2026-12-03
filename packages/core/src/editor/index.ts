@@ -685,6 +685,7 @@ export type {
   TemplateWrapKind,
   TemplateWrapLevel,
 } from './template-designer.ts';
+export type { ReportChromeHandlers, ReportChromeSlotId } from './report-chrome.ts';
 export type {
   TemplateDesignView,
   TemplateMarkerChrome,

@@ -80,7 +80,10 @@
     "outermostLevel": "The selection is already at the outermost level",
     "cannotIndentFurther": "The selection can't be indented any further",
     "noGoToView": "Go To isn't available here",
-    "noBookmarkDialog": "Bookmarks can't be added here"
+    "noBookmarkDialog": "Bookmarks can't be added here",
+    "noReportDesigner": "Open the report designer to use this.",
+    "listNeedsBlocks": "A list needs whole paragraphs or table rows. Select them first.",
+    "mixedTableLevels": "Select only table rows, or only content outside the table."
   },
   "toolbar": {
     "ariaLabel": "Formatting toolbar",
@@ -1513,6 +1516,94 @@
       "legacyTransparency": "This older shape type has no transparency setting.",
       "outOfRange": "The value is out of range.",
       "staleSelection": "The selection changed. Select the shape again."
+    }
+  },
+  "report": {
+    "toolbar": {
+      "group": "Report",
+      "insertField": "Insert field",
+      "wrapList": "Repeat as list",
+      "wrapCondition": "Show if",
+      "wrapImage": "Image from data",
+      "preview": "Preview"
+    },
+    "panes": {
+      "fields": "Fields",
+      "structure": "Structure",
+      "inspector": "Marker",
+      "problems": "Problems"
+    },
+    "kinds": {
+      "field": "Field",
+      "list": "List",
+      "if": "If",
+      "unless": "Unless",
+      "image": "Image",
+      "keyword": "Keyword",
+      "invalid": "Invalid"
+    },
+    "controlTitle": "{kind}: {path}",
+    "designLabel": "{kind} {path}",
+    "fields": {
+      "empty": "No fields. Add a schema or sample data.",
+      "unavailable": "Not available here: {reason}",
+      "outOfList": "Move the caret into the list {list} to use this field.",
+      "wrapAsList": "Wrap as list",
+      "insert": "Insert"
+    },
+    "structure": {
+      "empty": "The template has no markers.",
+      "rename": "Rename",
+      "remove": "Remove"
+    },
+    "inspector": {
+      "path": "Data path",
+      "kind": "Kind",
+      "format": "Format",
+      "noMarker": "Select a marker to see its properties.",
+      "schemaError": "The schema was not changed: {reason}"
+    },
+    "problems": {
+      "empty": "No problems.",
+      "errorCount": "{count, plural, one {# error} other {# errors}}",
+      "severity": {
+        "error": "Error",
+        "warning": "Warning"
+      },
+      "goTo": "Go to the marker",
+      "previewWarning": "Preview warning: {message}",
+      "invalidTemplate": "The template cannot be read.",
+      "invalidTag": "The tag \"{tag}\" is not a valid marker.",
+      "invalidPath": "The data path \"{path}\" is not valid.",
+      "invalidKeyword": "This keyword is not a valid marker.",
+      "invalidSchema": "The schema entry \"{path}\" is not valid.",
+      "tooManyMarkers": "The template has too many markers.",
+      "markerControlMismatch": "This kind of marker does not fit this type of control.",
+      "markerInsideField": "A marker cannot be inside a field.",
+      "listTooDeep": "The lists are nested too deeply.",
+      "emptyListPrototype": "The list \"{path}\" has no content to repeat.",
+      "extraListItems": "The list \"{path}\" has more than one item. Only the first item repeats.",
+      "unsupportedPrototypeContent": "The list \"{path}\" holds content that cannot repeat.",
+      "unknownField": "The schema has no field \"{path}\".",
+      "unusedField": "The template does not use the schema field \"{path}\"."
+    },
+    "refusal": {
+      "noDocument": "No document is open.",
+      "invalidPath": "The data path is not valid.",
+      "outOfScope": "This field is not available here. Move the caret into its list.",
+      "invalidLevel": "This marker does not fit the selection.",
+      "notAList": "This data path is not a list.",
+      "notAnImage": "This data path is not an image.",
+      "unknownMarker": "This marker is no longer in the document."
+    },
+    "preview": {
+      "design": "Design",
+      "preview": "Preview",
+      "loading": "Creating the preview…",
+      "cancel": "Cancel",
+      "noSampleData": "Add sample data to see a preview.",
+      "failed": "The preview could not be created: {reason}",
+      "readOnly": "The preview is read-only."
     }
   }
 }
