@@ -6,10 +6,18 @@
 // type imports from the template lane, so the lane still loads through `import()` only.
 
 import type { SemanticSelection } from '../layout/semantic-interaction.ts';
-import type { ContentControlLevel } from '../store/package/content-control-nodes.ts';
+import {
+  contentControlLevelOf,
+  type ContentControlLevel,
+} from '../store/package/content-control-nodes.ts';
 import { contentControlContentChildren } from '../store/package/content-control-walk.ts';
 import { parentNodeOf } from '../store/package/ooxml-edit.ts';
-import type { OoxmlNode, OoxmlParagraphNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
+import type {
+  OoxmlContentControlNode,
+  OoxmlNode,
+  OoxmlParagraphNode,
+  OoxmlPart,
+} from '../store/package/ooxml-tree.ts';
 import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
 import { paragraphLength } from '../store/store/tree-op-segments.ts';
 import type {
@@ -100,7 +108,28 @@ function inlineSelection(part: OoxmlPart, controlId: string): SemanticSelection 
   return null;
 }
 
-function selectionOf(pkg: OoxmlPackage, marker: TemplateMarker): SemanticSelection | null {
+/**
+ * The content of a control in `part`, as the editor selects it: the model range of an inline
+ * control, or its first to last paragraph. Null when it holds no paragraph.
+ */
+export function controlSelection(
+  part: OoxmlPart,
+  control: OoxmlContentControlNode
+): SemanticSelection | null {
+  if (contentControlLevelOf(control) === 'inline') return inlineSelection(part, control.id);
+  const edges = edgeParagraphs(contentControlContentChildren(control));
+  if (!edges) return null;
+  return {
+    anchor: { paragraphId: edges.first.id, offset: 0 },
+    head: { paragraphId: edges.last.id, offset: paragraphLength(edges.last) },
+  };
+}
+
+/** The selection of a marker: the content of its control, or the text of its keyword. */
+export function markerSelection(
+  pkg: OoxmlPackage,
+  marker: TemplateMarker
+): SemanticSelection | null {
   if (marker.form === 'keyword') {
     const paragraphId = marker.paragraph.id;
     return {
@@ -109,14 +138,7 @@ function selectionOf(pkg: OoxmlPackage, marker: TemplateMarker): SemanticSelecti
     };
   }
   const part = pkg.parts.get(marker.partName);
-  if (!part) return null;
-  if (marker.level === 'inline') return inlineSelection(part, marker.node.id);
-  const edges = edgeParagraphs(contentControlContentChildren(marker.node));
-  if (!edges) return null;
-  return {
-    anchor: { paragraphId: edges.first.id, offset: 0 },
-    head: { paragraphId: edges.last.id, offset: paragraphLength(edges.last) },
-  };
+  return part ? controlSelection(part, marker.node) : null;
 }
 
 /** The outline of a marker collection. Parents come before their children in the collection. */
@@ -150,7 +172,7 @@ export function templateOutline(
         parentList,
         nodeId: marker.form === 'control' ? marker.node.id : marker.paragraph.id,
         ...(marker.form === 'control' ? { tag: marker.tag } : {}),
-        selection: selectionOf(pkg, marker),
+        selection: markerSelection(pkg, marker),
       })
     );
   }

@@ -666,13 +666,15 @@ export type {
 } from '../contracts/editor.ts';
 
 export { runChromeExport, ChromeExportError } from './chrome-export.ts';
-export { createTemplateDesigner } from './template-designer.ts';
+export { createTemplateDesigner, TEMPLATE_VALIDATION_DELAY_MS } from './template-designer.ts';
 export type {
   TemplateDesigner,
   TemplateDesignerHost,
   TemplateDesignerOptions,
+  TemplateDesignerProblem,
   TemplateDesignerRefusalCode,
   TemplateDesignerResult,
+  TemplateDesignerValidation,
   TemplateInsertKind,
   TemplateMarkerChange,
   TemplateMarkerInsert,

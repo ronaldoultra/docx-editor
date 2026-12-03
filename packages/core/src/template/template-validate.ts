@@ -53,6 +53,8 @@ export interface TemplateProblem {
   readonly path?: string;
   /** The tag of the control the problem concerns. */
   readonly tag?: string;
+  /** The node id of the control the problem concerns, so an editor can select it. */
+  readonly nodeId?: string;
   /** The part that holds the marker or control. */
   readonly partName?: string;
   /** The paragraph and model offsets of an `invalid-keyword` candidate. */
@@ -186,7 +188,7 @@ export function validateTemplatePackage(
     marker: marker.index,
     path: marker.path.text,
     partName: marker.partName,
-    ...(marker.form === 'control' ? { tag: marker.tag } : {}),
+    ...(marker.form === 'control' ? { tag: marker.tag, nodeId: marker.node.id } : {}),
   });
 
   for (const marker of markers) {

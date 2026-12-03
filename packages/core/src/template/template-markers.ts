@@ -126,6 +126,8 @@ export interface TemplateCollectProblem {
   readonly end?: number;
   /** The tag of the control the problem concerns. */
   readonly tag?: string;
+  /** The node id of the control the problem concerns, so an editor can select it. */
+  readonly nodeId?: string;
   /** The `index` of the marker the problem concerns. */
   readonly marker?: number;
   /** A short reason, such as a path failure. Not a user-facing message. */
@@ -397,6 +399,7 @@ export function collectTemplateMarkers(
           severity: 'error',
           partName,
           tag,
+          nodeId: control.id,
           detail: parsed.kind,
         });
       } else if (parsed.status === 'invalid-path') {
@@ -405,6 +408,7 @@ export function collectTemplateMarkers(
           severity: 'error',
           partName,
           tag,
+          nodeId: control.id,
           detail: parsed.reason,
         });
       }
@@ -414,7 +418,13 @@ export function collectTemplateMarkers(
 
     if (markers.length >= cap) {
       truncated = true;
-      problems.push({ code: 'too-many-markers', severity: 'error', partName, tag });
+      problems.push({
+        code: 'too-many-markers',
+        severity: 'error',
+        partName,
+        tag,
+        nodeId: control.id,
+      });
       return;
     }
 
@@ -450,6 +460,7 @@ export function collectTemplateMarkers(
           severity: 'error',
           partName,
           tag,
+          nodeId: control.id,
           marker: marker.index,
           detail: 'vertical-merge-crosses-band',
         });

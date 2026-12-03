@@ -24,12 +24,22 @@ import {
   templateOutline,
   type TemplateOutlineEntry,
 } from './template-designer-outline.ts';
+import { hostElementOfEditor } from './host-realm.ts';
 import { writtenPathAt, type TemplateDesignerRefusalCode } from './template-designer-paths.ts';
+import {
+  TEMPLATE_VALIDATION_DELAY_MS,
+  TemplateValidationScheduler,
+  type TemplateDesignerProblem,
+  type TemplateDesignerValidation,
+} from './template-designer-validate.ts';
 import { catalogKeyOf, wrapLevelOf, type TemplateWrapLevel } from './template-designer-wrap.ts';
 
 export {
   joinListScope,
+  TEMPLATE_VALIDATION_DELAY_MS,
+  type TemplateDesignerProblem,
   type TemplateDesignerRefusalCode,
+  type TemplateDesignerValidation,
   type TemplateOutlineEntry,
   type TemplateWrapLevel,
 };
@@ -105,6 +115,8 @@ export interface TemplateDesignerOptions {
    * with no entry. With no catalog, a list key must end with `[]`.
    */
   readonly catalog?: () => TemplateLane.TemplateFieldCatalog | null | undefined;
+  /** The quiet time that `validateOpenTemplate` waits for, in milliseconds. Default 500. */
+  readonly validationDelayMs?: number;
 }
 
 export interface TemplateDesigner {
@@ -153,6 +165,15 @@ export interface TemplateDesigner {
    * stays; a repeating section takes its items with it. A keyword's text is deleted.
    */
   removeTemplateMarker(marker: TemplateOutlineEntry): TemplateDesignerResult;
+  /**
+   * Validate the open document with an optional schema, once it has not changed for the
+   * validation delay (500 ms). Call it after each change and each schema change. A newer call
+   * drops the pending one, which resolves `null`, so a stale result never arrives. Each problem
+   * keeps its code and severity, and carries the selection of its control or keyword.
+   */
+  validateOpenTemplate(schema?: unknown): Promise<TemplateDesignerValidation | null>;
+  /** Drop the pending validation, such as when the designer closes. It resolves `null`. */
+  cancelValidation(): void;
 }
 
 /** The deepest ancestry the scope walk follows. A deeper tree gives the root scope. */
@@ -180,12 +201,30 @@ function listPathsAbove(
 
 class SurfaceTemplateDesigner implements TemplateDesigner {
   private outline: { pkg: OoxmlPackage; entries: readonly TemplateOutlineEntry[] } | null = null;
+  private readonly validation: TemplateValidationScheduler;
 
   constructor(
     private readonly host: TemplateDesignerHost,
     private readonly template: TemplateModule,
     private readonly options: TemplateDesignerOptions
-  ) {}
+  ) {
+    this.validation = new TemplateValidationScheduler(
+      template,
+      {
+        currentPackage: () => host.surface?.session.currentPackage() ?? null,
+        hostNode: () => hostElementOfEditor(host),
+      },
+      Math.max(0, options.validationDelayMs ?? TEMPLATE_VALIDATION_DELAY_MS)
+    );
+  }
+
+  validateOpenTemplate(schema?: unknown): Promise<TemplateDesignerValidation | null> {
+    return this.validation.request(schema);
+  }
+
+  cancelValidation(): void {
+    this.validation.cancel();
+  }
 
   scopeAt(selection?: SemanticSelection): string {
     const surface = this.host.surface;
