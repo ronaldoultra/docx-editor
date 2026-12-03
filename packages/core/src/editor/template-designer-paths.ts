@@ -8,7 +8,7 @@
 
 /** Why a designer action was refused before it reached the editor. */
 export type TemplateDesignerRefusalCode =
-  'no-document' | 'invalid-path' | 'out-of-scope' | 'invalid-level' | 'not-a-list';
+  'no-document' | 'invalid-path' | 'out-of-scope' | 'invalid-level' | 'not-a-list' | 'not-an-image';
 
 export type WrittenPath =
   | {

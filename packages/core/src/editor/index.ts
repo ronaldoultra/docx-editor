@@ -675,7 +675,10 @@ export type {
   TemplateDesignerResult,
   TemplateInsertKind,
   TemplateMarkerInsert,
+  TemplateMarkerWrap,
   TemplateOutlineEntry,
+  TemplateWrapKind,
+  TemplateWrapLevel,
 } from './template-designer.ts';
 export type {
   ChromeExportView,

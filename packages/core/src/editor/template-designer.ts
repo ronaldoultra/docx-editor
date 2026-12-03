@@ -22,8 +22,14 @@ import {
   type TemplateOutlineEntry,
 } from './template-designer-outline.ts';
 import { writtenPathAt, type TemplateDesignerRefusalCode } from './template-designer-paths.ts';
+import { catalogKeyOf, wrapLevelOf, type TemplateWrapLevel } from './template-designer-wrap.ts';
 
-export { joinListScope, type TemplateDesignerRefusalCode, type TemplateOutlineEntry };
+export {
+  joinListScope,
+  type TemplateDesignerRefusalCode,
+  type TemplateOutlineEntry,
+  type TemplateWrapLevel,
+};
 
 /** The template lane module, as `import()` gives it. */
 type TemplateModule = typeof TemplateLane;
@@ -51,6 +57,19 @@ export interface TemplateMarkerInsert {
   readonly path: string;
 }
 
+/** The marker kinds that `wrapTemplateMarker` places around the selection. */
+export type TemplateWrapKind = 'list' | 'if' | 'unless' | 'image';
+
+/** A marker to wrap around the selection: the kind and the catalog key of its data path. */
+export interface TemplateMarkerWrap {
+  readonly kind: TemplateWrapKind;
+  /**
+   * The catalog key, such as `dias[].vendas` or `dias[].vendas[]` for a list, or a root path
+   * with `$.`. The designer writes it relative to the list scope at the selection.
+   */
+  readonly path: string;
+}
+
 /** The result of a designer action. A refusal leaves the document unchanged. */
 export type TemplateDesignerResult =
   | { readonly ok: true; readonly changed: boolean; readonly path: string }
@@ -66,6 +85,12 @@ export interface TemplateDesignerOptions {
    * passes a translated label. The default is the written path.
    */
   readonly title?: (kind: TemplateLane.TemplateMarkerKind, path: string) => string;
+  /**
+   * The current field catalog, read at each wrap, so a schema that changes in the host applies
+   * at once. A list path must be a `list` entry, and an image path an `image` entry or a key
+   * with no entry. With no catalog, a list key must end with `[]`.
+   */
+  readonly catalog?: () => TemplateLane.TemplateFieldCatalog | null | undefined;
 }
 
 export interface TemplateDesigner {
@@ -89,6 +114,15 @@ export interface TemplateDesigner {
    * scope at the caret is refused with `out-of-scope`.
    */
   insertTemplateMarker(marker: TemplateMarkerInsert): TemplateDesignerResult;
+  /**
+   * Wrap the selection in a `dx:list`, `dx:if`, `dx:unless`, or `dx:image` control. Text in one
+   * paragraph gives an inline control (refused for a list with `invalid-level`). Rows of one
+   * table give a row-level control, and other blocks a block-level control. A selection that
+   * is part rows and part blocks outside the table is refused with `invalid-level`. An image
+   * wraps the one inline picture of the selection. A list path that is not a catalog list is
+   * refused with `not-a-list`, and an image path of another type with `not-an-image`.
+   */
+  wrapTemplateMarker(marker: TemplateMarkerWrap): TemplateDesignerResult;
 }
 
 /** The deepest ancestry the scope walk follows. A deeper tree gives the root scope. */
@@ -170,6 +204,64 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
             title: this.titleOf('field', written.path),
           };
     return this.run(command, written.path);
+  }
+
+  wrapTemplateMarker(marker: TemplateMarkerWrap): TemplateDesignerResult {
+    const surface = this.host.surface;
+    if (!surface) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    const kind = marker.kind;
+    if (kind !== 'list' && kind !== 'if' && kind !== 'unless' && kind !== 'image') {
+      return { ok: false, code: 'invalid-level', reason: 'a field or a keyword is inserted' };
+    }
+    const selection = surface.state().selection;
+    const written = writtenPathAt(marker.path, this.scopeAt(selection), (path) => {
+      return this.template.parseTemplateDataPath(path).ok;
+    });
+    if (!written.ok) return written;
+    const typeRefusal = this.typeRefusal(kind, marker.path, written.list);
+    if (typeRefusal) return typeRefusal;
+
+    const tag = `${this.template.TEMPLATE_TAG_PREFIX}${kind}:${written.path}`;
+    const title = this.titleOf(kind, written.path);
+    if (kind === 'image') {
+      return this.run(
+        { type: 'insertContentControl', subtype: 'picture', tag, title },
+        written.path
+      );
+    }
+    const part = partOfNodeId(surface.session, selection.head.paragraphId);
+    if (!part) return { ok: false, code: 'no-document', reason: 'the selection is not in a story' };
+    const level = wrapLevelOf(part, selection);
+    if (!level.ok) return level;
+    if (level.level === 'inline' && kind === 'list') {
+      return { ok: false, code: 'invalid-level', reason: 'a list wraps blocks or table rows' };
+    }
+    const command: EditorCommand =
+      level.level === 'inline'
+        ? { type: 'insertContentControl', subtype: 'richText', tag, title }
+        : {
+            type:
+              level.level === 'rows' ? 'wrapRowsInContentControl' : 'wrapBlocksInContentControl',
+            tag,
+            title,
+          };
+    return this.run(command, written.path);
+  }
+
+  /** The refusal when the catalog type of the key does not fit the marker kind. */
+  private typeRefusal(
+    kind: TemplateWrapKind,
+    key: string,
+    listForm: boolean
+  ): TemplateDesignerResult | null {
+    if (kind !== 'list' && kind !== 'image') return null;
+    const entry = this.options.catalog?.()?.entries.get(catalogKeyOf(key));
+    if (kind === 'list') {
+      const isList = entry ? entry.type === 'list' : listForm;
+      return isList ? null : { ok: false, code: 'not-a-list', reason: `"${key}" is not a list` };
+    }
+    const isImage = entry ? entry.type === 'image' : !listForm;
+    return isImage ? null : { ok: false, code: 'not-an-image', reason: `"${key}" is not an image` };
   }
 
   private titleOf(kind: TemplateLane.TemplateMarkerKind, path: string): string {
