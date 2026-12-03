@@ -37,6 +37,7 @@ import {
   wmlElement,
   type InsertableContentControlKind,
 } from './tree-op-content-controls.ts';
+import { pictureRangeRefusal } from './tree-op-content-control-picture.ts';
 import { fromEdit, isParagraphPropertiesNode, runPropertiesNodeOf } from './tree-op-nodes.ts';
 import {
   indivisibleAt,
@@ -55,6 +56,7 @@ const TYPE_ELEMENT_FOR: Readonly<Record<InsertableContentControlKind, string>> =
   dropDownList: 'dropDownList',
   comboBox: 'comboBox',
   date: 'date',
+  picture: 'picture',
 };
 
 type InsertOp = Extract<TreeDocOp, { op: 'insertContentControl' }>;
@@ -156,6 +158,9 @@ export function applyInsertContentControl(
   if (indivisibleAt(paragraph, op.start) || indivisibleAt(paragraph, op.end)) {
     return { ok: false, reason: 'indivisible-content' };
   }
+  const pictureRefusal =
+    op.type === 'picture' ? pictureRangeRefusal(paragraph, op.start, op.end) : null;
+  if (pictureRefusal) return { ok: false, reason: pictureRefusal };
   return op.start === op.end
     ? insertEmptyContentControl(part, paragraph, op, options)
     : wrapRangeInContentControl(part, op, options);

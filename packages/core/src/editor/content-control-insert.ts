@@ -47,7 +47,7 @@ export type InsertResolution =
  */
 const OOXML_SUBTYPE: ReadonlyMap<
   string,
-  'richText' | 'plainText' | 'dropDownList' | 'comboBox' | 'date'
+  'richText' | 'plainText' | 'dropDownList' | 'comboBox' | 'date' | 'picture'
 > = new Map([
   ['richText', 'richText'],
   ['plainText', 'plainText'],
@@ -55,6 +55,7 @@ const OOXML_SUBTYPE: ReadonlyMap<
   ['dropDownList', 'dropDownList'],
   ['comboBox', 'comboBox'],
   ['date', 'date'],
+  ['picture', 'picture'],
 ]);
 
 /** `DocRange` by shape, whatever its endpoints are addressed with. */

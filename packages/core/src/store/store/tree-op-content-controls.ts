@@ -103,13 +103,17 @@ export type ContentControlValueInput =
   /** A calendar date, `YYYY-MM-DD` or a full ISO-8601 instant. */
   | { readonly kind: 'date'; readonly iso: string };
 
-/** The control types an insertion may author. Picture and repeating section are deferred. */
+/**
+ * The control types an insertion may author. `picture` only wraps a range that is exactly one
+ * inline picture (`tree-op-content-control-picture.ts`). Repeating section is deferred.
+ */
 export const INSERTABLE_CONTENT_CONTROL_TYPES = [
   'richText',
   'plainText',
   'dropDownList',
   'comboBox',
   'date',
+  'picture',
 ] as const satisfies readonly ContentControlKind[];
 
 /**

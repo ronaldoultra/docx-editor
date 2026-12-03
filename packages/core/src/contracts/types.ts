@@ -500,15 +500,22 @@ export type ContentControlType =
  * A NARROWING of {@link ContentControlType}, not a separate vocabulary: a kind read off an
  * existing control can be handed straight back to `insertContentControl`. Three kinds are
  * absent because an insertion would have to invent what they carry — a checkbox needs its two
- * declared glyph states, a picture needs an image part, a building block gallery needs a
- * glossary to list, and a repeating section is a container whose items have their own verbs. Reading still answers the wider type; a document may hold
- * kinds this cannot create.
+ * declared glyph states, a building block gallery needs a glossary to list, and a repeating
+ * section is a container whose items have their own verbs. Reading still answers the wider
+ * type; a document may hold kinds this cannot create.
+ *
+ * `picture` only wraps: its range must be exactly one inline picture, which the control then
+ * holds unchanged. A caret, or a range with text, a floating picture, a chart, or a shape, is
+ * refused with `invalidArgs`, because an empty picture control would need an image part.
  *
  * `dropDownList` is the same kind as `dropdown`, spelt as OOXML spells it. Both are accepted,
  * so a type read off a control can be handed back without translating it.
  */
 export type InsertableContentControlType =
-  | Extract<ContentControlType, 'richText' | 'plainText' | 'dropdown' | 'comboBox' | 'date'>
+  | Extract<
+      ContentControlType,
+      'richText' | 'plainText' | 'dropdown' | 'comboBox' | 'date' | 'picture'
+    >
   | 'dropDownList';
 
 /**

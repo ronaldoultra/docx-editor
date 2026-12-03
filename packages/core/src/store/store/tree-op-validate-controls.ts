@@ -66,6 +66,7 @@ import {
   segmentsOf,
   fieldInsertionEndAt,
 } from './tree-op-segments.ts';
+import { pictureRangeRefusal } from './tree-op-content-control-picture.ts';
 import type { TreeOpRejection } from './tree-op-types.ts';
 
 /**
@@ -477,5 +478,9 @@ export function validateInsertContentControl(
   // class this verb is for.
   if (op.revision && !canTrackContentControl(part, op.paragraphId, op.start, op.end))
     return 'indivisible-content';
+  if (op.type === 'picture') {
+    const pictureRefusal = pictureRangeRefusal(paragraph, op.start, op.end);
+    if (pictureRefusal) return pictureRefusal;
+  }
   return rejectContentEdit(part, paragraph, op.start, op.end);
 }
