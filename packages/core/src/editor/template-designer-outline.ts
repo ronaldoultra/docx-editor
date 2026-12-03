@@ -1,0 +1,158 @@
+// The marker outline of the template designer (`report-template-designer` §3.2).
+//
+// The outline is the marker collection of `collectTemplateMarkers`, the same walk that
+// validation and the fill read, with what a designer pane needs on top: the list scope of each
+// marker, its nearest enclosing list, and a selection that the editor can select. It reads only
+// type imports from the template lane, so the lane still loads through `import()` only.
+
+import type { SemanticSelection } from '../layout/semantic-interaction.ts';
+import type { ContentControlLevel } from '../store/package/content-control-nodes.ts';
+import { contentControlContentChildren } from '../store/package/content-control-walk.ts';
+import { parentNodeOf } from '../store/package/ooxml-edit.ts';
+import type { OoxmlNode, OoxmlParagraphNode, OoxmlPart } from '../store/package/ooxml-tree.ts';
+import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
+import { paragraphLength } from '../store/store/tree-op-segments.ts';
+import type {
+  TemplateDataPath,
+  TemplateMarker,
+  TemplateMarkerKind,
+  TemplateStory,
+} from '../template/index.ts';
+import { inlineControlRangesOf } from './inline-control-ranges.ts';
+
+/** One entry of the marker outline. */
+export interface TemplateOutlineEntry {
+  /** The position of the marker in the outline, in document order. */
+  readonly index: number;
+  /** `control` for a `dx:` content control, `keyword` for a `{{ path }}` text. */
+  readonly form: 'control' | 'keyword';
+  readonly kind: TemplateMarkerKind | 'keyword';
+  /** The data path as written, with a `$.` prefix when it has one. */
+  readonly path: string;
+  /** The control level. A keyword is `inline`. */
+  readonly level: ContentControlLevel;
+  readonly story: TemplateStory;
+  readonly partName: string;
+  /** The list scope the path resolves in, such as `dias[].vendas[]`, or `''` at the root. */
+  readonly scope: string;
+  /** The `index` of the nearest enclosing marker, or null at the top. */
+  readonly parent: number | null;
+  /** The `index` of the nearest enclosing `dx:list` marker, or null outside every list. */
+  readonly parentList: number | null;
+  /** The control node id, or the paragraph id of a keyword. */
+  readonly nodeId: string;
+  /** The `w:tag` of a control. */
+  readonly tag?: string;
+  /** The content of the control, or the keyword text. Null when it holds no paragraph. */
+  readonly selection: SemanticSelection | null;
+}
+
+/** The deepest climb from an inline control to its paragraph. */
+const MAX_INLINE_CLIMB = 64;
+
+/** Join list paths into a scope. A root path (`$.`) resets the scope to its own segments. */
+export function joinListScope(paths: readonly TemplateDataPath[]): string {
+  let scope = '';
+  for (const path of paths) {
+    const own = `${path.segments.join('.')}[]`;
+    scope = path.root || scope === '' ? own : `${scope}.${own}`;
+  }
+  return scope;
+}
+
+/** The first and last paragraphs under `nodes`, in document order, with an explicit stack. */
+function edgeParagraphs(
+  nodes: readonly OoxmlNode[]
+): { first: OoxmlParagraphNode; last: OoxmlParagraphNode } | null {
+  let first: OoxmlParagraphNode | null = null;
+  let last: OoxmlParagraphNode | null = null;
+  const stack: OoxmlNode[] = [...nodes].reverse();
+  for (let node = stack.pop(); node; node = stack.pop()) {
+    if (node.kind === 'textValue') continue;
+    if (node.kind === 'paragraph') {
+      first ??= node;
+      last = node;
+      continue;
+    }
+    for (let index = node.children.length - 1; index >= 0; index -= 1) {
+      stack.push(node.children[index]!);
+    }
+  }
+  return first && last ? { first, last } : null;
+}
+
+/** The model range of an inline control inside its paragraph. */
+function inlineSelection(part: OoxmlPart, controlId: string): SemanticSelection | null {
+  let id = controlId;
+  for (let depth = 0; depth < MAX_INLINE_CLIMB; depth += 1) {
+    const parent = parentNodeOf(part, id);
+    if (!parent) return null;
+    if (parent.kind === 'paragraph') {
+      const range = inlineControlRangesOf(parent).find((entry) => entry.control.id === controlId);
+      if (!range) return null;
+      return {
+        anchor: { paragraphId: parent.id, offset: range.start },
+        head: { paragraphId: parent.id, offset: range.end },
+      };
+    }
+    id = parent.id;
+  }
+  return null;
+}
+
+function selectionOf(pkg: OoxmlPackage, marker: TemplateMarker): SemanticSelection | null {
+  if (marker.form === 'keyword') {
+    const paragraphId = marker.paragraph.id;
+    return {
+      anchor: { paragraphId, offset: marker.start },
+      head: { paragraphId, offset: marker.end },
+    };
+  }
+  const part = pkg.parts.get(marker.partName);
+  if (!part) return null;
+  if (marker.level === 'inline') return inlineSelection(part, marker.node.id);
+  const edges = edgeParagraphs(contentControlContentChildren(marker.node));
+  if (!edges) return null;
+  return {
+    anchor: { paragraphId: edges.first.id, offset: 0 },
+    head: { paragraphId: edges.last.id, offset: paragraphLength(edges.last) },
+  };
+}
+
+/** The outline of a marker collection. Parents come before their children in the collection. */
+export function templateOutline(
+  pkg: OoxmlPackage,
+  markers: readonly TemplateMarker[]
+): readonly TemplateOutlineEntry[] {
+  const listPaths: (readonly TemplateDataPath[])[] = [];
+  const parentLists: (number | null)[] = [];
+  const entries: TemplateOutlineEntry[] = [];
+  for (const marker of markers) {
+    const parent = marker.parent;
+    const parentMarker = parent === null ? undefined : markers[parent];
+    const parentIsList = parentMarker?.form === 'control' && parentMarker.kind === 'list';
+    const enclosing = parent === null ? [] : listPaths[parent]!;
+    const parentList = parent === null ? null : parentIsList ? parent : parentLists[parent]!;
+    const isList = marker.form === 'control' && marker.kind === 'list';
+    listPaths.push(isList ? [...enclosing, marker.path] : enclosing);
+    parentLists.push(parentList);
+    entries.push(
+      Object.freeze({
+        index: marker.index,
+        form: marker.form,
+        kind: marker.kind,
+        path: marker.path.text,
+        level: marker.form === 'control' ? marker.level : 'inline',
+        story: marker.story,
+        partName: marker.partName,
+        scope: joinListScope(enclosing),
+        parent,
+        parentList,
+        nodeId: marker.form === 'control' ? marker.node.id : marker.paragraph.id,
+        ...(marker.form === 'control' ? { tag: marker.tag } : {}),
+        selection: selectionOf(pkg, marker),
+      })
+    );
+  }
+  return Object.freeze(entries);
+}

@@ -666,6 +666,12 @@ export type {
 } from '../contracts/editor.ts';
 
 export { runChromeExport, ChromeExportError } from './chrome-export.ts';
+export { createTemplateDesigner } from './template-designer.ts';
+export type {
+  TemplateDesigner,
+  TemplateDesignerHost,
+  TemplateOutlineEntry,
+} from './template-designer.ts';
 export type {
   ChromeExportView,
   ChromePrintSettings,

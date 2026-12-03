@@ -30,7 +30,7 @@ The DAG was kept identical to the package graph it replaced. A lane quietly gain
 | `fonts` | `src/fonts` | `./fonts` | — | — | browser |
 | `pdf` | `src/pdf` | `./pdf` | contracts, layout, export, fonts | — | neutral |
 | `template` | `src/template` | `./template` | store | contracts | neutral |
-| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, i18n, pdf (lazy `import()` only) | — | browser |
+| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, i18n, pdf (lazy `import()` only), template (lazy `import()` only) | template | browser |
 
 Responsibilities:
 
@@ -44,13 +44,13 @@ Responsibilities:
 - **`fonts`** — metric-compatible substitutes for Word's default faces. No lane imports it. An app opts in when it passes its resolvers to the `fonts` option. The core build copies its faces from `src/fonts/assets/` to `dist/assets/`.
 - **`pdf`** — DOCX to PDF with `pdfkit`, over the `export` session, in browsers and in Node.js. It measures the layout with the faces that it embeds, so line breaks and painted glyphs agree. The core build inlines pdfkit's self-contained build. The editor reaches this lane only through `import()` in `runChromeExport`, so pdfkit loads on the first export and never with the editor.
 - **`template`** — report templates: the `dx:` tag grammar on content controls, template validation, data helpers, and the fill that writes a data object into a template through tree ops. It imports no `layout`, `output`, `binding`, `editor`, or `pdf` code. A host that wants a PDF calls `exportPdf` on the filled bytes itself, so pdfkit stays out of this lane.
-- **`editor`** — the browser composition root. Composes the tree session, pagination and the paginated surface into the `Editor`/`EditorHost` contract.
+- **`editor`** — the browser composition root. Composes the tree session, pagination and the paginated surface into the `Editor`/`EditorHost` contract. The report template designer (`editor/template-designer.ts`) reaches the `template` lane only through `import()` in `createTemplateDesigner`, so a host that never opens the designer never loads the lane. It names `template` types with `import type`.
 
 Layout, output, and export share revision markup settings through the runtime-neutral contracts lane. This keeps settings validation and defaults consistent.
 
 Edges point downward only. A lane that acquires a new dependency declares it in `core-lane-graph.ts`, in a diff a reviewer sees.
 
-**Type-only edges.** The "May import types" column lists lanes whose types a lane may name with `import type` or `export type ... from`, beyond its value imports. These imports are erased at build, so they never carry code or an environment across lanes. `contracts` and `template` have such edges. For `contracts`, the public contract describes the shapes that the store, layout, and collaboration lanes produce, such as review items, revision results, and session status, and no lane that both sides may import exists to hold them. The `template` lane names `contracts` types in its public API, but it imports no `contracts` code. A value import from these lanes still fails `core-lane-imports.test.ts`. The cycle check and the browser reachability walk follow value edges only, because a type-level loop cannot become a runtime cycle. Other cross-lane type edges stay pinned one by one in that test.
+**Type-only edges.** The "May import types" column lists lanes whose types a lane may name with `import type` or `export type ... from`, beyond its value imports. These imports are erased at build, so they never carry code or an environment across lanes. `contracts`, `template`, and `editor` have such edges. For `contracts`, the public contract describes the shapes that the store, layout, and collaboration lanes produce, such as review items, revision results, and session status, and no lane that both sides may import exists to hold them. The `template` lane names `contracts` types in its public API, but it imports no `contracts` code. A value import from these lanes still fails `core-lane-imports.test.ts`. The cycle check and the browser reachability walk follow value edges only, because a type-level loop cannot become a runtime cycle. Other cross-lane type edges stay pinned one by one in that test.
 
 ## Guarantees
 
