@@ -35,4 +35,14 @@ export const REPORT_DESIGNER_STYLES = `
     min-width: 0;
     overflow-anchor: none;
   }
+  docx-report-designer .docx-report-designer-panes {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    min-height: 0;
+    overflow: auto;
+    background-color: var(--doc-surface);
+    border-inline-start: 1px solid var(--doc-border);
+  }
 `;

@@ -17,13 +17,14 @@ import {
   type Signal,
 } from '@angular/core';
 import type { DocumentSource } from '@docx-editor.dev/core/contracts/editor';
-import type { Translations } from '@docx-editor.dev/core/i18n';
+import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import { DOCX_EDITOR_SCOPED } from '../context';
 import { DocxEditorContentComponent } from '../content.component';
 import { DocxEditorI18n, injectChromeDir } from '../i18n';
 import { DocxEditorRootDirective, type DocxEditorTranslate } from '../root.directive';
 import { DocxEditorToolbarComponent } from '../toolbar/toolbar.component';
 import { DocxEditorViewportComponent } from '../viewport.component';
+import { DocxReportFieldsPaneComponent } from './fields-pane.component';
 import { ReportDesignerState, type DocxReportTemplateChange } from './report-designer-state';
 import { REPORT_DESIGNER_STYLES } from './report-designer.styles';
 
@@ -63,6 +64,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
     DocxEditorToolbarComponent,
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
+    DocxReportFieldsPaneComponent,
   ],
   providers: [DocxEditorI18n],
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],
@@ -82,6 +84,13 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
           <docx-editor-viewport class="docx-report-designer-viewport">
             <docx-editor-content />
           </docx-editor-viewport>
+          <aside
+            class="docx-report-designer-panes"
+            data-testid="docx-report-designer-panes"
+            [attr.aria-label]="t()('report.toolbar.group')"
+          >
+            <docx-report-fields-pane [state]="state" />
+          </aside>
         </div>
       </ng-container>
     </div>
@@ -127,6 +136,8 @@ export class DocxReportDesignerComponent {
   /** @internal */
   protected readonly chromeDir = injectChromeDir();
   /** @internal */
+  protected readonly t: Signal<TFunction>;
+  /** @internal */
   protected readonly dark: Signal<boolean> = computed(() => this.root()?.context.dark() ?? false);
   /** The document that the root opens: the template, or a blank document. @internal */
   protected readonly document: Signal<DocumentSource> = computed(() => this.template() ?? 'blank');
@@ -141,6 +152,7 @@ export class DocxReportDesignerComponent {
   constructor() {
     const i18n = inject(DocxEditorI18n, { self: true });
     i18n.use(() => this.i18n());
+    this.t = i18n.t;
     this.state = new ReportDesignerState({
       editor: () => this.root()?.context.editor() ?? null,
       revision: () => this.root()?.context.revision() ?? 0,

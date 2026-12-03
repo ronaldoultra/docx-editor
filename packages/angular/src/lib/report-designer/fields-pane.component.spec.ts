@@ -1,0 +1,235 @@
+// The **Fields** pane of `<docx-report-designer>` (`angular-report-designer`: "Fields pane").
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { docx } from '../../testing/docx';
+import { configureZoneless, engineOf, settle } from '../../testing/harness';
+import { DocxReportDesignerComponent } from './report-designer.component';
+
+/** A fixture of the core template tests. `node:fs` loads at run time, where specs run in Node. */
+async function readFixture(name: string): Promise<Uint8Array> {
+  const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as {
+    readFileSync(path: string): Uint8Array;
+  };
+  const cwd = (globalThis as unknown as { process: { cwd(): string } }).process.cwd();
+  const base = cwd.replaceAll('\\', '/').replace(/\/packages\/angular\/?$/, '');
+  return new Uint8Array(
+    fs.readFileSync(`${base}/packages/core/src/template/__tests__/fixtures/${name}`)
+  );
+}
+
+const SALES = await readFixture('template-sales-by-date.docx');
+const SALES_SCHEMA = JSON.parse(
+  new TextDecoder().decode(await readFixture('sales-by-date.schema.json'))
+) as unknown;
+
+const PLAIN = docx('<w:p><w:r><w:t>Report for </w:t></w:r></w:p>');
+const SCHEMA = {
+  version: 1,
+  fields: {
+    company: { type: 'text' },
+    'items[].name': { type: 'text' },
+  },
+};
+
+@Component({
+  selector: 'spec-report-fields-pane-host',
+  imports: [DocxReportDesignerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-report-designer [template]="template()" [schema]="schema()" />`,
+})
+class FieldsHost {
+  readonly template = signal<Uint8Array>(PLAIN);
+  readonly schema = signal<unknown>(SCHEMA);
+  readonly designer = viewChild.required(DocxReportDesignerComponent);
+}
+
+async function waitFor(
+  fixture: ComponentFixture<unknown>,
+  condition: () => boolean,
+  rounds = 40
+): Promise<void> {
+  for (let round = 0; round < rounds && !condition(); round += 1) await settle(fixture, 1);
+  expect(condition()).toBe(true);
+}
+
+async function mount(setup: (host: FieldsHost) => void = () => {}): Promise<{
+  fixture: ComponentFixture<FieldsHost>;
+  host: FieldsHost;
+  editor: DocxEditorInstance;
+}> {
+  const fixture = TestBed.createComponent(FieldsHost);
+  setup(fixture.componentInstance);
+  document.body.append(fixture.nativeElement as HTMLElement);
+  await settle(fixture);
+  const host = fixture.componentInstance;
+  await waitFor(
+    fixture,
+    () => host.designer().state.designer() !== null && host.designer().state.catalog() !== null
+  );
+  await settle(fixture);
+  const editor = engineOf(
+    (host.designer() as unknown as { root(): { context: { editor(): DocxEditorInstance } } })
+      .root()
+      .context.editor()
+  );
+  return { fixture, host, editor };
+}
+
+function row(key: string): HTMLElement {
+  const item = document.querySelector<HTMLElement>(`[role=treeitem][data-key="${key}"]`);
+  if (!item) throw new Error(`no row ${key}`);
+  return item;
+}
+
+function caretInText(editor: DocxEditorInstance): void {
+  const surface = editor.surface!;
+  const paragraphId = surface.session.paragraphIds()[0]!;
+  const offset = 'Report'.length;
+  surface.setSelection({ anchor: { paragraphId, offset }, head: { paragraphId, offset } });
+}
+
+function countFocus(editor: DocxEditorInstance): () => number {
+  let calls = 0;
+  const focus = editor.focus.bind(editor);
+  editor.focus = (scope) => {
+    calls += 1;
+    return focus(scope);
+  };
+  return () => calls;
+}
+
+describe('docx-report-designer fields pane', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  test('shows the catalog as a tree', async () => {
+    await mount();
+    const tree = document.querySelector('[data-testid=docx-report-fields-pane] [role=tree]')!;
+    expect(tree).not.toBeNull();
+    const items = [...tree.querySelectorAll<HTMLElement>('[role=treeitem]')];
+    expect(items.map((item) => [item.dataset['key'], item.getAttribute('aria-level')])).toEqual([
+      ['company', '1'],
+      ['items', '1'],
+      ['items[].name', '2'],
+    ]);
+    expect(row('items').getAttribute('aria-expanded')).toBe('true');
+    // One tab stop: the first row.
+    expect(items.map((item) => item.tabIndex)).toEqual([0, -1, -1]);
+  });
+
+  test('activating a field in the root scope inserts it at the caret and focuses the document', async () => {
+    const { fixture, host, editor } = await mount();
+    caretInText(editor);
+    await settle(fixture);
+    const focusCalls = countFocus(editor);
+
+    row('company').click();
+    await settle(fixture);
+
+    const markers = host.designer().state.markers();
+    expect(markers.map((marker) => [marker.kind, marker.path, marker.tag])).toEqual([
+      ['field', 'company', 'dx:field:company'],
+    ]);
+    expect(focusCalls()).toBe(1);
+  });
+
+  test('a field outside the scope at the caret shows as unavailable with the reason', async () => {
+    const { fixture, host, editor } = await mount((h) => {
+      h.template.set(SALES);
+      h.schema.set(SALES_SCHEMA);
+    });
+    const state = host.designer().state;
+    await waitFor(fixture, () => state.markers().some((marker) => marker.path === 'vendas'));
+    const vendas = state.markers().find((marker) => marker.path === 'vendas')!;
+    const anchor = vendas.selection!.anchor;
+    editor.surface!.setSelection({ anchor, head: anchor });
+    await waitFor(fixture, () => state.scope() === 'dias[].vendas[]');
+    await settle(fixture);
+
+    const dtacomp = row('dias[].DTACOMP');
+    expect(dtacomp.getAttribute('aria-disabled')).toBe('true');
+    expect(dtacomp.textContent).toContain('Not available here');
+    expect(row('dias[].vendas[].TOTAL').getAttribute('aria-disabled')).toBeNull();
+    // A root field stays available inside a list.
+    expect(row('company').getAttribute('aria-disabled')).toBeNull();
+
+    // Activating it changes nothing and says why.
+    const before = state.markers().length;
+    dtacomp.click();
+    await settle(fixture);
+    expect(state.markers()).toHaveLength(before);
+    expect(
+      document.querySelector('[data-testid=docx-report-fields-pane] [role=status]')!.textContent
+    ).toContain('Not available here');
+  });
+
+  test('a list entry offers wrap as list', async () => {
+    const { fixture, host, editor } = await mount((h) =>
+      h.template.set(
+        docx('<w:p><w:r><w:t>One</w:t></w:r></w:p><w:p><w:r><w:t>Two</w:t></w:r></w:p>')
+      )
+    );
+    expect(row('company').querySelector('[data-testid=docx-report-wrap-list]')).toBeNull();
+    const button = row('items').querySelector<HTMLElement>('[data-testid=docx-report-wrap-list]')!;
+    expect(button.textContent?.trim()).toBe('Wrap as list');
+
+    const [first, second] = editor.surface!.session.paragraphIds();
+    editor.surface!.setSelection({
+      anchor: { paragraphId: first!, offset: 0 },
+      head: { paragraphId: second!, offset: 3 },
+    });
+    await settle(fixture);
+    button.click();
+    await settle(fixture);
+
+    expect(
+      host
+        .designer()
+        .state.markers()
+        .map((marker) => [marker.kind, marker.path, marker.level])
+    ).toEqual([['list', 'items', 'block']]);
+  });
+
+  test('the tree is operable with the keyboard', async () => {
+    const { fixture, host, editor } = await mount();
+    caretInText(editor);
+    await settle(fixture);
+    const tree = document.querySelector<HTMLElement>('[role=tree]')!;
+    const key = (name: string): void => {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
+      );
+    };
+
+    row('company').focus();
+    key('ArrowDown');
+    await settle(fixture);
+    expect((document.activeElement as HTMLElement).dataset['key']).toBe('items');
+    key('ArrowLeft');
+    await settle(fixture);
+    expect(row('items').getAttribute('aria-expanded')).toBe('false');
+    expect(tree.querySelector('[data-key="items[].name"]')).toBeNull();
+    key('ArrowRight');
+    await settle(fixture);
+    key('ArrowRight');
+    await settle(fixture);
+    expect((document.activeElement as HTMLElement).dataset['key']).toBe('items[].name');
+    key('ArrowLeft');
+    await settle(fixture);
+    expect((document.activeElement as HTMLElement).dataset['key']).toBe('items');
+    key('Home');
+    await settle(fixture);
+    expect((document.activeElement as HTMLElement).dataset['key']).toBe('company');
+
+    key('Enter');
+    await settle(fixture);
+    expect(
+      host
+        .designer()
+        .state.markers()
+        .map((marker) => marker.tag)
+    ).toEqual(['dx:field:company']);
+  });
+});

@@ -25,6 +25,7 @@ import {
   createTemplateDesigner,
   type DocxEditorInstance,
   type TemplateDesigner,
+  type TemplateDesignerResult,
   type TemplateDesignerValidation,
   type TemplateOutlineEntry,
 } from '@docx-editor.dev/core/editor';
@@ -226,6 +227,28 @@ export class ReportDesignerState {
       this.destroyed = true;
       untracked(this.designerSignal)?.cancelValidation();
     });
+  }
+
+  /**
+   * Insert a field marker for a catalog key at the caret, or wrap the selection as a list or an
+   * image. On success the keyboard focus goes back to the document. A refusal changes nothing.
+   */
+  placeMarker(kind: 'field' | 'list' | 'image', key: string): TemplateDesignerResult {
+    const designer = this.designerSignal();
+    if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    const result = this.zone.runOutsideAngular(() =>
+      kind === 'field'
+        ? designer.insertTemplateMarker({ kind, path: key })
+        : designer.wrapTemplateMarker({ kind, path: kind === 'list' ? `${key}[]` : key })
+    );
+    if (result.ok) this.focusDocument();
+    return result;
+  }
+
+  /** Move the keyboard focus to the pages. */
+  focusDocument(): void {
+    const editor = this.sources.editor();
+    if (editor) this.zone.runOutsideAngular(() => editor.focus());
   }
 
   /**
