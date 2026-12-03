@@ -46,7 +46,7 @@
 - [x] 6.4 Add `marker-inspector.component.ts` (path, kind, and schema format editing; schema errors shown, schema kept); verify specs for each scenario of "Marker inspector".
 - [x] 6.5 Add `problems-pane.component.ts` (translated messages, severity, error count, move to position); verify specs for each scenario of "Problems pane".
 - [x] 6.6 Implement the **Design** / **Preview** switch over `DocxReportFiller`: detach the design editor, open the filled bytes in a `view` editor, show fill warnings as preview problems, cancel through the `AbortSignal`, attach the design editor again on return; verify specs for "Preview and return", "Warning link", "No sample data", and a refused fill.
-- [ ] 6.7 Verify adapter rules: a zoneless spec that inserts a field and sees it in the **Structure** pane, and a spec that a host without the designer does not load `@docx-editor.dev/core/template`.
+- [x] 6.7 Verify adapter rules: a zoneless spec that inserts a field and sees it in the **Structure** pane, and a spec that a host without the designer does not load `@docx-editor.dev/core/template`.
 
 ## 7. Example and docs
 
