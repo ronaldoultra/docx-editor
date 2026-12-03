@@ -270,6 +270,101 @@ The filler returns the result of `fillTemplate`. When `signal` aborts, the compo
 
 To fill many reports in a batch job, call `fillTemplate` in Node.js, and pass the bytes to the `document` input or store them. You do not need the component for that path.
 
+## Design a report template
+
+`<docx-report-designer>` lets a person author a template in the browser, with no Word. It adds the `dx:` content controls and keeps the schema for you. The "Report designer" page of the Angular example shows a complete host. To open it, add `?designer` to the example URL. Its source is in `examples/angular/src/app/report/report-designer-page.component.ts`.
+
+### Open the designer
+
+Give the designer the template bytes, the schema, and the sample data. The sample data is the prepared data of one report, the same object that you pass to `fillTemplate`:
+
+```html
+<docx-report-designer
+  [template]="template()"
+  [schema]="schema()"
+  [sampleData]="sampleData()"
+  (templateChange)="onSaved($event)"
+/>
+```
+
+- With no `template`, the designer opens a blank document.
+- A new `template` reference opens the new template and drops the undo history.
+- A new `schema` or `sampleData` reference updates the fields and the problems. The document does not change.
+
+The designer loads `@docx-editor.dev/core/template` when you create it. A host that does not show the designer does not load the template engine.
+
+The example prepares the sample data with `groupRows` and `attachRows`, as in [Prepare the data](#prepare-the-data):
+
+```ts
+const flat = await fetchJson('report/sales-by-date.json');
+this.sampleData.set(await prepareSalesReport(flat as FlatSales));
+```
+
+The designer opens in design view. Each `dx:` control shows a label with its kind and its path, and each row band shows a bracket in the page margin. The labels and the brackets are not part of the document, so they are not in the saved DOCX or in a PDF export.
+
+### Insert fields
+
+The **Fields** pane lists the paths of the schema and of the sample data. To insert a field, put the caret in the document, and then select a path in the pane. Inside a list, the designer writes the path relative to the list item, or with `$.` for a root path. A path that is not available at the caret shows the reason. For example, the `TOTAL` of a sale is available only inside the `vendas` band.
+
+You can also use the keyboard in the pane. The arrow keys move through the tree, and Enter inserts the path.
+
+### Wrap row bands
+
+A list repeats its content once for each item of an array.
+
+1. Select the table rows, or the paragraphs, of one item.
+2. In the **Fields** pane, select **Wrap as list** on the entry of the list.
+
+The designer wraps the selection in a `dx:list` control. Put a band inside a band for nested lists, such as the `produtos` of each sale of each date. A list cannot wrap text inside one paragraph.
+
+To show content only when a value is true or present, wrap the content as a list. Then, in the **Marker** pane, change the **Kind** to **If** or **Unless**.
+
+### Set formats
+
+The **Marker** pane shows the marker at the caret. Edit the **Data path** and the **Kind** of the marker there. Each change is one undo step.
+
+For a field, the pane also edits the format of its schema entry: the **Type**, the **Decimals**, the **Currency code**, the **Date pattern**, and the text for yes and no. A format that is not valid, such as a bad date pattern, shows the error and does not change the schema.
+
+The **Structure** pane shows all the markers as a tree in document order. Select an entry to select its marker in the document. Each entry also has **Rename** and **Remove**. **Remove** keeps the content of the control.
+
+### Read problems
+
+The **Problems** pane validates the template while you edit it. It lists each problem with its severity and its path, and its title shows the number of errors. Select a problem to move to its marker. For example, a path that the schema does not hold shows an `unknown-field` problem.
+
+### Preview the report
+
+Select **Preview** to fill the template with the sample data. The preview is read-only. **Design** returns to the template with the same caret and undo history. The fill warnings show in the **Problems** pane. Select a warning to go back to its marker.
+
+The preview uses the filler that you provide with `provideDocxReportFiller()`, so it can fill in a Web Worker. The example uses the worker of the sales report:
+
+```ts
+const designerWorker = new ReportWorkerClient();
+
+const fillInWorker: DocxReportFiller = ({ template, data, schema, options, signal }) =>
+  designerWorker.fill({ template, data, schema, options }, signal);
+
+@Component({
+  selector: 'app-report-designer-page',
+  imports: [DocxReportDesignerComponent],
+  providers: [provideDocxReportFiller(fillInWorker)],
+  // ...
+})
+export class ReportDesignerPageComponent {}
+```
+
+### Save the template
+
+`save()` returns the template bytes, the schema, and the `error` problems. It also emits the same value from `templateChange`. A template with errors still saves, so check `problems` before you publish it:
+
+```ts
+const change = await this.designer()!.save();
+const errors = change.problems.filter((problem) => problem.severity === 'error');
+saveFile('template.docx', change.template);
+saveFile('template.schema.json', JSON.stringify(change.schema, null, 2));
+```
+
+The schema holds the formats that you set in the **Marker** pane. Each used path with no format gets the type that the sample data shows.
+
 ## Validate templates in CI
 
 `validateTemplate` reads a template and an optional schema without changing them. It returns the markers, the fonts that the template names, and the problems. Each problem has a `code`, a `severity` (`error` or `warning`), and the path or tag that it concerns. `fillTemplate` runs the same validation first, so a template that validates fills the same way.
