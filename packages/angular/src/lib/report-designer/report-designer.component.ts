@@ -1,6 +1,11 @@
 // `<docx-report-designer>`: authors a report template and its schema (`report-template-designer`
 // design D9). It hosts a `docxEditorRoot` with the packaged toolbar and viewport, turns the design
 // view on, and keeps the schema. The panes, the inspector, and the preview build on its state.
+//
+// The **Design** / **Preview** switch (design D7): in preview, the design content element goes
+// away, so the design editor detaches and keeps its caret and undo history, and a second,
+// read-only root opens the filled bytes. Only the **Problems** pane stays, with the fill
+// warnings. Return to design view destroys the preview root and attaches the design editor.
 
 import {
   ChangeDetectionStrategy,
@@ -28,6 +33,7 @@ import { DocxReportFieldsPaneComponent } from './fields-pane.component';
 import { DocxReportMarkerInspectorComponent } from './marker-inspector.component';
 import { DocxReportProblemsPaneComponent } from './problems-pane.component';
 import { DocxReportStructurePaneComponent } from './structure-pane.component';
+import { ReportDesignerPreview, type DocxReportDesignerView } from './report-designer-preview';
 import { ReportDesignerState, type DocxReportTemplateChange } from './report-designer-state';
 import { REPORT_DESIGNER_STYLES } from './report-designer.styles';
 
@@ -82,23 +88,111 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
       [class.dark]="dark()"
       [attr.dir]="chromeDir() ?? null"
     >
-      <ng-container docxEditorRoot [document]="document()" mode="edit" [translate]="translate()">
+      <ng-container
+        docxEditorRoot
+        #designRoot="docxEditorRoot"
+        [document]="document()"
+        mode="edit"
+        [translate]="translate()"
+      >
         <div class="docx-report-designer-chrome">
-          <fieldset docxEditorToolbar></fieldset>
+          <div class="docx-report-designer-modebar" data-testid="docx-report-designer-modebar">
+            <div
+              class="docx-report-designer-switch"
+              role="group"
+              [attr.aria-label]="t()('report.toolbar.preview')"
+            >
+              <button
+                type="button"
+                class="docx-report-designer-switch__button"
+                data-testid="docx-report-designer-design"
+                [attr.aria-pressed]="view() === 'design'"
+                (click)="showDesign()"
+              >
+                {{ t()('report.preview.design') }}
+              </button>
+              <button
+                type="button"
+                class="docx-report-designer-switch__button"
+                data-testid="docx-report-designer-preview-switch"
+                [attr.aria-pressed]="view() === 'preview'"
+                [attr.aria-busy]="preview.pending() ? true : null"
+                [disabled]="preview.pending()"
+                (click)="showPreview()"
+              >
+                {{ t()('report.preview.preview') }}
+              </button>
+            </div>
+            <p
+              class="docx-report-designer-status"
+              role="status"
+              data-testid="docx-report-designer-status"
+            >
+              @if (preview.pending()) {
+                {{ t()('report.preview.loading') }}
+              } @else if (view() === 'preview') {
+                {{ t()('report.preview.readOnly') }}
+                @if (noSampleData()) {
+                  {{ t()('report.preview.noSampleData') }}
+                }
+              }
+            </p>
+            @if (preview.pending()) {
+              <button
+                type="button"
+                class="docx-report-designer-switch__button"
+                data-testid="docx-report-designer-cancel"
+                (click)="preview.cancel()"
+              >
+                {{ t()('report.preview.cancel') }}
+              </button>
+            }
+            @if (preview.failure(); as failure) {
+              <p
+                class="docx-report-designer-failure"
+                role="alert"
+                data-testid="docx-report-designer-failure"
+                [attr.data-code]="failure.code"
+              >
+                {{ t()('report.preview.failed', { reason: failure.code }) }}
+              </p>
+            }
+          </div>
+          @if (view() === 'design') {
+            <fieldset docxEditorToolbar></fieldset>
+          }
         </div>
         <div class="docx-report-designer-workspace" data-testid="docx-report-designer-workspace">
-          <docx-editor-viewport class="docx-report-designer-viewport">
-            <docx-editor-content />
-          </docx-editor-viewport>
+          @if (view() === 'design') {
+            <docx-editor-viewport class="docx-report-designer-viewport">
+              <docx-editor-content />
+            </docx-editor-viewport>
+          } @else {
+            <ng-container
+              docxEditorRoot
+              [document]="preview.bytes()"
+              mode="view"
+              [translate]="translate()"
+            >
+              <docx-editor-viewport
+                class="docx-report-designer-viewport"
+                data-testid="docx-report-designer-preview"
+              >
+                <docx-editor-content />
+              </docx-editor-viewport>
+            </ng-container>
+          }
           <aside
             class="docx-report-designer-panes"
             data-testid="docx-report-designer-panes"
             [attr.aria-label]="t()('report.toolbar.group')"
           >
-            <docx-report-fields-pane [state]="state" />
-            <docx-report-structure-pane [state]="state" />
-            <docx-report-marker-inspector [state]="state" />
-            <docx-report-problems-pane [state]="state" />
+            @if (view() === 'design') {
+              <docx-report-fields-pane [state]="state" />
+              <docx-report-structure-pane [state]="state" />
+              <docx-report-marker-inspector [state]="state" />
+            }
+            <docx-report-problems-pane [state]="state" [preview]="preview" />
           </aside>
         </div>
       </ng-container>
@@ -140,7 +234,7 @@ export class DocxReportDesignerComponent {
     output<DocxReportTemplateChange>();
 
   private readonly zone = inject(NgZone);
-  private readonly root = viewChild(DocxEditorRootDirective);
+  private readonly root = viewChild('designRoot', { read: DocxEditorRootDirective });
 
   /** @internal */
   protected readonly chromeDir = injectChromeDir();
@@ -158,6 +252,18 @@ export class DocxReportDesignerComponent {
    */
   readonly state: ReportDesignerState;
 
+  /** The **Design** / **Preview** switch and the fill of the preview. @internal */
+  readonly preview: ReportDesignerPreview;
+
+  /** `'preview'` while the filled report shows, else `'design'`. */
+  readonly view: Signal<DocxReportDesignerView>;
+
+  /** True when the preview fills with no sample data. @internal */
+  protected readonly noSampleData: Signal<boolean> = computed(() => {
+    const sample = this.sampleData();
+    return sample === null || sample === undefined;
+  });
+
   constructor() {
     const i18n = inject(DocxEditorI18n, { self: true });
     i18n.use(() => this.i18n());
@@ -169,6 +275,29 @@ export class DocxReportDesignerComponent {
       sampleData: () => this.sampleData(),
       t: () => i18n.t(),
     });
+    this.preview = new ReportDesignerPreview(
+      {
+        editor: () => this.root()?.context.editor() ?? null,
+        sampleData: () => this.sampleData(),
+      },
+      this.state
+    );
+    this.view = this.preview.view;
+  }
+
+  /**
+   * Fill the current template with the sample data and the schema through the configured
+   * `DocxReportFiller`, and show the report read-only. The design document, its caret, and its
+   * undo history stay. A refused fill shows its rejection code and stays in design view.
+   * Resolves when the fill ends, is refused, or is cancelled.
+   */
+  showPreview(): Promise<void> {
+    return this.preview.open();
+  }
+
+  /** Return to design view, or cancel a running preview fill. */
+  showDesign(): void {
+    this.preview.close();
   }
 
   /**

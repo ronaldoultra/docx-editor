@@ -4,6 +4,9 @@
 // translated message, and its path. The title shows the count of `error` problems. Activating a
 // problem that has a position selects its control or keyword text in the document.
 //
+// After a preview, the fill warnings follow the problems as preview warnings. Activating a
+// warning returns to design view and selects the marker whose path it names.
+//
 // The list has one tab stop: the arrow keys, Home, and End move it, and Enter or Space activates.
 
 import {
@@ -19,7 +22,9 @@ import {
 } from '@angular/core';
 import type { TemplateDesignerProblem } from '@docx-editor.dev/core/editor';
 import type { TFunction, TranslationKey } from '@docx-editor.dev/core/i18n';
+import type { TemplateFillWarning } from '@docx-editor.dev/core/template';
 import { injectTranslation } from '../i18n';
+import type { ReportDesignerPreview } from './report-designer-preview';
 import type { ReportDesignerState } from './report-designer-state';
 import { REPORT_PROBLEMS_PANE_STYLES } from './report-designer-panes.styles';
 
@@ -41,6 +46,21 @@ const MESSAGE_KEYS: Readonly<Record<string, TranslationKey>> = {
   'unused-field': 'report.problems.unusedField',
 };
 
+/** The translation key of the message of each fill warning code. */
+const WARNING_KEYS: Readonly<Record<string, TranslationKey>> = {
+  'missing-value': 'report.problems.missingValue',
+  'type-mismatch': 'report.problems.typeMismatch',
+  'invalid-image': 'report.problems.invalidImage',
+};
+
+/** The translated message of one fill warning, marked as a preview warning. */
+export function warningMessage(t: TFunction, warning: TemplateFillWarning): string {
+  const key = Object.hasOwn(WARNING_KEYS, warning.code)
+    ? WARNING_KEYS[warning.code]!
+    : 'report.problems.invalidTemplate';
+  return t('report.problems.previewWarning', { message: t(key, { path: warning.path }) });
+}
+
 /**
  * The data path that a problem concerns: its `path`, or the path part of its `dx:` tag, such as
  * `total+tax` of `dx:field:total+tax`. `''` when it has neither.
@@ -61,9 +81,13 @@ export function problemMessage(t: TFunction, problem: TemplateDesignerProblem): 
   return t(key, { path: problemPath(problem), tag: problem.tag ?? '' });
 }
 
-/** One row of the list. */
+/** One row of the list: a validation problem, or a fill warning of the latest preview. */
 interface ProblemRow {
-  readonly problem: TemplateDesignerProblem;
+  readonly problem: TemplateDesignerProblem | null;
+  readonly warning: TemplateFillWarning | null;
+  /** The problem or warning code. */
+  readonly code: string;
+  readonly severityCode: 'error' | 'warning';
   readonly message: string;
   /** The translated severity, such as "Error". */
   readonly severity: string;
@@ -102,9 +126,10 @@ interface ProblemRow {
             <button
               type="button"
               class="docx-report-problems__button"
-              [class.docx-report-problems__button--error]="row.problem.severity === 'error'"
-              [attr.data-code]="row.problem.code"
-              [attr.data-severity]="row.problem.severity"
+              [class.docx-report-problems__button--error]="row.severityCode === 'error'"
+              [attr.data-code]="row.code"
+              [attr.data-severity]="row.severityCode"
+              [attr.data-preview]="row.warning ? true : null"
               [attr.aria-disabled]="row.located ? null : true"
               [attr.title]="row.located ? t()('report.problems.goTo') : null"
               [tabIndex]="$index === tabIndex() ? 0 : -1"
@@ -126,6 +151,11 @@ interface ProblemRow {
 export class DocxReportProblemsPaneComponent {
   /** The designer state that the pane reads and acts on. */
   readonly state: InputSignal<ReportDesignerState> = input.required<ReportDesignerState>();
+
+  /** The preview whose fill warnings the pane lists after the problems, or none. */
+  readonly preview: InputSignal<ReportDesignerPreview | null> = input<ReportDesignerPreview | null>(
+    null
+  );
 
   /** @internal */
   protected readonly t = injectTranslation().t;
@@ -150,13 +180,31 @@ export class DocxReportProblemsPaneComponent {
   protected readonly rows: Signal<readonly ProblemRow[]> = computed(() => {
     const t = this.t();
     const problems = this.state().validation()?.problems ?? [];
-    return problems.map((problem) => ({
+    const preview = this.preview();
+    const warnings = preview?.warnings() ?? [];
+    const rows: ProblemRow[] = problems.map((problem) => ({
       problem,
+      warning: null,
+      code: problem.code,
+      severityCode: problem.severity,
       message: problemMessage(t, problem),
       severity: t(`report.problems.severity.${problem.severity}`),
       detail: problemPath(problem) || (problem.tag ?? ''),
       located: problem.selection !== null,
     }));
+    for (const warning of warnings) {
+      rows.push({
+        problem: null,
+        warning,
+        code: warning.code,
+        severityCode: 'warning',
+        message: warningMessage(t, warning),
+        severity: t('report.problems.severity.warning'),
+        detail: warning.path,
+        located: preview?.markerOf(warning) !== null,
+      });
+    }
+    return rows;
   });
 
   /** The row index with the tab stop: the active row, or the first row. @internal */
@@ -165,9 +213,14 @@ export class DocxReportProblemsPaneComponent {
     return Math.min(this.activeIndex(), Math.max(0, count - 1));
   });
 
-  /** Select the position of a problem in the document. False when it has none. */
+  /**
+   * Select the position of a problem in the document, or the marker of a preview warning in
+   * design view. False when it has none.
+   */
   activate(row: ProblemRow): boolean {
-    return this.state().selectProblem(row.problem);
+    if (row.problem) return this.state().selectProblem(row.problem);
+    const preview = this.preview();
+    return row.warning !== null && preview !== null && preview.selectWarning(row.warning);
   }
 
   /** @internal */

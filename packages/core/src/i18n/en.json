@@ -1609,7 +1609,10 @@
       "extraListItems": "The list \"{path}\" has more than one item. Only the first item repeats.",
       "unsupportedPrototypeContent": "The list \"{path}\" holds content that cannot repeat.",
       "unknownField": "The schema has no field \"{path}\".",
-      "unusedField": "The template does not use the schema field \"{path}\"."
+      "unusedField": "The template does not use the schema field \"{path}\".",
+      "missingValue": "The sample data has no value for \"{path}\".",
+      "typeMismatch": "The value of \"{path}\" does not match its type.",
+      "invalidImage": "The image of \"{path}\" cannot be shown."
     },
     "refusal": {
       "noDocument": "No document is open.",

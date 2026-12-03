@@ -1609,7 +1609,10 @@
       "extraListItems": "A lista \"{path}\" tem mais de um item. Só o primeiro item se repete.",
       "unsupportedPrototypeContent": "A lista \"{path}\" tem conteúdo que não pode se repetir.",
       "unknownField": "O esquema não tem o campo \"{path}\".",
-      "unusedField": "O modelo não usa o campo do esquema \"{path}\"."
+      "unusedField": "O modelo não usa o campo do esquema \"{path}\".",
+      "missingValue": "Os dados de exemplo não têm valor para \"{path}\".",
+      "typeMismatch": "O valor de \"{path}\" não corresponde ao seu tipo.",
+      "invalidImage": "A imagem de \"{path}\" não pode ser exibida."
     },
     "refusal": {
       "noDocument": "Nenhum documento está aberto.",

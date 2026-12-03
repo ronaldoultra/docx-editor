@@ -221,13 +221,11 @@ export class ReportDesignerState {
       this.zone.runOutsideAngular(() => designer.setDesignView(true));
     });
     // Live validation: after each change of the document or the schema. The facade waits for
-    // a quiet time and drops a stale result. A schema with no field is not matched, so a
-    // template without a schema does not report each marker as an unknown field.
+    // a quiet time and drops a stale result.
     effect(() => {
       sources.revision();
       const designer = this.designerSignal();
-      const current = this.schema();
-      const schema = Object.keys(current.fields).length === 0 ? undefined : current;
+      const schema = this.fillSchema();
       if (!designer) return;
       void this.zone
         .runOutsideAngular(() => designer.validateOpenTemplate(schema))
@@ -240,6 +238,16 @@ export class ReportDesignerState {
       this.destroyed = true;
       untracked(this.designerSignal)?.cancelValidation();
     });
+  }
+
+  /**
+   * The schema that validation and the preview fill read: the edited schema, or `undefined` when
+   * it has no field. A schema with no field is not matched, so a template without a schema does
+   * not report each marker as an unknown field.
+   */
+  fillSchema(): DocxReportSchemaJson | undefined {
+    const current = this.schema();
+    return Object.keys(current.fields).length === 0 ? undefined : current;
   }
 
   /**
