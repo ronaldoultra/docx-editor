@@ -221,6 +221,7 @@ import {
   applyRemoveRepeatingSectionItem,
 } from './repeating-section-ops.ts';
 import { applyFillContentControlText } from './fill-control-text-op.ts';
+import { applyWrapBlocksInContentControl } from './tree-op-content-control-wrap.ts';
 import { applyBookmarkOp, isBookmarkTreeOp, withBookmarkEditRules } from './tree-op-bookmarks.ts';
 import { healedTableProperties, tableIdOf } from './tree-op-table-heal.ts';
 import { closesAnOpenRange, opensARange, zeroLengthGoesToHead } from './tree-op-split-markers.ts';
@@ -343,6 +344,9 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
   if (op.op === 'insertFragment') return applyInsertFragment(part, op, options);
   if (op.op === 'insertBuildingBlock') return applyInsertBuildingBlock(part, op, options);
   if (op.op === 'expandRepeatingSection') return applyExpandRepeatingSection(part, op, options);
+  if (op.op === 'wrapBlocksInContentControl') {
+    return applyWrapBlocksInContentControl(part, op, options);
+  }
   if (op.op === 'fillContentControlText') return applyFillContentControlText(part, op, options);
   if (isBookmarkTreeOp(op)) return applyBookmarkOp(part, op, options);
   if (op.op === 'insertTable') return applyInsertTable(part, op, options);

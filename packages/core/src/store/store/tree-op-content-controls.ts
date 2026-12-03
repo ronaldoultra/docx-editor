@@ -302,6 +302,12 @@ const TREE_OP_REACH: {
   // exactly where the applier puts it.
   insertContentControl: (op) => over(op.paragraphId, op.start, op.end),
   insertInlineContentControl: (op) => splittingControlAt(op.paragraphId, op.offset),
+  // A wrap moves the blocks whole into a new control and changes nothing they hold, so only the
+  // controls ENCLOSING the range are asked, as for a join. Both ends share one parent.
+  wrapBlocksInContentControl: (op) => ({
+    kind: 'nodes',
+    targets: [{ nodeId: op.firstBlockId }, { nodeId: op.lastBlockId }],
+  }),
   insertFragment: (op) => siblingAt(op.paragraphId, op.offset),
   // A split at a control's edge moves the whole control to one side of the break and changes
   // nothing it holds, so neither edge is inside. A split WITHIN it is, and the range says so.

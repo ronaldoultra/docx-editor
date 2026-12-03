@@ -12,6 +12,7 @@ import {
   allocateContentControlId,
   lockForbidsEdit,
   orderedContentControlProperties,
+  type ContentControlLock,
 } from '../package/content-control-nodes.ts';
 import {
   createNodeIdAllocator,
@@ -58,17 +59,23 @@ const TYPE_ELEMENT_FOR: Readonly<Record<InsertableContentControlKind, string>> =
 
 type InsertOp = Extract<TreeDocOp, { op: 'insertContentControl' }>;
 
+/** The metadata a new control is authored with. */
+export interface NewControlProperties {
+  readonly type: InsertableContentControlKind;
+  readonly tag?: string;
+  readonly alias?: string;
+  readonly lock?: ContentControlLock;
+  readonly showingPlaceholder?: boolean;
+}
+
 /** `w:sdtPr` + the type element, in schema order, with the op's metadata on it. */
 export function propertiesFor(part: OoxmlPart, op: InsertOp, nextId: () => string): OoxmlElement {
-  // Inside the store transaction, so the collaboration actor is already bound. A second
-  // local max+1 here would ignore that bind and collide the moment two peers insert.
-  const allocated = allocateContentControlId(part.root);
-  const properties = editedProperties(
-    undefined,
+  return newControlProperties(
+    part,
     {
+      type: op.type,
       ...(op.tag === undefined ? {} : { tag: op.tag }),
       ...(op.alias === undefined ? {} : { alias: op.alias }),
-      ...(allocated === null ? {} : { id: allocated }),
       ...(op.lock === undefined ? {} : { lock: op.lock }),
       // A wrapper holds content the caller chose, so it shows no prompt; an empty control
       // holds nothing but one, and the flag is what makes the first keystroke replace it
@@ -77,7 +84,29 @@ export function propertiesFor(part: OoxmlPart, op: InsertOp, nextId: () => strin
     },
     nextId
   );
-  const typed = wmlElement(nextId, TYPE_ELEMENT_FOR[op.type]);
+}
+
+/** `w:sdtPr` + the type element, in schema order, with a fresh `w:id`. */
+export function newControlProperties(
+  part: OoxmlPart,
+  fields: NewControlProperties,
+  nextId: () => string
+): OoxmlElement {
+  // Inside the store transaction, so the collaboration actor is already bound. A second
+  // local max+1 here would ignore that bind and collide the moment two peers insert.
+  const allocated = allocateContentControlId(part.root);
+  const properties = editedProperties(
+    undefined,
+    {
+      ...(fields.tag === undefined ? {} : { tag: fields.tag }),
+      ...(fields.alias === undefined ? {} : { alias: fields.alias }),
+      ...(allocated === null ? {} : { id: allocated }),
+      ...(fields.lock === undefined ? {} : { lock: fields.lock }),
+      ...(fields.showingPlaceholder ? { showingPlaceholder: true } : {}),
+    },
+    nextId
+  );
+  const typed = wmlElement(nextId, TYPE_ELEMENT_FOR[fields.type]);
   return {
     ...properties,
     children: orderedContentControlProperties([...properties.children, typed]),
