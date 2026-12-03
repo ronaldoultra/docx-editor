@@ -157,6 +157,59 @@ const INSPECTOR_STYLES = `
   }
 `;
 
+/** The problem list of the Problems pane. @internal */
+const PROBLEMS_STYLES = `
+  .docx-report-problems__count {
+    margin-inline-start: 6px;
+    font-weight: 400;
+    color: var(--doc-error);
+  }
+  .docx-report-problems {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: auto;
+  }
+  .docx-report-problems__button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 6px;
+    width: 100%;
+    padding: 3px 6px;
+    font: inherit;
+    text-align: start;
+    color: var(--doc-text);
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    outline: none;
+  }
+  .docx-report-problems__button:hover {
+    background: var(--doc-bg-hover);
+  }
+  .docx-report-problems__button:focus-visible {
+    box-shadow: 0 0 0 2px var(--doc-focus-ring);
+  }
+  .docx-report-problems__button[aria-disabled='true'] {
+    cursor: default;
+  }
+  .docx-report-problems__severity {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--doc-warning-text);
+  }
+  .docx-report-problems__button--error .docx-report-problems__severity {
+    color: var(--doc-error);
+  }
+  .docx-report-problems__path {
+    grid-column: 2;
+    font-size: 11px;
+    color: var(--doc-text-subtle);
+    overflow-wrap: anywhere;
+  }
+`;
+
 /** @internal */
 export const REPORT_FIELDS_PANE_STYLES = PANE_STYLES + TREE_STYLES;
 
@@ -165,3 +218,6 @@ export const REPORT_STRUCTURE_PANE_STYLES = PANE_STYLES + TREE_STYLES + STRUCTUR
 
 /** @internal */
 export const REPORT_INSPECTOR_STYLES = PANE_STYLES + INSPECTOR_STYLES;
+
+/** @internal */
+export const REPORT_PROBLEMS_PANE_STYLES = PANE_STYLES + PROBLEMS_STYLES;

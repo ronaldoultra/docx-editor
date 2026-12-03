@@ -26,6 +26,7 @@ import { DocxEditorToolbarComponent } from '../toolbar/toolbar.component';
 import { DocxEditorViewportComponent } from '../viewport.component';
 import { DocxReportFieldsPaneComponent } from './fields-pane.component';
 import { DocxReportMarkerInspectorComponent } from './marker-inspector.component';
+import { DocxReportProblemsPaneComponent } from './problems-pane.component';
 import { DocxReportStructurePaneComponent } from './structure-pane.component';
 import { ReportDesignerState, type DocxReportTemplateChange } from './report-designer-state';
 import { REPORT_DESIGNER_STYLES } from './report-designer.styles';
@@ -69,6 +70,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
     DocxReportFieldsPaneComponent,
     DocxReportStructurePaneComponent,
     DocxReportMarkerInspectorComponent,
+    DocxReportProblemsPaneComponent,
   ],
   providers: [DocxEditorI18n],
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],
@@ -96,6 +98,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
             <docx-report-fields-pane [state]="state" />
             <docx-report-structure-pane [state]="state" />
             <docx-report-marker-inspector [state]="state" />
+            <docx-report-problems-pane [state]="state" />
           </aside>
         </div>
       </ng-container>

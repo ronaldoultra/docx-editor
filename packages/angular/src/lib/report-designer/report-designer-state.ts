@@ -24,7 +24,9 @@ import {
 import {
   createTemplateDesigner,
   type DocxEditorInstance,
+  type SemanticSelection,
   type TemplateDesigner,
+  type TemplateDesignerProblem,
   type TemplateDesignerResult,
   type TemplateDesignerValidation,
   type TemplateMarkerChange,
@@ -219,11 +221,13 @@ export class ReportDesignerState {
       this.zone.runOutsideAngular(() => designer.setDesignView(true));
     });
     // Live validation: after each change of the document or the schema. The facade waits for
-    // a quiet time and drops a stale result.
+    // a quiet time and drops a stale result. A schema with no field is not matched, so a
+    // template without a schema does not report each marker as an unknown field.
     effect(() => {
       sources.revision();
       const designer = this.designerSignal();
-      const schema = this.schema();
+      const current = this.schema();
+      const schema = Object.keys(current.fields).length === 0 ? undefined : current;
       if (!designer) return;
       void this.zone
         .runOutsideAngular(() => designer.validateOpenTemplate(schema))
@@ -259,12 +263,16 @@ export class ReportDesignerState {
    * when the marker holds no paragraph or no surface is mounted.
    */
   selectMarker(entry: TemplateOutlineEntry): boolean {
-    const surface = this.sources.editor()?.surface;
-    if (!surface || !entry.selection) return false;
-    const selection = entry.selection;
-    this.zone.runOutsideAngular(() => surface.setSelection(selection));
-    this.focusDocument();
-    return true;
+    return this.selectRange(entry.selection);
+  }
+
+  /**
+   * Select the control or the keyword text of a validation problem and move the keyboard focus
+   * there. False when the problem has no position, such as a schema problem, or no surface is
+   * mounted.
+   */
+  selectProblem(problem: TemplateDesignerProblem): boolean {
+    return this.selectRange(problem.selection);
   }
 
   /** Give a marker of the outline a new kind or written path, in one undo step. */
@@ -279,6 +287,14 @@ export class ReportDesignerState {
     const designer = this.designerSignal();
     if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
     return this.zone.runOutsideAngular(() => designer.removeTemplateMarker(entry));
+  }
+
+  private selectRange(selection: SemanticSelection | null): boolean {
+    const surface = this.sources.editor()?.surface;
+    if (!surface || !selection) return false;
+    this.zone.runOutsideAngular(() => surface.setSelection(selection));
+    this.focusDocument();
+    return true;
   }
 
   /** Move the keyboard focus to the pages. */
