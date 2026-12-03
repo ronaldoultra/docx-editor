@@ -50,7 +50,7 @@
 
 ## 7. Example and docs
 
-- [ ] 7.1 Add a "Report designer" page to `examples/angular` that opens `template-sales-by-date.docx` with `sales-by-date.json` (prepared with `groupRows` and `attachRows`) and `sales-by-date.schema.json`, a "New template" button, preview in the existing report worker, and download of the template and the schema; verify with `bun run test:e2e:angular` after an example build.
+- [x] 7.1 Add a "Report designer" page to `examples/angular` that opens `template-sales-by-date.docx` with `sales-by-date.json` (prepared with `groupRows` and `attachRows`) and `sales-by-date.schema.json`, a "New template" button, preview in the existing report worker, and download of the template and the schema; verify with `bun run test:e2e:angular` after an example build.
 - [ ] 7.2 Add a "Design a report template" section to `docs/guides/report-templates.mdx` (open the designer, insert fields, wrap row bands, set formats, read problems, preview, save); verify each code sample against the example.
 
 ## 8. Integration checks

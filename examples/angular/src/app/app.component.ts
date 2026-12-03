@@ -21,6 +21,7 @@ import {
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { SAMPLE_BRANDS, loadSampleBrands } from './brands/sample-brands';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
+import { ReportDesignerPageComponent } from './report/report-designer-page.component';
 import { ReportWorkerProbeComponent } from './report/report-worker-probe.component';
 import { SalesReportComponent } from './report/sales-report.component';
 import { SAMPLE_KEYWORDS } from './keywords/sample-keywords';
@@ -32,13 +33,14 @@ const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingm
 
 /**
  * `packaged` shows `<docx-editor>`. `composed` shows the composition API. `report` shows the
- * "Sales by date" report example.
+ * "Sales by date" report example. `designer` shows the report template designer.
  */
-type Variant = 'packaged' | 'composed' | 'report';
+type Variant = 'packaged' | 'composed' | 'report' | 'designer';
 
 function startVariant(): Variant {
   const query = new URLSearchParams(location.search);
   if (query.has('report')) return 'report';
+  if (query.has('designer')) return 'designer';
   return query.has('composed') ? 'composed' : 'packaged';
 }
 
@@ -47,6 +49,7 @@ function startVariant(): Variant {
   imports: [
     DocxEditorComponent,
     ComposedEditorComponent,
+    ReportDesignerPageComponent,
     ReportWorkerProbeComponent,
     SalesReportComponent,
   ],
@@ -68,6 +71,9 @@ function startVariant(): Variant {
           </option>
           <option value="composed" [selected]="variant() === 'composed'">API de composição</option>
           <option value="report" [selected]="variant() === 'report'">Relatório de vendas</option>
+          <option value="designer" [selected]="variant() === 'designer'">
+            Designer de relatório
+          </option>
         </select>
       </label>
       <button type="button" [disabled]="!fileEditor() || saving()" (click)="save()">Salvar</button>
@@ -116,6 +122,8 @@ function startVariant(): Variant {
     }
     @if (variant() === 'report') {
       <app-sales-report />
+    } @else if (variant() === 'designer') {
+      <app-report-designer-page />
     } @else if (bytes(); as document) {
       @if (variant() === 'packaged') {
         <docx-editor
@@ -160,8 +168,10 @@ export class AppComponent {
   protected readonly bytes = signal<ArrayBuffer | null>(null);
   protected readonly fileName = signal('documento.docx');
   protected readonly variant = signal<Variant>(startVariant());
-  /** True when an editor shows the open file. The report example has its own downloads. */
-  protected readonly fileEditor = computed(() => !!this.bytes() && this.variant() !== 'report');
+  /** True when an editor shows the open file. The report pages have their own downloads. */
+  protected readonly fileEditor = computed(
+    () => !!this.bytes() && this.variant() !== 'report' && this.variant() !== 'designer'
+  );
   protected readonly author = signal('Exemplo Angular');
   protected readonly colorMode = signal<DocxEditorColorMode>('dark');
   /** Packaged metric-compatible substitutes for Word's default font families. */
