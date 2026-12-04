@@ -1,7 +1,8 @@
 // Browser tests for the "Report designer" example (`report-template-designer` task 7.1): the
 // designer opens the sales template with its sample data and schema, the preview fills it in
 // the report Web Worker, the template and the schema download, and "Novo modelo" opens a blank
-// template.
+// template. The "Modelo" list opens the other samples, and "Baixar PDF" exports the filled
+// report.
 import { expect, test, type Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
@@ -78,3 +79,41 @@ for (const mode of [
     expect(errors).toEqual([]);
   });
 }
+
+test('opens the other sample templates from the "Modelo" list', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.goto('/?designer');
+  await expect(band(page, 'dias')).toBeVisible({ timeout: 30_000 });
+
+  for (const sample of [
+    { id: 'sales-report', list: 'formaCondicao', text: 'Relatório de Vendas' },
+    { id: 'sales-simplified', list: 'vendas', text: 'Total de Registros de Vendas' },
+  ]) {
+    await page.getByTestId('designer-model').selectOption(sample.id);
+    await expect(band(page, sample.list)).toBeVisible({ timeout: 30_000 });
+    await page.getByTestId('docx-report-designer-preview-switch').click();
+    const preview = page.getByTestId('docx-report-designer-preview');
+    await expect(preview.locator('.docx-page').first()).toContainText(sample.text, {
+      timeout: 30_000,
+    });
+    await page.getByTestId('docx-report-designer-design').click();
+    await expect(preview).toHaveCount(0);
+
+    // "Baixar PDF" fills the template with the sample data and exports the PDF in the worker.
+    const pdf = await downloaded(page, 'designer-download-pdf');
+    expect(strFromU8(pdf.subarray(0, 5))).toBe('%PDF-');
+    await expect(page.getByTestId('designer-status')).toContainText('PDF gerado');
+  }
+
+  // "Modelo de exemplo" opens the picked sample again.
+  await page.getByTestId('designer-new').click();
+  await expect(structure(page).locator('[role="treeitem"]')).toHaveCount(0);
+  await page.getByTestId('designer-sample').click();
+  await expect(band(page, 'vendas')).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
