@@ -9,6 +9,7 @@ import type {
 } from '@docx-editor.dev/core/layout';
 import type { PaintOptions } from './semantic-paint.ts';
 import {
+  isMarginLabelled,
   paintTemplateBandBrackets,
   paintTemplateMarkerLabel,
 } from './semantic-paint-template-markers.ts';
@@ -95,10 +96,14 @@ export function paintContentControlChrome(
       marker !== undefined
     );
     if (marker) {
-      // Design view: the marker label replaces the alias tab, and the box always shows.
+      // Design view: the marker label replaces the alias tab, and the box always shows. A
+      // row band labels its bracket in the margin instead; the stylesheet shows any other
+      // label only at the caret or under the pointer, so it does not hide the text above.
       layer.dataset.templateKind = marker.kind;
-      const label = paintTemplateMarkerLabel(document, page, control, marker, options.scale);
-      if (label) layer.append(label);
+      if (!isMarginLabelled(control, marker)) {
+        const label = paintTemplateMarkerLabel(document, page, control, marker, options.scale);
+        if (label) layer.append(label);
+      }
     }
     pageElement.append(layer);
   }

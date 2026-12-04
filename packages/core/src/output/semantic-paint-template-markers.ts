@@ -39,6 +39,19 @@ const BRACKET_STEP = 6;
 /** The bracket arm length, in layout points. */
 const BRACKET_ARM = 3;
 
+/** Gap between a margin label and its bracket, in screen pixels. */
+const MARGIN_LABEL_GAP = 2;
+/** The narrowest margin label, in screen pixels. A narrower margin labels the start edge. */
+const MARGIN_LABEL_MIN_WIDTH = 24;
+
+/** True when the label of this control goes in the margin beside its band bracket. */
+export function isMarginLabelled(
+  control: ContentControlBoundaryRecord,
+  marker: TemplateMarkerChrome
+): boolean {
+  return marker.band && control.level === 'row';
+}
+
 /** A key for the paint-reuse cache: a different marker set must rebuild the pages. */
 export function templateMarkerChromeKey(markers: TemplateMarkerChromeMap | undefined): string {
   if (!markers) return '';
@@ -99,7 +112,8 @@ interface BandOnPage {
 /**
  * The band brackets of one page: one bracket per row-level band marker fragment on the page,
  * in the left margin, the outermost band farthest from the text. A band that breaks across
- * pages has one fragment, and so one bracket, on each page.
+ * pages has one fragment, and so one bracket, on each page. Each bracket also gets its
+ * label, in the margin to the left of the bracket.
  */
 export function paintTemplateBandBrackets(
   document: Document,
@@ -137,7 +151,10 @@ export function paintTemplateBandBrackets(
   const contentTop = page.contentBox.y - page.box.y;
   const depths = bands.map(depthOf);
   const deepest = depths.reduce((most, depth) => Math.max(most, depth), 0);
-  return bands.map((band, index) => {
+  const sheetWidth = page.box.width * scale;
+  const painted: HTMLElement[] = [];
+  const placed: { readonly band: BandOnPage; readonly left: number }[] = [];
+  bands.forEach((band, index) => {
     const depth = depths[index]!;
     // The innermost band sits next to the text, so the offset counts from the deepest one.
     const offset = BRACKET_GAP + (deepest - depth) * BRACKET_STEP;
@@ -145,10 +162,41 @@ export function paintTemplateBandBrackets(
     bracket.dataset.templateKind = band.marker.kind;
     bracket.dataset.templateDepth = String(depth);
     bracket.dataset.docxContentControl = band.control.id;
-    bracket.style.left = `${Math.max(0, contentLeft - offset) * scale}px`;
+    const left = Math.max(0, contentLeft - offset) * scale;
+    bracket.style.left = `${left}px`;
     bracket.style.top = `${(contentTop + band.top) * scale}px`;
     bracket.style.width = `${BRACKET_ARM * scale}px`;
     bracket.style.height = `${Math.max(1, band.bottom - band.top) * scale}px`;
-    return bracket;
+    painted.push(bracket);
+    placed.push({ band, left });
   });
+  // Margin labels go top to bottom, the outer band first, and each one starts below the
+  // label before it, so two bands that start on one row do not paint over each other.
+  placed.sort(
+    (a, b) => a.band.top - b.band.top || a.band.control.nestingDepth - b.band.control.nestingDepth
+  );
+  let nextFree = 0;
+  for (const { band, left } of placed) {
+    const label = furniture(document, 'docx-template-marker-label');
+    label.dataset.templateKind = band.marker.kind;
+    label.dataset.docxContentControl = band.control.id;
+    label.textContent = templateMarkerLabelText(band.marker.text);
+    const room = left - MARGIN_LABEL_GAP;
+    if (room < MARGIN_LABEL_MIN_WIDTH) {
+      // No room in the margin: label the start edge of the rows, like any other marker.
+      const first = band.control.fragments.find((fragment) => fragment.pageIndex === page.index);
+      label.style.left = `${(contentLeft + (first?.box.x ?? 0)) * scale}px`;
+      label.style.top = `${Math.max(0, (contentTop + band.top) * scale - MARKER_LABEL_HEIGHT)}px`;
+      painted.push(label);
+      continue;
+    }
+    label.dataset.templatePlacement = 'margin';
+    const top = Math.max((contentTop + band.top) * scale, nextFree);
+    nextFree = top + MARKER_LABEL_HEIGHT + 1;
+    label.style.right = `${sheetWidth - room}px`;
+    label.style.top = `${top}px`;
+    label.style.maxWidth = `${room}px`;
+    painted.push(label);
+  }
+  return painted;
 }

@@ -149,6 +149,36 @@ describe('template design view', () => {
     expect(dias.element.closest('[data-paragraph-id]')).toBeNull();
   });
 
+  test('a row band labels its bracket in the margin, and a field labels its start edge', async () => {
+    const { fixture, container, editor } = await mount();
+    const designer = await createTemplateDesigner(editor);
+    designer.setDesignView(true);
+    await settle(fixture);
+
+    const dias = labels(container).find((label) => label.textContent === 'list dias')!;
+    expect(dias.dataset['templatePlacement']).toBe('margin');
+    // Not in a chrome layer, so the caret rule that hides field labels does not hide it.
+    expect(dias.closest('.docx-content-control-chrome')).toBeNull();
+    const bracket = container.querySelector<HTMLElement>(
+      `.docx-template-band-bracket[data-docx-content-control="${dias.dataset['docxContentControl']}"]`
+    )!;
+    const sheetWidth = parseFloat(dias.style.right) + parseFloat(dias.style.maxWidth);
+    // The label ends to the left of its bracket.
+    expect(sheetWidth - parseFloat(dias.style.right)).toBeLessThan(parseFloat(bracket.style.left));
+
+    // Two bands that start together stack their labels, so neither covers the other.
+    const marginTops = labels(container)
+      .filter((label) => label.dataset['templatePlacement'] === 'margin')
+      .map((label) => parseFloat(label.style.top));
+    expect(new Set(marginTops).size).toBe(marginTops.length);
+
+    const field = labels(container).find((label) => label.textContent === 'field CODIGO')!;
+    expect(field.dataset['templatePlacement']).toBeUndefined();
+    // The stylesheet shows a field label only on an active or hovered chrome layer.
+    const layer = field.closest<HTMLElement>('.docx-content-control-chrome')!;
+    expect(layer.dataset['templateKind']).toBe('field');
+  });
+
   test('a band that breaks across pages has one bracket on each page', async () => {
     const { fixture, container, editor } = await mount(LONG_BAND);
     const designer = await createTemplateDesigner(editor);

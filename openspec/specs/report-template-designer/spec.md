@@ -1,6 +1,7 @@
 # report-template-designer Specification
 
 ## Purpose
+
 Lets a person author a report template in the open editor: place, list, change, and remove `dx:` markers, see the markers in the page, check the template while it changes, and preview it with sample data.
 
 ## Requirements
@@ -128,12 +129,19 @@ The designer SHALL validate the current document and schema after each change, a
 
 ### Requirement: Design view markers
 
-In design view, each `dx:` control SHALL show its kind and path as a label, and each row-level `dx:list`, `dx:if`, or `dx:unless` SHALL show a bracket beside the rows it wraps, nested by depth. Labels and brackets SHALL be page furniture: not selectable, not saved, not in the PDF export, and not shown in preview.
+In design view, each row-level `dx:list`, `dx:if`, or `dx:unless` SHALL show a bracket beside the rows it wraps, nested by depth, and SHALL show its kind and path as a label in the page margin beside the bracket. Each other `dx:` control SHALL show its kind and path as a label on its start edge only while the caret or the pointer is on the control. Labels and brackets SHALL be page furniture: not selectable, not saved, not in the PDF export, and not shown in preview.
 
 #### Scenario: Band brackets
 
 - **WHEN** the sales template is open in design view
 - **THEN** three nested brackets show beside the table for `dias`, `vendas`, and `produtos`
+
+#### Scenario: Field labels wait for the caret
+
+- **WHEN** the sales template is open in design view and the caret is outside the `customer.name` field
+- **THEN** the field shows its dashed box and no label
+- **WHEN** the person moves the caret or the pointer into the field
+- **THEN** the field shows its kind and path as a label
 
 #### Scenario: Export from design view
 

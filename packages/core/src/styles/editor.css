@@ -1073,20 +1073,25 @@ a.docx-hyperlink:focus-visible {
   display: block;
 }
 
-/* Report template design view (design D6). The label sits on the start edge of each `dx:`
-   control and always shows; the bracket marks the rows a band repeats or guards. Both are
-   furniture: the surface paints them only while the designer turns the design view on. */
+/* Report template design view (design D6). The bracket marks the rows a band repeats or
+   guards, and the band's label sits in the margin beside it and always shows. Any other
+   `dx:` control has its label on its start edge, shown only at the caret or under the
+   pointer: the dashed box and the color already tell the kind, and the label would cover
+   the line above. All of it is furniture: the surface paints it only in design view. */
 .docx-content-control-chrome[data-template-kind] {
   --doc-template-marker: var(--doc-template-field);
 }
 .docx-content-control-chrome[data-template-kind='list'],
-.docx-template-band-bracket[data-template-kind='list'] {
+.docx-template-band-bracket[data-template-kind='list'],
+.docx-template-marker-label[data-template-kind='list'] {
   --doc-template-marker: var(--doc-template-list);
 }
 .docx-content-control-chrome[data-template-kind='if'],
 .docx-content-control-chrome[data-template-kind='unless'],
 .docx-template-band-bracket[data-template-kind='if'],
-.docx-template-band-bracket[data-template-kind='unless'] {
+.docx-template-band-bracket[data-template-kind='unless'],
+.docx-template-marker-label[data-template-kind='if'],
+.docx-template-marker-label[data-template-kind='unless'] {
   --doc-template-marker: var(--doc-template-condition);
 }
 .docx-content-control-chrome[data-template-kind='image'] {
@@ -1120,6 +1125,19 @@ a.docx-hyperlink:focus-visible {
   cursor: default;
   user-select: none;
   pointer-events: none;
+}
+
+.docx-content-control-chrome[data-template-kind] .docx-template-marker-label {
+  display: none;
+}
+
+.docx-content-control-chrome[data-template-kind][data-active] .docx-template-marker-label,
+.docx-content-control-chrome[data-template-kind][data-hover] .docx-template-marker-label {
+  display: block;
+}
+
+.docx-template-marker-label[data-template-placement='margin'] {
+  z-index: 2;
 }
 
 .docx-template-band-bracket {
