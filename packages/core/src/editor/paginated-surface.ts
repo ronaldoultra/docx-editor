@@ -4567,6 +4567,7 @@ export function mountPaginatedSurface(
           ),
         () => {
           retainPromptBoundary(retainedPromptOf(plan));
+          templateDesign.typed({ paragraphId: target.paragraphId, offset: landing, text });
           return collapsedAt({ paragraphId: target.paragraphId, offset: landing });
         }
       );
@@ -5411,6 +5412,7 @@ export function mountPaginatedSurface(
     remotePresenceColor,
     setShowParagraphMarks: paragraphMarks.set,
     setTemplateDesign: templateDesign.set,
+    setTypedTextListener: templateDesign.setTypedTextListener,
     setRevisionMarkup: markupSettings.set,
     setUnsupportedElementRules: (rules) => {
       const projection = createUnsupportedElementProjection(validateUnsupportedElementRules(rules));

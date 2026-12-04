@@ -102,6 +102,15 @@ export type SectionBreakInsertType = 'nextPage' | 'continuous';
  * Every write goes through the guarded mutation path on this object. Reaching past it into
  * `session` to apply ops directly bypasses the layout invalidation and the caret bookkeeping.
  */
+/** Typed text that landed: its paragraph, and the caret offset after it. */
+export interface SurfaceTypedText {
+  readonly paragraphId: string;
+  readonly offset: number;
+  readonly text: string;
+}
+
+export type SurfaceTypedTextListener = (typed: SurfaceTypedText) => void;
+
 export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartOps {
   readonly session: TreeDocxSessionView;
   /** The collaboration replica a `collaborationModule` attached, or null. */
@@ -546,6 +555,13 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   setShowParagraphMarks(show: boolean): void;
   /** Turn the report template design view on with a view, or off with `null`. Paint-level. */
   setTemplateDesign(view: TemplateDesignView | null): void;
+  /**
+   * Hear each typed text that lands through {@link type}, or stop with `null`. The listener
+   * runs after the commit, inside the typing flush: an edit it makes must wait for a later
+   * task, or it joins the typing undo step. A paste, a composition and a refused commit do not
+   * call it.
+   */
+  setTypedTextListener(listener: SurfaceTypedTextListener | null): void;
   /**
    * Hand remote-caret label content to the host, or take it back with `null`.
    *

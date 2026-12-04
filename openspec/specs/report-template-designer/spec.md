@@ -43,6 +43,20 @@ The designer SHALL insert a `{{ path }}` keyword at the caret as text, when the 
 - **WHEN** the caret is in the root scope and the person inserts `title` as a keyword
 - **THEN** the paragraph holds the text `{{ title }}` at the caret
 
+### Requirement: Typed keyword becomes a field
+
+When typed fields are on, a `{{ path }}` keyword that the person closes by typing `}}` SHALL become an empty `dx:field` plain text control. The tag SHALL hold the path as typed. The conversion SHALL be its own undo step, so undo gives the keyword text back. A keyword that is pasted or written by a command, text between braces that is not a valid path, and a conversion that the store refuses SHALL stay text. The report designer SHALL turn typed fields on for each surface.
+
+#### Scenario: Typed keyword in a heading
+
+- **WHEN** typed fields are on and the person types `{{ title }}` in a heading
+- **THEN** the keyword text is gone and an empty plain text control with the tag `dx:field:title` sits where it began
+
+#### Scenario: Undo after a typed field
+
+- **WHEN** a typed keyword became a field and the person presses undo
+- **THEN** the paragraph holds the text `{{ title }}` again
+
 ### Requirement: Wrap the selection as a list or a condition
 
 The designer SHALL wrap the selected blocks in a block-level control, or the selected rows of one table in a row-level control, with a `dx:list`, `dx:if`, or `dx:unless` tag. A selection inside one paragraph SHALL give an inline control for `dx:if` and `dx:unless`, and SHALL be refused for `dx:list`. A list path SHALL be a catalog entry of type `list` in the scope.

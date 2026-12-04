@@ -729,7 +729,12 @@ export function canContentControlCommand(
   if (command.type === 'insertContentControl') {
     const insertion = resolveContentControlInsertion(surface!, command);
     if (!insertion.ok) return { ok: false, code: insertion.code, reason: insertion.reason };
-    return storeVerdict(surface!, insertion.op, insertion.span.paragraphId);
+    // A replacement's deletion is checked first: the insertion lands where the text began.
+    for (const op of insertion.ops) {
+      const verdict = storeVerdict(surface!, op, insertion.span.paragraphId);
+      if (!verdict.ok) return verdict;
+    }
+    return { ok: true };
   }
   if (isWrapContentControlCommand(command)) {
     const wrap = resolveContentControlWrap(surface!, command);
@@ -899,7 +904,7 @@ function execInsertContentControl(
   // The gated apply, for the reason the value/remove path states above.
   const result = applyGatedSurfaceTreeOps(
     surface,
-    [insertion.op],
+    insertion.ops,
     before,
     after,
     storyScopeOfNodeId(surface.session, paragraphId, { kind: 'body' })

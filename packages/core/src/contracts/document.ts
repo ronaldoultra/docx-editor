@@ -260,6 +260,8 @@ export interface DocEdits {
     title?: string;
     /** The prompt of an empty control, in place of its type's Word prompt. One line. */
     placeholder?: string;
+    /** Delete the text of the range and insert the empty control at its start. One undo step. */
+    replace?: boolean;
   };
   /**
    * Wrap the blocks a range covers in a NEW block-level rich text control.

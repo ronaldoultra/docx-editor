@@ -210,15 +210,19 @@ export class ReportDesignerState {
     });
 
     effect(() => this.createDesigner(sources.editor()));
-    // The design view belongs to a surface. A new document can bring a new surface, so it is
-    // set again whenever the surface changes.
+    // The design view and typed fields belong to a surface. A new document can bring a new
+    // surface, so they are set again whenever the surface changes. With typed fields on, a
+    // `{{ path }}` keyword that the person types becomes a field.
     effect(() => {
       sources.revision();
       const designer = this.designerSignal();
       const surface = sources.editor()?.surface ?? null;
       if (!designer || !surface || surface === this.designedSurface) return;
       this.designedSurface = surface;
-      this.zone.runOutsideAngular(() => designer.setDesignView(true));
+      this.zone.runOutsideAngular(() => {
+        designer.setDesignView(true);
+        designer.setTypedFields(true);
+      });
     });
     // Live validation: after each change of the document or the schema. The facade waits for
     // a quiet time and drops a stale result.

@@ -17,7 +17,7 @@ import { findNode, parentNodeOf } from '../store/package/ooxml-edit.ts';
 import type { OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type * as TemplateLane from '../template/index.ts';
 import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
-import type { PaginatedSurface } from './paginated-surface-contract.ts';
+import type { PaginatedSurface, SurfaceTypedText } from './paginated-surface-contract.ts';
 import { partOfNodeId } from './surface-scope.ts';
 import {
   joinListScope,
@@ -202,6 +202,14 @@ export interface TemplateDesigner {
    * editor mounts later starts with the design view off. False when no surface is mounted.
    */
   setDesignView(on: boolean): boolean;
+  /**
+   * Turn typed fields on or off for the current surface. With typed fields on, a `{{ path }}`
+   * keyword that the person closes by typing `}}` becomes an empty `dx:field` control with
+   * that path, in its own undo step, so undo gives the keyword text back. A keyword that is
+   * pasted, written by a command, or refused by the store stays text. A surface that the
+   * editor mounts later starts with typed fields off. False when no surface is mounted.
+   */
+  setTypedFields(on: boolean): boolean;
 }
 
 /** The deepest ancestry the scope walk follows. A deeper tree gives the root scope. */
@@ -282,6 +290,60 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     this.designView ??= templateDesignView(this.template, this.options.designLabel);
     surface.setTemplateDesign(on ? this.designView : null);
     return true;
+  }
+
+  setTypedFields(on: boolean): boolean {
+    const surface = this.host.surface;
+    if (!surface) return false;
+    surface.setTypedTextListener(
+      on
+        ? (typed) => {
+            // The listener runs inside the typing commit. The field waits for the commit to
+            // end, so it is its own undo step and not a part of the typed text.
+            if (typed.text.endsWith('}')) {
+              globalThis.queueMicrotask(() => this.fieldFromTypedKeyword(surface, typed));
+            }
+          }
+        : null
+    );
+    return true;
+  }
+
+  /** Replace the keyword that ends at the caret, where the typed text ended, with a field. */
+  private fieldFromTypedKeyword(surface: PaginatedSurface, typed: SurfaceTypedText): void {
+    if (this.host.surface !== surface) return;
+    const selection = surface.state().selection;
+    const { anchor, head } = selection;
+    // Something moved the caret after the typing: the person did not just close a keyword.
+    if (anchor.paragraphId !== typed.paragraphId || head.paragraphId !== typed.paragraphId) return;
+    if (anchor.offset !== typed.offset || head.offset !== typed.offset) return;
+    const part = partOfNodeId(surface.session, typed.paragraphId);
+    const paragraph = part ? findNode(part, typed.paragraphId) : null;
+    if (paragraph?.kind !== 'paragraph') return;
+    const keyword = this.template
+      .scanParagraphKeywords(paragraph)
+      .keywords.find((candidate) => candidate.end === typed.offset);
+    if (!keyword) return;
+    const path = keyword.path.text;
+    const scope = this.scopeAt(selection);
+    const key = keyword.path.root || scope === '' ? path : `${scope}.${path}`;
+    surface.setSelection({
+      anchor: { paragraphId: typed.paragraphId, offset: keyword.start },
+      head: { paragraphId: typed.paragraphId, offset: keyword.end },
+    });
+    const result = this.run(
+      {
+        type: 'insertContentControl',
+        subtype: 'plainText',
+        tag: `${this.template.TEMPLATE_TAG_PREFIX}field:${path}`,
+        title: this.titleOf('field', path),
+        placeholder: this.fieldNameOf(key),
+        replace: true,
+      },
+      path
+    );
+    // A refused field leaves the keyword as text, and the caret where the person typed.
+    if (!result.ok) surface.setSelection(selection);
   }
 
   scopeAt(selection?: SemanticSelection): string {

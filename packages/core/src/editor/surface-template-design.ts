@@ -7,6 +7,7 @@
 
 import type { ContentControlBoundaryRecord } from '@docx-editor.dev/core/layout';
 import type { TemplateMarkerChrome, TemplateMarkerChromeMap } from '@docx-editor.dev/core/output';
+import type { SurfaceTypedText, SurfaceTypedTextListener } from './paginated-surface-contract.ts';
 
 export type { TemplateMarkerChrome, TemplateMarkerChromeMap };
 
@@ -22,6 +23,10 @@ export interface SurfaceTemplateDesign {
   set(next: TemplateDesignView | null): void;
   /** The marker chrome for these controls, or undefined when design view is off. */
   markers(controls: readonly ContentControlBoundaryRecord[]): TemplateMarkerChromeMap | undefined;
+  /** Set the listener of typed text, such as the designer's typed field rule. */
+  setTypedTextListener(listener: SurfaceTypedTextListener | null): void;
+  /** Report typed text that the typing commit landed. */
+  typed(typed: SurfaceTypedText): void;
 }
 
 /**
@@ -41,8 +46,15 @@ export function createSurfaceTemplateDesign(
     readonly controls: readonly ContentControlBoundaryRecord[];
     readonly markers: TemplateMarkerChromeMap;
   } | null = null;
+  let typedTextListener: SurfaceTypedTextListener | null = null;
   return {
     get: () => view,
+    setTypedTextListener(listener) {
+      typedTextListener = listener;
+    },
+    typed(typed) {
+      typedTextListener?.(typed);
+    },
     set(next) {
       if (next === view) return;
       beforeChange();
