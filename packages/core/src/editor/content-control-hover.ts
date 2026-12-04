@@ -21,6 +21,10 @@ function chromeUnder(layer: HTMLElement, x: number, y: number): HTMLElement | nu
   if (typeof view.elementFromPoint !== 'function') return null;
   const page = view.elementFromPoint(x, y)?.closest<HTMLElement>('.docx-page');
   if (!page) return null;
+  // Controls nest (a field in a repeated row), so the innermost control under the pointer
+  // wins: the one whose matching box is the smallest.
+  let best: HTMLElement | null = null;
+  let bestArea = Infinity;
   for (const chrome of page.querySelectorAll<HTMLElement>(
     '[data-docx-content-control]:not([data-docx-toc])'
   )) {
@@ -32,11 +36,15 @@ function chromeUnder(layer: HTMLElement, x: number, y: number): HTMLElement | nu
         y >= rect.top - HOVER_SLACK_Y &&
         y <= rect.bottom + HOVER_SLACK_Y
       ) {
-        return chrome;
+        const area = rect.width * rect.height;
+        if (area < bestArea) {
+          best = chrome;
+          bestArea = area;
+        }
       }
     }
   }
-  return null;
+  return best;
 }
 
 /** Track pointer hover over content-control chrome on `layer` until `destroy()`. */
