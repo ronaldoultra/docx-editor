@@ -38,7 +38,10 @@ import {
   type StoryScope,
   type TreeDocOp,
 } from '@docx-editor.dev/core/store';
-import { repeatingSectionItemsOf } from '../store/package/content-control-nodes.ts';
+import {
+  contentControlPropertiesOf,
+  repeatingSectionItemsOf,
+} from '../store/package/content-control-nodes.ts';
 import { inlineControlRangesOf } from './inline-control-ranges.ts';
 import type { TreeApplyResult, TreeDocxSessionView } from '../binding/tree-session.ts';
 import type { ParagraphAnchorIndex } from '../binding/paragraph-anchors.ts';
@@ -745,7 +748,7 @@ export function canContentControlCommand(
   if (!resolved.ok) {
     return { ok: false, code: resolved.code, reason: resolved.reason };
   }
-  // The first op decides: the item removals of a repeating section follow from it.
+  // The first op decides: the item removals of a repeating section, and a lock put back, follow.
   const [op] = targetedContentControlOps(surface!, command, resolved.controlId);
   return storeVerdict(surface!, op!, resolved.controlId);
 }
@@ -914,7 +917,32 @@ function execInsertContentControl(
   }
 
   surface.layout();
+  if (command.caret === 'after' && start === end && result.committed) {
+    caretAfterInsertedControl(surface, paragraphId, start, command.tag);
+  }
   return { ok: true, changed: result.committed };
+}
+
+/**
+ * Collapse the caret at the end of the empty control that now starts at `start`. Ranges are
+ * half-open, so the end is outside the control, and typing there lands beside it.
+ */
+function caretAfterInsertedControl(
+  surface: PaginatedSurface,
+  paragraphId: string,
+  start: number,
+  tag: string | undefined
+): void {
+  const part = partOfNodeId(surface.session, paragraphId);
+  const paragraph = part ? findNode(part, paragraphId) : null;
+  if (!paragraph || paragraph.kind === 'textValue') return;
+  const ranges = inlineControlRangesOf(paragraph).filter((range) => range.start === start);
+  const range =
+    ranges.find((candidate) => contentControlPropertiesOf(candidate.control).tag === tag) ??
+    ranges[0];
+  if (!range) return;
+  const position = { paragraphId, offset: range.end };
+  surface.setSelection({ anchor: position, head: position });
 }
 
 /** Commit a block or row wrap. The wrapped nodes keep their ids, so the selection stays. */

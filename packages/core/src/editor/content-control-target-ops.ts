@@ -8,7 +8,10 @@
 
 import type { DocTarget } from '../contracts/types.ts';
 import type { ContentControlRef } from '../contracts/types.ts';
-import { repeatingSectionItemsOf } from '../store/package/content-control-nodes.ts';
+import {
+  contentControlPropertiesOf,
+  repeatingSectionItemsOf,
+} from '../store/package/content-control-nodes.ts';
 import { findNode } from '../store/package/ooxml-edit.ts';
 import type { OoxmlNode } from '../store/package/ooxml-tree.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
@@ -23,6 +26,7 @@ export type TargetedContentControlCommand =
       target?: DocTarget | ContentControlRef;
       tag?: string | null;
       title?: string | null;
+      placeholder?: string;
     }
   | { type: 'removeContentControl'; target?: DocTarget | ContentControlRef };
 
@@ -77,15 +81,27 @@ export function targetedContentControlOps(
   switch (command.type) {
     case 'setContentControlValue':
       return [{ op: 'setContentControlValue', controlId, value: command.value }];
-    case 'setContentControlProperties':
+    case 'setContentControlProperties': {
+      const set: TreeDocOp = {
+        op: 'setContentControlProperties',
+        controlId,
+        ...(command.tag === undefined ? {} : { tag: command.tag }),
+        ...(command.title === undefined ? {} : { alias: command.title }),
+        ...(command.placeholder === undefined ? {} : { placeholder: command.placeholder }),
+      };
+      // The control's own lock guards its content and its existence, not its properties, as in
+      // Word. So it comes off for the change and goes back on, in the same transaction. A lock
+      // of an enclosing control still refuses.
+      const part = partOfNodeId(surface.session, controlId);
+      const control = part ? findNode(part, controlId) : null;
+      const lock = control ? contentControlPropertiesOf(control).lock : 'unlocked';
+      if (lock === 'unlocked') return [set];
       return [
-        {
-          op: 'setContentControlProperties',
-          controlId,
-          ...(command.tag === undefined ? {} : { tag: command.tag }),
-          ...(command.title === undefined ? {} : { alias: command.title }),
-        },
+        { op: 'setContentControlProperties', controlId, lock: 'unlocked' },
+        set,
+        { op: 'setContentControlProperties', controlId, lock },
       ];
+    }
     case 'removeContentControl': {
       const part = partOfNodeId(surface.session, controlId);
       const control: OoxmlNode | null = part ? findNode(part, controlId) : null;

@@ -18,9 +18,13 @@ import { templateStoryParts } from './template-markers.ts';
 import { readTemplateSchema, type TemplateSchema } from './template-schema.ts';
 import {
   contentControlPropertiesOf,
+  lockForbidsEdit,
   lockForbidsRemoval,
+  type ContentControlLock,
 } from '../store/package/content-control-nodes.ts';
 import { findNode } from '../store/package/ooxml-edit.ts';
+import type { OoxmlPart } from '../store/package/ooxml-tree.ts';
+import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { FILL_IMAGE_DECODE_PORT } from './template-fill-images.ts';
 import {
   markerControlIds,
@@ -101,6 +105,22 @@ function removeMarkerControls(
   return result.ok ? { ok: true } : { ok: false, detail: `markers-${result.reason}` };
 }
 
+/**
+ * Take the content lock off every `dx:` control of one story, in the fill transaction. The
+ * designer locks the content of a field so that typing cannot change it, but fill writes the
+ * value and copies list items. A removal lock stays.
+ */
+function unlockMarkerContent(part: OoxmlPart, apply: (op: TreeDocOp) => boolean): void {
+  for (const controlId of markerControlIds(part)) {
+    const control = findNode(part, controlId);
+    if (!control) continue;
+    const lock = contentControlPropertiesOf(control).lock;
+    if (!lockForbidsEdit(lock)) continue;
+    const next: ContentControlLock = lock === 'sdtContentLocked' ? 'sdtLocked' : 'unlocked';
+    apply({ op: 'setContentControlProperties', controlId, lock: next });
+  }
+}
+
 function reject(
   rejection: TemplateFillRejection,
   problems?: readonly TemplateProblem[]
@@ -171,6 +191,7 @@ export async function fillTemplate(
     const storyStore = resolved.store;
     const images: FillImageJob[] = [];
     const result = store.transact(scope, (context) => {
+      unlockMarkerContent(story.part, (op) => context.apply(op));
       fillStory(state, {
         partName: story.part.name,
         apply: (op) => context.apply(op),

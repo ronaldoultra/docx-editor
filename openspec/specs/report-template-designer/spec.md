@@ -22,12 +22,13 @@ A template that the designer saves SHALL be a DOCX that `validateTemplate` and `
 
 ### Requirement: Insert a field marker
 
-The designer SHALL insert a `dx:field` marker for a catalog path at the selection. At a collapsed caret, it SHALL insert an empty plain text control. Over a selection inside one paragraph, it SHALL wrap the selected text. The path SHALL be written relative to the list scope at the caret, or with `$.` for a root path inside a list. The control title SHALL be the readable path.
+The designer SHALL insert a `dx:field` marker for a catalog path at the selection. At a collapsed caret, it SHALL insert an empty plain text control with the `contentLocked` lock and put the caret after it. Text typed at either edge of the field SHALL land beside it. The text of the field SHALL NOT change by typing, but Delete or Backspace SHALL select the whole field and a second press SHALL remove it. Report fill SHALL take the content lock off each `dx:` control before it writes values. Over a selection inside one paragraph, it SHALL wrap the selected text. The path SHALL be written relative to the list scope at the caret, or with `$.` for a root path inside a list. The control title SHALL be the readable path.
 
 #### Scenario: Field at the caret inside a list
 
 - **WHEN** the caret is in a row of the `dx:list:dias` band and the person inserts `$.company`
 - **THEN** an empty plain text control with the tag `dx:field:$.company` sits at the caret
+- **AND** its content is locked and the caret is after it
 
 #### Scenario: Field from a path outside the scope
 
@@ -45,7 +46,7 @@ The designer SHALL insert a `{{ path }}` keyword at the caret as text, when the 
 
 ### Requirement: Typed keyword becomes a field
 
-When typed fields are on, a `{{ path }}` keyword that the person closes by typing `}}` SHALL become an empty `dx:field` plain text control. The tag SHALL hold the path as typed. The conversion SHALL be its own undo step, so undo gives the keyword text back. A keyword that is pasted or written by a command, text between braces that is not a valid path, and a conversion that the store refuses SHALL stay text. The report designer SHALL turn typed fields on for each surface.
+When typed fields are on, a `{{ path }}` keyword that the person closes by typing `}}` SHALL become an empty `dx:field` plain text control with the `contentLocked` lock, and the caret SHALL be after it. The tag SHALL hold the path as typed. The conversion SHALL be its own undo step, so undo gives the keyword text back. A keyword that is pasted or written by a command, text between braces that is not a valid path, and a conversion that the store refuses SHALL stay text. The report designer SHALL turn typed fields on for each surface.
 
 #### Scenario: Typed keyword in a heading
 
@@ -101,12 +102,17 @@ The designer SHALL return the markers of the open document in document order acr
 
 ### Requirement: Change and remove a marker
 
-The designer SHALL change the kind or the path of a marker in one undo step, by a change of its tag and title. It SHALL refuse a kind that the control level does not allow with `invalid-level`. Removal SHALL remove the control and keep its content, or remove the keyword text.
+The designer SHALL change the kind or the path of a marker in one undo step, by a change of its tag and title. A field that shows its prompt SHALL show the new field name. The own lock of the control SHALL NOT refuse the change, and SHALL stay. It SHALL refuse a kind that the control level does not allow with `invalid-level`. Removal SHALL remove the control and keep its content, or remove the keyword text.
 
 #### Scenario: Rename a list path
 
 - **WHEN** the person changes the path of the `vendas` list to `sales`
 - **THEN** the tag becomes `dx:list:sales` and the rows stay unchanged
+
+#### Scenario: Rename an empty field
+
+- **WHEN** the person changes the path of an empty `title` field to `company`
+- **THEN** the tag becomes `dx:field:company`, the field shows `company`, and it stays content-locked
 
 #### Scenario: Remove a row list
 

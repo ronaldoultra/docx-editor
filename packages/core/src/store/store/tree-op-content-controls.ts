@@ -61,6 +61,7 @@ import {
   fromEdit,
   parentOf,
   parseCheckboxValue,
+  refusesTypedContent,
 } from './tree-op-nodes.ts';
 import {
   insertionLandingNodeId,
@@ -69,6 +70,7 @@ import {
   type ParagraphOffsetIndex,
 } from './tree-op-segments.ts';
 import { scopedRevisionRoot } from './tree-op-revision-scope.ts';
+import { promptTextContent } from './content-control-prompt-text.ts';
 import { strikesWholeControl } from './tree-op-control-strike.ts';
 import { holdsRevisionContainer } from './revision-container-presence.ts';
 import {
@@ -1647,7 +1649,11 @@ export function applySetContentControlProperties(
   const { control, lock } = resolved;
   // A control's own lock protects its content/existence, not the ability to change
   // that lock. Retain every ancestor's protection when toggling the named control.
-  const lockOnly = op.lock !== undefined && op.tag === undefined && op.alias === undefined;
+  const lockOnly =
+    op.lock !== undefined &&
+    op.tag === undefined &&
+    op.alias === undefined &&
+    op.placeholder === undefined;
   const effective = lockOnly
     ? resolveContentControlLock(
         enclosingContentControls(part, control.id)
@@ -1669,9 +1675,12 @@ export function applySetContentControlProperties(
     },
     nextId
   );
+  const prompt = promptTextContent(part, control, op.placeholder, nextId);
   const children = [
     nextProperties,
-    ...control.children.filter((child) => child.id !== properties?.id),
+    ...control.children
+      .filter((child) => child.id !== properties?.id)
+      .map((child) => (prompt && child.id === prompt.id ? prompt : child)),
   ];
   return fromEdit(
     replaceNode(part, control.id, { ...control, children } as OoxmlNode, options),
@@ -1738,6 +1747,9 @@ export function applyRemoveContentControl(
  * A prompt is state rather than text, so the first character typed replaces the whole of it —
  * appending to it is the defect this change exists to fix, and it is the store's job because
  * the caret is not the only thing that can insert.
+ *
+ * A control that typing cannot enter ({@link refusesTypedContent}), such as a content-locked
+ * field, keeps its prompt: text at its edge lands beside it.
  */
 export function placeholderControlForInsertion(
   part: OoxmlPart,
@@ -1747,13 +1759,16 @@ export function placeholderControlForInsertion(
   const chain = enclosingContentControls(part, paragraphId);
   for (let index = chain.length - 1; index >= 0; index -= 1) {
     const control = chain[index]!;
-    if (contentControlPropertiesOf(control).showingPlaceholder) return { control, offset: 0 };
+    if (contentControlPropertiesOf(control).showingPlaceholder && !refusesTypedContent(control)) {
+      return { control, offset: 0 };
+    }
   }
   const paragraph = findNode(part, paragraphId);
   if (!paragraph || paragraph.kind !== 'paragraph') return null;
   const index = paragraphOffsetIndex(paragraph);
   for (const entry of contentControlsIn(paragraph)) {
     if (!contentControlPropertiesOf(entry.node).showingPlaceholder) continue;
+    if (refusesTypedContent(entry.node)) continue;
     const span = index.spanOf(entry.node);
     if (!span) continue;
     if (offset >= span.start && offset <= span.end)

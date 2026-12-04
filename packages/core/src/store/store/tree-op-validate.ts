@@ -59,6 +59,7 @@ import {
   contentControlBindingRefusal,
   contentControlLockRefusal,
   isWritableContentControlMetadata,
+  isWritableContentControlPrompt,
 } from './tree-op-content-controls.ts';
 import {
   contentControlContentOf,
@@ -349,8 +350,16 @@ export function validateTreeOp(
       if (!writable) return 'unsupported';
     }
     if (op.op === 'setContentControlProperties') {
-      if (op.tag === undefined && op.alias === undefined && op.lock === undefined) {
+      if (
+        op.tag === undefined &&
+        op.alias === undefined &&
+        op.lock === undefined &&
+        op.placeholder === undefined
+      ) {
         return 'invalidArgs';
+      }
+      if (op.placeholder !== undefined && !isWritableContentControlPrompt(op.placeholder)) {
+        return 'invalid-property-value';
       }
       for (const value of [op.tag, op.alias]) {
         if (!isWritableContentControlMetadata(value)) return 'invalid-property-value';

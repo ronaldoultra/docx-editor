@@ -207,6 +207,26 @@ describe('retagTemplateMarker', () => {
     expect(h.marker('sales').kind).toBe('list');
   });
 
+  test('a rename of a new field shows the new name, keeps the lock, and is one undo step', async () => {
+    const h = await salesHarness();
+    const paragraphId = paragraphsIn(h.session.part().root)[0]!.id;
+    const text = () => paragraphTextOf(h.session.part(), paragraphId);
+    const before = text()!;
+    h.select(paragraphId, 0);
+    expect(h.designer.insertTemplateMarker({ kind: 'field', path: 'title' }).ok).toBe(true);
+    const inserted = h.fingerprint();
+    expect(text()).toBe(`title${before}`);
+    const result = h.designer.retagTemplateMarker(h.marker('title'), { path: 'company' });
+    expect(result).toEqual({ ok: true, changed: true, path: 'company' });
+    expect(text()).toBe(`company${before}`);
+    const field = contentControlsIn(h.session.part().root)
+      .map((entry) => contentControlPropertiesOf(entry.node))
+      .find((properties) => properties.tag === 'dx:field:company')!;
+    expect(field).toMatchObject({ lock: 'contentLocked', showingPlaceholder: true });
+    h.session.undo();
+    expect(h.fingerprint()).toBe(inserted);
+  });
+
   test('a rename is one undo step', async () => {
     const h = await salesHarness();
     const before = h.fingerprint();

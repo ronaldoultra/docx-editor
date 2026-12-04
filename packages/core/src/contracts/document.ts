@@ -262,6 +262,13 @@ export interface DocEdits {
     placeholder?: string;
     /** Delete the text of the range and insert the empty control at its start. One undo step. */
     replace?: boolean;
+    /** Word's `w:lock` of the new control. Omitted, the control has no lock. */
+    lock?: 'sdtLocked' | 'contentLocked' | 'sdtContentLocked';
+    /**
+     * Where a caret insertion leaves the caret: `'inside'` (the default) at the prompt, so
+     * typing replaces it, or `'after'` the control, so typing continues beside it.
+     */
+    caret?: 'inside' | 'after';
   };
   /**
    * Wrap the blocks a range covers in a NEW block-level rich text control.
@@ -285,12 +292,15 @@ export interface DocEdits {
   /**
    * Set the tag (`w:tag`) and the title (`w:alias`) of a control. `null` removes the property,
    * and an omitted one stays. The type, the lock, a data binding, and every other property
-   * stay, so a Word repeating section keeps its form. One undo step.
+   * stay, so a Word repeating section keeps its form. The control's own lock does not refuse
+   * the change, as in Word; a lock of an enclosing control does. One undo step.
    */
   setContentControlProperties: {
     target: DocTarget | ContentControlRef;
     tag?: string | null;
     title?: string | null;
+    /** The new text of the prompt, for a control that shows its prompt. One line. */
+    placeholder?: string;
   };
   /**
    * Remove a control and keep its content. A repeating section takes its items with it, so

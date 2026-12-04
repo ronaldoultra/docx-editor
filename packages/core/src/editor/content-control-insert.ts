@@ -27,6 +27,10 @@ export interface InsertContentControlCommand {
   placeholder?: string;
   /** Delete the text of the span and insert the empty control at its start, in one step. */
   replace?: boolean;
+  /** Word's `w:lock` of the new control. Omitted, the control has no lock. */
+  lock?: 'sdtLocked' | 'contentLocked' | 'sdtContentLocked';
+  /** `'after'` collapses the caret after an inserted empty control, not at its prompt. */
+  caret?: 'inside' | 'after';
 }
 
 /** A paragraph-local span, from the caller's target or from the live selection. */
@@ -187,6 +191,7 @@ export function resolveContentControlInsertion(
     ...(command.tag === undefined ? {} : { tag: command.tag }),
     ...(command.title === undefined ? {} : { alias: command.title }),
     ...(command.placeholder === undefined ? {} : { placeholder: command.placeholder }),
+    ...(command.lock === undefined ? {} : { lock: command.lock }),
   };
   const ops: TreeDocOp[] = replace
     ? [{ op: 'deleteText', paragraphId: span.paragraphId, start: span.start, end: span.end }, op]

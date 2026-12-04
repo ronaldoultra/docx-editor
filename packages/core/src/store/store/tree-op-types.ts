@@ -945,6 +945,8 @@ export type TreeDocOp =
       readonly tag?: string | null;
       readonly alias?: string | null;
       readonly lock?: ContentControlLock;
+      /** The new text of the prompt. Only a control that shows its prompt changes it. One line. */
+      readonly placeholder?: string;
     }
   | {
       /**

@@ -13,6 +13,7 @@ import {
 import { paragraphTextOf } from '../../store/store/paragraph-model-text.ts';
 import { isContentControlEditorCommand, runContentControlCommand } from '../content-controls.ts';
 import type { PaginatedSurface } from '../paginated-surface-contract.ts';
+import { keepPromptsWhole, promptRemoval, promptsIn } from '../surface-prompt-deletion.ts';
 import { storyScopeOfNodeId } from '../surface-scope.ts';
 import { writtenPathAt } from '../template-designer-paths.ts';
 import { createTemplateDesigner, type TemplateDesignerHost } from '../template-designer.ts';
@@ -51,6 +52,9 @@ function harness(): Harness {
   const surface = {
     session,
     state: () => ({ selection }),
+    setSelection: (next: SemanticSelection) => {
+      selection = next;
+    },
     flushPendingInput: () => {},
     layout: () => ({}),
   } as unknown as PaginatedSurface;
@@ -96,7 +100,12 @@ function harness(): Harness {
     controls: () =>
       contentControlsIn(session.part().root).map((entry) => {
         const properties = contentControlPropertiesOf(entry.node);
-        return { tag: properties.tag, alias: properties.alias, type: properties.type };
+        return {
+          tag: properties.tag,
+          alias: properties.alias,
+          type: properties.type,
+          lock: properties.lock,
+        };
       }),
   };
 }
@@ -136,6 +145,51 @@ describe('writtenPathAt', () => {
 });
 
 describe('insertTemplateMarker: field', () => {
+  test('text goes before and after a locked field, and not inside it', async () => {
+    const h = harness();
+    h.select(DATE_ROW, 0);
+    const designer = await createTemplateDesigner(h.host);
+    expect(designer.insertTemplateMarker({ kind: 'field', path: '$.company' }).ok).toBe(true);
+    const type = (offset: number, text: string) =>
+      h.session.applyTreeOps(
+        [{ op: 'insertText', paragraphId: DATE_ROW, offset, text }],
+        null,
+        null
+      );
+    expect(type('company'.length, '!').rejected).toBe(false);
+    expect(type(0, '>').rejected).toBe(false);
+    expect(h.text(DATE_ROW)).toBe('>company!Data: [DTACOMP]');
+    // Inside the field the content lock refuses the text, and the prompt stays.
+    expect(type(3, 'x')).toMatchObject({ rejected: true, reason: 'locked' });
+    expect(h.text(DATE_ROW)).toBe('>company!Data: [DTACOMP]');
+  });
+
+  test('a press selects a locked field whole, and the next press deletes it', async () => {
+    const h = harness();
+    h.select(DATE_ROW, 0);
+    const designer = await createTemplateDesigner(h.host);
+    expect(designer.insertTemplateMarker({ kind: 'field', path: '$.company' }).ok).toBe(true);
+    const end = 'company'.length;
+    // Backspace after the field reaches only its prompt: the press selects it, not one letter.
+    const press = keepPromptsWhole(
+      h.session.part(),
+      {
+        ops: [{ op: 'deleteText', paragraphId: DATE_ROW, start: end - 1, end }],
+        collapseTo: { paragraphId: DATE_ROW, offset: end - 1 },
+      },
+      false
+    );
+    expect(press).toMatchObject({ kind: 'reached', prompt: { start: 0, end } });
+    // With the prompt selected, the press removes the whole field.
+    const prompt = promptsIn(h.session.part(), DATE_ROW)[0]!;
+    const removal = promptRemoval(prompt, false, 'backward')!;
+    expect(removal).not.toBeNull();
+    expect(h.session.applyTreeOps(removal.ops, null, null).rejected).toBe(false);
+    expect(h.text(DATE_ROW)).toBe('Data: [DTACOMP]');
+    // A lock that forbids removal keeps the field.
+    expect(promptRemoval({ ...prompt, removalLocked: true }, false, 'backward')).toBeNull();
+  });
+
   test('a field at the caret inside a list is an empty plain text control', async () => {
     const h = harness();
     h.select(DATE_ROW, 0);
@@ -146,7 +200,12 @@ describe('insertTemplateMarker: field', () => {
     const controls = h.controls();
     expect(controls.length).toBe(before + 1);
     const inserted = controls.find((control) => control.tag === 'dx:field:$.company');
-    expect(inserted).toMatchObject({ type: 'plainText', alias: '$.company' });
+    // The content is locked, so typing cannot change the prompt.
+    expect(inserted).toMatchObject({
+      type: 'plainText',
+      alias: '$.company',
+      lock: 'contentLocked',
+    });
     // The control is empty: it holds only its prompt, the field name, before the row text,
     // which is unchanged.
     const text = h.text(DATE_ROW)!;
@@ -154,6 +213,9 @@ describe('insertTemplateMarker: field', () => {
     const entry0 = designer.templateMarkers().find((marker) => marker.path === '$.company')!;
     expect(entry0.selection).toMatchObject({ anchor: { offset: 0 } });
     expect(entry0.selection!.head.offset).toBe(text.length - 'Data: [DTACOMP]'.length);
+    // The caret is after the field, where typing continues.
+    const after = { paragraphId: DATE_ROW, offset: 'company'.length };
+    expect(h.host.surface!.state().selection).toEqual({ anchor: after, head: after });
     // The new marker is in the outline, in the `dias[]` scope.
     const entry = designer.templateMarkers().find((marker) => marker.path === '$.company');
     expect(entry).toMatchObject({ kind: 'field', level: 'inline', scope: 'dias[]' });

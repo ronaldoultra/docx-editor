@@ -112,6 +112,8 @@ describe('setTypedFields', () => {
     await settle();
     expect(h.fields().some((field) => field.tag === 'dx:field:DTACOMP')).toBe(true);
     expect(h.text(DATE_ROW)).toBe('DTACOMPData: [DTACOMP]');
+    // The caret is after the field, so the next character lands beside it.
+    expect(h.selection().head).toEqual({ paragraphId: DATE_ROW, offset: 'DTACOMP'.length });
   });
 
   test('with typed fields off, or after the caret moves, the keyword stays text', async () => {

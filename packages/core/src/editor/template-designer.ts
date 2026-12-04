@@ -339,6 +339,7 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
         title: this.titleOf('field', path),
         placeholder: this.fieldNameOf(key),
         replace: true,
+        ...FIELD_INSERT,
       },
       path
     );
@@ -415,6 +416,7 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
             // The empty field shows its name, as the fields pane shows it, not Word's
             // "Click here to enter text.".
             placeholder: this.fieldNameOf(marker.path),
+            ...FIELD_INSERT,
           };
     return this.run(command, written.path);
   }
@@ -512,11 +514,14 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
       const mismatch = this.template.templateKindMismatch(kind, type, contentControlLevelOf(node));
       if (mismatch) return { ok: false, code: 'invalid-level', reason: mismatch };
     }
+    // A field shows its name while it is empty, so a new path gives it the new name too.
+    const key = path.startsWith('$.') || entry.scope === '' ? path : `${entry.scope}.${path}`;
     const command: EditorCommand = {
       type: 'setContentControlProperties',
       target: { controlId: entry.nodeId },
       tag: `${this.template.TEMPLATE_TAG_PREFIX}${kind}:${path}`,
       title: this.titleOf(kind, path),
+      ...(kind === 'field' ? { placeholder: this.fieldNameOf(key) } : {}),
     };
     return this.run(command, path);
   }
@@ -572,6 +577,12 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     return { ok: true, changed: result.changed, path };
   }
 }
+
+/**
+ * A new field is content-locked, so typing cannot change its prompt by mistake. Report fill
+ * unlocks it to write the value. The caret lands after it, where the person goes on typing.
+ */
+const FIELD_INSERT = { lock: 'contentLocked', caret: 'after' } as const;
 
 function unknownMarker(): Extract<TemplateDesignerResult, { ok: false }> {
   return { ok: false, code: 'unknown-marker', reason: 'the marker is not in the current outline' };
