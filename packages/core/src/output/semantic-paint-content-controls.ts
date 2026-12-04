@@ -97,10 +97,11 @@ export function paintContentControlChrome(
     );
     if (marker) {
       // Design view: the marker label replaces the alias tab, and the box always shows. A
-      // row band labels its bracket in the margin instead; the stylesheet shows any other
-      // label only at the caret or under the pointer, so it does not hide the text above.
+      // row band labels its bracket in the margin instead. A field has no label: its empty
+      // box shows its data path as its prompt. The stylesheet shows any other label only at
+      // the caret or under the pointer, so it does not hide the text above.
       layer.dataset.templateKind = marker.kind;
-      if (!isMarginLabelled(control, marker)) {
+      if (marker.kind !== 'field' && !isMarginLabelled(control, marker)) {
         const label = paintTemplateMarkerLabel(document, page, control, marker, options.scale);
         if (label) layer.append(label);
       }

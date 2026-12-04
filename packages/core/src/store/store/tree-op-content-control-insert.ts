@@ -301,7 +301,7 @@ function insertEmptyContentControl(
   const nextId = createNodeIdAllocator(current);
   const prompt = textRun(
     nextId,
-    promptFor(op.type),
+    op.placeholder ?? promptFor(op.type),
     inheritedRunProperties(current, index, offset, nextId)
   );
   const control = controlElement(propertiesFor(current, op, nextId), [prompt], nextId);

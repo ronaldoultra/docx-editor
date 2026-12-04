@@ -129,19 +129,19 @@ The designer SHALL validate the current document and schema after each change, a
 
 ### Requirement: Design view markers
 
-In design view, each row-level `dx:list`, `dx:if`, or `dx:unless` SHALL show a bracket beside the rows it wraps, nested by depth, and SHALL show its kind and path as a label in the page margin beside the bracket. Each other `dx:` control SHALL show its kind and path as a label on its start edge only while the caret or the pointer is on the control. Labels and brackets SHALL be page furniture: not selectable, not saved, not in the PDF export, and not shown in preview.
+In design view, each row-level `dx:list`, `dx:if`, or `dx:unless` SHALL show a bracket beside its rows, nested by depth, with its kind and path as a label in the margin. A `dx:field` SHALL show no label. Each other `dx:` control SHALL show its kind and path on its start edge only while the caret or the pointer is on it. Labels and brackets SHALL be page furniture: not selectable, not saved, not in the PDF export, and not shown in preview.
 
 #### Scenario: Band brackets
 
 - **WHEN** the sales template is open in design view
 - **THEN** three nested brackets show beside the table for `dias`, `vendas`, and `produtos`
 
-#### Scenario: Field labels wait for the caret
+#### Scenario: Field shows its path
 
-- **WHEN** the sales template is open in design view and the caret is outside the `customer.name` field
-- **THEN** the field shows its dashed box and no label
+- **WHEN** the person inserts the `empresa` field at the caret in design view
+- **THEN** the field shows its dashed box with the prompt `empresa`, the name the fields pane shows, and no label
 - **WHEN** the person moves the caret or the pointer into the field
-- **THEN** the field shows its kind and path as a label
+- **THEN** the field still shows no label
 
 #### Scenario: Export from design view
 

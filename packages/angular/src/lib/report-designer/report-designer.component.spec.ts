@@ -99,14 +99,15 @@ describe('docx-report-designer', () => {
     expect(editor.surface!.session.bodyText()).toBe('');
     expect(editor.surface!.layout().pages.length).toBe(1);
 
-    // Design view: a marker inserted at the caret shows its label.
+    // Design view: a field inserted at the caret shows its data path, and no label.
     const result = host.designer().state.designer()!.insertTemplateMarker({
       kind: 'field',
       path: 'company',
     });
     expect(result.ok).toBe(true);
     await settle(fixture);
-    expect(labels()).toEqual(['Field company']);
+    expect(labels()).toEqual([]);
+    expect(editor.surface!.session.bodyText()).toBe('company');
     expect(
       host
         .designer()

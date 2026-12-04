@@ -974,6 +974,8 @@ export type TreeDocOp =
       readonly tag?: string;
       readonly alias?: string;
       readonly lock?: ContentControlLock;
+      /** One-line prompt of an EMPTY control, in place of Word's. A wrapper ignores it. */
+      readonly placeholder?: string;
     }
   | WrapBlocksInContentControlOp
   | WrapRowsInContentControlOp

@@ -258,6 +258,8 @@ export interface DocEdits {
     subtype: InsertableContentControlType;
     tag?: string;
     title?: string;
+    /** The prompt of an empty control, in place of its type's Word prompt. One line. */
+    placeholder?: string;
   };
   /**
    * Wrap the blocks a range covers in a NEW block-level rich text control.

@@ -23,6 +23,8 @@ export interface InsertContentControlCommand {
   subtype: InsertableContentControlType;
   tag?: string;
   title?: string;
+  /** The prompt an empty control shows, in place of its type's Word prompt. */
+  placeholder?: string;
 }
 
 /** A paragraph-local span, from the caller's target or from the live selection. */
@@ -175,6 +177,7 @@ export function resolveContentControlInsertion(
       type,
       ...(command.tag === undefined ? {} : { tag: command.tag }),
       ...(command.title === undefined ? {} : { alias: command.title }),
+      ...(command.placeholder === undefined ? {} : { placeholder: command.placeholder }),
     },
   };
 }

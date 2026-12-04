@@ -350,6 +350,9 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
             subtype: 'plainText',
             tag: `${this.template.TEMPLATE_TAG_PREFIX}field:${written.path}`,
             title: this.titleOf('field', written.path),
+            // The empty field shows its name, as the fields pane shows it, not Word's
+            // "Click here to enter text.".
+            placeholder: this.fieldNameOf(marker.path),
           };
     return this.run(command, written.path);
   }
@@ -487,6 +490,14 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
         (current.form === 'control' || sameSelection(current.selection, marker.selection))
     );
     return entry ? { ok: true, entry, surface } : unknownMarker();
+  }
+
+  /** The field name the fields pane shows: the catalog name, or the last path segment. */
+  private fieldNameOf(path: string): string {
+    const key = catalogKeyOf(path);
+    const entry = this.options.catalog?.()?.entries.get(key);
+    if (entry) return entry.name;
+    return key.split('.').pop()!.replace(/\[\]/g, '') || path;
   }
 
   private titleOf(kind: TemplateLane.TemplateMarkerKind, path: string): string {

@@ -92,7 +92,8 @@ describe('template design view', () => {
     expect(texts).toContain('list dias');
     expect(texts).toContain('list vendas');
     expect(texts).toContain('list produtos');
-    expect(texts).toContain('field CODIGO');
+    // A field has no label: its box holds its data path.
+    expect(texts).not.toContain('field CODIGO');
 
     const label = labels(container).find((candidate) => candidate.textContent === 'list dias')!;
     expect(label.dataset['templateKind']).toBe('list');
@@ -149,7 +150,7 @@ describe('template design view', () => {
     expect(dias.element.closest('[data-paragraph-id]')).toBeNull();
   });
 
-  test('a row band labels its bracket in the margin, and a field labels its start edge', async () => {
+  test('a row band labels its bracket in the margin, and a field has no label', async () => {
     const { fixture, container, editor } = await mount();
     const designer = await createTemplateDesigner(editor);
     designer.setDesignView(true);
@@ -172,11 +173,15 @@ describe('template design view', () => {
       .map((label) => parseFloat(label.style.top));
     expect(new Set(marginTops).size).toBe(marginTops.length);
 
-    const field = labels(container).find((label) => label.textContent === 'field CODIGO')!;
-    expect(field.dataset['templatePlacement']).toBeUndefined();
-    // The stylesheet shows a field label only on an active or hovered chrome layer.
-    const layer = field.closest<HTMLElement>('.docx-content-control-chrome')!;
-    expect(layer.dataset['templateKind']).toBe('field');
+    const fieldLayers = [
+      ...container.querySelectorAll<HTMLElement>(
+        '.docx-content-control-chrome[data-template-kind="field"]'
+      ),
+    ];
+    expect(fieldLayers.length).toBeGreaterThan(0);
+    for (const layer of fieldLayers) {
+      expect(layer.querySelector('.docx-template-marker-label')).toBeNull();
+    }
   });
 
   test('a band that breaks across pages has one bracket on each page', async () => {

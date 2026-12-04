@@ -16,6 +16,7 @@ import {
   enclosingContentControls,
   INSERTABLE_CONTENT_CONTROL_TYPES,
   isWritableContentControlMetadata,
+  isWritableContentControlPrompt,
 } from './tree-op-content-controls.ts';
 import { strikesWholeControl } from './tree-op-control-strike.ts';
 import { invalidRevisionAttribution, type TreeDocOp } from './tree-op-types.ts';
@@ -464,6 +465,9 @@ export function validateInsertContentControl(
   }
   if (op.lock !== undefined && !CONTENT_CONTROL_LOCKS.has(op.lock)) return 'invalidArgs';
   if (!Number.isInteger(op.start) || !Number.isInteger(op.end)) return 'invalid-range';
+  if (op.placeholder !== undefined && !isWritableContentControlPrompt(op.placeholder)) {
+    return 'invalid-property-value';
+  }
   const paragraph = findNode(part, op.paragraphId);
   if (!paragraph) return 'unknown-paragraph';
   if (!isParagraph(paragraph)) return 'not-a-paragraph';

@@ -147,9 +147,10 @@ describe('insertTemplateMarker: field', () => {
     expect(controls.length).toBe(before + 1);
     const inserted = controls.find((control) => control.tag === 'dx:field:$.company');
     expect(inserted).toMatchObject({ type: 'plainText', alias: '$.company' });
-    // The control is empty: it holds only its prompt, before the row text, which is unchanged.
+    // The control is empty: it holds only its prompt, the field name, before the row text,
+    // which is unchanged.
     const text = h.text(DATE_ROW)!;
-    expect(text.endsWith('Data: [DTACOMP]')).toBe(true);
+    expect(text).toBe('companyData: [DTACOMP]');
     const entry0 = designer.templateMarkers().find((marker) => marker.path === '$.company')!;
     expect(entry0.selection).toMatchObject({ anchor: { offset: 0 } });
     expect(entry0.selection!.head.offset).toBe(text.length - 'Data: [DTACOMP]'.length);

@@ -1803,6 +1803,13 @@ export function isWritableContentControlMetadata(value: string | null | undefine
   return isValidXmlText(value);
 }
 
+/** Whether a caller's prompt text is one non-empty line that a control may show. */
+export function isWritableContentControlPrompt(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0) return false;
+  if ([...value].some((char) => char < ' ')) return false;
+  return isWritableContentControlMetadata(value);
+}
+
 export {
   namedElementChild as contentControlChildElement,
   w14Attribute as contentControlW14Attribute,
