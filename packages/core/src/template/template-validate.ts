@@ -7,13 +7,12 @@
 // prototypes, markers inside fields, and the match between markers and schema fields.
 
 import { readOoxmlPackage, type OoxmlPackage } from '../store/package/ooxml-package.ts';
-import { WML_NAMESPACE_URI } from '../store/package/ooxml-shared.ts';
-import type { OoxmlNode } from '../store/package/ooxml-tree.ts';
 import type {
   ContentControlKind,
   ContentControlLevel,
 } from '../store/package/content-control-nodes.ts';
 import { templateFonts } from './template-fonts.ts';
+import { unsupportedPrototypeContent } from './template-prototype-content.ts';
 import {
   collectTemplateMarkers,
   type CollectTemplateMarkersOptions,
@@ -73,40 +72,6 @@ export interface TemplateValidation {
 }
 
 export type ValidateTemplateOptions = CollectTemplateMarkersOptions;
-
-/** The deepest element nesting the prototype content walk follows. */
-const MAX_PROTOTYPE_DEPTH = 256;
-
-/** Elements a list prototype cannot hold, because a copy would need a new note or comment. */
-const UNSUPPORTED_PROTOTYPE_ELEMENTS: ReadonlySet<string> = new Set([
-  'footnoteReference',
-  'endnoteReference',
-  'commentRangeStart',
-  'commentRangeEnd',
-  'commentReference',
-]);
-
-function unsupportedElementIn(nodes: readonly OoxmlNode[]): string | null {
-  const walk = (node: OoxmlNode, depth: number): string | null => {
-    if (node.kind === 'textValue' || depth > MAX_PROTOTYPE_DEPTH) return null;
-    if (
-      node.namespaceUri === WML_NAMESPACE_URI &&
-      UNSUPPORTED_PROTOTYPE_ELEMENTS.has(node.localName)
-    ) {
-      return node.localName;
-    }
-    for (const child of node.children) {
-      const found = walk(child, depth + 1);
-      if (found) return found;
-    }
-    return null;
-  };
-  for (const node of nodes) {
-    const found = walk(node, 0);
-    if (found) return found;
-  }
-  return null;
-}
 
 const RICH_TEXT = new Set(['richText', 'untyped']);
 
@@ -191,6 +156,7 @@ export function validateTemplatePackage(
     ...(marker.form === 'control' ? { tag: marker.tag, nodeId: marker.node.id } : {}),
   });
 
+  const unsupportedContent = unsupportedPrototypeContent(markers);
   for (const marker of markers) {
     if (
       (marker.kind === 'list' || marker.kind === 'if' || marker.kind === 'unless') &&
@@ -226,7 +192,7 @@ export function validateTemplatePackage(
         detail: String(prototype.itemCount),
       });
     }
-    const unsupported = unsupportedElementIn(prototype.nodes);
+    const unsupported = unsupportedContent.get(marker);
     if (unsupported) {
       problems.push({
         code: 'unsupported-prototype-content',

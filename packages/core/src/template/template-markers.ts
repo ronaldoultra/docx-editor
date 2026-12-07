@@ -6,39 +6,28 @@
 // problems that the walk itself finds: a bad tag, too many markers, and a vertical merge that
 // crosses the edge of a row band. The other structural rules read these facts (task 2.7).
 //
+// The walk itself, with its cache for each unit of the tree, is in `template-marker-walk.ts`.
+//
 // The template is attacker-controlled. The walk visits each node once, stops at
 // `MAX_TEMPLATE_MARKERS`, descends no deeper than the store's content control nesting bound,
 // and resolves only internal header and footer relationships of the main document part.
 
-import {
-  MAX_CONTENT_CONTROL_NESTING,
-  contentControlContentNodeOf,
-  contentControlLevelOf,
-  contentControlPropertiesOf,
-  repeatingSectionItemsOf,
-  type ContentControlKind,
-  type ContentControlLevel,
+import type {
+  ContentControlKind,
+  ContentControlLevel,
 } from '../store/package/content-control-nodes.ts';
-import { WML_NAMESPACE_URI } from '../store/package/ooxml-shared.ts';
 import type {
   OoxmlContentControlNode,
   OoxmlNode,
   OoxmlParagraphNode,
   OoxmlPart,
-  OoxmlTableRowNode,
 } from '../store/package/ooxml-tree.ts';
 import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
 import { resolveRelationship } from '../store/package/relationships.ts';
-import { scanParagraphKeywords } from './template-keywords.ts';
-import {
-  TEMPLATE_TAG_PREFIX,
-  parseTemplateTag,
-  type TemplateDataPath,
-  type TemplateMarkerKind,
-} from './template-tag.ts';
+import { MAX_TEMPLATE_MARKERS, MarkerSink, walkStoryRoot } from './template-marker-walk.ts';
+import type { TemplateDataPath, TemplateMarkerKind } from './template-tag.ts';
 
-/** The most markers a template can hold. The walk stops at the next one. */
-export const MAX_TEMPLATE_MARKERS = 10_000;
+export { MAX_TEMPLATE_MARKERS, templateMarkerWalks } from './template-marker-walk.ts';
 
 const HEADER_REL_TYPE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships/header';
@@ -204,145 +193,16 @@ export function templateStoryParts(pkg: OoxmlPackage): readonly {
   return stories;
 }
 
-function isWml(node: OoxmlNode, localName: string): boolean {
-  return (
-    node.kind !== 'textValue' &&
-    node.namespaceUri === WML_NAMESPACE_URI &&
-    node.localName === localName
-  );
-}
-
-function wmlVal(node: OoxmlNode): string | undefined {
-  if (node.kind === 'textValue') return undefined;
-  for (const attribute of node.attributes) {
-    if (attribute.localName === 'val' && attribute.namespaceUri === WML_NAMESPACE_URI) {
-      return attribute.value;
-    }
-  }
-  return undefined;
-}
-
-/** The children of a control's content, or an empty list. */
-function contentChildren(control: OoxmlNode): readonly OoxmlNode[] {
-  return contentControlContentNodeOf(control)?.children ?? [];
-}
-
-/**
- * The rows under `nodes`, with row-level and cell-level controls flattened. Bounded by the
- * store's control nesting depth.
- */
-function flattenRows(nodes: readonly OoxmlNode[], rows: OoxmlTableRowNode[], depth = 0): void {
-  if (depth > MAX_CONTENT_CONTROL_NESTING) return;
-  for (const node of nodes) {
-    if (node.kind === 'tableRow') rows.push(node);
-    else if (node.kind === 'contentControl') flattenRows(contentChildren(node), rows, depth + 1);
-  }
-}
-
-/** The cells of a row, with cell-level controls flattened. */
-function rowCells(nodes: readonly OoxmlNode[], cells: OoxmlNode[], depth = 0): void {
-  if (depth > MAX_CONTENT_CONTROL_NESTING) return;
-  for (const node of nodes) {
-    if (node.kind === 'tableCell') cells.push(node);
-    else if (node.kind === 'contentControl') rowCells(contentChildren(node), cells, depth + 1);
-  }
-}
-
-/** True when a cell of the row continues a vertical merge from the row above. */
-function rowContinuesVerticalMerge(row: OoxmlTableRowNode): boolean {
-  const cells: OoxmlNode[] = [];
-  rowCells(row.children, cells);
-  for (const cell of cells) {
-    if (cell.kind === 'textValue') continue;
-    const tcPr = cell.children.find((child) => isWml(child, 'tcPr'));
-    if (!tcPr || tcPr.kind === 'textValue') continue;
-    const vMerge = tcPr.children.find((child) => isWml(child, 'vMerge'));
-    if (!vMerge) continue;
-    // ECMA-376 §17.4.85: no `w:val` means `continue`.
-    const value = wmlVal(vMerge);
-    if (value === undefined || value === 'continue') return true;
-  }
-  return false;
-}
-
-/** A table's rows in order, with controls flattened, and each row's position. */
-interface TableRows {
-  readonly rows: readonly OoxmlTableRowNode[];
-  readonly position: ReadonlyMap<OoxmlTableRowNode, number>;
-  readonly continues: (index: number) => boolean;
-}
-
-function tableRowsOf(table: OoxmlNode): TableRows {
-  const rows: OoxmlTableRowNode[] = [];
-  if (table.kind !== 'textValue') flattenRows(table.children, rows);
-  const position = new Map<OoxmlTableRowNode, number>();
-  rows.forEach((row, index) => position.set(row, index));
-  const memo = new Map<number, boolean>();
-  return {
-    rows,
-    position,
-    continues(index) {
-      const row = rows[index];
-      if (!row) return false;
-      let value = memo.get(index);
-      if (value === undefined) {
-        value = rowContinuesVerticalMerge(row);
-        memo.set(index, value);
-      }
-      return value;
-    },
-  };
-}
-
-/**
- * True when a vertical merge crosses the top or bottom edge of a band: the first band row
- * continues a merge from above, or the row after the band continues a merge from inside it.
- */
-function bandCrossesVerticalMerge(table: TableRows, band: readonly OoxmlTableRowNode[]): boolean {
-  const first = band[0];
-  const last = band.at(-1);
-  if (!first || !last) return false;
-  const start = table.position.get(first);
-  const end = table.position.get(last);
-  if (start === undefined || end === undefined) return false;
-  return table.continues(start) || table.continues(end + 1);
-}
-
-function prototypeOf(
-  control: OoxmlContentControlNode,
-  controlType: ContentControlKind
-): TemplateListPrototype {
-  if (controlType === 'repeatingSection') {
-    const items = repeatingSectionItemsOf(control);
-    const nodes = items[0] ? contentChildren(items[0]) : [];
-    const rows: OoxmlTableRowNode[] = [];
-    flattenRows(nodes, rows);
-    return { form: 'repeatingSection', itemCount: items.length, nodes, rows };
-  }
-  const nodes = contentChildren(control);
-  const rows: OoxmlTableRowNode[] = [];
-  flattenRows(nodes, rows);
-  return { form: 'content', itemCount: 1, nodes, rows };
-}
-
-/** The path part of a `dx:<kind>:<path>` tag as written, or `''` when it has none. */
-function writtenPathOfTag(tag: string): string {
-  const rest = tag.slice(TEMPLATE_TAG_PREFIX.length);
-  const colon = rest.indexOf(':');
-  return colon < 0 ? '' : rest.slice(colon + 1);
-}
-
-interface Frame {
-  readonly marker: TemplateMarker | null;
-  readonly listDepth: number;
-  readonly depth: number;
-  readonly controlDepth: number;
-  readonly table: TableRows | null;
-}
+/** The collection of each package object, for each option set: one walk for each revision. */
+const packageCollections = new WeakMap<OoxmlPackage, Map<string, TemplateMarkerCollection>>();
 
 /**
  * Collect every `dx:` marker of a template package, in document order: the body first, then
  * the header and footer parts in the order the main document relates them.
+ *
+ * The result is the same object for the same package and options, so the designer outline and
+ * live validation share one walk for each revision. Each unit of the tree reuses its walk of an
+ * earlier revision when the unit object did not change (`template-marker-walk.ts`).
  */
 export function collectTemplateMarkers(
   pkg: OoxmlPackage,
@@ -352,235 +212,25 @@ export function collectTemplateMarkers(
     0,
     Math.min(options.maxMarkers ?? MAX_TEMPLATE_MARKERS, MAX_TEMPLATE_MARKERS)
   );
-  const markers: TemplateMarker[] = [];
-  const problems: TemplateCollectProblem[] = [];
-  const invalidControls: TemplateInvalidControl[] = [];
-  const tables = new WeakMap<OoxmlNode, TableRows>();
-  const markerByNode = new Map<OoxmlContentControlNode, TemplateControlMarker>();
   const scanKeywords = options.keywords !== false;
-  let truncated = false;
+  const optionsKey = `${cap}:${scanKeywords ? 1 : 0}`;
+  let collections = packageCollections.get(pkg);
+  const known = collections?.get(optionsKey);
+  if (known) return known;
 
-  /** Add the keywords of a paragraph, after the controls inside it. */
-  const visitKeywords = (
-    paragraph: OoxmlParagraphNode,
-    frame: Frame,
-    story: TemplateStory,
-    partName: string
-  ): void => {
-    const { keywords, invalid } = scanParagraphKeywords(paragraph);
-    for (const candidate of invalid) {
-      problems.push({
-        code: 'invalid-keyword',
-        severity: 'warning',
-        partName,
-        paragraphId: paragraph.id,
-        start: candidate.start,
-        end: candidate.end,
-        detail: candidate.detail,
-      });
-    }
-    for (const keyword of keywords) {
-      if (markers.length >= cap) {
-        truncated = true;
-        problems.push({ code: 'too-many-markers', severity: 'error', partName });
-        return;
-      }
-      // The innermost marker control around the keyword in its paragraph, else the frame's.
-      let parent: TemplateMarker | null = frame.marker;
-      for (let index = keyword.controls.length - 1; index >= 0; index -= 1) {
-        const enclosing = markerByNode.get(keyword.controls[index]!);
-        if (enclosing) {
-          parent = enclosing;
-          break;
-        }
-      }
-      markers.push(
-        Object.freeze({
-          form: 'keyword',
-          kind: 'keyword',
-          index: markers.length,
-          path: keyword.path,
-          story,
-          partName,
-          parent: parent?.index ?? null,
-          depth: parent ? parent.depth + 1 : 0,
-          listDepth: parent?.listDepth ?? 0,
-          paragraph,
-          start: keyword.start,
-          end: keyword.end,
-          text: keyword.text,
-        } satisfies TemplateKeywordMarker)
-      );
-    }
-  };
-
-  const visitControl = (
-    control: OoxmlContentControlNode,
-    frame: Frame,
-    story: TemplateStory,
-    partName: string
-  ): void => {
-    const properties = contentControlPropertiesOf(control);
-    const tag = properties.tag ?? '';
-    const parsed = parseTemplateTag(tag);
-    const controlFrame: Frame = { ...frame, controlDepth: frame.controlDepth + 1 };
-
-    if (parsed.status !== 'marker') {
-      if (parsed.status === 'unknown-kind' || parsed.status === 'invalid-path') {
-        invalidControls.push(
-          Object.freeze({
-            code: parsed.status === 'unknown-kind' ? 'invalid-tag' : 'invalid-path',
-            tag,
-            ...(parsed.status === 'invalid-path' ? { kind: parsed.kind } : {}),
-            path: writtenPathOfTag(tag),
-            node: control,
-            level: contentControlLevelOf(control),
-            story,
-            partName,
-            parent: frame.marker?.index ?? null,
-            before: markers.length,
-          })
-        );
-      }
-      if (parsed.status === 'unknown-kind') {
-        problems.push({
-          code: 'invalid-tag',
-          severity: 'error',
-          partName,
-          tag,
-          nodeId: control.id,
-          detail: parsed.kind,
-        });
-      } else if (parsed.status === 'invalid-path') {
-        problems.push({
-          code: 'invalid-path',
-          severity: 'error',
-          partName,
-          tag,
-          nodeId: control.id,
-          detail: parsed.reason,
-        });
-      }
-      walkChildren(control.children, controlFrame, story, partName);
-      return;
-    }
-
-    if (markers.length >= cap) {
-      truncated = true;
-      problems.push({
-        code: 'too-many-markers',
-        severity: 'error',
-        partName,
-        tag,
-        nodeId: control.id,
-      });
-      return;
-    }
-
-    const level = contentControlLevelOf(control);
-    const listDepth = frame.listDepth + (parsed.kind === 'list' ? 1 : 0);
-    const prototype = parsed.kind === 'list' ? prototypeOf(control, properties.type) : undefined;
-    const marker: TemplateControlMarker = Object.freeze({
-      form: 'control',
-      index: markers.length,
-      tag,
-      kind: parsed.kind,
-      path: parsed.path,
-      story,
-      partName,
-      node: control,
-      controlType: properties.type,
-      level,
-      parent: frame.marker?.index ?? null,
-      depth: frame.depth,
-      listDepth,
-      ...(prototype ? { prototype: Object.freeze(prototype) } : {}),
-    });
-    markers.push(marker);
-    markerByNode.set(control, marker);
-
-    // A row-level band must not cut a vertical merge: its copies would merge into each other.
-    if (level === 'row' && parsed.kind !== 'field' && parsed.kind !== 'image' && frame.table) {
-      const band: OoxmlTableRowNode[] = [];
-      flattenRows(contentChildren(control), band);
-      if (bandCrossesVerticalMerge(frame.table, band)) {
-        problems.push({
-          code: 'unsupported-prototype-content',
-          severity: 'error',
-          partName,
-          tag,
-          nodeId: control.id,
-          marker: marker.index,
-          detail: 'vertical-merge-crosses-band',
-        });
-      }
-    }
-
-    const inner: Frame = {
-      ...controlFrame,
-      marker,
-      listDepth,
-      depth: frame.depth + 1,
-    };
-    // For a repeating section, walk only the first item: the others are not the prototype.
-    if (prototype?.form === 'repeatingSection') {
-      const first = repeatingSectionItemsOf(control)[0];
-      if (first) walkChildren([first], inner, story, partName);
-      return;
-    }
-    walkChildren(control.children, inner, story, partName);
-  };
-
-  const walkChildren = (
-    children: readonly OoxmlNode[],
-    frame: Frame,
-    story: TemplateStory,
-    partName: string
-  ): void => {
-    for (const child of children) {
-      if (truncated) return;
-      if (child.kind === 'textValue') continue;
-      if (child.kind === 'contentControl') {
-        if (frame.controlDepth >= MAX_CONTENT_CONTROL_NESTING) continue;
-        visitControl(child, frame, story, partName);
-        continue;
-      }
-      if (child.kind === 'table') {
-        let rows = tables.get(child);
-        if (!rows) {
-          rows = tableRowsOf(child);
-          tables.set(child, rows);
-        }
-        walkChildren(child.children, { ...frame, table: rows }, story, partName);
-        continue;
-      }
-      // A cell starts a new story for nested tables: its own tables replace the frame's.
-      walkChildren(
-        child.children,
-        child.kind === 'tableCell' ? { ...frame, table: null } : frame,
-        story,
-        partName
-      );
-      if (child.kind === 'paragraph' && scanKeywords && !truncated) {
-        visitKeywords(child, frame, story, partName);
-      }
-    }
-  };
-
+  const sink = new MarkerSink(cap, scanKeywords);
   for (const { story, part } of templateStoryParts(pkg)) {
-    if (truncated) break;
-    walkChildren(
-      [part.root],
-      { marker: null, listDepth: 0, depth: 0, controlDepth: 0, table: null },
-      story,
-      part.name
-    );
+    if (sink.truncated) break;
+    sink.story = story;
+    sink.partName = part.name;
+    walkStoryRoot(sink, part.root);
   }
 
-  return Object.freeze({
-    markers: Object.freeze(markers),
-    invalidControls: Object.freeze(invalidControls),
-    problems: Object.freeze(problems),
-    truncated,
-  });
+  const collection = sink.collection();
+  if (!collections) {
+    collections = new Map();
+    packageCollections.set(pkg, collections);
+  }
+  collections.set(optionsKey, collection);
+  return collection;
 }
