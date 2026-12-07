@@ -49,11 +49,8 @@ function salesOnDays(days: number): DataRecord {
   }
   const sales = unwrap(attachRows(vendas, produtos, { on: 'VENDA_ID', as: 'produtos' }));
   const grouped = unwrap(
-    groupRows(sales, {
-      groups: [{ by: 'DTACOMP', as: 'dias' }],
-      items: 'vendas',
-      sum: ['QTD', 'TOTAL'],
-    })
+    // The template computes the day totals and the grand total with `dx:sum`.
+    groupRows(sales, { groups: [{ by: 'DTACOMP', as: 'dias' }], items: 'vendas' })
   );
   return { ...json, ...grouped };
 }

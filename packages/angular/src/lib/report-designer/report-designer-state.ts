@@ -277,16 +277,20 @@ export class ReportDesignerState {
   }
 
   /**
-   * Insert a field marker for a catalog key at the caret, or wrap the selection as a list or an
-   * image. On success the keyboard focus goes back to the document. A refusal changes nothing.
+   * Insert a field or aggregate marker for a catalog key at the caret, or wrap the selection as
+   * a list or an image. On success the keyboard focus goes back to the document. A refusal
+   * changes nothing.
    */
-  placeMarker(kind: 'field' | 'list' | 'image', key: string): TemplateDesignerResult {
+  placeMarker(
+    kind: 'field' | 'list' | 'image' | TemplateLane.TemplateAggregateKind,
+    key: string
+  ): TemplateDesignerResult {
     const designer = this.designerSignal();
     if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
     const result = this.zone.runOutsideAngular(() =>
-      kind === 'field'
-        ? designer.insertTemplateMarker({ kind, path: key })
-        : designer.wrapTemplateMarker({ kind, path: kind === 'list' ? `${key}[]` : key })
+      kind === 'list' || kind === 'image'
+        ? designer.wrapTemplateMarker({ kind, path: kind === 'list' ? `${key}[]` : key })
+        : designer.insertTemplateMarker({ kind, path: key })
     );
     if (result.ok) this.focusDocument();
     return result;
@@ -429,10 +433,11 @@ export class ReportDesignerState {
         createTemplateDesigner(editor, {
           title: (kind, path) =>
             t()('report.controlTitle', { kind: t()(`report.kinds.${kind}`), path }),
-          designLabel: (kind, path) =>
-            path === ''
-              ? t()(`report.kinds.${kind}`)
-              : t()('report.designLabel', { kind: t()(`report.kinds.${kind}`), path }),
+          designLabel: (kind, path) => {
+            // A sum shows the sign Σ, which reads the same in every language.
+            const kindText = kind === 'sum' ? 'Σ' : t()(`report.kinds.${kind}`);
+            return path === '' ? kindText : t()('report.designLabel', { kind: kindText, path });
+          },
           catalog: () => untracked(this.catalog),
         })
       )

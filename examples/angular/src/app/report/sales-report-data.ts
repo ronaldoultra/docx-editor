@@ -1,6 +1,6 @@
 // Turn the flat datasets of the sales API into the nested data of the "Sales by date"
-// template: products under each sale, then sales under each date, with the day totals and the
-// grand totals.
+// template: products under each sale, then sales under each date. The template computes the
+// day totals and the grand totals itself, with `dx:count` and `dx:sum`.
 
 /** The flat datasets: `vendas` sorted by `DTACOMP`, and `produtos` with a `VENDA_ID`. */
 export interface FlatSales {
@@ -21,7 +21,6 @@ export async function prepareSalesReport(flat: FlatSales): Promise<Record<string
   const grouped = groupRows(sales.data, {
     groups: [{ by: 'DTACOMP', as: 'dias' }],
     items: 'vendas',
-    sum: ['QTD', 'TOTAL'],
   });
   if (!grouped.ok) throw new Error(`groupRows: ${grouped.code}`);
   const { vendas: _sales, produtos: _products, ...header } = flat;

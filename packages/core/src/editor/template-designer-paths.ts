@@ -16,7 +16,10 @@ export type TemplateDesignerRefusalCode =
   | 'not-an-image'
   | 'unknown-marker'
   | 'not-collapsed'
-  | 'no-table-here';
+  | 'no-table-here'
+  | 'aggregate-without-list'
+  | 'aggregate-type'
+  | 'invalid-comparison';
 
 export type WrittenPath =
   | {
@@ -69,4 +72,43 @@ export function writtenPathAt(
 
   if (!isValidPath(path)) return refused('invalid-path', `"${key}" is not a valid data path`);
   return { ok: true, path, list };
+}
+
+/**
+ * The path an aggregate marker at `scope` writes for a catalog key (design D4). An aggregate
+ * reads through lists, so its path names them without `[]`: the key `dias[].vendas[].TOTAL`
+ * at the scope `dias[]` writes `vendas.TOTAL`. A key outside the scope starts again at the
+ * root with `$.`. `isList` reads the catalog: the key `vendas` of a list reaches that list.
+ */
+export function aggregatePathAt(
+  key: string,
+  scope: string,
+  isValidPath: (path: string) => boolean,
+  isList: (key: string) => boolean
+): WrittenPath {
+  let rest = key;
+  let fromRoot = false;
+  if (rest.startsWith('$.')) {
+    rest = rest.slice(2);
+    fromRoot = true;
+  }
+  let reachesList = rest.endsWith(LIST_MARK);
+  if (reachesList) rest = rest.slice(0, -LIST_MARK.length);
+  if (isList(rest)) reachesList = true;
+
+  let relative: string;
+  let prefix = '';
+  if (scope === '') relative = rest;
+  else if (!fromRoot && rest.startsWith(`${scope}.`)) relative = rest.slice(scope.length + 1);
+  else {
+    relative = rest;
+    prefix = '$.';
+  }
+  if (relative.includes(LIST_MARK)) reachesList = true;
+  if (!reachesList) {
+    return refused('aggregate-without-list', `"${key}" reaches no list from "${scope}"`);
+  }
+  const path = prefix + relative.replaceAll(LIST_MARK, '');
+  if (!isValidPath(path)) return refused('invalid-path', `"${key}" is not a valid data path`);
+  return { ok: true, path, list: false };
 }

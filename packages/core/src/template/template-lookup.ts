@@ -36,7 +36,7 @@ export type TemplateLookup =
 const NOT_FOUND: TemplateLookup = Object.freeze({ found: false });
 
 /** An own data property of an object or an array. Never a getter, never an inherited key. */
-function ownDataValue(holder: unknown, key: string): TemplateLookup {
+export function ownDataValue(holder: unknown, key: string): TemplateLookup {
   if (typeof holder !== 'object' || holder === null) return NOT_FOUND;
   if (FORBIDDEN_SEGMENTS.has(key)) return NOT_FOUND;
   const descriptor = Object.getOwnPropertyDescriptor(holder, key);

@@ -17,6 +17,11 @@ describe('parseTemplateTag: valid tags', () => {
     ['dx:image:product.photo', 'image', false, ['product', 'photo']],
     ['dx:field:$.order.number', 'field', true, ['order', 'number']],
     ['dx:field:_private9.A_b', 'field', false, ['_private9', 'A_b']],
+    ['dx:sum:vendas.TOTAL', 'sum', false, ['vendas', 'TOTAL']],
+    ['dx:count:vendas', 'count', false, ['vendas']],
+    ['dx:avg:dias.vendas.TOTAL', 'avg', false, ['dias', 'vendas', 'TOTAL']],
+    ['dx:min:$.vendas.TOTAL', 'min', true, ['vendas', 'TOTAL']],
+    ['dx:max:vendas.TOTAL', 'max', false, ['vendas', 'TOTAL']],
   ];
   for (const [tag, kind, root, segments] of cases) {
     test(tag, () => {
@@ -46,6 +51,8 @@ describe('parseTemplateTag: case sensitivity and prefix', () => {
     ['dx::name', ''],
     ['dx:field', 'field'],
     ['dx:fieldname', 'fieldna'],
+    ['dx:Sum:vendas.TOTAL', 'Sum'],
+    ['dx:total:vendas.TOTAL', 'total'],
   ])('%p has an unknown kind', (tag, kind) => {
     expect(parseTemplateTag(tag)).toEqual({ status: 'unknown-kind', kind });
   });
@@ -72,6 +79,13 @@ describe('parseTemplateTag: invalid paths', () => {
     ['dx:field:products[].price', 'invalid-character'],
     ['dx:field:café', 'invalid-character'],
     ['dx:field:a:b', 'invalid-character'],
+    // A comparison is part of the grammar of `if` and `unless` only (spec scenario
+    // "Comparison on a field").
+    ['dx:field:valor>0', 'invalid-character'],
+    ['dx:sum:vendas.TOTAL>0', 'invalid-character'],
+    ['dx:list:vendas="x"', 'invalid-character'],
+    ['dx:if:<0', 'empty'],
+    ['dx:if:a b<0', 'invalid-character'],
   ];
   for (const [tag, reason] of cases) {
     test(`${tag} -> ${reason}`, () => {
@@ -153,5 +167,54 @@ describe('parseTemplateDataPath: output', () => {
     // Lookup reads own properties only (task 3.1), so these names reach no inherited value.
     expect(parseTemplateDataPath('item.toString').ok).toBe(true);
     expect(parseTemplateDataPath('hasOwnProperty').ok).toBe(true);
+  });
+});
+
+describe('parseTemplateTag: comparisons', () => {
+  test('a number comparison (spec scenario "Number comparison")', () => {
+    const parsed = parseTemplateTag('dx:if:valor<0');
+    expect(parsed).toMatchObject({
+      status: 'marker',
+      kind: 'if',
+      path: { text: 'valor', segments: ['valor'] },
+      comparison: { op: '<', literal: { type: 'number', value: 0, text: '0' } },
+    });
+  });
+
+  test('a string comparison (spec scenario "String comparison")', () => {
+    const parsed = parseTemplateTag('dx:unless:status="CANCELADA"');
+    expect(parsed).toMatchObject({
+      status: 'marker',
+      kind: 'unless',
+      path: { text: 'status' },
+      comparison: { op: '=', literal: { type: 'string', value: 'CANCELADA' } },
+    });
+  });
+
+  test('a tag without an operator keeps the truthy test (spec scenario "Truthy test kept")', () => {
+    const parsed = parseTemplateTag('dx:if:order.hasDiscount');
+    expect(parsed.status).toBe('marker');
+    expect(parsed.status === 'marker' && parsed.comparison).toBeUndefined();
+  });
+
+  test('a $. path takes a comparison', () => {
+    expect(parseTemplateTag('dx:if:$.order.total>=100.5')).toMatchObject({
+      status: 'marker',
+      path: { root: true, segments: ['order', 'total'] },
+      comparison: { op: '>=', literal: { type: 'number', value: 100.5 } },
+    });
+  });
+
+  test.each([
+    ['dx:if:status="ABERTA', 'unclosed-string'],
+    ['dx:if:status>"A"', 'ordered-non-number'],
+    ['dx:if:valor<', 'no-literal'],
+    ['dx:if:valor!0', 'no-operator'],
+  ])('%p is an invalid comparison: %p', (tag, reason) => {
+    expect(parseTemplateTag(tag)).toMatchObject({
+      status: 'invalid-comparison',
+      kind: 'if',
+      reason,
+    });
   });
 });

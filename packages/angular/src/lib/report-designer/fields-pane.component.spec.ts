@@ -113,10 +113,11 @@ describe('docx-report-designer fields pane', () => {
       ['company', '1'],
       ['items', '1'],
       ['items[].name', '2'],
+      ['items#count', '2'],
     ]);
     expect(row('items').getAttribute('aria-expanded')).toBe('true');
     // One tab stop: the first row.
-    expect(items.map((item) => item.tabIndex)).toEqual([0, -1, -1]);
+    expect(items.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1]);
   });
 
   test('activating a field in the root scope inserts it at the caret and focuses the document', async () => {
@@ -245,5 +246,108 @@ describe('docx-report-designer fields pane', () => {
         .state.markers()
         .map((marker) => marker.tag)
     ).toEqual(['dx:field:company']);
+  });
+
+  describe('aggregates', () => {
+    const NUMBERS = {
+      version: 1,
+      fields: {
+        company: { type: 'text' },
+        'items[].name': { type: 'text' },
+        'items[].price': { type: 'currency', currency: 'BRL' },
+      },
+    };
+
+    const tags = (host: FieldsHost) =>
+      host
+        .designer()
+        .state.markers()
+        .map((marker) => marker.tag);
+
+    test('count of sales (spec scenario "Count of sales")', async () => {
+      const { fixture, host, editor } = await mount((h) => h.schema.set(NUMBERS));
+      caretInText(editor);
+      await settle(fixture);
+      const count = row('items#count');
+      expect(count.textContent).toContain('Count');
+      expect(count.getAttribute('aria-label')).toBe('Count of items');
+      count.click();
+      await settle(fixture);
+      expect(tags(host)).toEqual(['dx:count:items']);
+    });
+
+    test('a number below a list opens to sum, average, minimum, and maximum', async () => {
+      const { fixture, host, editor } = await mount((h) => h.schema.set(NUMBERS));
+      caretInText(editor);
+      await settle(fixture);
+      const price = row('items[].price');
+      // Closed at first, so the totals do not crowd the tree.
+      expect(price.getAttribute('aria-expanded')).toBe('false');
+      expect(document.querySelector('[data-key="items[].price#sum"]')).toBeNull();
+      price.querySelector<HTMLElement>('[data-testid=docx-report-twisty]')!.click();
+      await settle(fixture);
+      expect(
+        [...document.querySelectorAll<HTMLElement>('[role=treeitem]')].map(
+          (item) => item.dataset['key']
+        )
+      ).toEqual([
+        'company',
+        'items',
+        'items[].name',
+        'items[].price',
+        'items[].price#sum',
+        'items[].price#avg',
+        'items[].price#min',
+        'items[].price#max',
+        'items#count',
+      ]);
+      expect(row('items[].price#avg').getAttribute('aria-label')).toBe('Average of price');
+      row('items[].price#sum').click();
+      await settle(fixture);
+      expect(tags(host)).toEqual(['dx:sum:items.price']);
+    });
+
+    test('the aggregate rows are operable with the keyboard', async () => {
+      const { fixture, host, editor } = await mount((h) => h.schema.set(NUMBERS));
+      caretInText(editor);
+      await settle(fixture);
+      const key = (name: string): void => {
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
+        );
+      };
+      row('items[].price').focus();
+      key('ArrowRight');
+      await settle(fixture);
+      key('ArrowRight');
+      await settle(fixture);
+      expect((document.activeElement as HTMLElement).dataset['key']).toBe('items[].price#sum');
+      key('ArrowDown');
+      await settle(fixture);
+      key('Enter');
+      await settle(fixture);
+      expect(tags(host)).toEqual(['dx:avg:items.price']);
+    });
+
+    test("a total of a field of the caret's own list is unavailable", async () => {
+      const { fixture, host, editor } = await mount((h) => {
+        h.template.set(SALES);
+        h.schema.set(SALES_SCHEMA);
+      });
+      const state = host.designer().state;
+      await waitFor(fixture, () => state.markers().some((marker) => marker.path === 'vendas'));
+      const vendas = state.markers().find((marker) => marker.path === 'vendas')!;
+      const anchor = vendas.selection!.anchor;
+      editor.surface!.setSelection({ anchor, head: anchor });
+      await waitFor(fixture, () => state.scope() === 'dias[].vendas[]');
+      row('dias[].vendas[].TOTAL')
+        .querySelector<HTMLElement>('[data-testid=docx-report-twisty]')!
+        .click();
+      await settle(fixture);
+      const sum = row('dias[].vendas[].TOTAL#sum');
+      expect(sum.getAttribute('aria-disabled')).toBe('true');
+      expect(sum.textContent).toContain('This total reads no list from here');
+      expect(row('dias[].vendas#count').getAttribute('aria-disabled')).toBeNull();
+    });
   });
 });

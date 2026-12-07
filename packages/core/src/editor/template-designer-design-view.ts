@@ -10,12 +10,23 @@ import type { TemplateDesignView, TemplateMarkerChrome } from './surface-templat
 /** The kind of a design label: a marker kind, or `invalid` for a tag that cannot be read. */
 export type TemplateDesignLabelKind = TemplateLane.TemplateMarkerKind | 'invalid';
 
-/** Builds the label text from the kind and the written path. */
+/**
+ * Builds the label text from the kind and the written path. The path of a condition with a
+ * comparison holds the comparison too, such as `valor < 0`.
+ */
 export type TemplateDesignLabel = (kind: TemplateDesignLabelKind, path: string) => string;
 
-/** The default label: the kind keyword and the path, such as `list dias`. */
+/** The kind text of the default label. A sum shows the sign `Σ`; other kinds their keyword. */
+function defaultKindText(kind: TemplateDesignLabelKind): string {
+  return kind === 'sum' ? 'Σ' : kind;
+}
+
+/**
+ * The default label: the kind keyword and the path, such as `list dias`, `Σ vendas.TOTAL`, or
+ * `if valor < 0`.
+ */
 export const defaultTemplateDesignLabel: TemplateDesignLabel = (kind, path) =>
-  path === '' ? kind : `${kind} ${path}`;
+  path === '' ? defaultKindText(kind) : `${defaultKindText(kind)} ${path}`;
 
 /** The marker kinds that wrap a row band, and so get a bracket on a row-level control. */
 const BAND_KINDS: ReadonlySet<string> = new Set(['list', 'if', 'unless']);
@@ -28,7 +39,10 @@ const MAX_INVALID_TAG_TEXT = 120;
 
 /** Create the design view over the template lane grammar. */
 export function templateDesignView(
-  template: Pick<typeof TemplateLane, 'parseTemplateTag' | 'TEMPLATE_TAG_PREFIX'>,
+  template: Pick<
+    typeof TemplateLane,
+    'parseTemplateTag' | 'TEMPLATE_TAG_PREFIX' | 'templateComparisonLabel'
+  >,
   label: TemplateDesignLabel = defaultTemplateDesignLabel
 ): TemplateDesignView {
   return {
@@ -38,7 +52,12 @@ export function templateDesignView(
       if (parse.status === 'marker') {
         return {
           kind: parse.kind,
-          text: label(parse.kind, parse.path.text),
+          text: label(
+            parse.kind,
+            parse.comparison
+              ? template.templateComparisonLabel(parse.path.text, parse.comparison)
+              : parse.path.text
+          ),
           band: BAND_KINDS.has(parse.kind),
         };
       }

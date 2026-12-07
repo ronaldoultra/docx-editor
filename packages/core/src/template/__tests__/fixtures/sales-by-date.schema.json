@@ -55,30 +55,6 @@
       "type": "currency",
       "currency": "BRL"
     },
-    "dias[].totals.count": {
-      "type": "number",
-      "decimals": 0
-    },
-    "dias[].totals.QTD": {
-      "type": "number",
-      "decimals": 0
-    },
-    "dias[].totals.TOTAL": {
-      "type": "currency",
-      "currency": "BRL"
-    },
-    "totals.count": {
-      "type": "number",
-      "decimals": 0
-    },
-    "totals.QTD": {
-      "type": "number",
-      "decimals": 0
-    },
-    "totals.TOTAL": {
-      "type": "currency",
-      "currency": "BRL"
-    },
     "formas[].FORMA": {
       "type": "text"
     },

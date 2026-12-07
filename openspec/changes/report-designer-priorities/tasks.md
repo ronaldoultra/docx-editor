@@ -20,15 +20,15 @@
 
 ## 3. Aggregates and comparisons
 
-- [ ] 3.1 Add the kinds `sum`, `count`, `avg`, `min`, and `max` to `template-tag.ts`, and the control level check. Verify with `template-tag.test.ts` and `template-validate.test.ts`.
-- [ ] 3.2 Add the comparison tail parser in `template-condition.ts` (D3), with no regex and with the literal caps. Verify with tests for every operator, every literal type, and every refusal of the `report-template-comparisons` spec.
-- [ ] 3.3 Validate aggregates and comparisons against the catalog and the schema: `aggregate-without-list`, `aggregate-type`, and `invalid-comparison`. Verify with `template-validate.test.ts`.
-- [ ] 3.4 Fill aggregates in `template-fill-aggregate.ts` (D4), with the `limit-exceeded` rejection and the rounding of `groupRows`. Verify with a new `template-fill-aggregates.test.ts` that covers every scenario of the spec.
-- [ ] 3.5 Fill comparisons in `dx:if` and `dx:unless`, with the `type-mismatch` warning and the strict rejection. Verify with `template-fill-conditions.test.ts`.
-- [ ] 3.6 Add aggregate insert and comparison retag to the designer facade, and the new design view labels. Verify with designer facade tests.
-- [ ] 3.7 Add the aggregate entries of the **Fields** pane and the condition and aggregate editors of the marker inspector. Verify with `fields-pane.component.spec.ts` and `marker-inspector.component.spec.ts`.
-- [ ] 3.8 Change the "Sales by date" example template to use `dx:sum` for the day totals and the grand total, and to take `totals` out of the sample data. Verify that the filled PDF shows the same totals as before, and run `scripts/benchmark-report-template.mjs` to record the fill time.
-- [ ] 3.9 Add the strings to `en.json` and `pt-BR.json`, and document aggregates and comparisons in `docs/guides/report-templates.mdx`, with the advice on float equality.
+- [x] 3.1 Add the kinds `sum`, `count`, `avg`, `min`, and `max` to `template-tag.ts`, and the control level check. Verify with `template-tag.test.ts` and `template-validate.test.ts`.
+- [x] 3.2 Add the comparison tail parser in `template-condition.ts` (D3), with no regex and with the literal caps. Verify with tests for every operator, every literal type, and every refusal of the `report-template-comparisons` spec.
+- [x] 3.3 Validate aggregates and comparisons against the catalog and the schema: `aggregate-without-list`, `aggregate-type`, and `invalid-comparison`. Verify with `template-validate.test.ts`.
+- [x] 3.4 Fill aggregates in `template-fill-aggregate.ts` (D4), with the `limit-exceeded` rejection and the rounding of `groupRows`. Verify with a new `template-fill-aggregates.test.ts` that covers every scenario of the spec.
+- [x] 3.5 Fill comparisons in `dx:if` and `dx:unless`, with the `type-mismatch` warning and the strict rejection. Verify with `template-fill-conditions.test.ts`.
+- [x] 3.6 Add aggregate insert and comparison retag to the designer facade, and the new design view labels. Verify with designer facade tests.
+- [x] 3.7 Add the aggregate entries of the **Fields** pane and the condition and aggregate editors of the marker inspector. Verify with `fields-pane.component.spec.ts` and `marker-inspector.component.spec.ts`.
+- [x] 3.8 Change the "Sales by date" example template to use `dx:sum` for the day totals and the grand total, and to take `totals` out of the sample data. Verify that the filled PDF shows the same totals as before, and run `scripts/benchmark-report-template.mjs` to record the fill time.
+- [x] 3.9 Add the strings to `en.json` and `pt-BR.json`, and document aggregates and comparisons in `docs/guides/report-templates.mdx`, with the advice on float equality.
 
 ## 4. System fields
 

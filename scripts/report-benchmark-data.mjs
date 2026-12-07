@@ -105,11 +105,8 @@ export function prepareSalesData(lib, flat) {
     'attachRows'
   ).data;
   const grouped = unwrap(
-    lib.groupRows(attached, {
-      groups: [{ by: 'DTACOMP', as: 'dias' }],
-      items: 'vendas',
-      sum: ['QTD', 'TOTAL'],
-    }),
+    // The template computes the day totals and the grand total with `dx:sum`.
+    lib.groupRows(attached, { groups: [{ by: 'DTACOMP', as: 'dias' }], items: 'vendas' }),
     'groupRows'
   ).data;
   const { vendas: _sales, produtos: _products, ...header } = flat;

@@ -51,3 +51,17 @@ The caches now key on each unit of the tree: tables, cells, paragraphs, and cont
 | `templateOutline` (not in the budget) | 92 ms      |
 
 The budget passes, so the issue "Live validation is slow on a large template" of `2026-12-03-report-template-designer` is closed. The outline still costs about 57 ms after an edit on the 300-page report. It runs on the main thread after each change, and it has no budget.
+
+## Task 3.8: totals from aggregates
+
+The "Sales by date" template now computes its totals with `dx:count` and `dx:sum`, and `groupRows` no longer sums `QTD` and `TOTAL`. The filled document of the fixture data has the same 35 table rows, with the same day totals and grand total, and no fill warning.
+
+`scripts/benchmark-report-template.mjs --sales 1000 --runs 3`, on the same machine as the earlier report benchmark. The "before" run used the earlier template, schema, and data preparation.
+
+| Phase  | Before (`totals` in the data) | After (`dx:sum`) |
+| ------ | ----------------------------- | ---------------- |
+| `fill` | 6.23 s                        | 6.50 s           |
+| `pdf`  | 7.86 s                        | 7.71 s           |
+| Pages  | 74                            | 74               |
+
+The times are medians of three runs. The fill times of single runs went from 5.78 s to 6.76 s, so the difference is in the noise. Each aggregate walk is linear in the values that it reads: the grand total reads each sale one time, and each day total reads the sales of its day.

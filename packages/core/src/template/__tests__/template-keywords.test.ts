@@ -1,8 +1,6 @@
 // The `{{ path }}` keyword scanner and keyword markers (`template-report-generation` task 2.6).
 
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { readOoxmlPackage } from '../../store/package/ooxml-package.ts';
 import type { OoxmlNode, OoxmlParagraphNode } from '../../store/package/ooxml-tree.ts';
 import { paragraphModelTextOf } from '../../store/store/paragraph-model-text.ts';
 import { scanParagraphKeywords } from '../template-keywords.ts';
@@ -138,26 +136,21 @@ describe('scanParagraphKeywords', () => {
 });
 
 describe('collectTemplateMarkers: keyword markers', () => {
-  test('keywords in the fixture footer row read from the dias element', () => {
-    const read = readOoxmlPackage(
-      new Uint8Array(
-        readFileSync(new URL('./fixtures/template-sales-by-date.docx', import.meta.url))
-      )
+  test('keywords in a list band read from the list element, a split one too', () => {
+    const body = sdt(
+      'dx:list:dias',
+      p(run('Vendas: {{ totals.count }}')) +
+        // Split across three runs, as Word leaves a keyword after an edit inside it.
+        p(run('{{ ') + run('totals.TOTAL') + run(' }}'))
     );
-    if (!read.ok) throw new Error(read.reason);
-    const { markers, problems } = collectTemplateMarkers(read.package);
+    const { markers, problems } = collectTemplateMarkers(templateDocx({ body }));
     expect(problems).toEqual([]);
-    const dias = markers.find(
-      (marker) => marker.form === 'control' && marker.tag === 'dx:list:dias'
-    )!;
     const keywords = keywordsOf(markers);
     expect(
       keywords.map((keyword) => [keyword.path.text, keyword.parent, keyword.listDepth])
     ).toEqual([
-      ['totals.count', dias.index, 1],
-      ['totals.QTD', dias.index, 1],
-      // Split across three runs in the fixture.
-      ['totals.TOTAL', dias.index, 1],
+      ['totals.count', 0, 1],
+      ['totals.TOTAL', 0, 1],
     ]);
   });
 

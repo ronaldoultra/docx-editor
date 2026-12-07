@@ -33,6 +33,7 @@ const MESSAGE_KEYS: Readonly<Record<string, TranslationKey>> = {
   'invalid-template': 'report.problems.invalidTemplate',
   'invalid-tag': 'report.problems.invalidTag',
   'invalid-path': 'report.problems.invalidPath',
+  'invalid-comparison': 'report.problems.invalidComparison',
   'invalid-keyword': 'report.problems.invalidKeyword',
   'invalid-schema': 'report.problems.invalidSchema',
   'too-many-markers': 'report.problems.tooManyMarkers',
@@ -44,6 +45,8 @@ const MESSAGE_KEYS: Readonly<Record<string, TranslationKey>> = {
   'unsupported-prototype-content': 'report.problems.unsupportedPrototypeContent',
   'unknown-field': 'report.problems.unknownField',
   'unused-field': 'report.problems.unusedField',
+  'aggregate-without-list': 'report.problems.aggregateWithoutList',
+  'aggregate-type': 'report.problems.aggregateType',
 };
 
 /** The translation key of the message of each fill warning code. */

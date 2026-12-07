@@ -128,7 +128,11 @@ function checkRows(rows: unknown, name: string): string | null {
   return null;
 }
 
-function roundTo(value: number, decimals: number): number {
+/**
+ * Round a sum to `decimals` places. `groupRows` totals and the `dx:sum` aggregate both use it,
+ * so both give the same number.
+ */
+export function roundTo(value: number, decimals: number): number {
   const factor = 10 ** decimals;
   const rounded = Math.round(value * factor) / factor;
   // `Math.round(-0.4)` is -0; a sum shows as 0.

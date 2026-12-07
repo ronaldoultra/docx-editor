@@ -80,9 +80,15 @@ describe('collectTemplateMarkers: template-sales-by-date.docx', () => {
     expect(cliente!.parent).toBe(vendas!.index);
     expect(cliente!.level).toBe('inline');
     expect(cliente!.listDepth).toBe(2);
-    const [total] = byTag('dx:field:totals.TOTAL');
+    // The grand total reads through the lists from the root.
+    const [total] = byTag('dx:sum:dias.vendas.TOTAL');
+    expect(total!.kind).toBe('sum');
     expect(total!.parent).toBeNull();
     expect(total!.listDepth).toBe(0);
+    // The day total sits in the dias band, outside the vendas band that it reads.
+    const [dayTotal] = byTag('dx:sum:vendas.TOTAL');
+    expect(dayTotal!.parent).toBe(byTag('dx:list:dias')[0]!.index);
+    expect(dayTotal!.listDepth).toBe(1);
   });
 
   test('the no-data row is a row-level unless marker at the top', () => {

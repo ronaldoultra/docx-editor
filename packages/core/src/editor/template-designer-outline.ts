@@ -41,11 +41,17 @@ export interface TemplateOutlineEntry {
    */
   readonly kind: TemplateMarkerKind | 'keyword' | 'invalid';
   /** Why an `invalid` entry is invalid: the validation problem code of its control. */
-  readonly problem?: 'invalid-tag' | 'invalid-path';
+  readonly problem?: 'invalid-tag' | 'invalid-path' | 'invalid-comparison';
   /** The kind that the tag of an `invalid` entry names, when it is a known kind. */
   readonly taggedKind?: TemplateMarkerKind;
   /** The data path as written, with a `$.` prefix when it has one. */
   readonly path: string;
+  /**
+   * The comparison of a `dx:if` or `dx:unless` control as the tag writes it, such as `<0` or
+   * `="CANCELADA"`. Absent for a truthy test. An `invalid-comparison` entry holds the text that
+   * does not parse.
+   */
+  readonly comparison?: string;
   /** The control level. A keyword is `inline`. */
   readonly level: ContentControlLevel;
   readonly story: TemplateStory;
@@ -151,6 +157,29 @@ export function markerSelection(
 }
 
 /**
+ * The comparison text of a condition tag: what follows `dx:<kind>:<path>`. Undefined when the
+ * tag has nothing after the path, and for a kind that takes no comparison.
+ */
+/** `{ [key]: value }`, or `{}` when the value is undefined. */
+function optional<Key extends string>(
+  key: Key,
+  value: string | undefined
+): { readonly [K in Key]?: string } {
+  return (value === undefined ? {} : { [key]: value }) as { readonly [K in Key]?: string };
+}
+
+function comparisonTail(
+  tag: string,
+  kind: TemplateMarkerKind | undefined,
+  path: string
+): string | undefined {
+  if (kind !== 'if' && kind !== 'unless') return undefined;
+  // `dx:` and the kind, then `:`, then the path.
+  const start = 3 + kind.length + 1 + path.length;
+  return tag.length > start ? tag.slice(start) : undefined;
+}
+
+/**
  * The outline of a marker collection: its markers and its invalid controls, merged in document
  * order. Parents come before their children in the collection.
  */
@@ -190,6 +219,7 @@ export function templateOutline(
           problem: control.code,
           ...(control.kind ? { taggedKind: control.kind } : {}),
           path: control.path,
+          ...optional('comparison', comparisonTail(control.tag, control.kind, control.path)),
           level: control.level,
           story: control.story,
           partName: control.partName,
@@ -219,6 +249,9 @@ export function templateOutline(
         form: marker.form,
         kind: marker.kind,
         path: marker.path.text,
+        ...(marker.form === 'control'
+          ? optional('comparison', comparisonTail(marker.tag, marker.kind, marker.path.text))
+          : {}),
         level: marker.form === 'control' ? marker.level : 'inline',
         story: marker.story,
         partName: marker.partName,

@@ -2,7 +2,9 @@
 // inspector").
 //
 // It shows the marker at the caret: its kind, its written path, and the schema format of its
-// path. A kind or path change retags the marker in one undo step. A format change goes through
+// path. A kind or path change retags the marker in one undo step. A `dx:if` or `dx:unless`
+// marker also shows its test: "is true", or an operator and a value, such as `< 0`. A test
+// that does not parse shows the reason and leaves the marker as it was. A format change goes through
 // the template lane's schema reader first: a format that the reader refuses, such as a bad date
 // pattern, shows the schema error and leaves the schema as it was.
 
@@ -34,6 +36,45 @@ type EntryKind = TemplateOutlineEntry['kind'];
 /** The marker kinds that a control can take, by its level. */
 const INLINE_KINDS: readonly EntryKind[] = ['field', 'if', 'unless', 'image'];
 const BAND_KINDS: readonly EntryKind[] = ['list', 'if', 'unless'];
+/** The kinds that an aggregate marker can change to. */
+const AGGREGATE_KINDS: readonly EntryKind[] = ['sum', 'count', 'avg', 'min', 'max'];
+
+/** The tests of a condition: the truthy test (`''`), then each operator. */
+const OPERATORS = ['', '=', '!=', '<', '<=', '>', '>='] as const;
+type Operator = (typeof OPERATORS)[number];
+
+/** The translation key name of each test. */
+const OPERATOR_NAMES: Readonly<Record<Operator, string>> = {
+  '': 'truthy',
+  '=': 'eq',
+  '!=': 'ne',
+  '<': 'lt',
+  '<=': 'le',
+  '>': 'gt',
+  '>=': 'ge',
+};
+
+/** The translation key name of each comparison parse failure. */
+const COMPARISON_ERRORS: Readonly<Record<string, string>> = {
+  'no-operator': 'noOperator',
+  'no-literal': 'noLiteral',
+  'invalid-literal': 'invalidLiteral',
+  'literal-too-long': 'literalTooLong',
+  'unclosed-string': 'unclosedString',
+  'ordered-non-number': 'orderedNonNumber',
+};
+
+/**
+ * The operator and the value text of a comparison as a tag writes it, such as `<0`. The longest
+ * operator wins, as the tag grammar reads it. A text with no operator is the truthy test.
+ */
+function splitComparison(text: string | undefined): { op: Operator; value: string } {
+  if (!text) return { op: '', value: '' };
+  for (const op of ['<=', '>=', '!=', '=', '<', '>'] as const) {
+    if (text.startsWith(op)) return { op, value: text.slice(op.length) };
+  }
+  return { op: '', value: text };
+}
 
 /** The schema field types, in the order the type list shows them. */
 const FIELD_TYPES = ['text', 'number', 'currency', 'date', 'boolean', 'image'] as const;
@@ -97,6 +138,30 @@ function optionText(definition: DocxReportFieldDefinition | null, option: string
             (change)="onPathChange($event, entry)"
           />
         </label>
+        @if (isCondition()) {
+          <label class="docx-report-form__row">
+            <span>{{ t()('report.inspector.test') }}</span>
+            <select
+              data-testid="docx-report-inspector-operator"
+              (change)="onOperatorChange($event, entry)"
+            >
+              @for (op of operators; track op) {
+                <option [value]="op" [selected]="op === operator()">
+                  {{ operatorLabel(op) }}
+                </option>
+              }
+            </select>
+          </label>
+          <label class="docx-report-form__row">
+            <span>{{ t()('report.inspector.value') }}</span>
+            <input
+              data-testid="docx-report-inspector-value"
+              [value]="literal()"
+              [disabled]="operator() === ''"
+              (change)="onValueChange($event, entry)"
+            />
+          </label>
+        }
       </div>
       <h3 class="docx-report-pane__subtitle">{{ t()('report.inspector.format') }}</h3>
       @if (schemaKey(); as key) {
@@ -173,8 +238,39 @@ export class DocxReportMarkerInspectorComponent {
   protected readonly kinds: Signal<readonly EntryKind[]> = computed(() => {
     const entry = this.entry();
     if (!entry) return [];
-    const allowed = entry.level === 'inline' ? INLINE_KINDS : BAND_KINDS;
+    const allowed = AGGREGATE_KINDS.includes(entry.kind)
+      ? AGGREGATE_KINDS
+      : entry.level === 'inline'
+        ? INLINE_KINDS
+        : BAND_KINDS;
     return allowed.includes(entry.kind) ? allowed : [entry.kind, ...allowed];
+  });
+
+  /** @internal */
+  protected readonly operators = OPERATORS;
+
+  /** True when the marker at the caret is a `dx:if` or `dx:unless` control. @internal */
+  protected readonly isCondition: Signal<boolean> = computed(() => {
+    const entry = this.entry();
+    return entry?.form === 'control' && (entry.kind === 'if' || entry.kind === 'unless');
+  });
+
+  /**
+   * The operator of the test. The person can choose an operator before typing its value, so
+   * it is a draft until the marker changes. @internal
+   */
+  protected readonly operator = linkedSignal<string | undefined, Operator>({
+    source: () => this.entry()?.comparison,
+    computation: (comparison) => splitComparison(comparison).op,
+  });
+
+  /**
+   * The value text of the test, such as `0` or `"CANCELADA"`. A refused value stays as a draft,
+   * so a new operator reads what the input shows. @internal
+   */
+  protected readonly literal = linkedSignal<string | undefined, string>({
+    source: () => this.entry()?.comparison,
+    computation: (comparison) => splitComparison(comparison).value,
   });
 
   /** The schema definition of the marker's path, or null when it has none. @internal */
@@ -243,6 +339,50 @@ export class DocxReportMarkerInspectorComponent {
     if (value === '') delete next[option];
     else next[option] = option === 'decimals' ? Number(value) : value;
     return this.applyFormat(next);
+  }
+
+  /**
+   * Set the test of a condition: an operator and a value, such as `<` and `0`, or `''` for the
+   * truthy test. A test that does not parse is refused, and the marker does not change.
+   */
+  setComparison(entry: TemplateOutlineEntry, op: string, value: string): boolean {
+    const comparison = op === '' ? null : `${op}${value.trim()}`;
+    const result = this.state().retagMarker(entry, { comparison });
+    const t = this.t();
+    if (!result.ok && result.code === 'invalid-comparison') {
+      const name = Object.hasOwn(COMPARISON_ERRORS, result.reason)
+        ? COMPARISON_ERRORS[result.reason]!
+        : 'invalidLiteral';
+      this.status.set(
+        t('report.inspector.comparisonError', {
+          reason: t(`report.inspector.comparisonErrors.${name}` as TranslationKey),
+        })
+      );
+    } else {
+      this.status.set(refusalMessage(t, result));
+    }
+    return result.ok;
+  }
+
+  /** @internal */
+  protected operatorLabel(op: Operator): string {
+    return this.t()(`report.inspector.operators.${OPERATOR_NAMES[op]}` as TranslationKey);
+  }
+
+  /** @internal */
+  protected onOperatorChange(event: Event, entry: TemplateOutlineEntry): void {
+    const op = (event.target as HTMLSelectElement).value as Operator;
+    this.operator.set(op);
+    // An operator with no value yet waits for the value; the truthy test applies at once.
+    if (op === '' || this.literal() !== '') this.setComparison(entry, op, this.literal());
+  }
+
+  /** @internal */
+  protected onValueChange(event: Event, entry: TemplateOutlineEntry): void {
+    // A refused value stays in the input, so that the person can correct it.
+    const value = (event.target as HTMLInputElement).value;
+    this.literal.set(value);
+    this.setComparison(entry, this.operator(), value);
   }
 
   /** @internal */

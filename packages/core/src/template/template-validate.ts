@@ -19,8 +19,14 @@ import {
   type TemplateControlMarker,
   type TemplateMarker,
 } from './template-markers.ts';
-import { readTemplateSchema, type TemplateSchema } from './template-schema.ts';
-import type { TemplateMarkerKind } from './template-tag.ts';
+import { schemaCatalog, templateAggregateKey } from './template-aggregate.ts';
+import type { TemplateComparisonLiteral } from './template-condition.ts';
+import {
+  readTemplateSchema,
+  type TemplateFieldType,
+  type TemplateSchema,
+} from './template-schema.ts';
+import { isTemplateAggregateKind, type TemplateMarkerKind } from './template-tag.ts';
 
 /** The deepest list nesting a template can have. */
 export const MAX_TEMPLATE_LIST_DEPTH = 4;
@@ -30,6 +36,7 @@ export type TemplateProblemCode =
   | 'invalid-template'
   | 'invalid-tag'
   | 'invalid-path'
+  | 'invalid-comparison'
   | 'invalid-keyword'
   | 'invalid-schema'
   | 'too-many-markers'
@@ -40,7 +47,9 @@ export type TemplateProblemCode =
   | 'extra-list-items'
   | 'unsupported-prototype-content'
   | 'unknown-field'
-  | 'unused-field';
+  | 'unused-field'
+  | 'aggregate-without-list'
+  | 'aggregate-type';
 
 /** One validation problem. */
 export interface TemplateProblem {
@@ -104,6 +113,18 @@ export function templateKindMismatch(
       return level === 'cell' ? 'condition-level' : null;
     case 'image':
       return controlType === 'picture' ? null : 'image-control-type';
+    case 'sum':
+    case 'count':
+    case 'avg':
+    case 'min':
+    case 'max':
+      // An aggregate fills like a field: one text value.
+      if (controlType !== 'plainText' && !RICH_TEXT.has(controlType)) {
+        return 'aggregate-control-type';
+      }
+      return level === 'inline' || level === 'block' || level === 'empty'
+        ? null
+        : 'aggregate-level';
   }
 }
 
@@ -123,6 +144,27 @@ function schemaKeyOf(marker: TemplateMarker, markers: readonly TemplateMarker[])
     return parent ? `${keyOf(parent)}.${own}` : own;
   };
   return keyOf(marker);
+}
+
+/** The list key of the nearest enclosing list, such as `dias[].vendas[]`, or `''`. */
+function listScopeOf(marker: TemplateMarker, markers: readonly TemplateMarker[]): string {
+  let parent = marker.parent === null ? null : markers[marker.parent];
+  while (parent && parent.kind !== 'list') {
+    parent = parent.parent === null ? null : markers[parent.parent];
+  }
+  return parent ? schemaKeyOf(parent, markers) : '';
+}
+
+/** The field types that a comparison literal can match. */
+function literalMatches(literal: TemplateComparisonLiteral, type: TemplateFieldType): boolean {
+  switch (literal.type) {
+    case 'number':
+      return type === 'number' || type === 'currency';
+    case 'string':
+      return type !== 'number' && type !== 'currency' && type !== 'boolean';
+    case 'boolean':
+      return type === 'boolean';
+  }
 }
 
 function isInsideField(marker: TemplateMarker, markers: readonly TemplateMarker[]): boolean {
@@ -224,6 +266,25 @@ function matchSchema(
 ): void {
   const used = new Set<string>();
   for (const marker of markers) {
+    if (marker.form === 'control' && isTemplateAggregateKind(marker.kind)) {
+      matchAggregate(schema, marker, markers, problems, at, used);
+      continue;
+    }
+    if (marker.form === 'control' && marker.comparison) {
+      // A comparison reads its path as a value, so the schema type must fit the literal.
+      const key = schemaKeyOf(marker, markers);
+      used.add(key);
+      const field = schema.fields.get(key);
+      if (field && !literalMatches(marker.comparison.literal, field.format.type)) {
+        problems.push({
+          code: 'invalid-comparison',
+          severity: 'error',
+          ...at(marker),
+          detail: `${marker.comparison.literal.type}-against-${field.format.type}`,
+        });
+      }
+      continue;
+    }
     if (marker.kind !== 'field' && marker.kind !== 'keyword' && marker.kind !== 'image') continue;
     const key = schemaKeyOf(marker, markers);
     used.add(key);
@@ -238,6 +299,52 @@ function matchSchema(
   }
   for (const key of schema.fields.keys()) {
     if (!used.has(key)) problems.push({ code: 'unused-field', severity: 'warning', path: key });
+  }
+}
+
+/**
+ * Check an aggregate marker against the schema catalog: its path must reach a list, and a
+ * numeric aggregate must read a `number` or `currency` field.
+ */
+function matchAggregate(
+  schema: TemplateSchema,
+  marker: TemplateControlMarker,
+  markers: readonly TemplateMarker[],
+  problems: TemplateProblem[],
+  at: (marker: TemplateMarker) => Partial<TemplateProblem>,
+  used: Set<string>
+): void {
+  const resolved = templateAggregateKey(
+    schemaCatalog(schema),
+    listScopeOf(marker, markers),
+    marker.path
+  );
+  if (resolved.status === 'unknown') {
+    problems.push({
+      code: 'unknown-field',
+      severity: 'warning',
+      ...at(marker),
+      detail: resolved.key,
+    });
+    return;
+  }
+  used.add(resolved.key);
+  if (!resolved.reachesList) {
+    problems.push({
+      code: 'aggregate-without-list',
+      severity: 'error',
+      ...at(marker),
+      detail: resolved.key,
+    });
+    return;
+  }
+  if (marker.kind !== 'count' && resolved.type !== 'number' && resolved.type !== 'currency') {
+    problems.push({
+      code: 'aggregate-type',
+      severity: 'error',
+      ...at(marker),
+      detail: resolved.type,
+    });
   }
 }
 

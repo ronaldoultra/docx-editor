@@ -121,18 +121,25 @@ describe('template-sales-by-date.docx', () => {
     expect(inside('dx:list:produtos')).toEqual(['CODIGO', 'DESCRICAO', 'UNITARIO', 'QTD', 'TOTAL']);
     expect(inside('dx:list:formas')).toEqual(['FORMA', 'QTD', 'TOTAL']);
     expect(inside('dx:list:prazos')).toEqual(['PRAZO', 'QTD', 'TOTAL']);
-    expect(
-      fields.filter((control) => control.ancestors.length === 0).map((control) => control.tag)
-    ).toEqual(['dx:field:totals.count', 'dx:field:totals.QTD', 'dx:field:totals.TOTAL']);
+    expect(fields.filter((control) => control.ancestors.length === 0)).toEqual([]);
   });
 
-  test('the date footer row holds the count and sum keywords', () => {
-    const text = JSON.stringify(pkg.parts.get(DOCUMENT)!.root);
-    expect(text).toContain('{{ totals.count }}');
-    expect(text).toContain('{{ totals.QTD }}');
-    // Split across three runs, as Word leaves a keyword after an edit inside it.
-    expect(text).toContain('totals.TOTAL');
-    expect(text).not.toContain('{{ totals.TOTAL }}');
+  test('the day total row and the grand total row hold inline aggregates', () => {
+    const aggregates = body.filter((control) => /^dx:(sum|count):/.test(control.tag));
+    for (const control of aggregates) {
+      expect(control.level).toBe('inline');
+      expect(control.type).toBe('plainText');
+    }
+    expect(aggregates.map((control) => [control.tag, control.ancestors.at(-1) ?? null])).toEqual([
+      ['dx:count:vendas', 'dx:list:dias'],
+      ['dx:sum:vendas.QTD', 'dx:list:dias'],
+      ['dx:sum:vendas.TOTAL', 'dx:list:dias'],
+      ['dx:count:dias.vendas', null],
+      ['dx:sum:dias.vendas.QTD', null],
+      ['dx:sum:dias.vendas.TOTAL', null],
+    ]);
+    // The totals come from the fill, so the template holds no totals keyword.
+    expect(JSON.stringify(pkg.parts.get(DOCUMENT)!.root)).not.toContain('totals');
   });
 
   test('the tables and rows stay typed', () => {

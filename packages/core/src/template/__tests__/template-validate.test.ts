@@ -5,7 +5,17 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { validateTemplate, type TemplateProblem } from '../template-validate.ts';
-import { cell, fieldParagraph, p, run, sdt, tbl, templateDocxBytes, tr } from './template-docx.ts';
+import {
+  cell,
+  fieldParagraph,
+  p,
+  pictureRun,
+  run,
+  sdt,
+  tbl,
+  templateDocxBytes,
+  tr,
+} from './template-docx.ts';
 
 const FIXTURES = new URL('./fixtures/', import.meta.url);
 const fixtureBytes = () =>
@@ -261,5 +271,195 @@ describe('validateTemplate: fonts', () => {
     const { fonts } = validateTemplate(zipSync(files));
     // Within one `w:rFonts`, direct names come before theme slots.
     expect(fonts).toEqual(['Arial', 'Calibri Light', 'SimSun', 'Calibri']);
+  });
+});
+
+const aggregateParagraph = (tag: string) => p(sdt(tag, run('0'), '<w:text/>'));
+const NUMBER = { type: 'number' };
+
+describe('validateTemplate: aggregate markers (report-template-aggregates)', () => {
+  test('a sum on a text control is an aggregate marker (spec scenario "Sum on a text control")', () => {
+    const { markers, problems } = validate(aggregateParagraph('dx:sum:vendas.TOTAL'));
+    expect(problems).toEqual([]);
+    expect(markers).toEqual([
+      expect.objectContaining({
+        kind: 'sum',
+        path: expect.objectContaining({ text: 'vendas.TOTAL' }),
+      }),
+    ]);
+  });
+
+  test('every aggregate kind fits an inline or block text control', () => {
+    const body =
+      p(sdt('dx:count:vendas', run('0'), '<w:text/>')) +
+      p(sdt('dx:avg:vendas.TOTAL', run('0'))) +
+      sdt('dx:min:vendas.TOTAL', p(run('0'))) +
+      aggregateParagraph('dx:max:vendas.TOTAL');
+    const { markers, problems } = validate(body);
+    expect(problems).toEqual([]);
+    expect(markers.map((marker) => marker.kind)).toEqual(['count', 'avg', 'min', 'max']);
+  });
+
+  test('an aggregate on a picture control (spec scenario "Aggregate on a picture control")', () => {
+    const { problems } = validate(p(sdt('dx:count:vendas', pictureRun(), '<w:picture/>')));
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'marker-control-mismatch',
+        severity: 'error',
+        detail: 'aggregate-control-type',
+      }),
+    ]);
+  });
+
+  test('an aggregate on a row is a level mismatch', () => {
+    const body = tbl(sdt('dx:sum:vendas.TOTAL', tr(cell('a'), cell('b')), '<w:text/>')) + p('');
+    expect(validate(body).problems.map((problem) => problem.detail)).toEqual(['aggregate-level']);
+  });
+
+  test('aggregate-without-list (spec scenario "Path with no list")', () => {
+    const { problems } = validate(
+      aggregateParagraph('dx:sum:empresa'),
+      schemaOf({ empresa: TEXT })
+    );
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'aggregate-without-list',
+        severity: 'error',
+        path: 'empresa',
+      }),
+    ]);
+  });
+
+  test('aggregate-type (spec scenario "Sum of a date field")', () => {
+    const { problems } = validate(
+      aggregateParagraph('dx:sum:vendas.DATA'),
+      schemaOf({ 'vendas[].DATA': { type: 'date' } })
+    );
+    expect(problems).toEqual([
+      expect.objectContaining({ code: 'aggregate-type', severity: 'error', detail: 'date' }),
+    ]);
+  });
+
+  test('a sum of a list itself is an aggregate-type error; a count of a list is valid', () => {
+    const schema = schemaOf({ 'vendas[].TOTAL': NUMBER });
+    // A count of a list reads no field, so the schema field stays unused.
+    expect(codes(validate(aggregateParagraph('dx:count:vendas'), schema).problems)).toEqual([
+      ['unused-field', 'warning'],
+    ]);
+    expect(codes(validate(aggregateParagraph('dx:sum:vendas'), schema).problems)).toEqual([
+      ['aggregate-type', 'error'],
+      ['unused-field', 'warning'],
+    ]);
+  });
+
+  test('the total of a group and the grand total resolve through the lists', () => {
+    const body =
+      sdt('dx:list:dias', aggregateParagraph('dx:sum:vendas.TOTAL')) +
+      aggregateParagraph('dx:sum:dias.vendas.TOTAL') +
+      aggregateParagraph('dx:count:dias');
+    const schema = schemaOf({ 'dias[].vendas[].TOTAL': { type: 'currency', currency: 'BRL' } });
+    expect(validate(body, schema).problems).toEqual([]);
+  });
+
+  test('a $. aggregate in a list starts again at the root', () => {
+    const body = sdt('dx:list:dias', aggregateParagraph('dx:sum:$.dias.vendas.TOTAL'));
+    const schema = schemaOf({ 'dias[].vendas[].TOTAL': NUMBER });
+    expect(validate(body, schema).problems).toEqual([]);
+  });
+
+  test('an aggregate path that the schema does not declare is an unknown field', () => {
+    const { problems } = validate(
+      aggregateParagraph('dx:sum:vendas.VALOR'),
+      schemaOf({ 'vendas[].TOTAL': NUMBER })
+    );
+    expect(codes(problems)).toEqual([
+      ['unknown-field', 'warning'],
+      ['unused-field', 'warning'],
+    ]);
+    expect(problems[0]).toEqual(expect.objectContaining({ detail: 'vendas[].VALOR' }));
+  });
+
+  test('without a schema an aggregate has no schema check', () => {
+    expect(validate(aggregateParagraph('dx:sum:empresa')).problems).toEqual([]);
+  });
+});
+
+describe('validateTemplate: comparisons (report-template-comparisons)', () => {
+  const condition = (tag: string) => sdt(tag, p(run('x')));
+
+  test('a comparison marker carries its operator and literal', () => {
+    const { markers, problems } = validate(condition('dx:if:valor<0'));
+    expect(problems).toEqual([]);
+    expect(markers[0]).toEqual(
+      expect.objectContaining({
+        kind: 'if',
+        comparison: { op: '<', literal: { type: 'number', value: 0, text: '0' } },
+      })
+    );
+  });
+
+  test('invalid-comparison (spec scenario "Unclosed string")', () => {
+    const { markers, problems } = validate(condition('dx:if:status="ABERTA'));
+    expect(markers).toEqual([]);
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'invalid-comparison',
+        severity: 'error',
+        tag: 'dx:if:status="ABERTA',
+        detail: 'unclosed-string',
+      }),
+    ]);
+  });
+
+  test('invalid-comparison (spec scenario "Ordered string comparison")', () => {
+    expect(validate(condition('dx:if:status>"A"')).problems).toEqual([
+      expect.objectContaining({ code: 'invalid-comparison', detail: 'ordered-non-number' }),
+    ]);
+  });
+
+  test('invalid-path (spec scenario "Comparison on a field")', () => {
+    expect(codes(validate(aggregateParagraph('dx:field:valor>0')).problems)).toEqual([
+      ['invalid-path', 'error'],
+    ]);
+  });
+
+  test('a literal that cannot match the schema type (spec scenario "Number literal against a text field")', () => {
+    const { problems } = validate(condition('dx:if:status>0'), schemaOf({ status: TEXT }));
+    expect(problems).toEqual([
+      expect.objectContaining({
+        code: 'invalid-comparison',
+        severity: 'error',
+        path: 'status',
+        detail: 'number-against-text',
+      }),
+    ]);
+  });
+
+  test('each literal type against each schema type', () => {
+    const types = ['text', 'number', 'currency', 'date', 'boolean', 'image'] as const;
+    const fits: Record<string, readonly string[]> = {
+      '<0': ['number', 'currency'],
+      '="A"': ['text', 'date', 'image'],
+      '=true': ['boolean'],
+    };
+    for (const [tail, valid] of Object.entries(fits)) {
+      for (const type of types) {
+        const definition = type === 'currency' ? { type, currency: 'BRL' } : { type };
+        const { problems } = validate(
+          condition(`dx:unless:value${tail}`),
+          schemaOf({ value: definition })
+        );
+        expect([tail, type, codes(problems)]).toEqual([
+          tail,
+          type,
+          valid.includes(type) ? [] : [['invalid-comparison', 'error']],
+        ]);
+      }
+    }
+  });
+
+  test('a comparison in a list matches the list key, and uses its schema field', () => {
+    const body = sdt('dx:list:vendas', condition('dx:if:valor<0'));
+    expect(validate(body, schemaOf({ 'vendas[].valor': NUMBER })).problems).toEqual([]);
   });
 });

@@ -4,17 +4,43 @@
 // string once, left to right, by character code, with no regex, so the cost is linear in the
 // input and an input over the length cap is refused before the scan.
 
-/** The marker kinds a `dx:` tag can name. Tags are part of the public template contract. */
-export type TemplateMarkerKind = 'field' | 'list' | 'if' | 'unless' | 'image';
+import {
+  isComparisonOperatorStart,
+  parseTemplateComparison,
+  type TemplateComparison,
+  type TemplateComparisonFailure,
+} from './template-condition.ts';
 
-/** The marker kinds, in the order the spec lists them. */
+/** The aggregate kinds: each computes one value over the items of a list at fill time. */
+export type TemplateAggregateKind = 'sum' | 'count' | 'avg' | 'min' | 'max';
+
+/** The marker kinds a `dx:` tag can name. Tags are part of the public template contract. */
+export type TemplateMarkerKind =
+  'field' | 'list' | 'if' | 'unless' | 'image' | TemplateAggregateKind;
+
+/** The aggregate kinds, in the order the spec lists them. */
+export const TEMPLATE_AGGREGATE_KINDS: readonly TemplateAggregateKind[] = Object.freeze([
+  'sum',
+  'count',
+  'avg',
+  'min',
+  'max',
+]);
+
+/** The marker kinds, in the order the specs list them. */
 export const TEMPLATE_MARKER_KINDS: readonly TemplateMarkerKind[] = Object.freeze([
   'field',
   'list',
   'if',
   'unless',
   'image',
+  ...TEMPLATE_AGGREGATE_KINDS,
 ]);
+
+/** True for `sum`, `count`, `avg`, `min`, and `max`. */
+export function isTemplateAggregateKind(kind: string): kind is TemplateAggregateKind {
+  return kind === 'sum' || kind === 'count' || kind === 'avg' || kind === 'min' || kind === 'max';
+}
 
 /** The longest data path, in UTF-16 code units, including a `$.` prefix. */
 export const MAX_TEMPLATE_PATH_LENGTH = 256;
@@ -61,6 +87,8 @@ export type TemplateTagParse =
       readonly status: 'marker';
       readonly kind: TemplateMarkerKind;
       readonly path: TemplateDataPath;
+      /** The comparison of a `dx:if` or `dx:unless` tag, such as `<0`. Absent for a truthy test. */
+      readonly comparison?: TemplateComparison;
     }
   /** The tag starts with `dx:`, but the kind is not one of `TEMPLATE_MARKER_KINDS`. */
   | { readonly status: 'unknown-kind'; readonly kind: string }
@@ -69,6 +97,13 @@ export type TemplateTagParse =
       readonly status: 'invalid-path';
       readonly kind: TemplateMarkerKind;
       readonly reason: TemplatePathFailure;
+    }
+  /** A `dx:if` or `dx:unless` tag with a valid path and a comparison that does not parse. */
+  | {
+      readonly status: 'invalid-comparison';
+      readonly kind: 'if' | 'unless';
+      readonly path: TemplateDataPath;
+      readonly reason: TemplateComparisonFailure;
     };
 
 const CODE_DOLLAR = 0x24;
@@ -138,6 +173,11 @@ function markerKindOf(text: string): TemplateMarkerKind | null {
     case 'if':
     case 'unless':
     case 'image':
+    case 'sum':
+    case 'count':
+    case 'avg':
+    case 'min':
+    case 'max':
       return text;
     default:
       return null;
@@ -150,7 +190,8 @@ const MAX_KIND_LENGTH = 6;
 /**
  * Parse a content control tag. A tag that does not start with `dx:` is not a marker. The
  * prefix and the kind are case-sensitive. The kind ends at the second `:`, and the rest of
- * the tag is the data path.
+ * the tag is the data path. For `dx:if` and `dx:unless`, the path ends at the first `=`, `!`,
+ * `<`, or `>`, none of which a path can hold, and the rest is a comparison (design D3).
  */
 export function parseTemplateTag(tag: string): TemplateTagParse {
   if (!tag.startsWith(TEMPLATE_TAG_PREFIX)) return { status: 'not-marker' };
@@ -174,7 +215,28 @@ export function parseTemplateTag(tag: string): TemplateTagParse {
   const kind = markerKindOf(kindText);
   if (kind === null) return { status: 'unknown-kind', kind: kindText };
 
-  const parsed = parseTemplateDataPath(tag.slice(separator + 1));
+  const rest = tag.slice(separator + 1);
+  let pathEnd = rest.length;
+  if (kind === 'if' || kind === 'unless') {
+    for (let index = 0; index < rest.length; index += 1) {
+      if (isComparisonOperatorStart(rest.charCodeAt(index))) {
+        pathEnd = index;
+        break;
+      }
+    }
+  }
+  const parsed = parseTemplateDataPath(rest.slice(0, pathEnd));
   if (!parsed.ok) return { status: 'invalid-path', kind, reason: parsed.reason };
-  return { status: 'marker', kind, path: parsed.path };
+  if (pathEnd === rest.length) return { status: 'marker', kind, path: parsed.path };
+
+  const comparison = parseTemplateComparison(rest.slice(pathEnd));
+  if (!comparison.ok) {
+    return {
+      status: 'invalid-comparison',
+      kind: kind as 'if' | 'unless',
+      path: parsed.path,
+      reason: comparison.reason,
+    };
+  }
+  return { status: 'marker', kind, path: parsed.path, comparison: comparison.comparison };
 }

@@ -15,6 +15,9 @@ const REFUSAL_KEYS: Readonly<Record<string, TranslationKey>> = {
   'unknown-marker': 'report.refusal.unknownMarker',
   'not-collapsed': 'report.refusal.notCollapsed',
   'no-table-here': 'report.refusal.noTableHere',
+  'aggregate-without-list': 'report.refusal.aggregateWithoutList',
+  'aggregate-type': 'report.refusal.aggregateType',
+  'invalid-comparison': 'report.refusal.invalidComparison',
 };
 
 /** The status text of a designer result: `''` on success, the translated refusal otherwise. */

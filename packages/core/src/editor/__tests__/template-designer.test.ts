@@ -59,7 +59,7 @@ describe('scopeAt', () => {
     const inDias = await createTemplateDesigner(hostAt(paragraphOfTag(body, 'dx:field:DTACOMP')));
     expect(inDias.scopeAt()).toBe('dias[]');
     const total = await createTemplateDesigner(
-      hostAt(paragraphOfTag(body, 'dx:field:totals.count'))
+      hostAt(paragraphOfTag(body, 'dx:count:dias.vendas'))
     );
     expect(total.scopeAt()).toBe('');
   });
@@ -150,16 +150,16 @@ describe('markerAt', () => {
     expect(designer.markerAt()).toMatchObject({ kind: 'field', path: 'CODIGO' });
   });
 
-  test('a keyword holds its own text', async () => {
+  test('an inline aggregate holds its own text', async () => {
     const designer = await createTemplateDesigner(hostAt(null));
     const surfaceDesigner = await createTemplateDesigner(
       hostAt(paragraphOfTag(body, 'dx:field:CODIGO'))
     );
-    const keyword = surfaceDesigner
+    const total = surfaceDesigner
       .templateMarkers()
-      .find((entry) => entry.kind === 'keyword' && entry.path === 'totals.TOTAL')!;
-    const point = { ...keyword.selection!.head, offset: keyword.selection!.head.offset - 2 };
-    expect(surfaceDesigner.markerAt({ anchor: point, head: point })).toBe(keyword);
+      .find((entry) => entry.kind === 'sum' && entry.path === 'vendas.TOTAL')!;
+    const point = { ...total.selection!.head, offset: total.selection!.head.offset - 2 };
+    expect(surfaceDesigner.markerAt({ anchor: point, head: point })).toBe(total);
     expect(designer.markerAt()).toBeNull();
   });
 });

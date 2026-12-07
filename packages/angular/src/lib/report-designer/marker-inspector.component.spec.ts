@@ -251,4 +251,84 @@ describe('docx-report-designer marker inspector', () => {
     expect(status()).toBe('The data path is not valid.');
     expect(marker(mounted.host, 'field', 'CLIENTE')).toBeDefined();
   });
+
+  describe('conditions and aggregates', () => {
+    const tagOf = (host: InspectorHost, kind: string, path: string) => marker(host, kind, path).tag;
+
+    test('threshold from the inspector (spec scenario "Threshold from the inspector")', async () => {
+      const mounted = await mount();
+      const { fixture, host } = mounted;
+      await caretIn(mounted, 'unless', 'dias');
+      expect(control<HTMLSelectElement>('operator').value).toBe('');
+      expect(control<HTMLInputElement>('value').disabled).toBe(true);
+
+      // An operator with no value waits for the value.
+      await change(fixture, control<HTMLSelectElement>('operator'), '<');
+      expect(tagOf(host, 'unless', 'dias')).toBe('dx:unless:dias');
+      expect(control<HTMLInputElement>('value').disabled).toBe(false);
+
+      await change(fixture, control<HTMLInputElement>('value'), '0');
+      expect(tagOf(host, 'unless', 'dias')).toBe('dx:unless:dias<0');
+      expect(control<HTMLSelectElement>('operator').value).toBe('<');
+      expect(control<HTMLInputElement>('value').value).toBe('0');
+      expect(status()).toBe('');
+
+      // A new operator keeps the value.
+      await change(fixture, control<HTMLSelectElement>('operator'), '>=');
+      expect(tagOf(host, 'unless', 'dias')).toBe('dx:unless:dias>=0');
+
+      // "is true" takes the comparison away.
+      await change(fixture, control<HTMLSelectElement>('operator'), '');
+      expect(tagOf(host, 'unless', 'dias')).toBe('dx:unless:dias');
+    });
+
+    test('unclosed string (spec scenario "Unclosed string")', async () => {
+      const mounted = await mount();
+      const { fixture, host } = mounted;
+      await caretIn(mounted, 'unless', 'dias');
+      await change(fixture, control<HTMLSelectElement>('operator'), '=');
+      await change(fixture, control<HTMLInputElement>('value'), '"ABERTA');
+      expect(tagOf(host, 'unless', 'dias')).toBe('dx:unless:dias');
+      expect(status()).toBe('The comparison was not changed: close the text with a double quote');
+      // The refused value stays, and a new operator reads it.
+      expect(control<HTMLInputElement>('value').value).toBe('"ABERTA');
+      await change(fixture, control<HTMLInputElement>('value'), '"A"');
+      expect(tagOf(host, 'unless', 'dias')).toBe('dx:unless:dias="A"');
+      // An ordered test needs a number.
+      await change(fixture, control<HTMLSelectElement>('operator'), '>');
+      expect(tagOf(host, 'unless', 'dias')).toBe('dx:unless:dias="A"');
+      expect(status()).toContain('this test needs a number');
+    });
+
+    test('a field has no test', async () => {
+      const mounted = await mount();
+      await caretIn(mounted, 'field', 'DTACOMP');
+      expect(inspector().querySelector('[data-testid=docx-report-inspector-operator]')).toBeNull();
+    });
+
+    test('an aggregate marker changes its aggregate kind', async () => {
+      const mounted = await mount();
+      const { fixture, host, editor } = mounted;
+      const paragraphId = editor.surface!.session.paragraphIds()[0]!;
+      const point = { paragraphId, offset: 0 };
+      editor.surface!.setSelection({ anchor: point, head: point });
+      await settle(fixture);
+      expect(host.designer().state.placeMarker('sum', 'dias[].vendas[].TOTAL').ok).toBe(true);
+      await settle(fixture);
+      const sum = marker(host, 'sum', 'dias.vendas.TOTAL');
+      host.designer().state.selectMarker(sum);
+      await settle(fixture);
+      const kind = control<HTMLSelectElement>('kind');
+      expect(kind.value).toBe('sum');
+      expect([...kind.options].map((option) => option.textContent!.trim())).toEqual([
+        'Sum',
+        'Count',
+        'Average',
+        'Minimum',
+        'Maximum',
+      ]);
+      await change(fixture, kind, 'max');
+      expect(marker(host, 'max', 'dias.vendas.TOTAL').tag).toBe('dx:max:dias.vendas.TOTAL');
+    });
+  });
 });

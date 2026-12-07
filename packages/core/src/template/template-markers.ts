@@ -25,6 +25,7 @@ import type {
 import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
 import { resolveRelationship } from '../store/package/relationships.ts';
 import { MAX_TEMPLATE_MARKERS, MarkerSink, walkStoryRoot } from './template-marker-walk.ts';
+import type { TemplateComparison } from './template-condition.ts';
 import type { TemplateDataPath, TemplateMarkerKind } from './template-tag.ts';
 
 export { MAX_TEMPLATE_MARKERS, templateMarkerWalks } from './template-marker-walk.ts';
@@ -80,6 +81,8 @@ export interface TemplateControlMarker extends TemplateMarkerBase {
   readonly level: ContentControlLevel;
   /** The prototype of a `dx:list` marker. */
   readonly prototype?: TemplateListPrototype;
+  /** The comparison of a `dx:if` or `dx:unless` marker. Absent for a truthy test. */
+  readonly comparison?: TemplateComparison;
 }
 
 /** One `{{ path }}` text keyword: a scalar field marker (design D9). */
@@ -101,6 +104,7 @@ export type TemplateMarker = TemplateControlMarker | TemplateKeywordMarker;
 export type TemplateCollectProblemCode =
   | 'invalid-tag'
   | 'invalid-path'
+  | 'invalid-comparison'
   | 'too-many-markers'
   | 'unsupported-prototype-content'
   | 'invalid-keyword';
@@ -125,16 +129,20 @@ export interface TemplateCollectProblem {
 }
 
 /**
- * A `dx:` content control whose tag cannot be read: an unknown kind (`invalid-tag`) or a path
- * that does not parse (`invalid-path`). It is no marker, so fill and validation skip it, but a
- * designer lists it so that the person can fix or remove it.
+ * A `dx:` content control whose tag cannot be read: an unknown kind (`invalid-tag`), a path
+ * that does not parse (`invalid-path`), or a condition whose comparison does not parse
+ * (`invalid-comparison`). It is no marker, so fill and validation skip it, but a designer
+ * lists it so that the person can fix or remove it.
  */
 export interface TemplateInvalidControl {
-  readonly code: 'invalid-tag' | 'invalid-path';
+  readonly code: 'invalid-tag' | 'invalid-path' | 'invalid-comparison';
   readonly tag: string;
   /** The marker kind that the tag names, when the kind is known (an `invalid-path`). */
   readonly kind?: TemplateMarkerKind;
-  /** The path part of the tag as written, after `dx:<kind>:`, or `''` when it has none. */
+  /**
+   * The path part of the tag as written, after `dx:<kind>:`, or `''` when it has none. For an
+   * `invalid-comparison`, the path without the comparison.
+   */
   readonly path: string;
   readonly node: OoxmlContentControlNode;
   readonly level: ContentControlLevel;

@@ -1542,7 +1542,12 @@
       "unless": "Se não",
       "image": "Imagem",
       "keyword": "Palavra-chave",
-      "invalid": "Inválido"
+      "invalid": "Inválido",
+      "sum": "Soma",
+      "count": "Contagem",
+      "avg": "Média",
+      "min": "Mínimo",
+      "max": "Máximo"
     },
     "controlTitle": "{kind}: {path}",
     "designLabel": "{kind} {path}",
@@ -1551,7 +1556,8 @@
       "unavailable": "Indisponível aqui: {reason}",
       "outOfList": "Mova o cursor para dentro da lista {list} para usar este campo.",
       "wrapAsList": "Envolver como lista",
-      "insert": "Inserir"
+      "insert": "Inserir",
+      "aggregateOf": "{kind} de {name}"
     },
     "structure": {
       "empty": "O modelo não tem marcadores.",
@@ -1587,6 +1593,26 @@
         "badDecimals": "as casas decimais devem ser um número inteiro de 0 a 20",
         "badLabel": "o texto é longo demais",
         "invalid": "o formato não é válido"
+      },
+      "test": "Teste",
+      "value": "Valor",
+      "operators": {
+        "truthy": "é verdadeiro",
+        "eq": "é igual a",
+        "ne": "é diferente de",
+        "lt": "é menor que",
+        "le": "é no máximo",
+        "gt": "é maior que",
+        "ge": "é no mínimo"
+      },
+      "comparisonError": "A comparação não foi alterada: {reason}",
+      "comparisonErrors": {
+        "noOperator": "escolha um teste",
+        "noLiteral": "digite um valor",
+        "invalidLiteral": "digite um número, true, false ou um texto entre aspas duplas",
+        "literalTooLong": "o valor é longo demais",
+        "unclosedString": "feche o texto com aspas duplas",
+        "orderedNonNumber": "este teste precisa de um número"
       }
     },
     "problems": {
@@ -1614,7 +1640,10 @@
       "unusedField": "O modelo não usa o campo do esquema \"{path}\".",
       "missingValue": "Os dados de exemplo não têm valor para \"{path}\".",
       "typeMismatch": "O valor de \"{path}\" não corresponde ao seu tipo.",
-      "invalidImage": "A imagem de \"{path}\" não pode ser exibida."
+      "invalidImage": "A imagem de \"{path}\" não pode ser exibida.",
+      "invalidComparison": "A comparação na tag \"{tag}\" não é válida.",
+      "aggregateWithoutList": "O total \"{path}\" não lê nenhuma lista.",
+      "aggregateType": "O total \"{path}\" precisa de um campo de número ou moeda."
     },
     "listTable": {
       "title": "Inserir tabela de lista",
@@ -1640,7 +1669,10 @@
       "notAnImage": "Este caminho de dados não é uma imagem.",
       "unknownMarker": "Este marcador não está mais no documento.",
       "notCollapsed": "Uma tabela de lista entra no cursor. Clique primeiro onde ela deve ficar.",
-      "noTableHere": "Uma tabela não pode ficar aqui."
+      "noTableHere": "Uma tabela não pode ficar aqui.",
+      "aggregateWithoutList": "Este total não lê nenhuma lista daqui. Mova o cursor para fora da lista.",
+      "aggregateType": "Este total precisa de um campo de número ou moeda.",
+      "invalidComparison": "A comparação não é válida."
     },
     "preview": {
       "design": "Design",

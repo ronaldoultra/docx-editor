@@ -12,7 +12,7 @@ This guide uses the "Sales by date" report as its example. The template, the dat
 
 The template functions are in the `@docx-editor.dev/core/template` entry. The PDF export is in `@docx-editor.dev/core/pdf`. The Angular component is in `@docx-editor.dev/angular`.
 
-Your API selects and loads the data. The template does no arithmetic and has no expressions. Calculate every value before the fill, or use `groupRows` and `attachRows` for groups, sums, and detail rows.
+Your API selects and loads the data. The template has no expressions. It can total a list with an aggregate marker, such as `dx:sum`, and it can compare a value with a constant in a condition. Calculate every other value before the fill, or use `groupRows` and `attachRows` for groups and detail rows.
 
 ## Author a template in Word
 
@@ -40,6 +40,11 @@ A tag has the form `dx:<kind>:<path>`. The prefix and the kind are case-sensitiv
 | `dx:if:<path>` | Rich text, inline, block, or row | Keeps the content when the value is truthy. Else removes it. |
 | `dx:unless:<path>` | Rich text, inline, block, or row | Keeps the content when the value is falsy. Else removes it. |
 | `dx:image:<path>` | Picture | Replaces the picture and keeps its size. |
+| `dx:sum:<path>` | Plain text or rich text, inline or block | Writes the sum of the numbers that the path reaches through its lists. |
+| `dx:count:<path>` | Plain text or rich text, inline or block | Writes the number of items that the path reaches. |
+| `dx:avg:<path>`, `dx:min:<path>`, `dx:max:<path>` | Plain text or rich text, inline or block | Writes the average, the minimum, or the maximum of the numbers. |
+
+A `dx:if` or `dx:unless` tag can also compare the value with a constant, such as `dx:if:valor<0`. See [Comparisons](#comparisons).
 
 A value is falsy when it is missing, `null`, `false`, `0`, an empty string, or an empty array.
 
@@ -63,6 +68,39 @@ A keyword uses the same path grammar and the same schema format as `dx:field`. W
 
 A keyword cannot repeat, hide, or hold content. Use a content control for lists, conditions, and images. Text between `{{` and `}}` that is not a valid path, such as `{{ total + tax }}`, stays as text. A keyword that crosses a content control, field, or hyperlink boundary also stays as text, and validation reports `invalid-keyword`. To leave all keyword text unchanged, fill with `keywords: false`.
 
+### Aggregates
+
+An aggregate marker computes one value over the items of a list when the template fills. Its path names the lists without `[]`, and each segment that reaches a list reads every item of that list:
+
+- In the `dias` band, `dx:sum:vendas.TOTAL` is the total of the sales of that day.
+- Outside every list, `dx:sum:dias.vendas.TOTAL` is the total of every sale of every day.
+- `dx:count:vendas` is the number of sales. `dx:count:vendas.DESCONTO` counts only the sales whose `DESCONTO` is not `null`.
+
+The path must reach a list. With a schema, validation reports `aggregate-without-list` for a path such as `dx:sum:empresa`.
+
+`sum`, `avg`, `min`, and `max` read finite numbers only. A value that is not a number, such as the text `"96,54"`, is skipped, and the fill adds a `type-mismatch` warning. The result rounds to the decimal places of the item field in the schema, 2 by default, as the sums of `groupRows` do. With no number to read, `sum` gives `0`, and `avg`, `min`, and `max` stay empty with a `missing-value` warning.
+
+An aggregate uses the schema format of its item field. For example, `dx:sum:vendas.TOTAL` in the `dias` band takes the format of `dias[].vendas[].TOTAL`. That field must be a `number` or a `currency`, or validation reports `aggregate-type`. A `count` is always a whole number.
+
+### Comparisons
+
+After the path of a `dx:if` or `dx:unless` tag, you can write one operator and one value, with no spaces:
+
+| Tag                            | Keeps the content when                  |
+| ------------------------------ | --------------------------------------- |
+| `dx:if:valor<0`                | `valor` is a number below 0.            |
+| `dx:if:total>=1000.50`         | `total` is a number of 1000.50 or more. |
+| `dx:unless:status="CANCELADA"` | `status` is not the text `CANCELADA`.   |
+| `dx:if:pago=false`             | `pago` is `false`.                      |
+
+The operators are `=`, `!=`, `<`, `<=`, `>`, and `>=`. The value is a decimal number such as `-12.5`, `true`, `false`, or text in double quotes with no double quote inside it. `<`, `<=`, `>`, and `>=` take a number only. Text compares exactly, with case.
+
+A missing or `null` value makes every comparison false. A value of another type, such as the text `"-12,50"` against the number `0`, is also false, and the fill adds a `type-mismatch` warning. With `strict: true`, the fill refuses. With a schema, validation reports `invalid-comparison` when the value cannot match the field type, such as `dx:if:status>0` for a text field.
+
+**Do not test computed decimals for equality.** A value such as `0.1 + 0.2` is not exactly `0.3` in binary, so `dx:if:total=0.3` can be false. Use `<` or `>` with a margin, such as `dx:if:total<0.005`, or round the value in your API.
+
+A template with aggregates or comparisons needs an engine that reads them. An older engine reports `invalid-tag` for an aggregate kind and `invalid-path` for a comparison. Both are errors, so the older engine refuses the template and never fills it wrong.
+
 ## Row bands
 
 A report band is often several table rows: a group header row, the detail rows, and a group footer row. To repeat a band, select the rows and wrap them in one **Rich Text Content Control** with a `dx:list` tag. All the rows that the control wraps repeat together.
@@ -76,8 +114,8 @@ flowchart TD
   D --> V["dx:list:vendas (one band for each sale)"]
   V --> VR[Sale row: NUMERO, CLIENTE, VENDEDOR, QTD, TOTAL]
   V --> P["dx:list:produtos (one row for each product)"]
-  D --> DF[Footer row: totals.count, totals.QTD, totals.TOTAL]
-  T --> G["Grand total row: {{ totals.count }} and the sums"]
+  D --> DF["Day total row: dx:count:vendas, dx:sum:vendas.QTD, dx:sum:vendas.TOTAL"]
+  T --> G["Grand total row: dx:count:dias.vendas and dx:sum:dias.vendas.TOTAL"]
   T --> U["dx:unless:dias (message when there is no data)"]
 ```
 
@@ -102,10 +140,10 @@ If you come from a banded report designer, use this table to map its parts:
 | Group band by a key       | One `groups` level of `groupRows`, and a row-level `dx:list` |
 | Group header band         | The first rows of the `dx:list` band                         |
 | Detail band               | A nested row-level `dx:list` over the `items` list           |
-| Group footer band         | The last rows of the `dx:list` band, with `totals.*` fields  |
+| Group footer band         | The last rows of the `dx:list` band, with `dx:sum` markers   |
 | Subreport linked by a key | `attachRows`, and a nested `dx:list` over the attached list  |
-| Sum or count variable     | `sum` and `count` of `groupRows`, read from `totals`         |
-| Summary band              | The root `totals` that `groupRows` returns                   |
+| Sum or count variable     | `dx:sum`, `dx:count`, `dx:avg`, `dx:min`, or `dx:max`        |
+| Summary band              | Aggregate markers outside every list                         |
 | "No data" band            | A `dx:unless` over the first list                            |
 
 ## Prepare the data
@@ -122,11 +160,11 @@ function prepareSales(api: DataRecord): DataRecord {
   const sales = attachRows(api.vendas, api.produtos, { on: 'VENDA_ID', as: 'produtos' });
   if (!sales.ok) throw new Error(`attachRows: ${sales.code}`);
 
-  // A new date group starts when DTACOMP changes from the previous row.
+  // A new date group starts when DTACOMP changes from the previous row. The template
+  // computes the totals with dx:count and dx:sum.
   const byDate = groupRows(sales.data, {
     groups: [{ by: 'DTACOMP', as: 'dias' }],
     items: 'vendas',
-    sum: ['QTD', 'TOTAL'],
   });
   if (!byDate.ok) throw new Error(`groupRows: ${byDate.code}`);
 
@@ -141,7 +179,7 @@ function prepareSales(api: DataRecord): DataRecord {
 }
 ```
 
-The result holds `dias` and the grand `totals`. Each element of `dias` holds `key`, the fields of its first row (so `DTACOMP`), the list `vendas`, and `totals` with `count`, `QTD`, and `TOTAL`.
+The result holds `dias` and the grand `totals`. Each element of `dias` holds `key`, the fields of its first row (so `DTACOMP`), the list `vendas`, and `totals` with `count`. With the `sum` option, `totals` also holds the sum of each field that you name. The "Sales by date" template does not read `totals`: its aggregate markers compute the same numbers.
 
 **Sort the rows by the group keys first.** `groupRows` starts a new group each time a key changes, so unsorted rows show the same date twice. Sort in the API query, for example with `ORDER BY DTACOMP, NUMERO`.
 
@@ -159,7 +197,6 @@ A schema is optional. It gives each field a type and a format. A field with no s
     "period.start": { "type": "date", "pattern": "dd/MM/yyyy" },
     "dias[].vendas[].QTD": { "type": "number", "decimals": 0 },
     "dias[].vendas[].TOTAL": { "type": "currency", "currency": "BRL" },
-    "dias[].totals.TOTAL": { "type": "currency", "currency": "BRL" },
     "customer.active": { "type": "boolean", "trueLabel": "Sim", "falseLabel": "Não" }
   }
 }
@@ -308,6 +345,8 @@ The **Fields** pane lists the paths of the schema and of the sample data. To ins
 
 You can also use the keyboard in the pane. The arrow keys move through the tree, and Enter inserts the path.
 
+To insert a total, open a number or currency field below a list, and then select **Sum**, **Average**, **Minimum**, or **Maximum**. Each list also has a **Count** entry. The designer writes the path through the lists, so **Sum** on `dias[].vendas[].TOTAL` in the `dias` band gives `dx:sum:vendas.TOTAL`. A total of a field of the list item at the caret is not available, because it reads one value and no list. Move the caret out of that list band first.
+
 ### Wrap row bands
 
 A list repeats its content once for each item of an array.
@@ -350,6 +389,8 @@ A refusal changes nothing. The codes are `not-a-list` for a path that is not a l
 ### Set formats
 
 The **Marker** pane shows the marker at the caret. Edit the **Data path** and the **Kind** of the marker there. Each change is one undo step.
+
+For an **If** or **Unless** marker, the pane also edits the **Test**: **is true**, or an operator and a **Value**, such as **is less than** and `0`. A value that does not parse, such as text with no closing double quote, shows the reason and does not change the marker. For an aggregate marker, the **Kind** list changes it between **Sum**, **Count**, **Average**, **Minimum**, and **Maximum**.
 
 For a field, the pane also edits the format of its schema entry: the **Type**, the **Decimals**, the **Currency code**, the **Date pattern**, and the text for yes and no. A format that is not valid, such as a bad date pattern, shows the error and does not change the schema.
 
@@ -403,7 +444,7 @@ The schema holds the formats that you set in the **Marker** pane. Each used path
 node scripts/validate-template.mjs public/report/template-sales-by-date.docx public/report/sales-by-date.schema.json
 ```
 
-Add it to the build step of the project that ships the template. The errors are `invalid-template`, `invalid-tag`, `invalid-path`, `invalid-schema`, `too-many-markers`, `marker-control-mismatch`, `marker-inside-field`, `list-too-deep`, `empty-list-prototype`, and `unsupported-prototype-content`. The warnings are `invalid-keyword`, `extra-list-items`, `unknown-field`, and `unused-field`.
+Add it to the build step of the project that ships the template. The errors are `invalid-template`, `invalid-tag`, `invalid-path`, `invalid-comparison`, `invalid-schema`, `too-many-markers`, `marker-control-mismatch`, `marker-inside-field`, `list-too-deep`, `empty-list-prototype`, `unsupported-prototype-content`, `aggregate-without-list`, and `aggregate-type`. The warnings are `invalid-keyword`, `extra-list-items`, `unknown-field`, and `unused-field`.
 
 ## Fonts
 
@@ -421,5 +462,7 @@ The template and the data are untrusted input. The fill refuses with `limit-exce
 | Markers in one template            | 10,000   | `maxMarkers`      |
 | Bytes in one image                 | 10 MB    | `maxImageBytes`   |
 | List nesting                       | 4 levels | None              |
+
+An aggregate obeys the same limits: each list that its path reaches holds at most `maxListElements` items, and one aggregate reads at most `maxBlocks` items in all.
 
 `groupRows` and `attachRows` accept at most 200,000 rows and 3 group levels.

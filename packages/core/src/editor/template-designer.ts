@@ -25,7 +25,11 @@ import {
   type TemplateOutlineEntry,
 } from './template-designer-outline.ts';
 import { hostElementOfEditor } from './host-realm.ts';
-import { writtenPathAt, type TemplateDesignerRefusalCode } from './template-designer-paths.ts';
+import {
+  aggregatePathAt,
+  writtenPathAt,
+  type TemplateDesignerRefusalCode,
+} from './template-designer-paths.ts';
 import {
   TEMPLATE_VALIDATION_DELAY_MS,
   TemplateValidationScheduler,
@@ -74,7 +78,7 @@ export interface TemplateDesignerHost {
 }
 
 /** The marker kinds that `insertTemplateMarker` places at the selection. */
-export type TemplateInsertKind = 'field' | 'keyword';
+export type TemplateInsertKind = 'field' | 'keyword' | TemplateLane.TemplateAggregateKind;
 
 /** A marker to insert: the kind and the catalog key of its data path. */
 export interface TemplateMarkerInsert {
@@ -108,6 +112,13 @@ export interface TemplateMarkerChange {
    * `$.`. It is written as given, so a path that validation refuses still shows as a problem.
    */
   readonly path?: string;
+  /**
+   * The new comparison of a `dx:if` or `dx:unless` marker as the tag writes it, such as `<0`
+   * or `="CANCELADA"`, or `null` for the truthy test. Omitted, a condition keeps its
+   * comparison. A comparison that does not parse, or one on another kind, is refused with
+   * `invalid-comparison`.
+   */
+  readonly comparison?: string | null;
 }
 
 /** The result of a designer action. A refusal leaves the document unchanged. */
@@ -166,6 +177,12 @@ export interface TemplateDesigner {
    * plain text control; over a selection inside one paragraph it wraps the selected text. A
    * keyword is the text `{{ path }}`, which replaces the selection. A key outside the list
    * scope at the caret is refused with `out-of-scope`.
+   *
+   * An aggregate (`sum`, `count`, `avg`, `min`, `max`) goes in as a field does, with its path
+   * written through the lists of the key, such as `vendas.TOTAL` for the key
+   * `dias[].vendas[].TOTAL` in the `dias` band. A key that reaches no list from the caret is
+   * refused with `aggregate-without-list`, and a numeric aggregate of a catalog entry that is
+   * not a `number` or `currency` with `aggregate-type`.
    */
   insertTemplateMarker(marker: TemplateMarkerInsert): TemplateDesignerResult;
   /**
@@ -193,7 +210,8 @@ export interface TemplateDesigner {
    * kind that the control type or level does not allow is refused with `invalid-level`. A
    * keyword gets its new `{{ path }}` text. An `invalid` entry takes the kind of its tag when
    * that kind is known, else the change must give one (`invalid-level`). An entry of an older
-   * outline that no longer names a marker is refused with `unknown-marker`.
+   * outline that no longer names a marker is refused with `unknown-marker`. A `comparison`
+   * sets or removes the comparison of a condition, such as `<0` for `dx:if:valor<0`.
    */
   retagTemplateMarker(
     marker: TemplateOutlineEntry,
@@ -413,6 +431,9 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     if (!this.host.surface) {
       return { ok: false, code: 'no-document', reason: 'no document is open' };
     }
+    if (this.template.isTemplateAggregateKind(marker.kind)) {
+      return this.insertAggregate(marker.kind, marker.path);
+    }
     if (marker.kind !== 'field' && marker.kind !== 'keyword') {
       return { ok: false, code: 'invalid-level', reason: 'only a field or a keyword is inserted' };
     }
@@ -437,6 +458,39 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
             ...FIELD_INSERT,
           };
     return this.run(command, written.path);
+  }
+
+  /** Insert an aggregate control at the selection, after the catalog checks. */
+  private insertAggregate(
+    kind: TemplateLane.TemplateAggregateKind,
+    key: string
+  ): TemplateDesignerResult {
+    const catalog = this.options.catalog?.();
+    const written = aggregatePathAt(
+      key,
+      this.scopeAt(),
+      (path) => this.template.parseTemplateDataPath(path).ok,
+      (candidate) => catalog?.entries.get(candidate)?.type === 'list'
+    );
+    if (!written.ok) return written;
+    if (kind !== 'count') {
+      const type = catalog?.entries.get(catalogKeyOf(key))?.type;
+      if (type !== undefined && type !== 'number' && type !== 'currency') {
+        return { ok: false, code: 'aggregate-type', reason: `"${key}" is a ${type}, not a number` };
+      }
+    }
+    const title = this.titleOf(kind, written.path);
+    return this.run(
+      {
+        type: 'insertContentControl',
+        subtype: 'plainText',
+        tag: `${this.template.TEMPLATE_TAG_PREFIX}${kind}:${written.path}`,
+        title,
+        placeholder: title,
+        ...FIELD_INSERT,
+      },
+      written.path
+    );
   }
 
   wrapTemplateMarker(marker: TemplateMarkerWrap): TemplateDesignerResult {
@@ -496,8 +550,7 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
       tagPrefix: this.template.TEMPLATE_TAG_PREFIX,
       isValidPath: (path) => this.template.parseTemplateDataPath(path).ok,
       typeOf: (key) => catalog?.entries.get(key)?.type,
-      // The `sum` kind has no marker kind of its own yet, so its title is the written path.
-      title: (kind, path) => (kind === 'sum' ? path : this.titleOf(kind, path)),
+      title: (kind, path) => this.titleOf(kind, path),
       fieldName: (key) => this.fieldNameOf(key),
     });
     if (!plan.ok) return plan;
@@ -555,16 +608,63 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
       const mismatch = this.template.templateKindMismatch(kind, type, contentControlLevelOf(node));
       if (mismatch) return { ok: false, code: 'invalid-level', reason: mismatch };
     }
+    const comparison = this.comparisonOf(kind, entry, change);
+    if (!comparison.ok) return comparison;
     // A field shows its name while it is empty, so a new path gives it the new name too.
     const key = path.startsWith('$.') || entry.scope === '' ? path : `${entry.scope}.${path}`;
     const command: EditorCommand = {
       type: 'setContentControlProperties',
       target: { controlId: entry.nodeId },
-      tag: `${this.template.TEMPLATE_TAG_PREFIX}${kind}:${path}`,
-      title: this.titleOf(kind, path),
+      tag: `${this.template.TEMPLATE_TAG_PREFIX}${kind}:${path}${comparison.tail}`,
+      title: this.titleOf(kind, comparison.label(path)),
       ...(kind === 'field' ? { placeholder: this.fieldNameOf(key) } : {}),
     };
     return this.run(command, path);
+  }
+
+  /**
+   * The comparison tail that a retag writes, and the title text of the path with it. A
+   * condition keeps its comparison unless the change gives one; other kinds take none.
+   */
+  private comparisonOf(
+    kind: TemplateLane.TemplateMarkerKind,
+    entry: TemplateOutlineEntry,
+    change: TemplateMarkerChange
+  ):
+    | { ok: true; tail: string; label: (path: string) => string }
+    | Extract<TemplateDesignerResult, { ok: false }> {
+    const plain = { ok: true as const, tail: '', label: (path: string) => path };
+    const isCondition = kind === 'if' || kind === 'unless';
+    if (change.comparison === undefined) {
+      if (!isCondition || !entry.comparison) return plain;
+      const kept = this.template.parseTemplateComparison(entry.comparison);
+      // A kept comparison that does not parse is written back as it is, so it stays a problem.
+      if (!kept.ok) return { ok: true, tail: entry.comparison, label: (path) => path };
+      return this.comparisonResult(kept.comparison);
+    }
+    if (change.comparison === null || change.comparison === '') return plain;
+    if (!isCondition) {
+      return {
+        ok: false,
+        code: 'invalid-comparison',
+        reason: 'only an if or unless marker takes a comparison',
+      };
+    }
+    const parsed = this.template.parseTemplateComparison(change.comparison);
+    if (!parsed.ok) return { ok: false, code: 'invalid-comparison', reason: parsed.reason };
+    return this.comparisonResult(parsed.comparison);
+  }
+
+  private comparisonResult(comparison: TemplateLane.TemplateComparison): {
+    ok: true;
+    tail: string;
+    label: (path: string) => string;
+  } {
+    return {
+      ok: true,
+      tail: this.template.templateComparisonText(comparison),
+      label: (path) => this.template.templateComparisonLabel(path, comparison),
+    };
   }
 
   removeTemplateMarker(marker: TemplateOutlineEntry): TemplateDesignerResult {

@@ -36,8 +36,20 @@ import {
   rootScope,
   type TemplateScope,
 } from './template-lookup.ts';
-import type { TemplateSchema } from './template-schema.ts';
-import { parseTemplateTag, type TemplateDataPath } from './template-tag.ts';
+import type { TemplateFieldFormat, TemplateSchema } from './template-schema.ts';
+import { schemaCatalog, templateAggregateKey } from './template-aggregate.ts';
+import { evaluateTemplateComparison, type TemplateComparison } from './template-condition.ts';
+import {
+  aggregateDecimals,
+  computeTemplateAggregate,
+  COUNT_FORMAT,
+} from './template-fill-aggregate.ts';
+import {
+  isTemplateAggregateKind,
+  parseTemplateTag,
+  type TemplateAggregateKind,
+  type TemplateDataPath,
+} from './template-tag.ts';
 
 /** The deepest element nesting the walk follows. Deeper content is not filled. */
 const MAX_WALK_DEPTH = 256;
@@ -209,6 +221,69 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     return cleanFillText(formatted.text);
   };
 
+  /** The format of an aggregate: its item field in the schema, or a whole number for `count`. */
+  const aggregateFormat = (
+    kind: TemplateAggregateKind,
+    frame: WalkFrame,
+    path: TemplateDataPath
+  ): TemplateFieldFormat | undefined => {
+    if (kind === 'count') return COUNT_FORMAT;
+    if (!state.schema) return undefined;
+    const resolved = templateAggregateKey(schemaCatalog(state.schema), frame.listKey, path);
+    if (resolved.status !== 'resolved') return undefined;
+    const format = state.schema.fields.get(resolved.key)?.format;
+    return format?.type === 'number' || format?.type === 'currency' ? format : undefined;
+  };
+
+  /** The text of an aggregate value, or null when the control stays empty (design D4). */
+  const aggregateText = (
+    kind: TemplateAggregateKind,
+    frame: WalkFrame,
+    path: TemplateDataPath
+  ): string | null => {
+    const format = aggregateFormat(kind, frame, path);
+    const result = computeTemplateAggregate(
+      kind,
+      frame.scope,
+      path,
+      aggregateDecimals(format),
+      state.limits
+    );
+    if (!result.ok) {
+      limitExceeded(path, result.detail);
+      return null;
+    }
+    if (result.mismatch) {
+      warn('type-mismatch', path, 'aggregate-skipped-value');
+      if (state.failure) return null;
+    }
+    if (result.value === null) {
+      warn('missing-value', path);
+      return null;
+    }
+    const formatted = formatTemplateValue(result.value, format, state.locale);
+    return formatted.ok ? formatted.text : null;
+  };
+
+  /** True when a condition keeps its content: its comparison or truthy test, by kind. */
+  const conditionKeeps = (
+    kind: 'if' | 'unless',
+    frame: WalkFrame,
+    path: TemplateDataPath,
+    comparison: TemplateComparison | undefined
+  ): boolean => {
+    const lookup = lookupTemplateValue(frame.scope, path);
+    let test: boolean;
+    if (comparison) {
+      const result = evaluateTemplateComparison(comparison, lookup);
+      if (result === 'type-mismatch') warn('type-mismatch', path, 'comparison');
+      test = result === true;
+    } else {
+      test = isTemplateTruthy(lookup);
+    }
+    return test === (kind === 'if');
+  };
+
   /**
    * Replace each keyword of a paragraph with its value (design D9). The keywords come from one
    * scan before any of them is filled, and fill runs from the last to the first, so the
@@ -351,11 +426,18 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
         apply({ op: 'fillContentControlText', controlId: node.id, text: text ?? '' }, parsed.path);
         return;
       }
+      if (parsed.status === 'marker' && isTemplateAggregateKind(parsed.kind)) {
+        const text = aggregateText(parsed.kind, frame, parsed.path);
+        if (state.failure) return;
+        apply({ op: 'fillContentControlText', controlId: node.id, text: text ?? '' }, parsed.path);
+        return;
+      }
       if (parsed.status === 'marker' && (parsed.kind === 'if' || parsed.kind === 'unless')) {
-        // A falsy `dx:if` or a truthy `dx:unless` goes with its content: inline text, blocks,
-        // or table rows, by the level of the control.
-        const truthy = isTemplateTruthy(lookupTemplateValue(frame.scope, parsed.path));
-        if (truthy !== (parsed.kind === 'if')) {
+        // A `dx:if` whose test fails, or a `dx:unless` whose test holds, goes with its content:
+        // inline text, blocks, or table rows, by the level of the control.
+        const keeps = conditionKeeps(parsed.kind, frame, parsed.path, parsed.comparison);
+        if (state.failure) return;
+        if (!keeps) {
           removeWithContent(node.id, parsed.path);
           return;
         }

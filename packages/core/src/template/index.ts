@@ -7,16 +7,37 @@
 export {
   MAX_TEMPLATE_PATH_LENGTH,
   MAX_TEMPLATE_PATH_SEGMENTS,
+  TEMPLATE_AGGREGATE_KINDS,
   TEMPLATE_MARKER_KINDS,
   TEMPLATE_TAG_PREFIX,
+  isTemplateAggregateKind,
   parseTemplateDataPath,
   parseTemplateTag,
+  type TemplateAggregateKind,
   type TemplateDataPath,
   type TemplateMarkerKind,
   type TemplatePathFailure,
   type TemplatePathParse,
   type TemplateTagParse,
 } from './template-tag.ts';
+export {
+  MAX_COMPARISON_NUMBER_LENGTH,
+  MAX_COMPARISON_STRING_LENGTH,
+  evaluateTemplateComparison,
+  parseTemplateComparison,
+  templateComparisonLabel,
+  templateComparisonText,
+  type TemplateComparison,
+  type TemplateComparisonFailure,
+  type TemplateComparisonLiteral,
+  type TemplateComparisonOperator,
+  type TemplateComparisonParse,
+} from './template-condition.ts';
+export {
+  schemaCatalog,
+  templateAggregateKey,
+  type TemplateAggregateKey,
+} from './template-aggregate.ts';
 export {
   MAX_TEMPLATE_MARKERS,
   collectTemplateMarkers,

@@ -21,11 +21,15 @@ export interface TemplateDocxParts {
 
 let nextControlId = 100;
 
+/** An XML attribute value: a comparison tag such as `dx:if:a="B"` holds quotes. */
+const attribute = (value: string) =>
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+
 /** A content control. `properties` goes after `w:id` in `w:sdtPr`. */
 export function sdt(tag: string, content: string, properties = ''): string {
   nextControlId += 1;
   return (
-    `<w:sdt><w:sdtPr><w:tag w:val="${tag}"/><w:id w:val="${nextControlId}"/>${properties}` +
+    `<w:sdt><w:sdtPr><w:tag w:val="${attribute(tag)}"/><w:id w:val="${nextControlId}"/>${properties}` +
     `</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
   );
 }

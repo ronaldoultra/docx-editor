@@ -91,3 +91,77 @@ describe('fillTemplate: conditional content', () => {
     expect(textOf(xml)).toBe('BeforeAfter');
   });
 });
+
+describe('fillTemplate: comparisons (report-template-comparisons)', () => {
+  const negative = p(run('Value') + sdt('dx:if:valor<0', run(' (negative)')) + run('.'));
+
+  test('negative value shown (spec scenario "Negative value shown")', async () => {
+    expect(await fillText(negative, { valor: -12.5 })).toBe('Value (negative).');
+    expect(await fillText(negative, { valor: 0 })).toBe('Value.');
+  });
+
+  test('missing value (spec scenario "Missing value")', async () => {
+    const body = sdt('dx:unless:status="CANCELADA"', p(run('Valid')));
+    const result = filled(await fillTemplate(templateDocxBytes({ body }), {}));
+    expect(textOf(partXml(result.bytes))).toBe('Valid');
+    expect(result.warnings).toEqual([]);
+    expect(await fillText(body, { status: 'CANCELADA' })).toBe('');
+    expect(await fillText(body, { status: 'ABERTA' })).toBe('Valid');
+    expect(await fillText(body, { status: null })).toBe('Valid');
+  });
+
+  test('text against a number (spec scenario "Text against a number")', async () => {
+    const result = filled(
+      await fillTemplate(templateDocxBytes({ body: negative }), { valor: '-12,50' })
+    );
+    expect(textOf(partXml(result.bytes))).toBe('Value.');
+    expect(result.warnings).toEqual([
+      expect.objectContaining({ code: 'type-mismatch', path: 'valor' }),
+    ]);
+  });
+
+  test('a type mismatch in strict mode rejects the fill', async () => {
+    const result = await fillTemplate(
+      templateDocxBytes({ body: negative }),
+      { valor: '-12,50' },
+      { strict: true }
+    );
+    expect(result).toMatchObject({ ok: false, code: 'type-mismatch', path: 'valor' });
+  });
+
+  test('a row band with a comparison in a list', async () => {
+    const body = tbl(
+      sdt(
+        'dx:list:vendas',
+        sdt('dx:unless:status="CANCELADA"', tr(cell(sdt('dx:field:id', run('id')))))
+      )
+    );
+    const data = {
+      vendas: [{ id: 'A', status: 'ABERTA' }, { id: 'B', status: 'CANCELADA' }, { id: 'C' }],
+    };
+    const xml = partXml(filled(await fillTemplate(templateDocxBytes({ body }), data)).bytes);
+    expect(rowTexts(xml)).toEqual(['A', 'C']);
+  });
+
+  test('a boolean comparison and every number operator', async () => {
+    const flag = sdt('dx:if:pago=false', p(run('Open')));
+    expect(await fillText(flag, { pago: false })).toBe('Open');
+    expect(await fillText(flag, { pago: true })).toBe('');
+    const cases: ReadonlyArray<[string, number, string]> = [
+      ['=10', 10, 'X'],
+      ['!=10', 10, ''],
+      ['<=10', 10, 'X'],
+      ['>=10.5', 10, ''],
+      ['>9.99', 10, 'X'],
+    ];
+    for (const [tail, total, expected] of cases) {
+      expect(await fillText(sdt(`dx:if:total${tail}`, p(run('X'))), { total })).toBe(expected);
+    }
+  });
+
+  test('a template with an invalid comparison does not fill', async () => {
+    const body = sdt('dx:if:status="ABERTA', p(run('x')));
+    const result = await fillTemplate(templateDocxBytes({ body }), { status: 'ABERTA' });
+    expect(result).toMatchObject({ ok: false, code: 'invalid-template' });
+  });
+});

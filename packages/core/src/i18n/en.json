@@ -1542,7 +1542,12 @@
       "unless": "Unless",
       "image": "Image",
       "keyword": "Keyword",
-      "invalid": "Invalid"
+      "invalid": "Invalid",
+      "sum": "Sum",
+      "count": "Count",
+      "avg": "Average",
+      "min": "Minimum",
+      "max": "Maximum"
     },
     "controlTitle": "{kind}: {path}",
     "designLabel": "{kind} {path}",
@@ -1551,7 +1556,8 @@
       "unavailable": "Not available here: {reason}",
       "outOfList": "Move the caret into the list {list} to use this field.",
       "wrapAsList": "Wrap as list",
-      "insert": "Insert"
+      "insert": "Insert",
+      "aggregateOf": "{kind} of {name}"
     },
     "structure": {
       "empty": "The template has no markers.",
@@ -1587,6 +1593,26 @@
         "badDecimals": "the decimals must be a whole number from 0 to 20",
         "badLabel": "the text is too long",
         "invalid": "the format is not valid"
+      },
+      "test": "Test",
+      "value": "Value",
+      "operators": {
+        "truthy": "is true",
+        "eq": "equals",
+        "ne": "does not equal",
+        "lt": "is less than",
+        "le": "is at most",
+        "gt": "is greater than",
+        "ge": "is at least"
+      },
+      "comparisonError": "The comparison was not changed: {reason}",
+      "comparisonErrors": {
+        "noOperator": "choose a test",
+        "noLiteral": "type a value",
+        "invalidLiteral": "type a number, true, false, or text in double quotes",
+        "literalTooLong": "the value is too long",
+        "unclosedString": "close the text with a double quote",
+        "orderedNonNumber": "this test needs a number"
       }
     },
     "problems": {
@@ -1614,7 +1640,10 @@
       "unusedField": "The template does not use the schema field \"{path}\".",
       "missingValue": "The sample data has no value for \"{path}\".",
       "typeMismatch": "The value of \"{path}\" does not match its type.",
-      "invalidImage": "The image of \"{path}\" cannot be shown."
+      "invalidImage": "The image of \"{path}\" cannot be shown.",
+      "invalidComparison": "The comparison in the tag \"{tag}\" is not valid.",
+      "aggregateWithoutList": "The total \"{path}\" reads no list.",
+      "aggregateType": "The total \"{path}\" needs a number or currency field."
     },
     "listTable": {
       "title": "Insert list table",
@@ -1640,7 +1669,10 @@
       "notAnImage": "This data path is not an image.",
       "unknownMarker": "This marker is no longer in the document.",
       "notCollapsed": "A list table goes at the cursor. Click where it goes first.",
-      "noTableHere": "A table cannot go here."
+      "noTableHere": "A table cannot go here.",
+      "aggregateWithoutList": "This total reads no list from here. Move the cursor out of the list.",
+      "aggregateType": "This total needs a number or currency field.",
+      "invalidComparison": "The comparison is not valid."
     },
     "preview": {
       "design": "Design",

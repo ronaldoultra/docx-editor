@@ -24,10 +24,10 @@
 //      a. Date row (`w:cantSplit`, paragraphs with `w:keepNext`) with `dx:field:DTACOMP`.
 //      b. Row-level `dx:list:vendas` band: a sale row with `w:trHeight` `exact` (clips long
 //         text) and a row-level `dx:list:produtos` product row.
-//      c. Footer row with the keywords `{{ totals.count }}`, `{{ totals.QTD }}`, and
-//         `{{ totals.TOTAL }}`. Word split the last one across three runs.
-//   3. Grand total row with `dx:field:totals.count`, `dx:field:totals.QTD`, and
-//      `dx:field:totals.TOTAL`.
+//      c. Day total row with `dx:count:vendas`, `dx:sum:vendas.QTD`, and
+//         `dx:sum:vendas.TOTAL`: the fill computes each day total from the sales of the day.
+//   3. Grand total row with `dx:count:dias.vendas`, `dx:sum:dias.vendas.QTD`, and
+//      `dx:sum:dias.vendas.TOTAL`, over every sale of every day.
 //   4. Row-level `dx:unless:dias` row with the message for no data.
 // - Table "Formas de pagamento" with a row-level `dx:list:formas` row.
 // - Table "Prazos de pagamento" with a row-level `dx:list:prazos` row.
@@ -35,9 +35,7 @@
 // The fill data comes from the JSON in three steps (tasks 2.8 and 7.3):
 //
 //   const sales = attachRows(json.vendas, json.produtos, { on: 'VENDA_ID', as: 'produtos' });
-//   const grouped = groupRows(sales, {
-//     groups: [{ by: 'DTACOMP', as: 'dias' }], items: 'vendas', sum: ['QTD', 'TOTAL'],
-//   });
+//   const grouped = groupRows(sales, { groups: [{ by: 'DTACOMP', as: 'dias' }], items: 'vendas' });
 //   const data = { company, title, period, ...grouped, formas: json.formas, prazos: json.prazos };
 
 import { strToU8, zipSync } from 'fflate';
@@ -226,6 +224,13 @@ const sdt = ({ alias, tag, properties = '' }, content) =>
 const field = (path, rPr = '') =>
   sdt({ alias: path, tag: `dx:field:${path}`, properties: '<w:text/>' }, run(`[${path}]`, rPr));
 
+/** An aggregate control, such as `dx:sum:vendas.TOTAL`: the fill computes its value. */
+const aggregate = (kind, path, rPr = '') =>
+  sdt(
+    { alias: `${kind}:${path}`, tag: `dx:${kind}:${path}`, properties: '<w:text/>' },
+    run(`[${kind} ${path}]`, rPr)
+  );
+
 /** A row-level rich text control around one or more rows. */
 const rowControl = (tag, rows) => sdt({ alias: tag, tag }, rows);
 
@@ -346,10 +351,9 @@ const productRow = tableRow(
 const dateFooterRow = tableRow(
   SALES_GRID,
   [
-    [run('Vendas no dia: ', BOLD) + run('{{ totals.count }}', BOLD), { span: 3, pPr: RIGHT }],
-    [run('{{ totals.QTD }}', BOLD), { pPr: RIGHT }],
-    // Word splits a keyword when the author edits inside it; the scanner must join the runs.
-    [run('{{ ', BOLD) + run('totals.TOTAL', BOLD) + run(' }}', BOLD), { pPr: RIGHT }],
+    [run('Vendas no dia: ', BOLD) + aggregate('count', 'vendas', BOLD), { span: 3, pPr: RIGHT }],
+    [aggregate('sum', 'vendas.QTD', BOLD), { pPr: RIGHT }],
+    [aggregate('sum', 'vendas.TOTAL', BOLD), { pPr: RIGHT }],
   ],
   '<w:cantSplit/>'
 );
@@ -358,11 +362,11 @@ const grandTotalRow = tableRow(
   SALES_GRID,
   [
     [
-      run('Total geral: ', BOLD) + field('totals.count', BOLD) + run(' vendas', BOLD),
+      run('Total geral: ', BOLD) + aggregate('count', 'dias.vendas', BOLD) + run(' vendas', BOLD),
       { span: 3, pPr: RIGHT, tcPr: SHADE_HEADER },
     ],
-    [field('totals.QTD', BOLD), { pPr: RIGHT, tcPr: SHADE_HEADER }],
-    [field('totals.TOTAL', BOLD), { pPr: RIGHT, tcPr: SHADE_HEADER }],
+    [aggregate('sum', 'dias.vendas.QTD', BOLD), { pPr: RIGHT, tcPr: SHADE_HEADER }],
+    [aggregate('sum', 'dias.vendas.TOTAL', BOLD), { pPr: RIGHT, tcPr: SHADE_HEADER }],
   ],
   '<w:cantSplit/>'
 );
@@ -497,11 +501,6 @@ const BRL = { type: 'currency', currency: 'BRL' };
 const COUNT = { type: 'number', decimals: 0 };
 const DATE = { type: 'date', pattern: 'dd/MM/yyyy' };
 const TEXT = { type: 'text' };
-const totalsOf = (prefix) => ({
-  [`${prefix}totals.count`]: COUNT,
-  [`${prefix}totals.QTD`]: COUNT,
-  [`${prefix}totals.TOTAL`]: BRL,
-});
 const summaryOf = (list, key) => ({
   [`${list}[].${key}`]: TEXT,
   [`${list}[].QTD`]: COUNT,
@@ -526,8 +525,6 @@ const schema = {
     'dias[].vendas[].produtos[].UNITARIO': BRL,
     'dias[].vendas[].produtos[].QTD': COUNT,
     'dias[].vendas[].produtos[].TOTAL': BRL,
-    ...totalsOf('dias[].'),
-    ...totalsOf(''),
     ...summaryOf('formas', 'FORMA'),
     ...summaryOf('prazos', 'PRAZO'),
   },

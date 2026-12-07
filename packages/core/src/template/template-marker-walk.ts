@@ -46,7 +46,12 @@ import type {
   TemplateMarkerCollection,
   TemplateStory,
 } from './template-markers.ts';
-import { TEMPLATE_TAG_PREFIX, parseTemplateTag } from './template-tag.ts';
+import { TEMPLATE_TAG_PREFIX, parseTemplateTag, type TemplateMarkerKind } from './template-tag.ts';
+
+/** True for the kinds that can repeat or remove a band of rows: list and the conditions. */
+function isBandKind(kind: TemplateMarkerKind): boolean {
+  return kind === 'list' || kind === 'if' || kind === 'unless';
+}
 
 /** The most markers a template can hold. The walk stops at the next one. */
 export const MAX_TEMPLATE_MARKERS = 10_000;
@@ -433,13 +438,14 @@ function visitControl(sink: MarkerSink, control: OoxmlContentControlNode, frame:
   const controlFrame: Frame = { ...frame, controlDepth: frame.controlDepth + 1 };
 
   if (parsed.status !== 'marker') {
-    if (parsed.status === 'unknown-kind' || parsed.status === 'invalid-path') {
+    if (parsed.status !== 'not-marker') {
       sink.invalidControls.push(
         Object.freeze({
-          code: parsed.status === 'unknown-kind' ? 'invalid-tag' : 'invalid-path',
+          code: parsed.status === 'unknown-kind' ? 'invalid-tag' : parsed.status,
           tag,
-          ...(parsed.status === 'invalid-path' ? { kind: parsed.kind } : {}),
-          path: writtenPathOfTag(tag),
+          ...(parsed.status === 'unknown-kind' ? {} : { kind: parsed.kind }),
+          // A comparison that does not parse is not part of the path.
+          path: parsed.status === 'invalid-comparison' ? parsed.path.text : writtenPathOfTag(tag),
           node: control,
           level: contentControlLevelOf(control),
           story,
@@ -461,6 +467,15 @@ function visitControl(sink: MarkerSink, control: OoxmlContentControlNode, frame:
     } else if (parsed.status === 'invalid-path') {
       problems.push({
         code: 'invalid-path',
+        severity: 'error',
+        partName,
+        tag,
+        nodeId: control.id,
+        detail: parsed.reason,
+      });
+    } else if (parsed.status === 'invalid-comparison') {
+      problems.push({
+        code: 'invalid-comparison',
         severity: 'error',
         partName,
         tag,
@@ -502,12 +517,13 @@ function visitControl(sink: MarkerSink, control: OoxmlContentControlNode, frame:
     depth: frame.depth,
     listDepth,
     ...(prototype ? { prototype } : {}),
+    ...(parsed.comparison ? { comparison: parsed.comparison } : {}),
   });
   markers.push(marker);
   sink.markerByNode.set(control, marker);
 
   // A row-level band must not cut a vertical merge: its copies would merge into each other.
-  if (level === 'row' && parsed.kind !== 'field' && parsed.kind !== 'image' && frame.table) {
+  if (level === 'row' && isBandKind(parsed.kind) && frame.table) {
     if (bandCrossesVerticalMerge(frame.table, bandRowsOf(control))) {
       problems.push({
         code: 'unsupported-prototype-content',

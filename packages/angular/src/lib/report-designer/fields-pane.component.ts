@@ -2,7 +2,9 @@
 //
 // It shows the field catalog as a tree. An entry that the caret's list scope cannot reach shows
 // as unavailable, with the reason. Activating a value entry inserts a field marker at the caret;
-// activating a list entry, or its "wrap as list" button, wraps the selection as a list. The
+// activating a list entry, or its "wrap as list" button, wraps the selection as a list. Each list
+// has a **Count** row, and each number or currency field below a list has **Sum**, **Average**,
+// **Minimum**, and **Maximum** rows, which insert an aggregate marker at the caret. The
 // **Insert list table** button opens the list table dialog through the `report.insertListTable`
 // control, so its enabled state and its reason come from the engine.
 //
@@ -21,7 +23,7 @@ import {
   type Signal,
 } from '@angular/core';
 import type { TemplateDesignerResult } from '@docx-editor.dev/core/editor';
-import type { TemplateCatalogEntry } from '@docx-editor.dev/core/template';
+import type { TemplateAggregateKind, TemplateCatalogEntry } from '@docx-editor.dev/core/template';
 import { injectEditorCommand } from '../editor-command';
 import { injectTranslation } from '../i18n';
 import { DocxReportListTableDialogComponent } from './list-table-dialog.component';
@@ -31,7 +33,11 @@ import { REPORT_FIELDS_PANE_STYLES } from './report-designer-panes.styles';
 
 /** One visible row of the tree. */
 interface FieldRow {
+  /** The row key: the catalog key, with `#<kind>` for an aggregate row. */
+  readonly key: string;
   readonly entry: TemplateCatalogEntry;
+  /** The aggregate that the row inserts over `entry`, or null for the entry itself. */
+  readonly aggregate: TemplateAggregateKind | null;
   readonly level: number;
   readonly expandable: boolean;
   readonly expanded: boolean;
@@ -43,6 +49,18 @@ interface FieldRow {
 
 /** What the person can do with an entry. */
 type FieldAction = 'field' | 'list' | 'image' | null;
+
+/** The aggregates of a number or currency field below a list. */
+const NUMERIC_AGGREGATES: readonly TemplateAggregateKind[] = ['sum', 'avg', 'min', 'max'];
+
+/** The aggregates that an entry offers: `count` for a list, the numeric ones for a number. */
+function aggregatesOf(entry: TemplateCatalogEntry): readonly TemplateAggregateKind[] {
+  if (entry.type === 'list') return ['count'];
+  if ((entry.type === 'number' || entry.type === 'currency') && entry.scope !== '') {
+    return NUMERIC_AGGREGATES;
+  }
+  return [];
+}
 
 function actionOf(entry: TemplateCatalogEntry): FieldAction {
   if (entry.type === 'list') return 'list';
@@ -96,20 +114,21 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
         [attr.aria-labelledby]="titleId"
         (keydown)="onKeydown($event)"
       >
-        @for (row of rows(); track row.entry.key) {
+        @for (row of rows(); track row.key) {
           <li
             role="treeitem"
             class="docx-report-tree__item"
-            [attr.data-key]="row.entry.key"
+            [attr.data-key]="row.key"
+            [attr.aria-label]="row.aggregate ? aggregateLabel(row) : null"
             [attr.aria-level]="row.level"
             [attr.aria-expanded]="row.expandable ? row.expanded : null"
             [attr.aria-disabled]="row.reason !== null ? true : null"
-            [attr.aria-selected]="row.entry.key === tabKey()"
-            [attr.tabindex]="row.entry.key === tabKey() ? 0 : -1"
+            [attr.aria-selected]="row.key === tabKey()"
+            [attr.tabindex]="row.key === tabKey() ? 0 : -1"
             [class.docx-report-tree__item--unavailable]="row.reason !== null"
             [style.padding-inline-start.px]="(row.level - 1) * 14 + 6"
             (click)="onRowClick(row)"
-            (focus)="activeKey.set(row.entry.key)"
+            (focus)="activeKey.set(row.key)"
           >
             <span class="docx-report-tree__label">
               @if (row.expandable) {
@@ -121,9 +140,13 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
                   >{{ row.expanded ? '▾' : '▸' }}</span
                 >
               }
-              <span class="docx-report-tree__name">{{ row.entry.name }}</span>
-              <span class="docx-report-tree__type">{{ row.entry.type }}</span>
-              @if (row.entry.type === 'list' && row.reason === null) {
+              @if (row.aggregate; as aggregate) {
+                <span class="docx-report-tree__name">{{ kindName(aggregate) }}</span>
+              } @else {
+                <span class="docx-report-tree__name">{{ row.entry.name }}</span>
+                <span class="docx-report-tree__type">{{ row.entry.type }}</span>
+              }
+              @if (!row.aggregate && row.entry.type === 'list' && row.reason === null) {
                 <button
                   type="button"
                   tabindex="-1"
@@ -163,25 +186,56 @@ export class DocxReportFieldsPaneComponent {
   protected readonly insertListTable = injectEditorCommand('report.insertListTable');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly collapsed = signal<ReadonlySet<string>>(new Set());
+  /** The rows whose open state the person changed: a list starts open, a number closed. */
+  private readonly toggled = signal<ReadonlySet<string>>(new Set());
 
   /** The visible rows, in tree order. @internal */
   protected readonly rows: Signal<readonly FieldRow[]> = computed(() => {
     const catalog = this.state().catalog();
     if (!catalog) return [];
     const scope = this.state().scope();
-    const collapsed = this.collapsed();
+    const toggled = this.toggled();
     const t = this.t();
     const rows: FieldRow[] = [];
     // An explicit stack: the catalog nesting comes from file data.
-    const stack: { entry: TemplateCatalogEntry; level: number; parent: string | null }[] = [];
+    type Pending =
+      | { entry: TemplateCatalogEntry; level: number; parent: string | null; aggregate: null }
+      | {
+          entry: TemplateCatalogEntry;
+          level: number;
+          parent: string;
+          aggregate: TemplateAggregateKind;
+        };
+    const stack: Pending[] = [];
     for (let index = catalog.roots.length - 1; index >= 0; index -= 1) {
-      stack.push({ entry: catalog.roots[index]!, level: 1, parent: null });
+      stack.push({ entry: catalog.roots[index]!, level: 1, parent: null, aggregate: null });
     }
     while (stack.length > 0) {
-      const { entry, level, parent } = stack.pop()!;
-      const expandable = entry.children.length > 0;
-      const expanded = expandable && !collapsed.has(entry.key);
+      const { entry, level, parent, aggregate } = stack.pop()!;
+      if (aggregate !== null) {
+        // A total of a field in the caret's own list element reads one value, not a list.
+        const reason =
+          aggregate !== 'count' && entry.scope === scope
+            ? t('report.refusal.aggregateWithoutList')
+            : null;
+        const key = `${entry.key}#${aggregate}`;
+        rows.push({
+          key,
+          entry,
+          aggregate,
+          level,
+          expandable: false,
+          expanded: false,
+          reason,
+          parent,
+        });
+        continue;
+      }
+      const aggregates = aggregatesOf(entry);
+      const expandable = entry.children.length > 0 || aggregates.length > 0;
+      // A list starts open; a number starts closed, so its totals do not crowd the tree.
+      const openByDefault = entry.children.length > 0;
+      const expanded = expandable && openByDefault !== toggled.has(entry.key);
       const blocked = actionOf(entry) === null ? null : blockedScope(entry, scope);
       const reason =
         blocked === null
@@ -189,10 +243,28 @@ export class DocxReportFieldsPaneComponent {
           : blocked === ''
             ? t('report.refusal.outOfScope')
             : t('report.fields.outOfList', { list: blocked });
-      rows.push({ entry, level, expandable, expanded, reason, parent });
+      rows.push({
+        key: entry.key,
+        entry,
+        aggregate: null,
+        level,
+        expandable,
+        expanded,
+        reason,
+        parent,
+      });
       if (!expanded) continue;
+      // The aggregate rows come after the entry's own children.
+      for (let index = aggregates.length - 1; index >= 0; index -= 1) {
+        stack.push({ entry, level: level + 1, parent: entry.key, aggregate: aggregates[index]! });
+      }
       for (let index = entry.children.length - 1; index >= 0; index -= 1) {
-        stack.push({ entry: entry.children[index]!, level: level + 1, parent: entry.key });
+        stack.push({
+          entry: entry.children[index]!,
+          level: level + 1,
+          parent: entry.key,
+          aggregate: null,
+        });
       }
     }
     return rows;
@@ -202,12 +274,15 @@ export class DocxReportFieldsPaneComponent {
   protected readonly tabKey: Signal<string | null> = computed(() => {
     const rows = this.rows();
     const active = this.activeKey();
-    return rows.some((row) => row.entry.key === active) ? active : (rows[0]?.entry.key ?? null);
+    return rows.some((row) => row.key === active) ? active : (rows[0]?.key ?? null);
   });
 
-  /** Activate a row: insert its field, or wrap the selection as its list or image. */
+  /**
+   * Activate a row: insert its field or its aggregate, or wrap the selection as its list or
+   * image.
+   */
   activate(row: FieldRow): TemplateDesignerResult | null {
-    const action = actionOf(row.entry);
+    const action = row.aggregate ?? actionOf(row.entry);
     if (action === null) {
       if (row.expandable) this.toggle(row);
       return null;
@@ -221,11 +296,26 @@ export class DocxReportFieldsPaneComponent {
     return result;
   }
 
+  /** The name of an aggregate kind, such as "Sum". @internal */
+  protected kindName(kind: TemplateAggregateKind): string {
+    return this.t()(`report.kinds.${kind}`);
+  }
+
+  /** The accessible name of an aggregate row, such as "Sum of TOTAL". @internal */
+  protected aggregateLabel(row: FieldRow): string {
+    return this.t()('report.fields.aggregateOf', {
+      kind: this.kindName(row.aggregate!),
+      name: row.entry.name,
+    });
+  }
+
   /** @internal */
   protected onRowClick(row: FieldRow): void {
-    this.activeKey.set(row.entry.key);
-    if (row.expandable && actionOf(row.entry) !== 'list') this.toggle(row);
-    else this.activate(row);
+    this.activeKey.set(row.key);
+    // A row that inserts nothing only opens or closes; every other row acts.
+    if (row.aggregate === null && row.expandable && actionOf(row.entry) === null) {
+      this.toggle(row);
+    } else this.activate(row);
   }
 
   /** @internal */
@@ -234,7 +324,7 @@ export class DocxReportFieldsPaneComponent {
     if (rows.length === 0) return;
     const current = Math.max(
       0,
-      rows.findIndex((row) => row.entry.key === this.tabKey())
+      rows.findIndex((row) => row.key === this.tabKey())
     );
     const row = rows[current]!;
     let target: number | null = null;
@@ -258,7 +348,7 @@ export class DocxReportFieldsPaneComponent {
       case 'ArrowLeft':
         if (row.expanded) this.toggle(row);
         else if (row.parent !== null) {
-          target = rows.findIndex((candidate) => candidate.entry.key === row.parent);
+          target = rows.findIndex((candidate) => candidate.key === row.parent);
         }
         break;
       case 'Enter':
@@ -269,20 +359,20 @@ export class DocxReportFieldsPaneComponent {
         return;
     }
     event.preventDefault();
-    if (target !== null && target >= 0) this.focusRow(rows[target]!.entry.key);
+    if (target !== null && target >= 0) this.focusRow(rows[target]!.key);
   }
 
   /** The twisty only expands or collapses its row. It never activates the row. @internal */
   protected onTwistyClick(row: FieldRow): void {
-    this.activeKey.set(row.entry.key);
+    this.activeKey.set(row.key);
     this.toggle(row);
   }
 
   private toggle(row: FieldRow): void {
-    this.collapsed.update((keys) => {
+    this.toggled.update((keys) => {
       const next = new Set(keys);
-      if (next.has(row.entry.key)) next.delete(row.entry.key);
-      else next.add(row.entry.key);
+      if (next.has(row.key)) next.delete(row.key);
+      else next.add(row.key);
       return next;
     });
   }
