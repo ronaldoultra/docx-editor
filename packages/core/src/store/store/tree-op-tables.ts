@@ -63,6 +63,7 @@ import {
   tableHidesRowBetween,
   verticalMergeContinuationCells,
 } from './tree-op-table-vmerge.ts';
+import { rowRemovalTargetIn, rowSlotIn } from './tree-op-table-wrapped-rows.ts';
 import {
   planVerticalMergeHeadRepairs,
   verticalMergeHeadRepairDirtyIds,
@@ -655,10 +656,6 @@ function buildInsertedRow(
   return { row, paragraphIds, caretParagraphId };
 }
 
-function rowChildIndex(table: OoxmlElement, rowId: string): number {
-  return table.children.findIndex((child) => child.id === rowId);
-}
-
 /**
  * Refuse an insertion whose row shape the grid walk cannot read.
  *
@@ -795,9 +792,10 @@ export function applyInsertTableRow(
       )
     : built.row;
   const paragraphIds = built.paragraphIds;
-  const insertAt = rowChildIndex(topology.table, op.rowId);
-  if (insertAt === -1) return { ok: false, reason: 'unknown-row' };
-  const childIndex = op.where === 'above' ? insertAt : insertAt + 1;
+  // A wrapped row gets its new sibling inside the same content control.
+  const slot = rowSlotIn(topology.table, op.rowId);
+  if (!slot) return { ok: false, reason: 'unknown-row' };
+  const childIndex = op.where === 'above' ? slot.index : slot.index + 1;
 
   const effect: TreeOpEffect = {
     dirty: [topology.table.id, insertedRow.id],
@@ -814,10 +812,7 @@ export function applyInsertTableRow(
       : { caret: { paragraphId: built.caretParagraphId } }),
   };
 
-  return fromEdit(
-    insertChildren(part, topology.table.id, childIndex, [insertedRow], options),
-    effect
-  );
+  return fromEdit(insertChildren(part, slot.parentId, childIndex, [insertedRow], options), effect);
 }
 
 export function applyDeleteTableRow(
@@ -876,16 +871,18 @@ export function applyDeleteTableRow(
   }
   const repairs = planVerticalMergeHeadRepairs(part, op.rowId);
   if (!repairs.ok) return { ok: false, reason: repairs.reason };
+  // The last row of a row-level content control takes the control with it.
+  const removed = rowRemovalTargetIn(topologyResult.topology.table, op.rowId);
   const effect: TreeOpEffect = {
     dirty: [op.tableId, ...verticalMergeHeadRepairDirtyIds(repairs.repairs)],
     created: [],
-    deleted: [op.rowId, ...paragraphs],
+    deleted: [...(removed === op.rowId ? [] : [removed]), op.rowId, ...paragraphs],
     dependencyKeys: TEXT_DEPS,
     impact: 'flow-structural',
     caret: { paragraphId: caretParagraphId },
   };
-  if (repairs.repairs.length === 0) return fromEdit(removeNode(part, op.rowId, options), effect);
-  const edits = rowRemovalEdits(repairs.repairs, op.rowId, options);
+  if (repairs.repairs.length === 0) return fromEdit(removeNode(part, removed, options), effect);
+  const edits = rowRemovalEdits(repairs.repairs, removed, options);
   return fromEdit(applyEdits(part, edits, options), effect);
 }
 

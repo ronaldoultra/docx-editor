@@ -60,6 +60,7 @@ import {
   tableWithDeclaredWmlBinding,
 } from './tree-op-tables.ts';
 import type { TreeDocOp, TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
+import { rebuildTableRows } from './tree-op-table-wrapped-rows.ts';
 
 type SplitTableCellOp = Extract<TreeDocOp, { op: 'splitTableCell' }>;
 
@@ -471,11 +472,11 @@ export function applySplitTableCell(
 
   const grid = rebuiltGrid(plan, builder);
   if (grid) dirty.add(grid.id);
-  const children = builder.tableNode.children.flatMap((child) => {
+  // A split row inside a row-level content control gets its new rows inside the same control.
+  const split = rebuildTableRows(builder.tableNode, (child) => {
     if (grid && child.id === grid.id) return [grid];
-    return rowFor.get(child.id) ?? [child];
+    return rowFor.get(child.id);
   });
-  const split = Object.freeze({ ...builder.tableNode, children }) as OoxmlElement;
   const caret = visual.owner.cell.children.find((child) => child.kind === 'paragraph');
   return fromEdit(replaceNode(part, topology.table.id, split, options), {
     dirty: [...dirty],

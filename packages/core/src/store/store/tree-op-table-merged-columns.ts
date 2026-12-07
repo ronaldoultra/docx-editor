@@ -42,6 +42,7 @@ import {
   tableWithDeclaredWmlBinding,
 } from './tree-op-tables.ts';
 import type { TreeDocOp, TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
+import { rebuildTableRows } from './tree-op-table-wrapped-rows.ts';
 
 type ColumnOp = Extract<TreeDocOp, { op: 'insertTableColumn' | 'deleteTableColumn' }>;
 
@@ -269,10 +270,12 @@ export function applyMergedColumnOp(
     gridChildren.push(col);
   }
   const grid = Object.freeze({ ...topology.grid!, children: gridChildren }) as OoxmlElement;
-  const children = tableNode.children.map((child) =>
-    child.id === grid.id ? grid : (rows.get(child.id) ?? child)
-  );
-  const next = Object.freeze({ ...tableNode, children }) as OoxmlElement;
+  // The rows may sit inside row-level content controls, which stay as they are.
+  const next = rebuildTableRows(tableNode, (child) => {
+    if (child.id === grid.id) return [grid];
+    const row = rows.get(child.id);
+    return row ? [row] : undefined;
+  });
 
   return fromEdit(replaceNode(part, topology.table.id, next, options), {
     dirty: [...dirty],

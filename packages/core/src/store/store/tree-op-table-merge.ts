@@ -50,6 +50,7 @@ import {
   tableWithDeclaredWmlBinding,
 } from './tree-op-tables.ts';
 import type { TreeDocOp, TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
+import { rebuildTableRows } from './tree-op-table-wrapped-rows.ts';
 
 type MergeTableCellsOp = Extract<TreeDocOp, { op: 'mergeTableCells' }>;
 
@@ -260,16 +261,16 @@ export function applyMergeTableCells(
   });
 
   const rowIds = new Set(plan.rows.map((inside) => topology.rows[inside[0]!.rowIndex]!.row.id));
-  const children = tableNode.children.map((child) => {
-    if (child.kind !== 'tableRow' || !rowIds.has(child.id)) return child;
+  // The rows may sit inside row-level content controls, which stay as they are.
+  const merged = rebuildTableRows(tableNode, (child) => {
+    if (child.kind !== 'tableRow' || !rowIds.has(child.id)) return undefined;
     const cells: OoxmlNode[] = [];
     for (const cell of child.children) {
       if (!replacements.has(cell.id)) cells.push(cell);
       else if (replacements.get(cell.id)) cells.push(replacements.get(cell.id)!);
     }
-    return Object.freeze({ ...child, children: cells }) as OoxmlTableRowNode;
+    return [Object.freeze({ ...child, children: cells }) as OoxmlTableRowNode];
   });
-  const merged = Object.freeze({ ...tableNode, children }) as typeof tableNode;
 
   const caret = headBlocks.find((block) => block.kind === 'paragraph')!;
   return fromEdit(replaceNode(part, topology.table.id, merged, options), {

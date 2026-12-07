@@ -7,8 +7,10 @@ import { createTableReadCache } from './table-read-cache.ts';
 //
 // The table is read as a placed grid: every direct cell gets its grid columns and, through its
 // `w:vMerge` chain, the rows of its visual cell. A table the grid cannot describe is refused,
-// never approximated: a legacy `w:hMerge`, a row or cell inside a wrapper element, a broken
-// `w:vMerge` chain, or a pending cell revision.
+// never approximated: a legacy `w:hMerge`, a cell inside a wrapper element, a row inside a
+// wrapper other than a row-level content control, a broken `w:vMerge` chain, or a pending cell
+// revision. A row that a row-level control wraps is a row of the grid, and the rebuild reaches
+// it through `rebuildTableRows`.
 
 import type { WmlFreshNamespaceContext } from '../package/wml-namespace.ts';
 import {
@@ -33,6 +35,7 @@ import { readEditableTableTopology, type EditableTableTopology } from './tree-op
 import { rowHidesCellInWrapper, subtreeHolds } from './tree-op-table-vmerge.ts';
 import { freshWmlElement, mapTopologyRejection } from './tree-op-tables.ts';
 import type { TreeOpRejection } from './tree-op-types.ts';
+import { tableRowLevelNodes } from './tree-op-table-wrapped-rows.ts';
 
 /** The most rows or columns one split creates, the limit the split dialog offers. */
 export const MAX_CELL_SPLIT_COUNT = 63;
@@ -69,8 +72,9 @@ function hasLegacyHorizontalMerge(topology: EditableTableTopology): boolean {
   return false;
 }
 
+/** True when a row or a cell hides where the grid walk cannot read it. Row controls unwrap. */
 function hidesStructure(topology: EditableTableTopology): boolean {
-  for (const child of topology.table.children) {
+  for (const child of tableRowLevelNodes(topology.table)) {
     if (child.kind === 'tableRow') continue;
     if (subtreeHolds(child, 'row')) return true;
   }

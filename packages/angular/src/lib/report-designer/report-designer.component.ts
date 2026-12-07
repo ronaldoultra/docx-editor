@@ -1,6 +1,8 @@
 // `<docx-report-designer>`: authors a report template and its schema (`report-template-designer`
 // design D9). It hosts a `docxEditorRoot` with the packaged toolbar and viewport, turns the design
-// view on, and keeps the schema. The panes, the inspector, and the preview build on its state.
+// view on, and keeps the schema. The design view has the context menu of `<docx-editor>`, so
+// a table in a template has the same row, column, and cell actions as in the text editor. The
+// panes, the inspector, and the preview build on its state.
 //
 // The **Design** / **Preview** switch (design D7): in preview, the design content element goes
 // away, so the design editor detaches and keeps its caret and undo history, and a second,
@@ -30,6 +32,7 @@ import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import type { DocxEditorColorMode } from '../color-mode';
 import { DOCX_EDITOR_SCOPED } from '../context';
 import { DocxEditorContentComponent } from '../content.component';
+import { DocxEditorContextMenuComponent } from '../context-menu/context-menu.component';
 import { DocxEditorI18n, injectChromeDir } from '../i18n';
 import { DocxEditorRootDirective, type DocxEditorTranslate } from '../root.directive';
 import { DocxEditorMenuComponent } from '../menu/menu-bar.component';
@@ -80,6 +83,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
     DocxEditorToolbarComponent,
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
+    DocxEditorContextMenuComponent,
     DocxReportFieldsPaneComponent,
     DocxReportStructurePaneComponent,
     DocxReportMarkerInspectorComponent,
@@ -191,6 +195,9 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
             </aside>
             <docx-editor-viewport class="docx-report-designer-viewport">
               <docx-editor-content />
+              <!-- The packaged context menu of <docx-editor>: the same table, link, and
+                   clipboard rows as the text editor. -->
+              <div docxEditorContextMenu></div>
             </docx-editor-viewport>
           } @else {
             <ng-container

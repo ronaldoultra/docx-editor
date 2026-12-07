@@ -11,10 +11,7 @@ export type TableResizeTopologyResult =
   | { readonly ok: true; readonly topology: EditableTableTopology }
   | { readonly ok: false; readonly reason: TreeOpRejection };
 
-function hasDuplicateProperty(
-  node: OoxmlTableRowNode | OoxmlTableCellNode,
-  localName: string
-): boolean {
+function hasDuplicateProperty(node: OoxmlTableCellNode, localName: string): boolean {
   let count = 0;
   for (const child of node.children) {
     if (isWmlElement(child, localName)) count += 1;
@@ -23,42 +20,36 @@ function hasDuplicateProperty(
 }
 
 /**
- * `topology` with every row of the table, in document order, also the rows inside a row-level
- * content control (`CT_SdtRow`) and the cells inside a cell-level one (`CT_SdtCell`).
+ * `topology` with the cells inside a cell-level content control (`CT_SdtCell`) too.
  *
- * The editable topology holds only the direct `w:tr` children of `w:tbl`, because row insertion
- * and removal work on that list. A resize changes only properties: `w:trHeight` of one row, or
+ * The editable topology already holds every row, also the rows inside a row-level control
+ * (`CT_SdtRow`), but only the direct `w:tc` children of each row, because column insertion and
+ * removal work on that list. A resize changes only properties: `w:trHeight` of one row, or
  * `w:tcW` of the cells over the resized grid columns. The layout unwraps the controls and lays
- * the wrapped rows on the same grid, so a column resize that skipped them left the header and
- * the body with different widths. Each edit replaces a node by id, so the controls stay as they
- * were.
+ * the wrapped cells on the same grid, so a column resize that skipped them left the rows with
+ * different widths. Each edit replaces a node by id, so the controls stay as they were.
  */
 export function tableResizeTopology(topology: EditableTableTopology): TableResizeTopologyResult {
-  const flat = flattenContentControls(topology.table.children);
-  if (flat === topology.table.children) return { ok: true, topology };
-  const direct = new Map(topology.rows.map((entry) => [entry.row.id, entry]));
+  let wrapped = false;
   const rows: { row: OoxmlTableRowNode; cells: readonly OoxmlTableCellNode[] }[] = [];
-  for (const child of flat) {
-    if (child.kind !== 'tableRow') continue;
-    const known = direct.get(child.id);
-    if (known) {
-      rows.push(known);
+  for (const entry of topology.rows) {
+    const flat = flattenContentControls(entry.row.children);
+    if (flat === entry.row.children) {
+      rows.push(entry);
       continue;
     }
-    if (hasDuplicateProperty(child, 'trPr')) {
-      return { ok: false, reason: 'duplicate-property-container' };
-    }
+    wrapped = true;
     const cells: OoxmlTableCellNode[] = [];
-    for (const cell of flattenContentControls(child.children)) {
+    for (const cell of flat) {
       if (cell.kind !== 'tableCell') continue;
       if (hasDuplicateProperty(cell, 'tcPr')) {
         return { ok: false, reason: 'duplicate-property-container' };
       }
       cells.push(cell);
     }
-    rows.push({ row: child, cells });
+    rows.push({ row: entry.row, cells });
   }
-  return { ok: true, topology: { ...topology, rows } };
+  return { ok: true, topology: wrapped ? { ...topology, rows } : topology };
 }
 
 /** Read the topology of table `tableId` for a resize op: {@link tableResizeTopology} of it. */

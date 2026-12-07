@@ -4,6 +4,12 @@ import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import {
+  contextMenuPanel,
+  contextMenuSlots,
+  rightClick,
+  scrollerOf,
+} from '../../testing/context-menu';
 import { docx } from '../../testing/docx';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
 import type { DocxEditorColorMode } from '../color-mode';
@@ -32,6 +38,22 @@ const field = (tag: string, text: string): string =>
   `<w:r><w:t>${text}</w:t></w:r></w:sdtContent></w:sdt></w:p>`;
 
 const COMPANY = docx(field('dx:field:company', 'Company'));
+const TABLE = docx(
+  '<w:p><w:r><w:t>Before</w:t></w:r></w:p>' +
+    '<w:tbl><w:tblGrid><w:gridCol w:w="3600"/></w:tblGrid>' +
+    `<w:tr><w:tc>${field('dx:field:company', 'Company')}</w:tc></w:tr></w:tbl>`
+);
+const LIST_TABLE = docx(
+  '<w:p><w:r><w:t>Before</w:t></w:r></w:p>' +
+    '<w:tbl><w:tblGrid><w:gridCol w:w="3600"/><w:gridCol w:w="3600"/></w:tblGrid>' +
+    '<w:tr><w:tc><w:p><w:r><w:t>Name</w:t></w:r></w:p></w:tc>' +
+    '<w:tc><w:p><w:r><w:t>Total</w:t></w:r></w:p></w:tc></w:tr>' +
+    '<w:sdt><w:sdtPr><w:tag w:val="dx:list:items"/></w:sdtPr><w:sdtContent>' +
+    `<w:tr><w:tc>${field('dx:field:name', 'name')}</w:tc>` +
+    `<w:tc>${field('dx:field:total', 'total')}</w:tc></w:tr>` +
+    '</w:sdtContent></w:sdt></w:tbl>' +
+    '<w:p/>'
+);
 const BROKEN = docx(field('dx:field:a..b', 'Broken'));
 
 @Component({
@@ -310,5 +332,72 @@ describe('docx-report-designer', () => {
     host.designer().state.designer()!.setDesignView(false);
     await settle(fixture);
     expect(new Uint8Array(await designed.save())).toEqual(saved.template);
+  });
+
+  test('the context menu in a table has the table rows of the text editor', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(TABLE));
+    const editor = engine(host);
+    const surface = editor.surface!;
+    const paragraphId = surface.session.paragraphIds()[1]!;
+    surface.setSelection({ anchor: { paragraphId, offset: 1 }, head: { paragraphId, offset: 1 } });
+    await settle(fixture);
+    expect(editor.snapshot().table).not.toBeNull();
+
+    const frame = document.querySelector('[data-testid="docx-report-designer"]')!;
+    await rightClick(scrollerOf(frame));
+    const slots = contextMenuSlots(frame);
+    for (const slot of [
+      'table.insertRowBelow',
+      'table.insertColumnRight',
+      'table.mergeCells',
+      'table.splitCell',
+      'table.deleteRow',
+      'table.deleteTable',
+    ]) {
+      expect(slots).toContain(slot);
+    }
+
+    const before = surface.session.paragraphIds().length;
+    contextMenuPanel(frame)!
+      .querySelector<HTMLElement>('[data-slot="table.insertRowBelow"]')!
+      .click();
+    await settle(fixture);
+    expect(contextMenuPanel(frame)).toBeNull();
+    expect(surface.session.paragraphIds()).toHaveLength(before + 1);
+  });
+
+  test('in a list row band the context menu inserts a row into the band', async () => {
+    const { fixture, host } = await mount((h) => h.template.set(LIST_TABLE));
+    const editor = engine(host);
+    const surface = editor.surface!;
+    // Paragraphs: Before, Name, Total, name, total, and the paragraph after the table.
+    const paragraphId = surface.session.paragraphIds()[3]!;
+    surface.setSelection({ anchor: { paragraphId, offset: 1 }, head: { paragraphId, offset: 1 } });
+    await settle(fixture);
+
+    const frame = document.querySelector('[data-testid="docx-report-designer"]')!;
+    await rightClick(scrollerOf(frame));
+    const row = (slot: string) =>
+      contextMenuPanel(frame)!.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
+    for (const slot of ['table.insertRowBelow', 'table.deleteRow', 'table.splitCell']) {
+      expect(row(slot).getAttribute('aria-disabled')).not.toBe('true');
+    }
+    row('table.insertRowBelow').click();
+    await settle(fixture);
+
+    // The new row is a second row of the band: the caret is in it, and a field there resolves
+    // in the list scope.
+    expect(surface.session.paragraphIds()).toHaveLength(8);
+    const result = host.designer().state.designer()!.insertTemplateMarker({
+      kind: 'field',
+      path: 'items[].note',
+    });
+    expect(result.ok).toBe(true);
+    await settle(fixture);
+    const note = host
+      .designer()
+      .state.markers()
+      .find((marker) => marker.path === 'note');
+    expect(note?.scope).toBe('items[]');
   });
 });
