@@ -29,11 +29,11 @@
 
 Three caches, all in `WeakMap`s keyed by tree objects, so a new revision drops what it replaced:
 
-- **Fonts** for each part object. An edit of the body leaves the header, footer, styles, and theme parts unchanged, so their fonts come from the cache.
-- **Markers** for each top-level block object of a story. The store keeps unchanged blocks by identity, so a text edit walks one block again. The outline and validation read the same per-revision result (`designerMarkers(revision)`), so the walk runs one time for each revision.
-- **The list prototype walk** becomes one walk of each story with a stack of the open lists. A footnote or comment reference found during the walk is attributed to every list on the stack. This removes the repeat read for each nesting level.
+- **Fonts** for each part root and each unit of the tree: table, row, cell, content control, and paragraph. An edit replaces only the units on the path to the edited text, so their unchanged siblings, and the unchanged header, footer, styles, and theme parts, come from the cache.
+- **Markers** for each unit of the tree: a table, a cell, and, where the frame has no table, a paragraph or a content control. The walk of a unit is kept relative to its frame (enclosing marker, depths) and placed again at each use. A row-level control checks the rows of its table around its band, so a control in a table row context is no unit. The walk inside a paragraph uses no unit, because its keywords look up their enclosing controls in place. A unit whose markers would pass the marker cap is walked in place, so the walk stops at the same marker. The outline and validation read the same per-revision result (`collectTemplateMarkers` returns the same object for the same package), so the walk runs one time for each revision.
+- **The list prototype walk** becomes one walk from each outer list with a stack of the open lists, cached by the list control object. A footnote or comment reference found during the walk is attributed to every list on the stack. This removes the repeat read for each nesting level.
 
-Task 1.1 confirms that the store keeps unchanged top-level blocks by identity. If it does not, the marker cache falls back to the part, and the budget is measured again.
+Task 1.1 confirms that the store keeps unchanged top-level blocks by identity. Task 1.6 found that a cache of top-level blocks alone is not enough: the sales template puts almost the whole report in one table, so an edit in the table replaced the only large block. The unit cache above fixes this.
 
 Alternatives:
 

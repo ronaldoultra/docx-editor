@@ -2,12 +2,12 @@
 
 ## 1. Cheaper live validation
 
-- [ ] 1.1 Check that a text edit keeps the other top-level blocks of the body by identity in the next revision, and record the result in `notes/performance.md`. Verify with a new store test in `packages/core/src/store/__tests__/`.
-- [ ] 1.2 Cache `templateFonts` for each part object (D1), and verify with a test that an edit of the body does not walk the header part again.
-- [ ] 1.3 Replace the list prototype walk of `unsupportedElementIn` with one walk of each story and a stack of open lists (D1). Verify that `template-validate.test.ts` passes unchanged, plus a new test with three nested lists and a footnote reference in the inner list.
-- [ ] 1.4 Cache the markers of each top-level block, and give the outline and validation one shared per-revision marker result. Verify with a test that counts block walks for one edit, and with `template-markers.test.ts`.
-- [ ] 1.5 Add a test that compares live validation with `validateTemplatePackage` over the same revision after a series of edits: type, delete, wrap, and retag. The problems must be equal.
-- [ ] 1.6 Add a `--budget` flag to `scripts/benchmark-template-validation.mjs` that fails above 50 ms (15 pages) and 100 ms (300 pages). Run it, record the times in `notes/performance.md`, and close the open issue of the earlier change if the budget passes.
+- [x] 1.1 Check that a text edit keeps the other top-level blocks of the body by identity in the next revision, and record the result in `notes/performance.md`. Verify with a new store test in `packages/core/src/store/__tests__/`.
+- [x] 1.2 Cache `templateFonts` for each part object (D1), and verify with a test that an edit of the body does not walk the header part again.
+- [x] 1.3 Replace the list prototype walk of `unsupportedElementIn` with one walk of each story and a stack of open lists (D1). Verify that `template-validate.test.ts` passes unchanged, plus a new test with three nested lists and a footnote reference in the inner list.
+- [x] 1.4 Cache the markers of each top-level block, and give the outline and validation one shared per-revision marker result. Verify with a test that counts block walks for one edit, and with `template-markers.test.ts`.
+- [x] 1.5 Add a test that compares live validation with `validateTemplatePackage` over the same revision after a series of edits: type, delete, wrap, and retag. The problems must be equal.
+- [x] 1.6 Add a `--budget` flag to `scripts/benchmark-template-validation.mjs` that fails above 50 ms (15 pages) and 100 ms (300 pages). Run it, record the times in `notes/performance.md`, and close the open issue of the earlier change if the budget passes.
 
 ## 2. List table wizard
 
