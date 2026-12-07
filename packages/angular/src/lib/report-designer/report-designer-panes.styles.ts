@@ -32,6 +32,33 @@ const PANE_STYLES = `
   }
 `;
 
+/** The action button and its note at the top of the Fields pane. @internal */
+const FIELDS_STYLES = `
+  .docx-report-pane__button {
+    align-self: flex-start;
+    padding: 2px 8px;
+    font: inherit;
+    color: var(--doc-text);
+    background: var(--doc-bg-input);
+    border: 1px solid var(--doc-border-input);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .docx-report-pane__button:disabled {
+    color: var(--doc-text-muted);
+    cursor: default;
+  }
+  .docx-report-pane__button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--doc-focus-ring);
+  }
+  .docx-report-pane__note {
+    margin: 0;
+    font-size: 11px;
+    color: var(--doc-text-subtle);
+  }
+`;
+
 /** The tree that the Fields and Structure panes share. @internal */
 const TREE_STYLES = `
   .docx-report-tree {
@@ -244,7 +271,7 @@ const PROBLEMS_STYLES = `
 `;
 
 /** @internal */
-export const REPORT_FIELDS_PANE_STYLES = PANE_STYLES + TREE_STYLES;
+export const REPORT_FIELDS_PANE_STYLES = PANE_STYLES + FIELDS_STYLES + TREE_STYLES;
 
 /** @internal */
 export const REPORT_STRUCTURE_PANE_STYLES = PANE_STYLES + TREE_STYLES + STRUCTURE_STYLES;
@@ -254,3 +281,76 @@ export const REPORT_INSPECTOR_STYLES = PANE_STYLES + INSPECTOR_STYLES;
 
 /** @internal */
 export const REPORT_PROBLEMS_PANE_STYLES = PANE_STYLES + PROBLEMS_STYLES;
+
+/** The **Insert list table** dialog, inside the Fields pane. @internal */
+const LIST_TABLE_DIALOG_STYLES = `
+  :host {
+    display: block;
+    font-size: 13px;
+    color: var(--doc-text);
+  }
+  .docx-report-pane__empty {
+    margin: 0;
+    color: var(--doc-text-muted);
+  }
+  .docx-report-pane__status {
+    margin: 0;
+    color: var(--doc-warning-text);
+  }
+  .docx-report-pane__status:empty {
+    display: none;
+  }
+  .docx-report-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    background: var(--doc-bg);
+    border: 1px solid var(--doc-border);
+    border-radius: 6px;
+  }
+  .docx-report-dialog__columns {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 4px 6px;
+    border: 1px solid var(--doc-border);
+    border-radius: 4px;
+  }
+  .docx-report-dialog__column {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 4px;
+  }
+  .docx-report-dialog__sum {
+    grid-column: 2 / -1;
+    font-size: 12px;
+  }
+  .docx-report-dialog input[type='text'],
+  .docx-report-dialog select,
+  .docx-report-dialog button {
+    min-width: 0;
+    padding: 2px 4px;
+    font: inherit;
+    color: var(--doc-text);
+    background: var(--doc-bg-input);
+    border: 1px solid var(--doc-border-input);
+    border-radius: 4px;
+  }
+  .docx-report-dialog button:focus-visible,
+  .docx-report-dialog input:focus-visible,
+  .docx-report-dialog select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--doc-focus-ring);
+  }
+  .docx-report-dialog__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+`;
+
+/** @internal */
+export const REPORT_LIST_TABLE_DIALOG_STYLES = INSPECTOR_STYLES + LIST_TABLE_DIALOG_STYLES;

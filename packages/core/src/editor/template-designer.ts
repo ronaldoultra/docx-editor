@@ -34,6 +34,12 @@ import {
 } from './template-designer-validate.ts';
 import { catalogKeyOf, wrapLevelOf, type TemplateWrapLevel } from './template-designer-wrap.ts';
 import {
+  landListTable,
+  planListTable,
+  type TemplateListTableColumn,
+  type TemplateListTableInsert,
+} from './template-designer-list-table.ts';
+import {
   templateDesignView,
   type TemplateDesignLabel,
   type TemplateDesignLabelKind,
@@ -48,6 +54,8 @@ export {
   type TemplateDesignerProblem,
   type TemplateDesignerRefusalCode,
   type TemplateDesignerValidation,
+  type TemplateListTableColumn,
+  type TemplateListTableInsert,
   type TemplateOutlineEntry,
   type TemplateWrapLevel,
 };
@@ -169,6 +177,16 @@ export interface TemplateDesigner {
    * refused with `not-a-list`, and an image path of another type with `not-an-image`.
    */
   wrapTemplateMarker(marker: TemplateMarkerWrap): TemplateDesignerResult;
+  /**
+   * Insert a list table at a collapsed caret, in one undo step: a header row that repeats on
+   * each page, one `dx:list` row band with one `dx:field` control for each column, and an
+   * optional totals row with `dx:sum` controls. The list and the columns are catalog keys,
+   * written relative to the scope at the caret. The caret goes to the paragraph after the
+   * table. A list key that is not a list is refused with `not-a-list`, a column outside the
+   * list item with `out-of-scope`, a range selection with `not-collapsed`, and a caret where a
+   * table cannot go with `no-table-here`.
+   */
+  insertListTable(table: TemplateListTableInsert): TemplateDesignerResult;
   /**
    * Change the kind or the path of a marker of the current outline. A control gets its new tag
    * and title in one undo step, and keeps its type, so a Word repeating section stays one. A
@@ -461,6 +479,29 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
             title,
           };
     return this.run(command, written.path);
+  }
+
+  insertListTable(table: TemplateListTableInsert): TemplateDesignerResult {
+    const surface = this.host.surface;
+    if (!surface) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    // Typing still in the buffer lands first, so the caret names committed text.
+    surface.flushPendingInput();
+    const selection = surface.state().selection;
+    const { anchor, head } = selection;
+    if (anchor.paragraphId !== head.paragraphId || anchor.offset !== head.offset) {
+      return { ok: false, code: 'not-collapsed', reason: 'a list table goes at the caret' };
+    }
+    const catalog = this.options.catalog?.();
+    const plan = planListTable(table, this.scopeAt(selection), {
+      tagPrefix: this.template.TEMPLATE_TAG_PREFIX,
+      isValidPath: (path) => this.template.parseTemplateDataPath(path).ok,
+      typeOf: (key) => catalog?.entries.get(key)?.type,
+      // The `sum` kind has no marker kind of its own yet, so its title is the written path.
+      title: (kind, path) => (kind === 'sum' ? path : this.titleOf(kind, path)),
+      fieldName: (key) => this.fieldNameOf(key),
+    });
+    if (!plan.ok) return plan;
+    return landListTable(surface, selection, plan);
   }
 
   /** The refusal when the catalog type of the key does not fit the marker kind. */

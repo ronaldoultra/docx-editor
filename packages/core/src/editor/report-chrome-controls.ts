@@ -17,6 +17,12 @@ export const REPORT_CHROME_GROUP = {
       state: { kind: 'command' },
     },
     {
+      id: 'insertListTable',
+      labelKey: 'report.toolbar.insertListTable',
+      paths: GENERATED_ICON_PATHS['table'],
+      state: { kind: 'command' },
+    },
+    {
       id: 'wrapList',
       labelKey: 'report.toolbar.wrapList',
       paths: GENERATED_ICON_PATHS['table_rows'],

@@ -1,4 +1,4 @@
-// The `report` chrome group (`report-template-designer` §5.1): the five slots, their enabled
+// The `report` chrome group (`report-template-designer` §5.1): the six slots, their enabled
 // state from `toolbarCommandState` with a reason, and the press that asks the designer to act.
 
 import { describe, expect, test } from 'bun:test';
@@ -15,6 +15,7 @@ import { canContentControlCommand, isContentControlEditorCommand } from '../cont
 import type { PaginatedSurface } from '../paginated-surface-contract.ts';
 import {
   LIST_NEEDS_BLOCKS,
+  LIST_TABLE_AT_CARET,
   NO_REPORT_DESIGNER,
   bindReportRequests,
   createReportChrome,
@@ -84,6 +85,7 @@ function paragraphsIn(node: OoxmlNode, into: OoxmlNode[] = []): OoxmlNode[] {
 
 const REPORT_SLOTS: readonly ReportChromeSlotId[] = [
   'report.insertField',
+  'report.insertListTable',
   'report.wrapList',
   'report.wrapCondition',
   'report.wrapImage',
@@ -96,6 +98,8 @@ interface Harness {
   designer(): { readonly requests: ReportChromeSlotId[]; readonly dispose: () => void };
   select(from: [string | null, number], to?: [string | null, number]): void;
   state(id: ChromeSlotId): { enabled: boolean; disabledReason: string | null };
+  /** The answer of the engine stub to `insertTable`: null accepts, a string refuses. */
+  refuseTables(reason: string | null): void;
 }
 
 /** A real tree session behind a surface stub, and an editor with the content control gate. */
@@ -121,7 +125,13 @@ function harness(): Harness {
     flushPendingInput: () => {},
     layout: () => ({}),
   } as unknown as PaginatedSurface;
+  let tableRefusal: string | null = null;
   const can = (command: EditorCommand) => {
+    if (command.type === 'insertTable') {
+      return tableRefusal === null
+        ? { ok: true as const }
+        : { ok: false as const, code: 'locked' as const, reason: tableRefusal };
+    }
     if (!isContentControlEditorCommand(command)) throw new Error(`unexpected ${command.type}`);
     return canContentControlCommand(command, surface, 'edit');
   };
@@ -145,11 +155,14 @@ function harness(): Harness {
       const { enabled, disabledReason } = toolbarCommandState(editor, slot);
       return { enabled, disabledReason };
     },
+    refuseTables(reason) {
+      tableRefusal = reason;
+    },
   };
 }
 
 describe('report chrome group', () => {
-  test('the registry holds a contextual report group with the five slots', () => {
+  test('the registry holds a contextual report group with the six slots', () => {
     const group = CHROME_GROUPS.find((entry) => entry.id === 'report');
     expect(group?.controls.map((control) => `report.${control.id}`)).toEqual([...REPORT_SLOTS]);
     expect(defaultChromeGroups().some((entry) => entry.id === 'report')).toBe(false);
@@ -249,6 +262,40 @@ describe('report slots inside a designer', () => {
     expect(text.disabledReason).toBeTruthy();
     h.select([null, 0], [null, 1]);
     expect(h.state('report.wrapImage')).toEqual({ enabled: true, disabledReason: null });
+  });
+
+  test('report.insertListTable is enabled at a caret and disabled for a range', () => {
+    const h = harness();
+    h.designer();
+    h.select(['Intro', 2]);
+    expect(h.state('report.insertListTable')).toEqual({ enabled: true, disabledReason: null });
+    h.select(['Intro', 0], ['Intro', 3]);
+    expect(h.state('report.insertListTable')).toEqual({
+      enabled: false,
+      disabledReason: LIST_TABLE_AT_CARET,
+    });
+  });
+
+  test('report.insertListTable takes the engine refusal of a table at the caret', () => {
+    const h = harness();
+    h.designer();
+    h.select(['Intro', 2]);
+    h.refuseTables('the content is locked');
+    expect(h.state('report.insertListTable')).toEqual({
+      enabled: false,
+      disabledReason: 'the content is locked',
+    });
+  });
+
+  test('a press of report.insertListTable asks the designer to open its dialog', () => {
+    const h = harness();
+    const designer = h.designer();
+    h.select(['Intro', 2]);
+    expect(runToolbarCommand(h.editor, 'report.insertListTable')).toEqual({
+      ok: true,
+      changed: false,
+    });
+    expect(designer.requests).toEqual(['report.insertListTable']);
   });
 
   test('a press asks the designer to act on the slot and changes nothing', () => {

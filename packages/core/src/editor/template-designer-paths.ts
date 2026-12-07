@@ -14,7 +14,9 @@ export type TemplateDesignerRefusalCode =
   | 'invalid-level'
   | 'not-a-list'
   | 'not-an-image'
-  | 'unknown-marker';
+  | 'unknown-marker'
+  | 'not-collapsed'
+  | 'no-table-here';
 
 export type WrittenPath =
   | {

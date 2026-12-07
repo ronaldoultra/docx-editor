@@ -11,12 +11,12 @@
 
 ## 2. List table wizard
 
-- [ ] 2.1 Build the list table nodes in `packages/core/src/editor/template-designer-table.ts` (D2): grid widths, header row with `w:tblHeader`, row band, field controls, optional totals row, and the `TableGrid` style when it exists. Verify with a DOM-free test of the node shape.
-- [ ] 2.2 Add `insertListTable({ list, columns, totals? })` to the designer facade with the refusals `not-a-list`, `out-of-scope`, `not-collapsed`, and `no-table-here`. Verify with tests for each refusal and for one undo step.
-- [ ] 2.3 Verify that a list table saves, reopens in the designer with the same outline, and fills with the sample sales data. Add the test to `template-sales-by-date.test.ts` or a new test file.
-- [ ] 2.4 Add the chrome slot `report.insertListTable` to `report-chrome-controls.ts`, with its command and its disabled reason. Verify with the chrome registry tests.
-- [ ] 2.5 Add the **Insert list table** dialog to `packages/angular/src/lib/report-designer/`, and verify with a spec for insert, refusal, and keyboard use.
-- [ ] 2.6 Add the strings to `en.json` and `pt-BR.json`, and add a "Insert a list table" section to `docs/guides/report-templates.mdx`.
+- [x] 2.1 Build the list table nodes in `packages/core/src/editor/template-designer-table.ts` (D2): grid widths, header row with `w:tblHeader`, row band, field controls, optional totals row, and the `TableGrid` style when it exists. Verify with a DOM-free test of the node shape.
+- [x] 2.2 Add `insertListTable({ list, columns, totals? })` to the designer facade with the refusals `not-a-list`, `out-of-scope`, `not-collapsed`, and `no-table-here`. Verify with tests for each refusal and for one undo step.
+- [x] 2.3 Verify that a list table saves, reopens in the designer with the same outline, and fills with the sample sales data. Add the test to `template-sales-by-date.test.ts` or a new test file.
+- [x] 2.4 Add the chrome slot `report.insertListTable` to `report-chrome-controls.ts`, with its command and its disabled reason. Verify with the chrome registry tests.
+- [x] 2.5 Add the **Insert list table** dialog to `packages/angular/src/lib/report-designer/`, and verify with a spec for insert, refusal, and keyboard use.
+- [x] 2.6 Add the strings to `en.json` and `pt-BR.json`, and add a "Insert a list table" section to `docs/guides/report-templates.mdx`.
 
 ## 3. Aggregates and comparisons
 

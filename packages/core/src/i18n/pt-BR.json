@@ -1072,6 +1072,7 @@
     "groupMemberProperties": "Uma forma dentro de um grupo usa a quebra, o texto alternativo e as propriedades do grupo. Pressione Esc para selecionar o grupo.",
     "noReportDesigner": "Abra o designer de relatórios para usar isto.",
     "listNeedsBlocks": "Uma lista precisa de parágrafos inteiros ou linhas de tabela. Selecione-os primeiro.",
+    "listTableAtCaret": "Uma tabela de lista entra no cursor. Clique primeiro onde ela deve ficar.",
     "mixedTableLevels": "Selecione só linhas da tabela, ou só conteúdo fora da tabela."
   },
   "equationPopup": {
@@ -1525,6 +1526,7 @@
       "wrapList": "Repetir como lista",
       "wrapCondition": "Mostrar se",
       "wrapImage": "Imagem dos dados",
+      "insertListTable": "Inserir tabela de lista",
       "preview": "Visualizar"
     },
     "panes": {
@@ -1614,6 +1616,21 @@
       "typeMismatch": "O valor de \"{path}\" não corresponde ao seu tipo.",
       "invalidImage": "A imagem de \"{path}\" não pode ser exibida."
     },
+    "listTable": {
+      "title": "Inserir tabela de lista",
+      "list": "Lista",
+      "columns": "Colunas",
+      "label": "Cabeçalho de {name}",
+      "moveUp": "Mover {name} para cima",
+      "moveDown": "Mover {name} para baixo",
+      "totals": "Adicionar uma linha de totais",
+      "sum": "Soma",
+      "totalLabel": "Total",
+      "insert": "Inserir",
+      "cancel": "Cancelar",
+      "noList": "Nenhuma lista está disponível no cursor.",
+      "noColumn": "Escolha pelo menos uma coluna."
+    },
     "refusal": {
       "noDocument": "Nenhum documento está aberto.",
       "invalidPath": "O caminho de dados não é válido.",
@@ -1621,7 +1638,9 @@
       "invalidLevel": "Este marcador não serve para a seleção.",
       "notAList": "Este caminho de dados não é uma lista.",
       "notAnImage": "Este caminho de dados não é uma imagem.",
-      "unknownMarker": "Este marcador não está mais no documento."
+      "unknownMarker": "Este marcador não está mais no documento.",
+      "notCollapsed": "Uma tabela de lista entra no cursor. Clique primeiro onde ela deve ficar.",
+      "noTableHere": "Uma tabela não pode ficar aqui."
     },
     "preview": {
       "design": "Design",

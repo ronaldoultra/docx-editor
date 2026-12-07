@@ -790,6 +790,7 @@ export type ChromeSlotId =
   | 'insert.keywords'
   | 'design.brand'
   | 'report.insertField'
+  | 'report.insertListTable'
   | 'report.wrapList'
   | 'report.wrapCondition'
   | 'report.wrapImage'

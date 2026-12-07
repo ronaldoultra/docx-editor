@@ -319,6 +319,34 @@ The designer wraps the selection in a `dx:list` control. Put a band inside a ban
 
 To show content only when a value is true or present, wrap the content as a list. Then, in the **Marker** pane, change the **Kind** to **If** or **Unless**.
 
+### Insert a list table
+
+A list table is a complete table for one list, made in one step. It has a header row that repeats on each page, and one row band with one field for each column.
+
+1. Put the caret where the table goes. A list table goes at a caret, so the button is not available while text is selected.
+2. In the **Fields** pane, select **Insert list table**.
+3. In **List**, choose the list. The dialog shows only the lists that are available at the caret.
+4. Select the check box of each field that you want as a column. The header label starts as the field name. To change the order, use the up and down buttons.
+5. Select **Insert**.
+
+The table goes at the caret, and the caret goes to the paragraph after the table. One undo removes the whole table. Inside a band, the designer writes the list path relative to the band. For example, a table of `dias[].vendas` inside the `dias` band gets the tag `dx:list:vendas`. The table uses the `TableGrid` style when the document defines it.
+
+To insert a list table from code, create the designer facade with `createTemplateDesigner` from `@docx-editor.dev/core/editor`, and call `insertListTable`. Give the list and each column as catalog keys:
+
+```ts
+const designer = await createTemplateDesigner(editor, { catalog: () => catalog });
+const result = designer.insertListTable({
+  list: 'dias[].vendas',
+  columns: [
+    { path: 'dias[].vendas[].NUMERO', label: 'Número' },
+    { path: 'dias[].vendas[].TOTAL', label: 'Total' },
+  ],
+});
+if (!result.ok) console.warn(result.code, result.reason);
+```
+
+A refusal changes nothing. The codes are `not-a-list` for a path that is not a list, `out-of-scope` for a column outside the list item, `not-collapsed` for a selected range, and `no-table-here` for a caret where a table cannot go.
+
 ### Set formats
 
 The **Marker** pane shows the marker at the caret. Edit the **Data path** and the **Kind** of the marker there. Each change is one undo step.

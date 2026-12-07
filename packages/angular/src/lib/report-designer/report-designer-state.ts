@@ -29,6 +29,7 @@ import {
   type TemplateDesignerProblem,
   type TemplateDesignerResult,
   type TemplateDesignerValidation,
+  type TemplateListTableInsert,
   type TemplateMarkerChange,
   type TemplateOutlineEntry,
 } from '@docx-editor.dev/core/editor';
@@ -172,6 +173,12 @@ export class ReportDesignerState {
   /** The marker at the caret: the innermost one that holds it, or null. */
   readonly markerAtCaret: Signal<TemplateOutlineEntry | null>;
 
+  /**
+   * True while the **Insert list table** dialog is open. The `report.insertListTable` control
+   * opens it; the dialog closes it.
+   */
+  readonly listTableOpen: WritableSignal<boolean> = signal(false);
+
   /** The latest live validation, or null before the first one completes. */
   readonly validation: Signal<TemplateDesignerValidation | null> =
     this.validationSignal.asReadonly();
@@ -210,6 +217,21 @@ export class ReportDesignerState {
     });
 
     effect(() => this.createDesigner(sources.editor()));
+    // The `report.*` controls are enabled only while a designer chrome is registered. A press of
+    // `report.insertListTable` opens the dialog.
+    effect((onCleanup) => {
+      const editor = sources.editor();
+      if (!editor) return;
+      const dispose = this.zone.runOutsideAngular(() =>
+        editor.setReportChrome({
+          onRequest: (slot) => {
+            if (slot === 'report.insertListTable')
+              this.zone.run(() => this.listTableOpen.set(true));
+          },
+        })
+      );
+      onCleanup(dispose);
+    });
     // The design view and typed fields belong to a surface. A new document can bring a new
     // surface, so they are set again whenever the surface changes. With typed fields on, a
     // `{{ path }}` keyword that the person types becomes a field.
@@ -266,6 +288,18 @@ export class ReportDesignerState {
         ? designer.insertTemplateMarker({ kind, path: key })
         : designer.wrapTemplateMarker({ kind, path: kind === 'list' ? `${key}[]` : key })
     );
+    if (result.ok) this.focusDocument();
+    return result;
+  }
+
+  /**
+   * Insert a list table at the caret, in one undo step. On success the keyboard focus goes back
+   * to the document. A refusal changes nothing.
+   */
+  insertListTable(table: TemplateListTableInsert): TemplateDesignerResult {
+    const designer = this.designerSignal();
+    if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    const result = this.zone.runOutsideAngular(() => designer.insertListTable(table));
     if (result.ok) this.focusDocument();
     return result;
   }

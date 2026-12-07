@@ -83,6 +83,7 @@
     "noBookmarkDialog": "Bookmarks can't be added here",
     "noReportDesigner": "Open the report designer to use this.",
     "listNeedsBlocks": "A list needs whole paragraphs or table rows. Select them first.",
+    "listTableAtCaret": "A list table goes at the cursor. Click where it goes first.",
     "mixedTableLevels": "Select only table rows, or only content outside the table."
   },
   "toolbar": {
@@ -1525,6 +1526,7 @@
       "wrapList": "Repeat as list",
       "wrapCondition": "Show if",
       "wrapImage": "Image from data",
+      "insertListTable": "Insert list table",
       "preview": "Preview"
     },
     "panes": {
@@ -1614,6 +1616,21 @@
       "typeMismatch": "The value of \"{path}\" does not match its type.",
       "invalidImage": "The image of \"{path}\" cannot be shown."
     },
+    "listTable": {
+      "title": "Insert list table",
+      "list": "List",
+      "columns": "Columns",
+      "label": "Header of {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "totals": "Add a totals row",
+      "sum": "Sum",
+      "totalLabel": "Total",
+      "insert": "Insert",
+      "cancel": "Cancel",
+      "noList": "No list is available at the cursor.",
+      "noColumn": "Choose at least one column."
+    },
     "refusal": {
       "noDocument": "No document is open.",
       "invalidPath": "The data path is not valid.",
@@ -1621,7 +1638,9 @@
       "invalidLevel": "This marker does not fit the selection.",
       "notAList": "This data path is not a list.",
       "notAnImage": "This data path is not an image.",
-      "unknownMarker": "This marker is no longer in the document."
+      "unknownMarker": "This marker is no longer in the document.",
+      "notCollapsed": "A list table goes at the cursor. Click where it goes first.",
+      "noTableHere": "A table cannot go here."
     },
     "preview": {
       "design": "Design",

@@ -678,6 +678,8 @@ export type {
   TemplateDesignerResult,
   TemplateDesignerValidation,
   TemplateInsertKind,
+  TemplateListTableColumn,
+  TemplateListTableInsert,
   TemplateMarkerChange,
   TemplateMarkerInsert,
   TemplateMarkerWrap,

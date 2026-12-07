@@ -2,7 +2,9 @@
 //
 // It shows the field catalog as a tree. An entry that the caret's list scope cannot reach shows
 // as unavailable, with the reason. Activating a value entry inserts a field marker at the caret;
-// activating a list entry, or its "wrap as list" button, wraps the selection as a list.
+// activating a list entry, or its "wrap as list" button, wraps the selection as a list. The
+// **Insert list table** button opens the list table dialog through the `report.insertListTable`
+// control, so its enabled state and its reason come from the engine.
 //
 // The tree follows the WAI-ARIA tree pattern: one tab stop, arrow keys move, Right and Left
 // expand and collapse, Home and End go to the ends, and Enter or Space activates.
@@ -20,7 +22,9 @@ import {
 } from '@angular/core';
 import type { TemplateDesignerResult } from '@docx-editor.dev/core/editor';
 import type { TemplateCatalogEntry } from '@docx-editor.dev/core/template';
+import { injectEditorCommand } from '../editor-command';
 import { injectTranslation } from '../i18n';
+import { DocxReportListTableDialogComponent } from './list-table-dialog.component';
 import type { ReportDesignerState } from './report-designer-state';
 import { refusalMessage } from './report-designer-refusals';
 import { REPORT_FIELDS_PANE_STYLES } from './report-designer-panes.styles';
@@ -61,10 +65,28 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
 @Component({
   selector: 'docx-report-fields-pane',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DocxReportListTableDialogComponent],
   host: { class: 'docx-report-pane', 'data-testid': 'docx-report-fields-pane' },
   styles: REPORT_FIELDS_PANE_STYLES,
   template: `
     <h2 class="docx-report-pane__title" [id]="titleId">{{ t()('report.panes.fields') }}</h2>
+    <button
+      type="button"
+      class="docx-report-pane__button"
+      data-testid="docx-report-insert-list-table"
+      [disabled]="!insertListTable.isEnabled()"
+      [attr.title]="insertListTable.disabledReason()"
+      [attr.aria-expanded]="state().listTableOpen()"
+      (click)="insertListTable.execute()"
+    >
+      {{ t()('report.toolbar.insertListTable') }}
+    </button>
+    @if (!insertListTable.isEnabled() && insertListTable.disabledReason(); as reason) {
+      <p class="docx-report-pane__note" data-testid="docx-report-insert-list-table-reason">
+        {{ reason }}
+      </p>
+    }
+    <docx-report-list-table-dialog [state]="state()" />
     @if (rows().length === 0) {
       <p class="docx-report-pane__empty">{{ t()('report.fields.empty') }}</p>
     } @else {
@@ -137,6 +159,8 @@ export class DocxReportFieldsPaneComponent {
   protected readonly activeKey = signal<string | null>(null);
   /** The message of the last refused action. @internal */
   protected readonly status = signal('');
+  /** The `report.insertListTable` control: its state, and the press that opens the dialog. */
+  protected readonly insertListTable = injectEditorCommand('report.insertListTable');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly collapsed = signal<ReadonlySet<string>>(new Set());

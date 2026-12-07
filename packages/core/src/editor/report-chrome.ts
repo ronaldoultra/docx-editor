@@ -9,7 +9,8 @@
 // The enabled state still comes from the engine. A control is enabled only while a designer
 // is registered and the engine would accept the write that the action ends in, at the current
 // selection. A list needs blocks or table rows, so `report.wrapList` is disabled with a reason
-// for a selection inside one paragraph, before the click.
+// for a selection inside one paragraph, before the click. A list table goes at a caret, so
+// `report.insertListTable` is disabled for a range.
 //
 // The registration lives on the editor, not on a surface: chrome mounts after the editor
 // exists, and a document that reloads must keep it.
@@ -33,6 +34,7 @@ import { wrapLevelOf } from './template-designer-wrap.ts';
  */
 export type ReportChromeSlotId =
   | 'report.insertField'
+  | 'report.insertListTable'
   | 'report.wrapList'
   | 'report.wrapCondition'
   | 'report.wrapImage'
@@ -46,8 +48,8 @@ export type ReportChromeSlotId =
 export interface ReportChromeHandlers {
   /**
    * Called when a person presses an enabled report control. The designer then opens its field
-   * picker for `report.insertField`, its path picker for a wrap, or the preview for
-   * `report.preview`.
+   * picker for `report.insertField`, its path picker for a wrap, its list table dialog for
+   * `report.insertListTable`, or the preview for `report.preview`.
    */
   readonly onRequest?: (slot: ReportChromeSlotId) => void;
 }
@@ -57,6 +59,9 @@ export const NO_REPORT_DESIGNER = 'no report designer is open';
 
 /** The refusal of `report.wrapList` for text inside one paragraph; the designer gives the same. */
 export const LIST_NEEDS_BLOCKS = 'a list wraps blocks or table rows';
+
+/** The refusal of `report.insertListTable` for a range selection. */
+export const LIST_TABLE_AT_CARET = 'a list table goes at the caret';
 
 /** What the `report.*` controls ask of the registered designer chrome. */
 export interface ReportRequests {
@@ -68,6 +73,7 @@ export interface ReportRequests {
 
 const REPORT_SLOTS: ReadonlySet<string> = new Set<ReportChromeSlotId>([
   'report.insertField',
+  'report.insertListTable',
   'report.wrapList',
   'report.wrapCondition',
   'report.wrapImage',
@@ -178,6 +184,13 @@ export function reportControlState(editor: Editor, id: ChromeSlotId): ReportCont
     command = { type: 'insertContentControl', subtype: 'plainText', tag: PROBE_TAG };
   } else if (id === 'report.wrapImage') {
     command = { type: 'insertContentControl', subtype: 'picture', tag: PROBE_TAG };
+  } else if (id === 'report.insertListTable') {
+    const { anchor, head } = surface.state().selection;
+    if (anchor.paragraphId !== head.paragraphId || anchor.offset !== head.offset) {
+      return refuse(LIST_TABLE_AT_CARET);
+    }
+    // The engine's own Insert > Table rule: the story, the mode, and the locks at the caret.
+    command = { type: 'insertTable', rows: 1, cols: 1 };
   } else if (id === 'report.wrapList' || id === 'report.wrapCondition') {
     const probe = wrapProbe(surface, id === 'report.wrapList');
     if (!probe.ok) return refuse(probe.reason);
