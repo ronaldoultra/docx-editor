@@ -1,7 +1,7 @@
 {
   "empresa": "COMERCIAL EXEMPLO - MATRIZ",
   "titulo": "Relatório de Vendas (por Data) - Simplificado",
-  "emissao": "2026-12-04T13:22:03",
+  "emissao": "04/12/2026 13:22",
   "periodo": {
     "inicio": "2026-11-01",
     "fim": "2026-12-31"
