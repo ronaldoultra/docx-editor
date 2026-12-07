@@ -41,9 +41,9 @@
 
 ## 5. Integration checks
 
-- [ ] 5.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, and `bun run test:angular`, and compare with the baseline of the active change.
-- [ ] 5.2 In the example app, design a report with a list table, a totals row, a day sum, a negative value condition, the issue time, and "Page X of Y". Save it, open it in Word, and confirm that Word keeps every tag. Record the result in `notes/integration-checks.md`.
-- [ ] 5.3 Run `openspec validate report-designer-priorities --strict`.
+- [x] 5.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, and `bun run test:angular`, and compare with the baseline of the active change.
+- [x] 5.2 In the example app, design a report with a list table, a totals row, a day sum, a negative value condition, the issue time, and "Page X of Y". Save it, open it in Word, and confirm that Word keeps every tag. Record the result in `notes/integration-checks.md`.
+- [x] 5.3 Run `openspec validate report-designer-priorities --strict`.
 
 ## Workflow follow-up
 
