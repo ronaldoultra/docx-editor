@@ -1547,7 +1547,14 @@
       "count": "Contagem",
       "avg": "Média",
       "min": "Mínimo",
-      "max": "Máximo"
+      "max": "Máximo",
+      "sys": "Sistema"
+    },
+    "system": {
+      "group": "Sistema",
+      "now": "Data de emissão",
+      "page": "Número da página",
+      "numPages": "Total de páginas"
     },
     "controlTitle": "{kind}: {path}",
     "designLabel": "{kind} {path}",
@@ -1613,7 +1620,8 @@
         "literalTooLong": "o valor é longo demais",
         "unclosedString": "feche o texto com aspas duplas",
         "orderedNonNumber": "este teste precisa de um número"
-      }
+      },
+      "nowPattern": "Padrão da data de emissão"
     },
     "problems": {
       "empty": "Nenhum problema.",
@@ -1643,7 +1651,9 @@
       "invalidImage": "A imagem de \"{path}\" não pode ser exibida.",
       "invalidComparison": "A comparação na tag \"{tag}\" não é válida.",
       "aggregateWithoutList": "O total \"{path}\" não lê nenhuma lista.",
-      "aggregateType": "O total \"{path}\" precisa de um campo de número ou moeda."
+      "aggregateType": "O total \"{path}\" precisa de um campo de número ou moeda.",
+      "unknownSystemField": "O campo de sistema \"{path}\" não existe.",
+      "systemFieldType": "A entrada \"{path}\" do esquema precisa ser uma data."
     },
     "listTable": {
       "title": "Inserir tabela de lista",
@@ -1672,7 +1682,9 @@
       "noTableHere": "Uma tabela não pode ficar aqui.",
       "aggregateWithoutList": "Este total não lê nenhuma lista daqui. Mova o cursor para fora da lista.",
       "aggregateType": "Este total precisa de um campo de número ou moeda.",
-      "invalidComparison": "A comparação não é válida."
+      "invalidComparison": "A comparação não é válida.",
+      "notInHeaderFooter": "Campos de página ficam no cabeçalho ou no rodapé.",
+      "systemNotCollapsed": "Um campo de sistema fica no cursor. Clique onde ele deve ficar primeiro."
     },
     "preview": {
       "design": "Design",

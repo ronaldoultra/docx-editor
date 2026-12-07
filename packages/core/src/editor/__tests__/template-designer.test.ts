@@ -105,8 +105,10 @@ describe('templateMarkers', () => {
       expect.arrayContaining(['company', 'title', 'period.start', 'period.end'])
     );
     for (const entry of header) {
-      expect(entry).toMatchObject({ kind: 'field', level: 'inline', scope: '', parent: null });
+      expect(entry).toMatchObject({ level: 'inline', scope: '', parent: null });
     }
+    // The header fields and the issue time.
+    expect(header.map((entry) => entry.kind)).toEqual(['field', 'field', 'field', 'field', 'sys']);
     const firstHeader = outline.findIndex((entry) => entry.story === 'header');
     expect(outline.slice(firstHeader).every((entry) => entry.story !== 'body')).toBe(true);
     expect(outline.map((entry) => entry.index)).toEqual(outline.map((_, at) => at));

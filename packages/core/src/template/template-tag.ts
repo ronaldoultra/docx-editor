@@ -16,7 +16,15 @@ export type TemplateAggregateKind = 'sum' | 'count' | 'avg' | 'min' | 'max';
 
 /** The marker kinds a `dx:` tag can name. Tags are part of the public template contract. */
 export type TemplateMarkerKind =
-  'field' | 'list' | 'if' | 'unless' | 'image' | TemplateAggregateKind;
+  'field' | 'list' | 'if' | 'unless' | 'image' | TemplateAggregateKind | 'sys';
+
+/** The names a `dx:sys:<name>` tag can give: values that do not come from the host data. */
+export type TemplateSystemFieldName = 'now';
+
+/** The system field names, in the order the spec lists them. */
+export const TEMPLATE_SYSTEM_FIELD_NAMES: readonly TemplateSystemFieldName[] = Object.freeze([
+  'now',
+]);
 
 /** The aggregate kinds, in the order the spec lists them. */
 export const TEMPLATE_AGGREGATE_KINDS: readonly TemplateAggregateKind[] = Object.freeze([
@@ -35,6 +43,7 @@ export const TEMPLATE_MARKER_KINDS: readonly TemplateMarkerKind[] = Object.freez
   'unless',
   'image',
   ...TEMPLATE_AGGREGATE_KINDS,
+  'sys',
 ]);
 
 /** True for `sum`, `count`, `avg`, `min`, and `max`. */
@@ -104,7 +113,9 @@ export type TemplateTagParse =
       readonly kind: 'if' | 'unless';
       readonly path: TemplateDataPath;
       readonly reason: TemplateComparisonFailure;
-    };
+    }
+  /** A `dx:sys` tag whose name is not one of `TEMPLATE_SYSTEM_FIELD_NAMES`. */
+  | { readonly status: 'unknown-system-field'; readonly kind: 'sys'; readonly name: string };
 
 const CODE_DOLLAR = 0x24;
 const CODE_DOT = 0x2e;
@@ -178,10 +189,34 @@ function markerKindOf(text: string): TemplateMarkerKind | null {
     case 'avg':
     case 'min':
     case 'max':
+    case 'sys':
       return text;
     default:
       return null;
   }
+}
+
+/** The path of `dx:sys:now`: one segment that never resolves against the data. */
+const NOW_PATH: TemplateDataPath = Object.freeze({
+  text: 'now',
+  root: false,
+  segments: Object.freeze(['now']),
+});
+
+/** The longest system field name a parse result copies. Tags come from the file. */
+const MAX_SYSTEM_NAME_TEXT = MAX_TEMPLATE_PATH_LENGTH;
+
+/**
+ * Parse the name of a `dx:sys` tag. The name is a fixed word, not a data path, so a data key
+ * with the same name never changes it.
+ */
+function parseSystemField(name: string): TemplateTagParse {
+  if (name === 'now') return { status: 'marker', kind: 'sys', path: NOW_PATH };
+  return {
+    status: 'unknown-system-field',
+    kind: 'sys',
+    name: name.slice(0, MAX_SYSTEM_NAME_TEXT),
+  };
 }
 
 /** The longest kind name. A tag whose kind part is longer cannot name a known kind. */
@@ -191,7 +226,8 @@ const MAX_KIND_LENGTH = 6;
  * Parse a content control tag. A tag that does not start with `dx:` is not a marker. The
  * prefix and the kind are case-sensitive. The kind ends at the second `:`, and the rest of
  * the tag is the data path. For `dx:if` and `dx:unless`, the path ends at the first `=`, `!`,
- * `<`, or `>`, none of which a path can hold, and the rest is a comparison (design D3).
+ * `<`, or `>`, none of which a path can hold, and the rest is a comparison (design D3). For
+ * `dx:sys`, the rest is a system field name, such as `now`.
  */
 export function parseTemplateTag(tag: string): TemplateTagParse {
   if (!tag.startsWith(TEMPLATE_TAG_PREFIX)) return { status: 'not-marker' };
@@ -216,6 +252,7 @@ export function parseTemplateTag(tag: string): TemplateTagParse {
   if (kind === null) return { status: 'unknown-kind', kind: kindText };
 
   const rest = tag.slice(separator + 1);
+  if (kind === 'sys') return parseSystemField(rest);
   let pathEnd = rest.length;
   if (kind === 'if' || kind === 'unless') {
     for (let index = 0; index < rest.length; index += 1) {

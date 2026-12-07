@@ -19,7 +19,8 @@ export type TemplateDesignerRefusalCode =
   | 'no-table-here'
   | 'aggregate-without-list'
   | 'aggregate-type'
-  | 'invalid-comparison';
+  | 'invalid-comparison'
+  | 'not-in-header-footer';
 
 export type WrittenPath =
   | {

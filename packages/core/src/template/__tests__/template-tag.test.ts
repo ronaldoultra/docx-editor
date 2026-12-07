@@ -218,3 +218,36 @@ describe('parseTemplateTag: comparisons', () => {
     });
   });
 });
+
+describe('parseTemplateTag: system fields (report-system-fields)', () => {
+  test('dx:sys:now is a sys marker (spec scenario "Valid issue time marker")', () => {
+    expect(parseTemplateTag('dx:sys:now')).toEqual({
+      status: 'marker',
+      kind: 'sys',
+      path: { text: 'now', root: false, segments: ['now'] },
+    });
+  });
+
+  test.each(['dx:sys:user', 'dx:sys:Now', 'dx:sys:', 'dx:sys:now.x', 'dx:sys:$.now'])(
+    '%p is an unknown system field (spec scenario "Unknown name")',
+    (tag) => {
+      expect(parseTemplateTag(tag)).toEqual({
+        status: 'unknown-system-field',
+        kind: 'sys',
+        name: tag.slice('dx:sys:'.length),
+      });
+    }
+  );
+
+  test('a long unknown name is cut to the path length cap', () => {
+    const parsed = parseTemplateTag(`dx:sys:${'x'.repeat(10_000)}`);
+    expect(parsed.status).toBe('unknown-system-field');
+    expect(parsed.status === 'unknown-system-field' && parsed.name.length).toBe(
+      MAX_TEMPLATE_PATH_LENGTH
+    );
+  });
+
+  test('a comparison tail is not read for a sys tag', () => {
+    expect(parseTemplateTag('dx:sys:now<0').status).toBe('unknown-system-field');
+  });
+});

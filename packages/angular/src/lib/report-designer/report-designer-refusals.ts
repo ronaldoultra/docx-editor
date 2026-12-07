@@ -18,6 +18,7 @@ const REFUSAL_KEYS: Readonly<Record<string, TranslationKey>> = {
   'aggregate-without-list': 'report.refusal.aggregateWithoutList',
   'aggregate-type': 'report.refusal.aggregateType',
   'invalid-comparison': 'report.refusal.invalidComparison',
+  'not-in-header-footer': 'report.refusal.notInHeaderFooter',
 };
 
 /** The status text of a designer result: `''` on success, the translated refusal otherwise. */

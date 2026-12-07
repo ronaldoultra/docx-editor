@@ -445,7 +445,12 @@ function visitControl(sink: MarkerSink, control: OoxmlContentControlNode, frame:
           tag,
           ...(parsed.status === 'unknown-kind' ? {} : { kind: parsed.kind }),
           // A comparison that does not parse is not part of the path.
-          path: parsed.status === 'invalid-comparison' ? parsed.path.text : writtenPathOfTag(tag),
+          path:
+            parsed.status === 'invalid-comparison'
+              ? parsed.path.text
+              : parsed.status === 'unknown-system-field'
+                ? parsed.name
+                : writtenPathOfTag(tag),
           node: control,
           level: contentControlLevelOf(control),
           story,
@@ -481,6 +486,15 @@ function visitControl(sink: MarkerSink, control: OoxmlContentControlNode, frame:
         tag,
         nodeId: control.id,
         detail: parsed.reason,
+      });
+    } else if (parsed.status === 'unknown-system-field') {
+      problems.push({
+        code: 'unknown-system-field',
+        severity: 'error',
+        partName,
+        tag,
+        nodeId: control.id,
+        detail: parsed.name,
       });
     }
     walkChildren(sink, control.children, controlFrame);

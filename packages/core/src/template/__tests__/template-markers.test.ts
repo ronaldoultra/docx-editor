@@ -47,6 +47,7 @@ describe('collectTemplateMarkers: template-sales-by-date.docx', () => {
       'dx:field:title',
       'dx:field:period.start',
       'dx:field:period.end',
+      'dx:sys:now',
     ]);
     expect(markers.find((marker) => marker.story === 'header')?.partName).toBe('/word/header1.xml');
   });

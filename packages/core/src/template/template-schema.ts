@@ -9,7 +9,8 @@
 //       "order.total": { "type": "currency", "currency": "BRL" },
 //       "products[].price": { "type": "number", "decimals": 2 },
 //       "dias[].DTACOMP": { "type": "date", "pattern": "dd/MM/yyyy" },
-//       "order.paid": { "type": "boolean", "trueLabel": "Sim", "falseLabel": "Não" }
+//       "order.paid": { "type": "boolean", "trueLabel": "Sim", "falseLabel": "Não" },
+//       "@now": { "type": "date", "pattern": "dd/MM/yyyy HH:mm" }
 //     }
 //   }
 //
@@ -23,6 +24,12 @@ import {
   parseTemplateDataPath,
 } from './template-tag.ts';
 import { parseTemplateDatePattern, type TemplateDatePart } from './template-date-pattern.ts';
+
+/**
+ * The schema key of the issue time format, read by `dx:sys:now`. A data path cannot hold `@`,
+ * so the key never matches a data field.
+ */
+export const TEMPLATE_NOW_SCHEMA_KEY = '@now';
 
 /** The value types a schema field can declare. */
 export type TemplateFieldType = 'text' | 'number' | 'currency' | 'date' | 'boolean' | 'image';
@@ -68,11 +75,17 @@ export interface TemplateSchema {
   readonly locale?: string;
   /** The valid fields, by key, in the order the schema lists them. */
   readonly fields: ReadonlyMap<string, TemplateSchemaField>;
+  /** The format of `dx:sys:now`, from the `@now` key. Absent without a valid key. */
+  readonly now?: TemplateDateFormat;
 }
+
+/** The format of a `date` field. */
+export type TemplateDateFormat = Extract<TemplateFieldFormat, { readonly type: 'date' }>;
 
 /** A schema problem. `path` is the field key, or the root member, it concerns. */
 export interface TemplateSchemaProblem {
-  readonly code: 'invalid-schema';
+  /** `system-field-type`: the `@now` key declares a type other than `date`. */
+  readonly code: 'invalid-schema' | 'system-field-type';
   readonly severity: 'error';
   readonly path: string;
   /** A short reason. Not a user-facing message. */
@@ -281,9 +294,25 @@ export function readTemplateSchema(value: unknown): TemplateSchemaRead {
   }
 
   const fields = new Map<string, TemplateSchemaField>();
+  let now: TemplateDateFormat | undefined;
   const keys = Object.keys(fieldsValue);
   if (keys.length > MAX_SCHEMA_FIELDS) fail('fields', 'too-many-fields');
   for (const key of keys.slice(0, MAX_SCHEMA_FIELDS)) {
+    if (key === TEMPLATE_NOW_SCHEMA_KEY) {
+      const format = readFieldFormat(ownValue(fieldsValue, key));
+      if (!format.ok) fail(key, format.detail);
+      else if (format.format.type !== 'date') {
+        problems.push(
+          Object.freeze({
+            code: 'system-field-type',
+            severity: 'error',
+            path: key,
+            detail: format.format.type,
+          })
+        );
+      } else now = Object.freeze(format.format);
+      continue;
+    }
     // A key from a hostile file can be long; problems carry a bounded copy.
     const shown = key.slice(0, MAX_TEMPLATE_PATH_LENGTH + 2 * MAX_TEMPLATE_PATH_SEGMENTS);
     const parsedKey = parseSchemaKey(key);
@@ -306,6 +335,7 @@ export function readTemplateSchema(value: unknown): TemplateSchemaRead {
     version: 1,
     ...(locale === undefined ? {} : { locale }),
     fields,
+    ...(now === undefined ? {} : { now }),
   });
   return { schema, problems: Object.freeze(problems) };
 }

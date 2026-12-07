@@ -666,33 +666,8 @@ export type {
 } from '../contracts/editor.ts';
 
 export { runChromeExport, ChromeExportError } from './chrome-export.ts';
-export { createTemplateDesigner, TEMPLATE_VALIDATION_DELAY_MS } from './template-designer.ts';
-export type {
-  TemplateDesignLabel,
-  TemplateDesignLabelKind,
-  TemplateDesigner,
-  TemplateDesignerHost,
-  TemplateDesignerOptions,
-  TemplateDesignerProblem,
-  TemplateDesignerRefusalCode,
-  TemplateDesignerResult,
-  TemplateDesignerValidation,
-  TemplateInsertKind,
-  TemplateListTableColumn,
-  TemplateListTableInsert,
-  TemplateMarkerChange,
-  TemplateMarkerInsert,
-  TemplateMarkerWrap,
-  TemplateOutlineEntry,
-  TemplateWrapKind,
-  TemplateWrapLevel,
-} from './template-designer.ts';
-export type { ReportChromeHandlers, ReportChromeSlotId } from './report-chrome.ts';
-export type {
-  TemplateDesignView,
-  TemplateMarkerChrome,
-  TemplateMarkerChromeMap,
-} from './surface-template-design.ts';
+// The report template designer: its facade, its chrome slots, and its design view.
+export * from './template-designer-exports.ts';
 export type {
   ChromeExportView,
   ChromePrintSettings,

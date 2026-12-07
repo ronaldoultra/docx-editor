@@ -69,7 +69,12 @@ export interface TemplateFillWarning {
 
 /** Why a fill returned no bytes. */
 export type TemplateFillRejectionCode =
-  'invalid-template' | 'missing-value' | 'type-mismatch' | 'limit-exceeded' | 'fill-failed';
+  | 'invalid-template'
+  | 'invalid-option'
+  | 'missing-value'
+  | 'type-mismatch'
+  | 'limit-exceeded'
+  | 'fill-failed';
 
 export interface TemplateFillRejection {
   readonly code: TemplateFillRejectionCode;
@@ -84,6 +89,8 @@ export interface FillStoryState {
   readonly data: unknown;
   readonly schema: TemplateSchema | null;
   readonly locale: string;
+  /** The text of every `dx:sys:now` of the fill, resolved one time (design D5). */
+  readonly issuedAt: string;
   readonly strict: boolean;
   /** False leaves `{{ path }}` keyword text unchanged. */
   readonly keywords: boolean;
@@ -424,6 +431,14 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
         const text = fieldText(frame, parsed.path);
         if (state.failure) return;
         apply({ op: 'fillContentControlText', controlId: node.id, text: text ?? '' }, parsed.path);
+        return;
+      }
+      if (parsed.status === 'marker' && parsed.kind === 'sys') {
+        // The only system field is `now`. It never reads the data.
+        apply(
+          { op: 'fillContentControlText', controlId: node.id, text: state.issuedAt },
+          parsed.path
+        );
         return;
       }
       if (parsed.status === 'marker' && isTemplateAggregateKind(parsed.kind)) {

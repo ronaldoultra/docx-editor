@@ -2,6 +2,10 @@
   "version": 1,
   "locale": "pt-BR",
   "fields": {
+    "@now": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy HH:mm"
+    },
     "company": {
       "type": "text"
     },

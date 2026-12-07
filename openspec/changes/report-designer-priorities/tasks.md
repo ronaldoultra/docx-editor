@@ -32,12 +32,12 @@
 
 ## 4. System fields
 
-- [ ] 4.1 Add the kind `sys` with the name `now` and the `unknown-system-field` error. Verify with `template-tag.test.ts`.
-- [ ] 4.2 Add the `issuedAt` fill option, the `@now` schema key, and the `system-field-type` error (D5). Verify with tests for the shared value, the default pattern, a custom pattern, and `invalid-option`.
-- [ ] 4.3 Verify with a fill test that `PAGE`, `NUMPAGES`, and `SECTIONPAGES` fields survive in a header, a footer, and a list prototype (D6).
-- [ ] 4.4 Add the system field insert to the designer facade, with the `not-in-header-footer` refusal. Verify with facade tests in the body and in the footer.
-- [ ] 4.5 Add the **System** group to the **Fields** pane and the `@now` pattern editor to the marker inspector. Verify with the pane and inspector specs.
-- [ ] 4.6 Add the strings to `en.json` and `pt-BR.json`, put a "Page X of Y" footer and the issue time in the example template header, and document system fields in `docs/guides/report-templates.mdx`.
+- [x] 4.1 Add the kind `sys` with the name `now` and the `unknown-system-field` error. Verify with `template-tag.test.ts`.
+- [x] 4.2 Add the `issuedAt` fill option, the `@now` schema key, and the `system-field-type` error (D5). Verify with tests for the shared value, the default pattern, a custom pattern, and `invalid-option`.
+- [x] 4.3 Verify with a fill test that `PAGE`, `NUMPAGES`, and `SECTIONPAGES` fields survive in a header, a footer, and a list prototype (D6).
+- [x] 4.4 Add the system field insert to the designer facade, with the `not-in-header-footer` refusal. Verify with facade tests in the body and in the footer.
+- [x] 4.5 Add the **System** group to the **Fields** pane and the `@now` pattern editor to the marker inspector. Verify with the pane and inspector specs.
+- [x] 4.6 Add the strings to `en.json` and `pt-BR.json`, put a "Page X of Y" footer and the issue time in the example template header, and document system fields in `docs/guides/report-templates.mdx`.
 
 ## 5. Integration checks
 

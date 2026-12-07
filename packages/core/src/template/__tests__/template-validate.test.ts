@@ -463,3 +463,61 @@ describe('validateTemplate: comparisons (report-template-comparisons)', () => {
     expect(validate(body, schemaOf({ 'vendas[].valor': NUMBER })).problems).toEqual([]);
   });
 });
+
+describe('validateTemplate: system fields (report-system-fields)', () => {
+  const now = (properties = '<w:text/>') => p(sdt('dx:sys:now', run('now'), properties));
+
+  test('dx:sys:now is a sys marker (spec scenario "Valid issue time marker")', () => {
+    const { markers, problems } = validate(now(), schemaOf({ title: TEXT }));
+    expect(markers).toHaveLength(1);
+    expect(markers[0]).toMatchObject({ kind: 'sys', path: { text: 'now' } });
+    // The schema has no `now` key, and the marker reads none: `title` is the only unused key.
+    expect(problems.map((problem) => [problem.code, problem.path])).toEqual([
+      ['unused-field', 'title'],
+    ]);
+  });
+
+  test('an unknown name is an error (spec scenario "Unknown name")', () => {
+    const { markers, problems } = validate(p(sdt('dx:sys:user', run('x'), '<w:text/>')));
+    expect(markers).toEqual([]);
+    expect(problems).toMatchObject([
+      { code: 'unknown-system-field', severity: 'error', tag: 'dx:sys:user', detail: 'user' },
+    ]);
+  });
+
+  test('the levels of a field apply', () => {
+    const rowLevel = tbl(sdt('dx:sys:now', tr(cell(p(run('a'))))));
+    expect(validate(now()).problems).toEqual([]);
+    expect(validate(sdt('dx:sys:now', p(run('now')), '<w:text/>')).problems).toEqual([]);
+    expect(validate(rowLevel).problems).toMatchObject([
+      { code: 'marker-control-mismatch', detail: 'field-level' },
+    ]);
+    expect(validate(now('<w15:repeatingSection/>')).problems).toMatchObject([
+      { code: 'marker-control-mismatch', detail: 'field-control-type' },
+    ]);
+  });
+
+  test('@now of type date is valid, and is no unused field', () => {
+    const schema = schemaOf({ '@now': { type: 'date', pattern: 'yyyy-MM-dd' } });
+    expect(validate(now(), schema).problems).toEqual([]);
+  });
+
+  test('@now of another type is an error (spec scenario "Wrong type")', () => {
+    const { problems } = validate(now(), schemaOf({ '@now': { type: 'number' } }));
+    expect(problems).toEqual([
+      { code: 'system-field-type', severity: 'error', path: '@now', detail: 'number' },
+    ]);
+  });
+
+  test('a bad @now pattern is an invalid schema entry', () => {
+    const { problems } = validate(now(), schemaOf({ '@now': { type: 'date', pattern: 'Q' } }));
+    expect(codes(problems)).toEqual([['invalid-schema', 'error']]);
+  });
+
+  test('a data key named now does not change the marker', () => {
+    const { problems } = validate(now(), schemaOf({ now: TEXT }));
+    expect(problems.map((problem) => [problem.code, problem.path])).toEqual([
+      ['unused-field', 'now'],
+    ]);
+  });
+});

@@ -77,8 +77,27 @@ describe('exportPdf: a filled report', async () => {
   const { bytes } = filled(
     await fillTemplate(new Uint8Array(readFixture('template-sales-by-date.docx')), salesOnDays(6), {
       schema: JSON.parse(readFixture('sales-by-date.schema.json').toString('utf8')),
+      issuedAt: '2026-12-04T13:22:00',
     })
   );
+
+  test('each page shows its page number, the page count, and the issue time', async () => {
+    // Spec scenario "Page X of Y in the footer" of `report-system-fields`.
+    const opened = openDocumentForExport(bytes, { measurer: createFixedMeasurer() });
+    if (!opened.ok) throw new Error(opened.reason);
+    try {
+      const layout = await opened.session.layout();
+      const count = layout.pages.length;
+      expect(count).toBeGreaterThan(2);
+      layout.pages.forEach((page, index) => {
+        const text = layoutText([page]);
+        expect(text).toContain(`Página ${index + 1} de ${count}`);
+        expect(text).toContain('Emitido em: 04/12/2026 13:22');
+      });
+    } finally {
+      opened.session.dispose();
+    }
+  });
 
   test('the PDF has the same page count as the engine layout', async () => {
     const opened = openDocumentForExport(bytes, { measurer: createFixedMeasurer() });

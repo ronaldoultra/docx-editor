@@ -49,9 +49,20 @@ import {
   type TemplateDesignLabelKind,
 } from './template-designer-design-view.ts';
 import type { TemplateDesignView } from './surface-template-design.ts';
+import {
+  TEMPLATE_SYSTEM_FIELDS,
+  systemFieldCommand,
+  systemFieldPath,
+  systemFieldRefusal,
+  type TemplateSystemField,
+  type TemplateSystemFieldRefusal,
+} from './template-designer-system.ts';
 
 export {
   joinListScope,
+  TEMPLATE_SYSTEM_FIELDS,
+  type TemplateSystemField,
+  type TemplateSystemFieldRefusal,
   type TemplateDesignLabel,
   type TemplateDesignLabelKind,
   TEMPLATE_VALIDATION_DELAY_MS,
@@ -204,6 +215,21 @@ export interface TemplateDesigner {
    * table cannot go with `no-table-here`.
    */
   insertListTable(table: TemplateListTableInsert): TemplateDesignerResult;
+  /**
+   * Insert a system field at a collapsed caret. `now` is a `dx:sys:now` control, in any story.
+   * `page` and `numPages` are Word `PAGE` and `NUMPAGES` fields, refused outside a header or a
+   * footer with `not-in-header-footer`. A range selection is refused with `not-collapsed`.
+   */
+  insertSystemField(field: TemplateSystemField): TemplateDesignerResult;
+  /**
+   * Why `insertSystemField(field)` would be refused at the selection, or null when it would
+   * not. The fields pane reads it to show an entry as unavailable, with the reason. The default
+   * selection is the live selection of the editor.
+   */
+  systemFieldRefusal(
+    field: TemplateSystemField,
+    selection?: SemanticSelection
+  ): TemplateSystemFieldRefusal | null;
   /**
    * Change the kind or the path of a marker of the current outline. A control gets its new tag
    * and title in one undo step, and keeps its type, so a Word repeating section stays one. A
@@ -491,6 +517,21 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
       },
       written.path
     );
+  }
+
+  insertSystemField(field: TemplateSystemField): TemplateDesignerResult {
+    const refusal = this.systemFieldRefusal(field);
+    if (refusal) return refusal;
+    const title = this.titleOf('sys', 'now');
+    const command = systemFieldCommand(field, this.template.TEMPLATE_TAG_PREFIX, title);
+    return this.run(command, systemFieldPath(field));
+  }
+
+  systemFieldRefusal(
+    field: TemplateSystemField,
+    selection?: SemanticSelection
+  ): TemplateSystemFieldRefusal | null {
+    return systemFieldRefusal(this.host.surface, field, selection);
   }
 
   wrapTemplateMarker(marker: TemplateMarkerWrap): TemplateDesignerResult {

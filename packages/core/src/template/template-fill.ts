@@ -16,6 +16,7 @@ import { transactionStoryPart } from '../store/store/tree-store.ts';
 import { resolveTemplateLocale } from './template-format.ts';
 import { templateStoryParts } from './template-markers.ts';
 import { readTemplateSchema, type TemplateSchema } from './template-schema.ts';
+import { issuedAtText, resolveIssuedAt } from './template-system-fields.ts';
 import {
   contentControlPropertiesOf,
   lockForbidsEdit,
@@ -54,6 +55,12 @@ export interface FillTemplateOptions {
   readonly schema?: unknown;
   /** The locale of formatted values. Else the schema locale, else `pt-BR`. */
   readonly locale?: string;
+  /**
+   * The issue time that every `dx:sys:now` shows: an ISO 8601 local date and time, such as
+   * `2026-12-04T13:22:00`. Else the local date and time of the machine when the fill starts. A
+   * value that is not a date and time gives the rejection `invalid-option`.
+   */
+  readonly issuedAt?: string;
   /** True rejects on the first missing value or type mismatch, with no bytes. */
   readonly strict?: boolean;
   /** False leaves `{{ path }}` keyword text unchanged. On by default. */
@@ -147,6 +154,9 @@ export async function fillTemplate(
   const { signal } = options;
   throwIfFillAborted(signal);
   const limits = resolveFillLimits(options.limits);
+  // One read of the clock for the whole fill, so every `dx:sys:now` shows the same value.
+  const issuedAt = resolveIssuedAt(options.issuedAt);
+  if (!issuedAt) return reject({ code: 'invalid-option', detail: 'issuedAt' });
   const read = readOoxmlPackage(template);
   if (!read.ok) return reject({ code: 'invalid-template', detail: read.reason });
   const pkg = read.package;
@@ -166,10 +176,12 @@ export async function fillTemplate(
   if (!main) return reject({ code: 'invalid-template', detail: 'no-main-document-part' });
   const store = new TreePackageStore(pkg, normalizeParagraphIdentity(main), { historyLimit: 1 });
 
+  const locale = resolveTemplateLocale(options.locale, schema?.locale);
   const state: FillStoryState = {
     data,
     schema,
-    locale: resolveTemplateLocale(options.locale, schema?.locale),
+    locale,
+    issuedAt: issuedAtText(issuedAt, schema, locale),
     strict: options.strict === true,
     keywords: options.keywords !== false,
     limits,

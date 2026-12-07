@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { docx } from '../../testing/docx';
+import { strFromU8, unzipSync } from 'fflate';
+import { docx, headerDocx } from '../../testing/docx';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
 import { DocxReportDesignerComponent } from './report-designer.component';
 
@@ -114,10 +115,14 @@ describe('docx-report-designer fields pane', () => {
       ['items', '1'],
       ['items[].name', '2'],
       ['items#count', '2'],
+      ['@system', '1'],
+      ['@system#page', '2'],
+      ['@system#numPages', '2'],
+      ['@system#now', '2'],
     ]);
     expect(row('items').getAttribute('aria-expanded')).toBe('true');
     // One tab stop: the first row.
-    expect(items.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(items.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1, -1, -1, -1, -1]);
   });
 
   test('activating a field in the root scope inserts it at the caret and focuses the document', async () => {
@@ -300,6 +305,10 @@ describe('docx-report-designer fields pane', () => {
         'items[].price#min',
         'items[].price#max',
         'items#count',
+        '@system',
+        '@system#page',
+        '@system#numPages',
+        '@system#now',
       ]);
       expect(row('items[].price#avg').getAttribute('aria-label')).toBe('Average of price');
       row('items[].price#sum').click();
@@ -348,6 +357,132 @@ describe('docx-report-designer fields pane', () => {
       expect(sum.getAttribute('aria-disabled')).toBe('true');
       expect(sum.textContent).toContain('This total reads no list from here');
       expect(row('dias[].vendas#count').getAttribute('aria-disabled')).toBeNull();
+    });
+  });
+
+  describe('system fields', () => {
+    const status = () =>
+      document.querySelector('[data-testid=docx-report-fields-pane] [role=status]')!.textContent;
+
+    async function inHeader(): Promise<Awaited<ReturnType<typeof mount>>> {
+      const mounted = await mount((h) => h.template.set(headerDocx()));
+      expect(mounted.editor.exec({ type: 'editHeaderFooter', position: 'header' }).ok).toBe(true);
+      await waitFor(
+        mounted.fixture,
+        () => row('@system#page').getAttribute('aria-disabled') === null
+      );
+      return mounted;
+    }
+
+    async function headerXml(editor: DocxEditorInstance): Promise<string> {
+      const saved = new Uint8Array(await editor.save());
+      return strFromU8(unzipSync(saved)['word/header1.xml']!);
+    }
+
+    test('the System group lists page number, total pages, and issue time', async () => {
+      await mount();
+      expect(row('@system').textContent).toContain('System');
+      expect(row('@system').getAttribute('aria-expanded')).toBe('true');
+      expect(row('@system#page').textContent).toContain('Page number');
+      expect(row('@system#numPages').textContent).toContain('Total pages');
+      expect(row('@system#now').textContent).toContain('Issue time');
+    });
+
+    test('page fields in the body are unavailable with the reason (spec scenario "Page number in the body")', async () => {
+      const { fixture, host, editor } = await mount();
+      caretInText(editor);
+      await settle(fixture);
+      for (const key of ['@system#page', '@system#numPages']) {
+        expect(row(key).getAttribute('aria-disabled')).toBe('true');
+        expect(row(key).textContent).toContain('Page fields go in a header or a footer.');
+      }
+      expect(row('@system#now').getAttribute('aria-disabled')).toBeNull();
+
+      row('@system#page').click();
+      await settle(fixture);
+      expect(status()).toContain('Page fields go in a header or a footer.');
+      expect(host.designer().state.markers()).toEqual([]);
+    });
+
+    test('issue time in the body inserts dx:sys:now and focuses the document', async () => {
+      const { fixture, host, editor } = await mount();
+      caretInText(editor);
+      await settle(fixture);
+      const focusCalls = countFocus(editor);
+      row('@system#now').click();
+      await settle(fixture);
+      expect(
+        host
+          .designer()
+          .state.markers()
+          .map((marker) => [marker.kind, marker.tag, marker.story])
+      ).toEqual([['sys', 'dx:sys:now', 'body']]);
+      expect(focusCalls()).toBe(1);
+      expect(status()?.trim()).toBe('');
+    });
+
+    test('issue time in the header (spec scenario "Issue time in the header")', async () => {
+      const { fixture, host, editor } = await inHeader();
+      row('@system#now').click();
+      await settle(fixture);
+      expect(
+        host
+          .designer()
+          .state.markers()
+          .map((marker) => [marker.kind, marker.tag, marker.story])
+      ).toEqual([['sys', 'dx:sys:now', 'header']]);
+      expect(await headerXml(editor)).toContain('w:val="dx:sys:now"');
+    });
+
+    test('page number and total pages in the header insert Word fields', async () => {
+      const { fixture, editor } = await inHeader();
+      row('@system#page').click();
+      await settle(fixture);
+      expect(status()?.trim()).toBe('');
+      row('@system#numPages').click();
+      await settle(fixture);
+      const xml = await headerXml(editor);
+      expect(xml).toContain('PAGE');
+      expect(xml).toContain('NUMPAGES');
+    });
+
+    test('the System group is operable with the keyboard', async () => {
+      const { fixture, host, editor } = await mount();
+      caretInText(editor);
+      await settle(fixture);
+      const key = (name: string): void => {
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
+        );
+      };
+      row('company').focus();
+      key('End');
+      await settle(fixture);
+      expect((document.activeElement as HTMLElement).dataset['key']).toBe('@system#now');
+      key('ArrowLeft');
+      await settle(fixture);
+      expect((document.activeElement as HTMLElement).dataset['key']).toBe('@system');
+      key('ArrowLeft');
+      await settle(fixture);
+      expect(row('@system').getAttribute('aria-expanded')).toBe('false');
+      expect(document.querySelector('[data-key="@system#now"]')).toBeNull();
+      key('ArrowRight');
+      await settle(fixture);
+      key('ArrowRight');
+      await settle(fixture);
+      key('ArrowDown');
+      await settle(fixture);
+      key('ArrowDown');
+      await settle(fixture);
+      expect((document.activeElement as HTMLElement).dataset['key']).toBe('@system#now');
+      key('Enter');
+      await settle(fixture);
+      expect(
+        host
+          .designer()
+          .state.markers()
+          .map((marker) => marker.tag)
+      ).toEqual(['dx:sys:now']);
     });
   });
 });

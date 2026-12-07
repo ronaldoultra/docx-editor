@@ -41,7 +41,7 @@ export interface TemplateOutlineEntry {
    */
   readonly kind: TemplateMarkerKind | 'keyword' | 'invalid';
   /** Why an `invalid` entry is invalid: the validation problem code of its control. */
-  readonly problem?: 'invalid-tag' | 'invalid-path' | 'invalid-comparison';
+  readonly problem?: 'invalid-tag' | 'invalid-path' | 'invalid-comparison' | 'unknown-system-field';
   /** The kind that the tag of an `invalid` entry names, when it is a known kind. */
   readonly taggedKind?: TemplateMarkerKind;
   /** The data path as written, with a `$.` prefix when it has one. */

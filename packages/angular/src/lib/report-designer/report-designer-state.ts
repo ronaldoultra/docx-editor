@@ -32,6 +32,8 @@ import {
   type TemplateListTableInsert,
   type TemplateMarkerChange,
   type TemplateOutlineEntry,
+  type TemplateSystemField,
+  type TemplateSystemFieldRefusal,
 } from '@docx-editor.dev/core/editor';
 import type * as TemplateLane from '@docx-editor.dev/core/template';
 import type { TFunction } from '@docx-editor.dev/core/i18n';
@@ -174,6 +176,15 @@ export class ReportDesignerState {
   readonly markerAtCaret: Signal<TemplateOutlineEntry | null>;
 
   /**
+   * Why each page field cannot go at the caret, or null when it can: a page field goes only in a
+   * header or a footer. The issue time goes in every story, so it is never listed here.
+   */
+  readonly pageFieldRefusal: Signal<TemplateSystemFieldRefusal | null>;
+
+  /** The pattern of the issue time when the schema has no `@now` key. `''` before the lane loads. */
+  readonly defaultIssuedAtPattern: Signal<string>;
+
+  /**
    * True while the **Insert list table** dialog is open. The `report.insertListTable` control
    * opens it; the dialog closes it.
    */
@@ -211,6 +222,19 @@ export class ReportDesignerState {
       const designer = this.designerSignal();
       return designer ? untracked(() => designer.markerAt()) : null;
     });
+
+    this.pageFieldRefusal = computed(() => {
+      sources.revision();
+      const designer = this.designerSignal();
+      if (!designer) return null;
+      const refusal = untracked(() => designer.systemFieldRefusal('page'));
+      // A range selection is no reason to show the entry as unavailable: a click places the
+      // caret first.
+      return refusal?.code === 'not-collapsed' ? null : refusal;
+    });
+    this.defaultIssuedAtPattern = computed(
+      () => this.templateModule()?.DEFAULT_ISSUED_AT_PATTERN ?? ''
+    );
 
     void import('@docx-editor.dev/core/template').then((template) => {
       if (!this.destroyed) this.templateModule.set(template);
@@ -292,6 +316,18 @@ export class ReportDesignerState {
         ? designer.wrapTemplateMarker({ kind, path: kind === 'list' ? `${key}[]` : key })
         : designer.insertTemplateMarker({ kind, path: key })
     );
+    if (result.ok) this.focusDocument();
+    return result;
+  }
+
+  /**
+   * Insert a system field at the caret: the issue time, the page number, or the total page count.
+   * On success the keyboard focus goes back to the document. A refusal changes nothing.
+   */
+  placeSystemField(field: TemplateSystemField): TemplateDesignerResult {
+    const designer = this.designerSignal();
+    if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    const result = this.zone.runOutsideAngular(() => designer.insertSystemField(field));
     if (result.ok) this.focusDocument();
     return result;
   }
@@ -431,9 +467,13 @@ export class ReportDesignerState {
     void this.zone
       .runOutsideAngular(() =>
         createTemplateDesigner(editor, {
+          // The issue time has a name of its own, not a kind and a path.
           title: (kind, path) =>
-            t()('report.controlTitle', { kind: t()(`report.kinds.${kind}`), path }),
+            kind === 'sys'
+              ? t()('report.system.now')
+              : t()('report.controlTitle', { kind: t()(`report.kinds.${kind}`), path }),
           designLabel: (kind, path) => {
+            if (kind === 'sys') return t()('report.system.now');
             // A sum shows the sign Σ, which reads the same in every language.
             const kindText = kind === 'sum' ? 'Σ' : t()(`report.kinds.${kind}`);
             return path === '' ? kindText : t()('report.designLabel', { kind: kindText, path });

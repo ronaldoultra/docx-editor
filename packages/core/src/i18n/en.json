@@ -1547,7 +1547,14 @@
       "count": "Count",
       "avg": "Average",
       "min": "Minimum",
-      "max": "Maximum"
+      "max": "Maximum",
+      "sys": "System"
+    },
+    "system": {
+      "group": "System",
+      "now": "Issue time",
+      "page": "Page number",
+      "numPages": "Total pages"
     },
     "controlTitle": "{kind}: {path}",
     "designLabel": "{kind} {path}",
@@ -1613,7 +1620,8 @@
         "literalTooLong": "the value is too long",
         "unclosedString": "close the text with a double quote",
         "orderedNonNumber": "this test needs a number"
-      }
+      },
+      "nowPattern": "Issue time pattern"
     },
     "problems": {
       "empty": "No problems.",
@@ -1643,7 +1651,9 @@
       "invalidImage": "The image of \"{path}\" cannot be shown.",
       "invalidComparison": "The comparison in the tag \"{tag}\" is not valid.",
       "aggregateWithoutList": "The total \"{path}\" reads no list.",
-      "aggregateType": "The total \"{path}\" needs a number or currency field."
+      "aggregateType": "The total \"{path}\" needs a number or currency field.",
+      "unknownSystemField": "The system field \"{path}\" does not exist.",
+      "systemFieldType": "The schema entry \"{path}\" must be a date."
     },
     "listTable": {
       "title": "Insert list table",
@@ -1672,7 +1682,9 @@
       "noTableHere": "A table cannot go here.",
       "aggregateWithoutList": "This total reads no list from here. Move the cursor out of the list.",
       "aggregateType": "This total needs a number or currency field.",
-      "invalidComparison": "The comparison is not valid."
+      "invalidComparison": "The comparison is not valid.",
+      "notInHeaderFooter": "Page fields go in a header or a footer.",
+      "systemNotCollapsed": "A system field goes at the cursor. Click where it goes first."
     },
     "preview": {
       "design": "Design",

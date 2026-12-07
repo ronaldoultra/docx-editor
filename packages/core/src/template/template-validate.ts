@@ -37,6 +37,8 @@ export type TemplateProblemCode =
   | 'invalid-tag'
   | 'invalid-path'
   | 'invalid-comparison'
+  | 'unknown-system-field'
+  | 'system-field-type'
   | 'invalid-keyword'
   | 'invalid-schema'
   | 'too-many-markers'
@@ -100,6 +102,8 @@ export function templateKindMismatch(
 ): string | null {
   switch (kind) {
     case 'field':
+    case 'sys':
+      // A system field fills like a field: one text value, at the levels of a field.
       if (controlType !== 'plainText' && !RICH_TEXT.has(controlType)) return 'field-control-type';
       return level === 'inline' || level === 'block' || level === 'empty' ? null : 'field-level';
     case 'list':

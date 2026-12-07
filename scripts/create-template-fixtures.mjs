@@ -17,7 +17,8 @@
 // Template content:
 //
 // - Page header: `dx:field:company`, `dx:field:title`, `dx:field:period.start` and
-//   `dx:field:period.end`, and "Página PAGE de NUMPAGES" with complex fields.
+//   `dx:field:period.end`, and the issue time `dx:sys:now`.
+// - Page footer: "Página PAGE de NUMPAGES" with complex fields.
 // - Table "Vendas", five columns:
 //   1. Column header row with `w:tblHeader`.
 //   2. Row-level `dx:list:dias` band:
@@ -231,6 +232,13 @@ const aggregate = (kind, path, rPr = '') =>
     run(`[${kind} ${path}]`, rPr)
   );
 
+/** The issue time control, `dx:sys:now`: the fill writes the time of the fill. */
+const issueTime = (rPr = '') =>
+  sdt(
+    { alias: 'Data de emissão', tag: 'dx:sys:now', properties: '<w:text/>' },
+    run('[Data de emissão]', rPr)
+  );
+
 /** A row-level rich text control around one or more rows. */
 const rowControl = (tag, rows) => sdt({ alias: tag, tag }, rows);
 
@@ -418,6 +426,7 @@ const body =
   summaryTable('Prazo de pagamento', 'prazos', 'PRAZO') +
   paragraph('') +
   '<w:sectPr><w:headerReference w:type="default" r:id="rId3"/>' +
+  '<w:footerReference w:type="default" r:id="rId4"/>' +
   '<w:pgSz w:w="11906" w:h="16838"/>' +
   '<w:pgMar w:top="1418" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" ' +
   'w:footer="567" w:gutter="0"/><w:cols w:space="720"/></w:sectPr>';
@@ -432,13 +441,16 @@ const header =
       run(' a ') +
       field('period.end') +
       tab() +
-      run('Página ') +
-      complexField('PAGE', '1') +
-      run(' de ') +
-      complexField('NUMPAGES', '1'),
+      run('Emitido em: ') +
+      issueTime(),
     `${RIGHT_TAB}<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="auto"/></w:pBdr>` +
       '<w:spacing w:after="240"/>'
   );
+
+const footer = paragraph(
+  run('Página ') + complexField('PAGE', '1') + run(' de ') + complexField('NUMPAGES', '1'),
+  RIGHT
+);
 
 const styles =
   `<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr>` +
@@ -458,6 +470,7 @@ const files = {
     `<Override PartName="/word/styles.xml" ContentType="${WML}.styles+xml"/>` +
     `<Override PartName="/word/settings.xml" ContentType="${WML}.settings+xml"/>` +
     `<Override PartName="/word/header1.xml" ContentType="${WML}.header+xml"/>` +
+    `<Override PartName="/word/footer1.xml" ContentType="${WML}.footer+xml"/>` +
     '</Types>',
   '_rels/.rels':
     `<Relationships xmlns="${REL}">` +
@@ -468,6 +481,7 @@ const files = {
     `<Relationship Id="rId1" Type="${R}/styles" Target="styles.xml"/>` +
     `<Relationship Id="rId2" Type="${R}/settings" Target="settings.xml"/>` +
     `<Relationship Id="rId3" Type="${R}/header" Target="header1.xml"/>` +
+    `<Relationship Id="rId4" Type="${R}/footer" Target="footer1.xml"/>` +
     '</Relationships>',
   'word/styles.xml': styles,
   // Word 2013 and later (compatibility mode 15) is the version that edits repeating sections.
@@ -477,6 +491,7 @@ const files = {
     '</w:compat></w:settings>',
   'word/document.xml': `<w:document ${ROOT_NS}><w:body>${body}</w:body></w:document>`,
   'word/header1.xml': `<w:hdr ${ROOT_NS}>${header}</w:hdr>`,
+  'word/footer1.xml': `<w:ftr ${ROOT_NS}>${footer}</w:ftr>`,
 };
 
 const entries = {};
@@ -510,6 +525,7 @@ const schema = {
   version: 1,
   locale: 'pt-BR',
   fields: {
+    '@now': { type: 'date', pattern: 'dd/MM/yyyy HH:mm' },
     company: TEXT,
     title: TEXT,
     'period.start': DATE,

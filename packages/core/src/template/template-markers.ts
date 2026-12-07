@@ -105,6 +105,7 @@ export type TemplateCollectProblemCode =
   | 'invalid-tag'
   | 'invalid-path'
   | 'invalid-comparison'
+  | 'unknown-system-field'
   | 'too-many-markers'
   | 'unsupported-prototype-content'
   | 'invalid-keyword';
@@ -130,18 +131,19 @@ export interface TemplateCollectProblem {
 
 /**
  * A `dx:` content control whose tag cannot be read: an unknown kind (`invalid-tag`), a path
- * that does not parse (`invalid-path`), or a condition whose comparison does not parse
- * (`invalid-comparison`). It is no marker, so fill and validation skip it, but a designer
- * lists it so that the person can fix or remove it.
+ * that does not parse (`invalid-path`), a condition whose comparison does not parse
+ * (`invalid-comparison`), or a `dx:sys` tag with an unknown name (`unknown-system-field`). It
+ * is no marker, so fill and validation skip it, but a designer lists it so that the person can
+ * fix or remove it.
  */
 export interface TemplateInvalidControl {
-  readonly code: 'invalid-tag' | 'invalid-path' | 'invalid-comparison';
+  readonly code: 'invalid-tag' | 'invalid-path' | 'invalid-comparison' | 'unknown-system-field';
   readonly tag: string;
   /** The marker kind that the tag names, when the kind is known (an `invalid-path`). */
   readonly kind?: TemplateMarkerKind;
   /**
    * The path part of the tag as written, after `dx:<kind>:`, or `''` when it has none. For an
-   * `invalid-comparison`, the path without the comparison.
+   * `invalid-comparison`, the path without the comparison. For an `unknown-system-field`, the name.
    */
   readonly path: string;
   readonly node: OoxmlContentControlNode;

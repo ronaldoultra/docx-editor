@@ -43,6 +43,7 @@ A tag has the form `dx:<kind>:<path>`. The prefix and the kind are case-sensitiv
 | `dx:sum:<path>` | Plain text or rich text, inline or block | Writes the sum of the numbers that the path reaches through its lists. |
 | `dx:count:<path>` | Plain text or rich text, inline or block | Writes the number of items that the path reaches. |
 | `dx:avg:<path>`, `dx:min:<path>`, `dx:max:<path>` | Plain text or rich text, inline or block | Writes the average, the minimum, or the maximum of the numbers. |
+| `dx:sys:now` | Plain text or rich text, inline or block | Writes the issue time of the report. See [System fields](#system-fields). |
 
 A `dx:if` or `dx:unless` tag can also compare the value with a constant, such as `dx:if:valor<0`. See [Comparisons](#comparisons).
 
@@ -100,6 +101,24 @@ A missing or `null` value makes every comparison false. A value of another type,
 **Do not test computed decimals for equality.** A value such as `0.1 + 0.2` is not exactly `0.3` in binary, so `dx:if:total=0.3` can be false. Use `<` or `>` with a margin, such as `dx:if:total<0.005`, or round the value in your API.
 
 A template with aggregates or comparisons needs an engine that reads them. An older engine reports `invalid-tag` for an aggregate kind and `invalid-path` for a comparison. Both are errors, so the older engine refuses the template and never fills it wrong.
+
+### System fields
+
+System fields show values that do not come from your data: the issue time, the page number, and the page count.
+
+The `dx:sys:now` tag shows the issue time of the report. Its controls go anywhere a field goes, in the body, a header, or a footer. Every `dx:sys:now` of one fill shows the same value. The name `now` is not a data path, so a data key named `now` does not change it. Any other name, such as `dx:sys:user`, is the error `unknown-system-field`.
+
+By default, the fill reads the local date and time of the machine when it starts. To set the issue time, pass the `issuedAt` option, an ISO 8601 local date and time:
+
+```ts
+const result = await fillTemplate(template, data, { schema, issuedAt: '2026-12-04T13:22:00' });
+```
+
+The default format is `dd/MM/yyyy HH:mm`, such as `04/12/2026 13:22`. To change it, give the schema key `@now` a `date` type and a pattern. Any other type is the error `system-field-type`. A value of `issuedAt` that is not a date and time, such as `yesterday`, rejects the fill with `invalid-option`.
+
+For the page number and the page count, use Word's own `PAGE`, `NUMPAGES`, and `SECTIONPAGES` fields, such as "Página `PAGE` de `NUMPAGES`" in the footer. Put them in a header or a footer. The fill keeps each page field as it is, also inside a list. The editor, the PDF export, and Word then show the page values of the filled report.
+
+A template with `dx:sys:now` needs an engine that reads it. An older engine reports `invalid-tag`, so it refuses the template.
 
 ## Row bands
 
@@ -197,12 +216,13 @@ A schema is optional. It gives each field a type and a format. A field with no s
     "period.start": { "type": "date", "pattern": "dd/MM/yyyy" },
     "dias[].vendas[].QTD": { "type": "number", "decimals": 0 },
     "dias[].vendas[].TOTAL": { "type": "currency", "currency": "BRL" },
-    "customer.active": { "type": "boolean", "trueLabel": "Sim", "falseLabel": "Não" }
+    "customer.active": { "type": "boolean", "trueLabel": "Sim", "falseLabel": "Não" },
+    "@now": { "type": "date", "pattern": "dd/MM/yyyy HH:mm" }
   }
 }
 ```
 
-A key is the full path from the root. A list segment ends in `[]`, so `dias[].vendas[].TOTAL` is the `TOTAL` of each sale of each date.
+A key is the full path from the root. A list segment ends in `[]`, so `dias[].vendas[].TOTAL` is the `TOTAL` of each sale of each date. The key `@now` gives the format of the issue time, `dx:sys:now`. No data path holds `@`, so it never matches a data field.
 
 | Type       | Options                           | Example output in `pt-BR` |
 | ---------- | --------------------------------- | ------------------------- |
@@ -240,6 +260,7 @@ These options change the fill:
 | `schema` | None | The parsed schema JSON. |
 | `locale` | Schema locale, then `pt-BR` | The locale of formatted values. |
 | `strict` | `false` | Rejects on a missing value or a type mismatch. |
+| `issuedAt` | The local clock | The issue time of `dx:sys:now`, an ISO 8601 local date and time. |
 | `keywords` | `true` | `false` leaves `{{ path }}` text unchanged. |
 | `markers` | `'remove'` | `'keep'` keeps the `dx:` controls in the output. |
 | `limits` | The defaults below | Lower limits for this fill. |
@@ -347,6 +368,17 @@ You can also use the keyboard in the pane. The arrow keys move through the tree,
 
 To insert a total, open a number or currency field below a list, and then select **Sum**, **Average**, **Minimum**, or **Maximum**. Each list also has a **Count** entry. The designer writes the path through the lists, so **Sum** on `dias[].vendas[].TOTAL` in the `dias` band gives `dx:sum:vendas.TOTAL`. A total of a field of the list item at the caret is not available, because it reads one value and no list. Move the caret out of that list band first.
 
+### Insert system fields
+
+The **System** group of the **Fields** pane has **Page number**, **Total pages**, and **Issue time**. Put the caret where the value goes, and then select the entry.
+
+- **Issue time** inserts a `dx:sys:now` control. It is available in the body, a header, and a footer.
+- **Page number** and **Total pages** insert Word `PAGE` and `NUMPAGES` fields. They are available only in a header or a footer. Elsewhere, the entry shows the reason.
+
+For example, double-click the footer, type `Página `, select **Page number**, type `de`, and select **Total pages**.
+
+To insert a system field from code, call `insertSystemField('now')`, `insertSystemField('page')`, or `insertSystemField('numPages')` on the designer facade. A page field outside a header or a footer is refused with `not-in-header-footer`, and a selected range with `not-collapsed`.
+
 ### Wrap row bands
 
 A list repeats its content once for each item of an array.
@@ -393,6 +425,8 @@ The **Marker** pane shows the marker at the caret. Edit the **Data path** and th
 For an **If** or **Unless** marker, the pane also edits the **Test**: **is true**, or an operator and a **Value**, such as **is less than** and `0`. A value that does not parse, such as text with no closing double quote, shows the reason and does not change the marker. For an aggregate marker, the **Kind** list changes it between **Sum**, **Count**, **Average**, **Minimum**, and **Maximum**.
 
 For a field, the pane also edits the format of its schema entry: the **Type**, the **Decimals**, the **Currency code**, the **Date pattern**, and the text for yes and no. A format that is not valid, such as a bad date pattern, shows the error and does not change the schema.
+
+For the issue time, the pane edits the **Issue time pattern**, the pattern of the `@now` schema key. An empty pattern removes the key, so the default pattern `dd/MM/yyyy HH:mm` applies. The preview fills with the time of the preview.
 
 The **Structure** pane shows all the markers as a tree in document order. Select an entry to select its marker in the document. Each entry also has **Rename** and **Remove**. **Remove** keeps the content of the control.
 

@@ -26,6 +26,7 @@ const FIXTURE = new URL('./fixtures/template-sales-by-date.docx', import.meta.ur
 const DATA = new URL('./fixtures/sales-by-date.json', import.meta.url);
 const DOCUMENT = '/word/document.xml';
 const HEADER = '/word/header1.xml';
+const FOOTER = '/word/footer1.xml';
 
 function open(bytes: Uint8Array): OoxmlPackage {
   const result = readOoxmlPackage(bytes);
@@ -72,12 +73,13 @@ describe('template-sales-by-date.docx', () => {
     }
   });
 
-  test('the page header holds the company, title, and period fields', () => {
+  test('the page header holds the company, title, and period fields, and the issue time', () => {
     expect(header.map((control) => control.tag)).toEqual([
       'dx:field:company',
       'dx:field:title',
       'dx:field:period.start',
       'dx:field:period.end',
+      'dx:sys:now',
     ]);
     for (const control of header) {
       expect(control.level).toBe('inline');
@@ -85,8 +87,9 @@ describe('template-sales-by-date.docx', () => {
     }
   });
 
-  test('the page header holds PAGE and NUMPAGES fields', () => {
-    const text = JSON.stringify(pkg.parts.get(HEADER)!.root);
+  test('the page footer holds PAGE and NUMPAGES fields, and no control', () => {
+    expect(controlsOf(FOOTER)).toEqual([]);
+    const text = JSON.stringify(pkg.parts.get(FOOTER)!.root);
     expect(text).toContain(' PAGE ');
     expect(text).toContain(' NUMPAGES ');
   });
@@ -154,7 +157,7 @@ describe('template-sales-by-date.docx', () => {
 
   test('both D9 oracles match the fixture after save and reopen', () => {
     const reopened = open(writeOoxmlPackage(pkg));
-    for (const name of [DOCUMENT, HEADER]) {
+    for (const name of [DOCUMENT, HEADER, FOOTER]) {
       const before = pkg.parts.get(name)!;
       const after = reopened.parts.get(name)!;
       expect(canonicalOoxmlFingerprint(after)).toBe(canonicalOoxmlFingerprint(before));

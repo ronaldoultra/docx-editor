@@ -9,6 +9,7 @@ export {
   MAX_TEMPLATE_PATH_SEGMENTS,
   TEMPLATE_AGGREGATE_KINDS,
   TEMPLATE_MARKER_KINDS,
+  TEMPLATE_SYSTEM_FIELD_NAMES,
   TEMPLATE_TAG_PREFIX,
   isTemplateAggregateKind,
   parseTemplateDataPath,
@@ -18,6 +19,7 @@ export {
   type TemplateMarkerKind,
   type TemplatePathFailure,
   type TemplatePathParse,
+  type TemplateSystemFieldName,
   type TemplateTagParse,
 } from './template-tag.ts';
 export {
@@ -64,8 +66,10 @@ export {
   MAX_BOOLEAN_LABEL_LENGTH,
   MAX_DECIMALS,
   MAX_SCHEMA_FIELDS,
+  TEMPLATE_NOW_SCHEMA_KEY,
   parseSchemaKey,
   readTemplateSchema,
+  type TemplateDateFormat,
   type TemplateFieldFormat,
   type TemplateFieldType,
   type TemplateSchema,
@@ -74,6 +78,11 @@ export {
   type TemplateSchemaRead,
   type TemplateSchemaSegment,
 } from './template-schema.ts';
+export {
+  DEFAULT_ISSUED_AT_PATTERN,
+  issuedAtText,
+  resolveIssuedAt,
+} from './template-system-fields.ts';
 export {
   scanParagraphKeywords,
   type TemplateInvalidKeyword,

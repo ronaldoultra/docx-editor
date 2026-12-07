@@ -47,6 +47,8 @@ const MESSAGE_KEYS: Readonly<Record<string, TranslationKey>> = {
   'unused-field': 'report.problems.unusedField',
   'aggregate-without-list': 'report.problems.aggregateWithoutList',
   'aggregate-type': 'report.problems.aggregateType',
+  'unknown-system-field': 'report.problems.unknownSystemField',
+  'system-field-type': 'report.problems.systemFieldType',
 };
 
 /** The translation key of the message of each fill warning code. */

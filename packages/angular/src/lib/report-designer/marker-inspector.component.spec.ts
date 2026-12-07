@@ -331,4 +331,51 @@ describe('docx-report-designer marker inspector', () => {
       expect(marker(host, 'max', 'dias.vendas.TOTAL').tag).toBe('dx:max:dias.vendas.TOTAL');
     });
   });
+
+  describe('issue time', () => {
+    /** Insert `dx:sys:now` at the start of the first body paragraph, and put the caret in it. */
+    async function issueTime(): Promise<Mounted> {
+      const mounted = await mount();
+      const state = mounted.host.designer().state;
+      const paragraphId = mounted.editor.surface!.session.paragraphIds()[0]!;
+      const point = { paragraphId, offset: 0 };
+      mounted.editor.surface!.setSelection({ anchor: point, head: point });
+      expect(state.placeSystemField('now')).toMatchObject({ ok: true });
+      await waitFor(mounted.fixture, () => state.markers().some((entry) => entry.kind === 'sys'));
+      await caretIn(mounted, 'sys', 'now');
+      return mounted;
+    }
+
+    test('shows the issue time with its pattern editor', async () => {
+      const mounted = await issueTime();
+      const kind = control<HTMLSelectElement>('kind');
+      expect([...kind.options].map((option) => option.textContent!.trim())).toEqual(['System']);
+      expect(control<HTMLInputElement>('path').readOnly).toBe(true);
+      expect(inspector().textContent).toContain('Schema field @now');
+      // The sales schema gives `@now` its pattern; the placeholder shows the default pattern.
+      const pattern = control<HTMLInputElement>('now-pattern');
+      expect(pattern.value).toBe('dd/MM/yyyy HH:mm');
+      expect(pattern.placeholder).toBe('dd/MM/yyyy HH:mm');
+      expect(inspector().querySelector('[data-testid=docx-report-inspector-type]')).toBeNull();
+      expect(mounted.host.designer().state.markerAtCaret()?.kind).toBe('sys');
+    });
+
+    test('edits the @now pattern (spec scenario "Custom pattern")', async () => {
+      const mounted = await issueTime();
+      const pattern = control<HTMLInputElement>('now-pattern');
+      await change(mounted.fixture, pattern, ' yyyy-MM-dd ');
+      expect(status()).toBe('');
+      expect(fieldOf(mounted.host, '@now')).toEqual({ type: 'date', pattern: 'yyyy-MM-dd' });
+      expect(pattern.value).toBe('yyyy-MM-dd');
+      // A bad pattern shows the error and keeps the schema.
+      const before = mounted.host.designer().state.schema();
+      await change(mounted.fixture, pattern, 'QQ');
+      expect(status()).toBe('The schema was not changed: the date pattern is not valid');
+      expect(mounted.host.designer().state.schema()).toBe(before);
+      // An empty pattern drops the key, so the default pattern applies.
+      await change(mounted.fixture, pattern, '');
+      expect(status()).toBe('');
+      expect(fieldOf(mounted.host, '@now')).toBeUndefined();
+    });
+  });
 });

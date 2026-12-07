@@ -5,6 +5,8 @@
 // activating a list entry, or its "wrap as list" button, wraps the selection as a list. Each list
 // has a **Count** row, and each number or currency field below a list has **Sum**, **Average**,
 // **Minimum**, and **Maximum** rows, which insert an aggregate marker at the caret. The
+// **System** group comes last: **Page number** and **Total pages** insert Word page fields in a
+// header or a footer, and **Issue time** inserts a `dx:sys:now` marker in any story. The
 // **Insert list table** button opens the list table dialog through the `report.insertListTable`
 // control, so its enabled state and its reason come from the engine.
 //
@@ -22,7 +24,11 @@ import {
   type InputSignal,
   type Signal,
 } from '@angular/core';
-import type { TemplateDesignerResult } from '@docx-editor.dev/core/editor';
+import {
+  TEMPLATE_SYSTEM_FIELDS,
+  type TemplateDesignerResult,
+  type TemplateSystemField,
+} from '@docx-editor.dev/core/editor';
 import type { TemplateAggregateKind, TemplateCatalogEntry } from '@docx-editor.dev/core/template';
 import { injectEditorCommand } from '../editor-command';
 import { injectTranslation } from '../i18n';
@@ -33,9 +39,15 @@ import { REPORT_FIELDS_PANE_STYLES } from './report-designer-panes.styles';
 
 /** One visible row of the tree. */
 interface FieldRow {
-  /** The row key: the catalog key, with `#<kind>` for an aggregate row. */
+  /**
+   * The row key: the catalog key, with `#<kind>` for an aggregate row. The system rows start
+   * with `@`, which no catalog key holds.
+   */
   readonly key: string;
-  readonly entry: TemplateCatalogEntry;
+  /** The catalog entry, or null for a row of the **System** group. */
+  readonly entry: TemplateCatalogEntry | null;
+  /** The system field of the row, `group` for the **System** group row, or null. */
+  readonly system: TemplateSystemField | 'group' | null;
   /** The aggregate that the row inserts over `entry`, or null for the entry itself. */
   readonly aggregate: TemplateAggregateKind | null;
   readonly level: number;
@@ -62,7 +74,11 @@ function aggregatesOf(entry: TemplateCatalogEntry): readonly TemplateAggregateKi
   return [];
 }
 
-function actionOf(entry: TemplateCatalogEntry): FieldAction {
+/** The key of the **System** group row. */
+const SYSTEM_GROUP_KEY = '@system';
+
+function actionOf(entry: TemplateCatalogEntry | null): FieldAction {
+  if (!entry) return null;
   if (entry.type === 'list') return 'list';
   if (entry.type === 'image') return 'image';
   if (entry.type === 'object') return null;
@@ -105,9 +121,10 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
       </p>
     }
     <docx-report-list-table-dialog [state]="state()" />
-    @if (rows().length === 0) {
+    @if (catalogEmpty()) {
       <p class="docx-report-pane__empty">{{ t()('report.fields.empty') }}</p>
-    } @else {
+    }
+    @if (rows().length > 0) {
       <ul
         role="tree"
         class="docx-report-tree"
@@ -142,11 +159,13 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
               }
               @if (row.aggregate; as aggregate) {
                 <span class="docx-report-tree__name">{{ kindName(aggregate) }}</span>
-              } @else {
-                <span class="docx-report-tree__name">{{ row.entry.name }}</span>
-                <span class="docx-report-tree__type">{{ row.entry.type }}</span>
+              } @else if (row.system; as system) {
+                <span class="docx-report-tree__name">{{ systemName(system) }}</span>
+              } @else if (row.entry; as entry) {
+                <span class="docx-report-tree__name">{{ entry.name }}</span>
+                <span class="docx-report-tree__type">{{ entry.type }}</span>
               }
-              @if (!row.aggregate && row.entry.type === 'list' && row.reason === null) {
+              @if (!row.aggregate && row.entry?.type === 'list' && row.reason === null) {
                 <button
                   type="button"
                   tabindex="-1"
@@ -189,6 +208,11 @@ export class DocxReportFieldsPaneComponent {
   /** The rows whose open state the person changed: a list starts open, a number closed. */
   private readonly toggled = signal<ReadonlySet<string>>(new Set());
 
+  /** True when the catalog has no entry: the pane says so above the **System** group. @internal */
+  protected readonly catalogEmpty: Signal<boolean> = computed(
+    () => (this.state().catalog()?.roots.length ?? 0) === 0
+  );
+
   /** The visible rows, in tree order. @internal */
   protected readonly rows: Signal<readonly FieldRow[]> = computed(() => {
     const catalog = this.state().catalog();
@@ -222,6 +246,7 @@ export class DocxReportFieldsPaneComponent {
         rows.push({
           key,
           entry,
+          system: null,
           aggregate,
           level,
           expandable: false,
@@ -246,6 +271,7 @@ export class DocxReportFieldsPaneComponent {
       rows.push({
         key: entry.key,
         entry,
+        system: null,
         aggregate: null,
         level,
         expandable,
@@ -267,6 +293,7 @@ export class DocxReportFieldsPaneComponent {
         });
       }
     }
+    this.pushSystemRows(rows, toggled);
     return rows;
   });
 
@@ -282,6 +309,7 @@ export class DocxReportFieldsPaneComponent {
    * image.
    */
   activate(row: FieldRow): TemplateDesignerResult | null {
+    if (row.system !== null && row.system !== 'group') return this.activateSystem(row);
     const action = row.aggregate ?? actionOf(row.entry);
     if (action === null) {
       if (row.expandable) this.toggle(row);
@@ -291,9 +319,65 @@ export class DocxReportFieldsPaneComponent {
       this.status.set(this.t()('report.fields.unavailable', { reason: row.reason }));
       return null;
     }
-    const result = this.state().placeMarker(action, row.entry.key);
+    const result = this.state().placeMarker(action, row.entry!.key);
     this.status.set(refusalMessage(this.t(), result));
     return result;
+  }
+
+  /** Insert the system field of a row at the caret. */
+  private activateSystem(row: FieldRow): TemplateDesignerResult | null {
+    if (row.reason !== null) {
+      this.status.set(this.t()('report.fields.unavailable', { reason: row.reason }));
+      return null;
+    }
+    const result = this.state().placeSystemField(row.system as TemplateSystemField);
+    // `not-collapsed` names the list table; a system field has its own message.
+    this.status.set(
+      !result.ok && result.code === 'not-collapsed'
+        ? this.t()('report.refusal.systemNotCollapsed')
+        : refusalMessage(this.t(), result)
+    );
+    return result;
+  }
+
+  /**
+   * Add the **System** group and, when it is open, its rows. The group starts open. A page field
+   * outside a header or a footer is unavailable, with the reason.
+   */
+  private pushSystemRows(rows: FieldRow[], toggled: ReadonlySet<string>): void {
+    const expanded = !toggled.has(SYSTEM_GROUP_KEY);
+    rows.push({
+      key: SYSTEM_GROUP_KEY,
+      entry: null,
+      system: 'group',
+      aggregate: null,
+      level: 1,
+      expandable: true,
+      expanded,
+      reason: null,
+      parent: null,
+    });
+    if (!expanded) return;
+    const pageRefusal = this.state().pageFieldRefusal();
+    const pageReason = pageRefusal ? refusalMessage(this.t(), pageRefusal) : null;
+    for (const field of TEMPLATE_SYSTEM_FIELDS) {
+      rows.push({
+        key: `${SYSTEM_GROUP_KEY}#${field}`,
+        entry: null,
+        system: field,
+        aggregate: null,
+        level: 2,
+        expandable: false,
+        expanded: false,
+        reason: field === 'now' ? null : pageReason,
+        parent: SYSTEM_GROUP_KEY,
+      });
+    }
+  }
+
+  /** The name of a system row, such as "Issue time". @internal */
+  protected systemName(system: TemplateSystemField | 'group'): string {
+    return this.t()(`report.system.${system}`);
   }
 
   /** The name of an aggregate kind, such as "Sum". @internal */
@@ -305,7 +389,7 @@ export class DocxReportFieldsPaneComponent {
   protected aggregateLabel(row: FieldRow): string {
     return this.t()('report.fields.aggregateOf', {
       kind: this.kindName(row.aggregate!),
-      name: row.entry.name,
+      name: row.entry?.name ?? '',
     });
   }
 

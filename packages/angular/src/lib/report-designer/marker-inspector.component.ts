@@ -4,7 +4,8 @@
 // It shows the marker at the caret: its kind, its written path, and the schema format of its
 // path. A kind or path change retags the marker in one undo step. A `dx:if` or `dx:unless`
 // marker also shows its test: "is true", or an operator and a value, such as `< 0`. A test
-// that does not parse shows the reason and leaves the marker as it was. A format change goes through
+// that does not parse shows the reason and leaves the marker as it was. A `dx:sys:now` marker
+// shows the date pattern of the `@now` schema key. A format change goes through
 // the template lane's schema reader first: a format that the reader refuses, such as a bad date
 // pattern, shows the schema error and leaves the schema as it was.
 
@@ -76,6 +77,12 @@ function splitComparison(text: string | undefined): { op: Operator; value: strin
   return { op: '', value: text };
 }
 
+/**
+ * The schema key of the issue time format. The inspector holds its own copy, because the
+ * template lane loads only with `import()`.
+ */
+const NOW_SCHEMA_KEY = '@now';
+
 /** The schema field types, in the order the type list shows them. */
 const FIELD_TYPES = ['text', 'number', 'currency', 'date', 'boolean', 'image'] as const;
 
@@ -135,6 +142,7 @@ function optionText(definition: DocxReportFieldDefinition | null, option: string
           <input
             data-testid="docx-report-inspector-path"
             [value]="entry.path"
+            [readOnly]="entry.kind === 'sys'"
             (change)="onPathChange($event, entry)"
           />
         </label>
@@ -164,7 +172,22 @@ function optionText(definition: DocxReportFieldDefinition | null, option: string
         }
       </div>
       <h3 class="docx-report-pane__subtitle">{{ t()('report.inspector.format') }}</h3>
-      @if (schemaKey(); as key) {
+      @if (isNow()) {
+        <p class="docx-report-pane__note">
+          {{ t()('report.inspector.schemaKey', { key: nowKey }) }}
+        </p>
+        <div class="docx-report-form">
+          <label class="docx-report-form__row">
+            <span>{{ t()('report.inspector.nowPattern') }}</span>
+            <input
+              data-testid="docx-report-inspector-now-pattern"
+              [value]="optionValue('pattern')"
+              [attr.placeholder]="state().defaultIssuedAtPattern()"
+              (change)="onNowPatternChange($event)"
+            />
+          </label>
+        </div>
+      } @else if (schemaKey(); as key) {
         <p class="docx-report-pane__note">{{ t()('report.inspector.schemaKey', { key }) }}</p>
         <div class="docx-report-form">
           <label class="docx-report-form__row">
@@ -222,9 +245,19 @@ export class DocxReportMarkerInspectorComponent {
     this.state().markerAtCaret()
   );
 
-  /** The schema key of the marker's path, or null for a kind with no format. @internal */
+  /** True when the marker at the caret is the issue time, `dx:sys:now`. @internal */
+  protected readonly isNow: Signal<boolean> = computed(() => this.entry()?.kind === 'sys');
+
+  /** The schema key of the issue time format. @internal */
+  protected readonly nowKey = NOW_SCHEMA_KEY;
+
+  /**
+   * The schema key of the marker's path: `@now` for the issue time, or null for a kind with no
+   * format. @internal
+   */
   protected readonly schemaKey: Signal<string | null> = computed(() => {
     const entry = this.entry();
+    if (entry?.kind === 'sys') return NOW_SCHEMA_KEY;
     return entry && VALUE_KINDS.has(entry.kind) ? catalogKeyOfEntry(entry) : null;
   });
 
@@ -238,6 +271,8 @@ export class DocxReportMarkerInspectorComponent {
   protected readonly kinds: Signal<readonly EntryKind[]> = computed(() => {
     const entry = this.entry();
     if (!entry) return [];
+    // The issue time is a value of its own: no other kind reads its name.
+    if (entry.kind === 'sys') return ['sys'];
     const allowed = AGGREGATE_KINDS.includes(entry.kind)
       ? AGGREGATE_KINDS
       : entry.level === 'inline'
@@ -342,6 +377,16 @@ export class DocxReportMarkerInspectorComponent {
   }
 
   /**
+   * Set the date pattern of the issue time, the `@now` schema key. An empty pattern drops the
+   * key, so the default pattern applies. The schema changes only when the template lane reads the
+   * new pattern with no problem.
+   */
+  setNowPattern(text: string): boolean {
+    const pattern = text.trim();
+    return this.applyFormat(pattern === '' ? null : { type: 'date', pattern });
+  }
+
+  /**
    * Set the test of a condition: an operator and a value, such as `<` and `0`, or `''` for the
    * truthy test. A test that does not parse is refused, and the marker does not change.
    */
@@ -415,6 +460,12 @@ export class DocxReportMarkerInspectorComponent {
   /** @internal */
   protected onPathChange(event: Event, entry: TemplateOutlineEntry): void {
     this.setPath(entry, (event.target as HTMLInputElement).value);
+  }
+
+  /** @internal */
+  protected onNowPatternChange(event: Event): void {
+    // A refused pattern stays in the input, so that the person can correct it.
+    this.setNowPattern((event.target as HTMLInputElement).value);
   }
 
   /** @internal */
