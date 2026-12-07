@@ -5412,6 +5412,7 @@ export function mountPaginatedSurface(
     remotePresenceColor,
     setShowParagraphMarks: paragraphMarks.set,
     setTemplateDesign: templateDesign.set,
+    templateDesign: templateDesign.get,
     setTypedTextListener: templateDesign.setTypedTextListener,
     setRevisionMarkup: markupSettings.set,
     setUnsupportedElementRules: (rules) => {

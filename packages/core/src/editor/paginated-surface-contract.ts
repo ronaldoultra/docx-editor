@@ -555,6 +555,8 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   setShowParagraphMarks(show: boolean): void;
   /** Turn the report template design view on with a view, or off with `null`. Paint-level. */
   setTemplateDesign(view: TemplateDesignView | null): void;
+  /** The report template design view, or null when it is off. */
+  templateDesign(): TemplateDesignView | null;
   /**
    * Hear each typed text that lands through {@link type}, or stop with `null`. The listener
    * runs after the commit, inside the typing flush: an edit it makes must wait for a later

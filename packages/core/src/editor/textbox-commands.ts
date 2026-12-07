@@ -10,6 +10,7 @@ import {
 import { textboxStoriesInPart } from '../store/package/textbox-stories.ts';
 import { findNode } from '../store/package/ooxml-edit.ts';
 import { paragraphLength } from '../store/store/tree-op-segments.ts';
+import { pinnedAnchorParagraph, templateDesignOn } from './design-pinned-drawing.ts';
 
 /** The client point of an `insertTextBox` drop. */
 export interface TextboxClientPoint {
@@ -101,6 +102,43 @@ function marginPositionOf(
     yPoints: clamp(marginY + position.topPt, 0, page.box.height - TEXTBOX_HEIGHT_POINTS) - marginY,
     relativeFrom: 'margin',
   };
+}
+
+/**
+ * In report template design view, a new box takes a position from the page, so a list band
+ * that grows in a fill does not push it: the drop position, or the top-left corner of the
+ * paragraph at the caret. It anchors above the first band of its page when the page has a
+ * paragraph there. Null when design view is off.
+ */
+function designPin(
+  surface: PaginatedSurface,
+  page: LaidOutPage,
+  paragraphId: string,
+  width: number,
+  position: TextboxPagePosition | null
+): { readonly position: TextboxPagePosition; readonly anchorId: string | null } | null {
+  if (!templateDesignOn(surface)) return null;
+  const insetX = page.contentBox.x - page.box.x;
+  const insetY = page.contentBox.y - page.box.y;
+  let pagePosition = position;
+  if (pagePosition?.relativeFrom === 'margin') {
+    pagePosition = {
+      xPoints: pagePosition.xPoints + insetX,
+      yPoints: pagePosition.yPoints + insetY,
+    };
+  }
+  if (!pagePosition) {
+    const fragment = page.fragments.find(
+      (f) => f.kind === 'paragraph' && f.paragraphId === paragraphId
+    );
+    if (!fragment) return null;
+    pagePosition = {
+      xPoints: clamp(fragment.box.x + insetX, 0, page.box.width - width),
+      yPoints: clamp(fragment.box.y + insetY, 0, page.box.height - TEXTBOX_HEIGHT_POINTS),
+    };
+  }
+  const top = pagePosition.yPoints - insetY;
+  return { position: pagePosition, anchorId: pinnedAnchorParagraph(surface, page, top) };
 }
 
 function positionRefusal(
@@ -239,12 +277,23 @@ export function insertTextbox(
       : pagePositionOf(surface, target, width);
   if (target && !position)
     return { ok: false, code: 'notFound', reason: 'The page under the point is missing' };
+  const pinned = page ? designPin(surface, page, paragraphId, width, position) : null;
   if (scope.kind === 'frame') surface.setActiveScope({ kind: 'body' });
   // A dropped box anchors where it lands, so the anchor stays on that page.
-  const offset = target ? target.offset : paragraphLength(paragraph);
-  surface.setSelection({ anchor: { paragraphId, offset }, head: { paragraphId, offset } });
-  const drawing = buildTextboxDrawing(allocated.id, width, position ?? undefined, fit);
-  const result = surface.applyDrawingOps([{ op: 'insertDrawing', paragraphId, offset, drawing }]);
+  const anchorId = pinned?.anchorId ?? paragraphId;
+  const anchorNode = anchorId === paragraphId ? paragraph : findNode(part, anchorId);
+  if (!anchorNode || anchorNode.kind !== 'paragraph')
+    return { ok: false, code: 'notFound', reason: 'Textbox anchor is missing' };
+  const offset = target && anchorId === paragraphId ? target.offset : paragraphLength(anchorNode);
+  surface.setSelection({
+    anchor: { paragraphId: anchorId, offset },
+    head: { paragraphId: anchorId, offset },
+  });
+  const frame = pinned?.position ?? position ?? undefined;
+  const drawing = buildTextboxDrawing(allocated.id, width, frame, fit);
+  const result = surface.applyDrawingOps([
+    { op: 'insertDrawing', paragraphId: anchorId, offset, drawing },
+  ]);
   if (result.rejected)
     return {
       ok: false,
