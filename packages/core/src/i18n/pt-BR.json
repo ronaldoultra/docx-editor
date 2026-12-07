@@ -1630,7 +1630,8 @@
       "cancel": "Cancelar",
       "noSampleData": "Adicione dados de exemplo para ver a visualização.",
       "failed": "Não foi possível gerar a visualização: {reason}",
-      "readOnly": "A visualização é somente leitura."
+      "readOnly": "A visualização é somente leitura.",
+      "toggle": "Alternar entre design e visualização ({shortcut})"
     }
   }
 }

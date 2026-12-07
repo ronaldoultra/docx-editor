@@ -1630,7 +1630,8 @@
       "cancel": "Cancel",
       "noSampleData": "Add sample data to see a preview.",
       "failed": "The preview could not be created: {reason}",
-      "readOnly": "The preview is read-only."
+      "readOnly": "The preview is read-only.",
+      "toggle": "Switch between design and preview ({shortcut})"
     }
   }
 }

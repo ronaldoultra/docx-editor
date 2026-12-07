@@ -10,8 +10,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
   NgZone,
   ViewEncapsulation,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -86,6 +90,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
   styles: REPORT_DESIGNER_STYLES,
   template: `
     <div
+      #frame
       class="docx-editor docx-report-designer-frame"
       data-testid="docx-report-designer"
       [class.dark]="dark()"
@@ -110,18 +115,24 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
               [attr.aria-label]="t()('report.toolbar.preview')"
             >
               <button
+                #designButton
                 type="button"
                 class="docx-report-designer-switch__button"
                 data-testid="docx-report-designer-design"
+                [attr.aria-keyshortcuts]="toggleKeys"
+                [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
                 [attr.aria-pressed]="view() === 'design'"
                 (click)="showDesign()"
               >
                 {{ t()('report.preview.design') }}
               </button>
               <button
+                #previewButton
                 type="button"
                 class="docx-report-designer-switch__button"
                 data-testid="docx-report-designer-preview-switch"
+                [attr.aria-keyshortcuts]="toggleKeys"
+                [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
                 [attr.aria-pressed]="view() === 'preview'"
                 [attr.aria-busy]="preview.pending() ? true : null"
                 [disabled]="preview.pending()"
@@ -260,6 +271,15 @@ export class DocxReportDesignerComponent {
 
   private readonly zone = inject(NgZone);
   private readonly root = viewChild('designRoot', { read: DocxEditorRootDirective });
+  private readonly designButton = viewChild<ElementRef<HTMLButtonElement>>('designButton');
+  private readonly previewButton = viewChild<ElementRef<HTMLButtonElement>>('previewButton');
+  private readonly injector = inject(Injector);
+  private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
+
+  /** The keys that switch the view, for `aria-keyshortcuts`. @internal */
+  protected readonly toggleKeys = 'Control+Alt+P';
+  /** The keys that switch the view, as the button titles show them. @internal */
+  protected readonly toggleLabel = 'Ctrl+Alt+P';
 
   /** @internal */
   protected readonly chromeDir = injectChromeDir();
@@ -308,6 +328,7 @@ export class DocxReportDesignerComponent {
       this.state
     );
     this.view = this.preview.view;
+    this.listenToggleKey();
   }
 
   /**
@@ -326,6 +347,60 @@ export class DocxReportDesignerComponent {
   }
 
   /**
+   * Ctrl+Alt+P (Cmd+Option+P on macOS) switches between design view and preview. In design view
+   * it opens the preview; in preview, or while a fill runs, it returns to design view. Focus
+   * then goes to the design document, or to the **Preview** button, so the next press works.
+   *
+   * @internal
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (!isToggleKey(event) || !this.ownsKey(event)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    if (this.view() === 'design' && !this.preview.pending()) {
+      void this.showPreview().then(() => {
+        if (this.view() === 'preview') this.previewButton()?.nativeElement.focus();
+      });
+      return;
+    }
+    this.showDesign();
+    afterNextRender(
+      () => {
+        const editor = this.root()?.context.editor();
+        if (editor) editor.focus();
+        else this.designButton()?.nativeElement.focus();
+      },
+      { injector: this.injector }
+    );
+  }
+
+  /**
+   * Listen on the document of the frame, not on the frame. The preview pages are read-only and
+   * take no focus, so a click there puts the focus on the body, outside the frame.
+   */
+  private listenToggleKey(): void {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const doc = this.frame().nativeElement.ownerDocument;
+      const onKey = (event: KeyboardEvent): void => this.onKeydown(event);
+      doc.addEventListener('keydown', onKey, true);
+      destroyRef.onDestroy(() => doc.removeEventListener('keydown', onKey, true));
+    });
+  }
+
+  /** True when the key is for this designer: focus is in its frame, or on no element. */
+  private ownsKey(event: KeyboardEvent): boolean {
+    const frame = this.frame().nativeElement;
+    const doc = frame.ownerDocument;
+    const target = event.target;
+    if (target === doc || target === doc.body || target === doc.documentElement) return true;
+    return target !== null && typeof target === 'object' && 'nodeType' in target
+      ? frame.contains(target as Node)
+      : false;
+  }
+
+  /**
    * Save the template. Returns the DOCX bytes, the schema, and the `error` problems, and emits
    * the same value from `templateChange`. A template with errors is still saved. Rejects when no
    * document is open.
@@ -335,4 +410,11 @@ export class DocxReportDesignerComponent {
     this.zone.run(() => this.templateChange.emit(change));
     return change;
   }
+}
+
+/** True for Ctrl+Alt+P, or Cmd+Option+P on macOS. The physical key, so any layout works. */
+function isToggleKey(event: KeyboardEvent): boolean {
+  return (
+    event.code === 'KeyP' && event.altKey && !event.shiftKey && event.ctrlKey !== event.metaKey
+  );
 }

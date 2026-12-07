@@ -128,6 +128,59 @@ describe('docx-report-designer preview', () => {
     expect(design.surface!.session.bodyText()).toBe(text.replace('Hi ', ''));
   });
 
+  test('Ctrl+Alt+P switches between design view and preview', async () => {
+    const { fixture, host } = await mount({ company: 'ACME', customer: { name: 'Ana' } });
+    const frame = document.querySelector<HTMLElement>('[data-testid="docx-report-designer"]')!;
+    const press = (init: KeyboardEventInit): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', {
+        code: 'KeyP',
+        key: 'p',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      frame.dispatchEvent(event);
+      return event;
+    };
+    expect(button('docx-report-designer-preview-switch').getAttribute('aria-keyshortcuts')).toBe(
+      'Control+Alt+P'
+    );
+
+    // Other keys do nothing.
+    press({ altKey: true });
+    press({ ctrlKey: true, altKey: true, shiftKey: true });
+    await settle(fixture);
+    expect(host.designer().view()).toBe('design');
+
+    expect(press({ ctrlKey: true, altKey: true }).defaultPrevented).toBe(true);
+    await waitFor(fixture, () => host.designer().view() === 'preview');
+    await waitFor(fixture, () => previewText().includes('ACME'));
+
+    // Cmd+Option+P on macOS. The preview pages take no focus, so the key comes from the body.
+    const fromBody = new KeyboardEvent('keydown', {
+      code: 'KeyP',
+      key: 'p',
+      metaKey: true,
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.body.dispatchEvent(fromBody);
+    expect(fromBody.defaultPrevented).toBe(true);
+    await settle(fixture);
+    expect(host.designer().view()).toBe('design');
+
+    // A key from an element outside the designer does nothing.
+    const outside = document.createElement('input');
+    document.body.append(outside);
+    outside.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyP', ctrlKey: true, altKey: true, bubbles: true })
+    );
+    await settle(fixture);
+    expect(host.designer().view()).toBe('design');
+    expect(document.querySelector('[data-testid="docx-report-designer-preview"]')).toBeNull();
+  });
+
   test('a fill warning links to its marker in design view', async () => {
     const { fixture, host } = await mount({ company: 'ACME' });
     await host.designer().showPreview();
