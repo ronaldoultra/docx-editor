@@ -2,10 +2,10 @@
 
 ## 1. Workspace slots in `<docx-editor>`
 
-- [ ] 1.1 Move the workspace template of `docx-editor.component.ts` into an internal `docx-editor-workspace.component.ts` with no change in output (design D6). Verify: `node local/test-angular-quiet.mjs` passes the existing `docx-editor.component.spec.ts`, `viewport-content.spec.ts`, and `packaged-*.spec.ts`, and `bun run lint` reports no `max-lines` error.
-- [ ] 1.2 Add `DocxWorkspaceStartDirective` and `DocxWorkspaceEndDirective` in `workspace-slots.directive.ts`, render them with the root injector, and export them from `public-api.ts` (design D2). Verify: a new `workspace-slots.spec.ts` covers the three scenarios of "Host panes beside the pages" and a pane that calls `injectDocxEditor()`.
-- [ ] 1.3 Add the `@internal` `editorContext` signal to `DocxEditorComponent` (design D1). Verify: `packaged-api.spec.ts` still passes, and the API report of `bun run build:packages` shows no new public member except the two directives.
-- [ ] 1.4 Document the two slots in the Angular adapter guide under `docs/guides/`, with one code sample. Verify: the sample compiles in `examples/angular`.
+- [x] 1.1 Move the workspace template of `docx-editor.component.ts` into an internal `docx-editor-workspace.component.ts` with no change in output (design D6). Verify: `node local/test-angular-quiet.mjs` passes the existing `docx-editor.component.spec.ts`, `viewport-content.spec.ts`, and `packaged-*.spec.ts`, and `bun run lint` reports no `max-lines` error.
+- [x] 1.2 Add `DocxWorkspaceStartDirective` and `DocxWorkspaceEndDirective` in `workspace-slots.directive.ts`, render them with the root injector, and export them from `public-api.ts` (design D2). Verify: a new `workspace-slots.spec.ts` covers the three scenarios of "Host panes beside the pages" and a pane that calls `injectDocxEditor()`.
+- [x] 1.3 Add the `@internal` `editorContext` signal to `DocxEditorComponent` (design D1). Verify: `packaged-api.spec.ts` still passes, and the API report of `bun run build:packages` shows no new public member except the two directives.
+- [x] 1.4 Document the two slots in the Angular adapter guide under `docs/guides/`, with one code sample. Verify: the sample compiles in `examples/angular`.
 
 ## 2. Designer on `<docx-editor>`
 

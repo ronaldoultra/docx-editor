@@ -1037,6 +1037,58 @@ The `menu`, `contextMenu`, `navigation`, and `openFailure` inputs take `true`, `
 
 To add custom content before or after the title and menu bar while `chrome` is `true`, put `<ng-template docxTitleBarLeft>` or `<ng-template docxTitleBarRight>` inside `<docx-editor>`.
 
+### Add panes beside the pages
+
+To add your own pane before or after the pages, put `<ng-template docxWorkspaceStart>` or `<ng-template docxWorkspaceEnd>` inside `<docx-editor>`. The panes show below the toolbar and only while `chrome` is `true`. They do not scroll with the pages.
+
+The panes follow the chrome direction. In a right-to-left interface, the start pane shows at the right edge, and the end pane shows at the left edge.
+
+A pane renders inside the editor, so it can call `injectDocxEditor()` and the other `inject...()` functions. The following example adds a pane that shows whether the document is editable, and a notes pane after the pages:
+
+```ts
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import {
+  DocxEditorComponent,
+  DocxWorkspaceEndDirective,
+  DocxWorkspaceStartDirective,
+  injectEditorState,
+} from '@docx-editor.dev/angular';
+
+@Component({
+  selector: 'app-edit-state-pane',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<aside class="app-pane">{{ editable() ? 'Editing' : 'Read-only' }}</aside>`,
+})
+export class EditStatePaneComponent {
+  protected readonly editable = injectEditorState((snapshot) => snapshot.editable);
+}
+
+@Component({
+  selector: 'app-editor-with-panes',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    DocxEditorComponent,
+    DocxWorkspaceStartDirective,
+    DocxWorkspaceEndDirective,
+    EditStatePaneComponent,
+  ],
+  template: `
+    <docx-editor [document]="bytes()">
+      <ng-template docxWorkspaceStart><app-edit-state-pane /></ng-template>
+      <ng-template docxWorkspaceEnd>
+        <aside class="app-pane">{{ notes() }}</aside>
+      </ng-template>
+    </docx-editor>
+  `,
+})
+export class EditorWithPanesComponent {
+  readonly bytes = input.required<Uint8Array>();
+  readonly notes = signal('Check the totals before you send the report.');
+}
+```
+
+Give the pane a fixed width, for example `flex: none; width: 240px`, because the workspace is a flex row.
+
 To add your own buttons to the open-failure dialog, put an `<ng-template docxOpenFailureActions>` inside the element. The template replaces the `actions` option. Put `docxOpenFailureAction` on each button or link to give it the dialog style:
 
 ```html

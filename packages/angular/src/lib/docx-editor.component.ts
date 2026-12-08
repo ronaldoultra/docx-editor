@@ -55,29 +55,23 @@ import {
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import type { DocxEditorColorMode } from './color-mode';
 import { DocxEditorContentControlComponent } from './content-control/content-control.component';
-import { DocxEditorContentComponent } from './content.component';
-import { DOCX_EDITOR_SCOPED } from './context';
-import { DocxEditorContextMenuComponent } from './context-menu/context-menu.component';
+import { DOCX_EDITOR_SCOPED, type DocxEditorContext } from './context';
 import { DocxEditorEquationComponent } from './equation/equation.component';
-import { DocxEditorHeaderFooterChromeComponent } from './header-footer/header-footer-chrome.component';
 import { DocxEditorHyperlinkComponent } from './hyperlink/hyperlink.component';
 import { DocxEditorI18n, injectChromeDir, type DocxEditorDirection } from './i18n';
 import { DocxEditorFontNoticeComponent } from './loading/font-notice.component';
 import {
-  DocxEditorLoadingComponent,
   DocxLoadingIndicatorDirective,
   warnLoadingIndicatorWithoutChrome,
 } from './loading/loading.component';
 import { DocxEditorMenuComponent } from './menu/menu-bar.component';
 import type { DocxMenuTranslate } from './menu/menu-state';
 import type { NavigationTab } from './navigation/navigation-pane';
-import { DocxEditorNotesChromeComponent } from './notes/notes-chrome.component';
 import {
   DocxEditorOpenFailureComponent,
   DocxOpenFailureActionsDirective,
   warnOpenFailureActions,
 } from './open-failure/open-failure.component';
-import { DocxEditorPageNumberComponent } from './page-number/page-number.component';
 import { DOCX_EDITOR_POPUPS, type DocxEditorPopups } from './popups/popup-config';
 import {
   PACKAGED_REVISION_STYLE_REGISTRY,
@@ -89,10 +83,7 @@ import {
   type DocxEditorRootMode,
   type DocxEditorTranslate,
 } from './root.directive';
-import {
-  DocxEditorHorizontalRulerComponent,
-  DocxEditorVerticalRulerComponent,
-} from './ruler/rulers.component';
+import { DocxEditorHorizontalRulerComponent } from './ruler/rulers.component';
 import type { DocxTextBlockBoxStyle } from './text-blocks/text-block-box-style';
 import { DOCX_EDITOR_STYLES } from './docx-editor.styles';
 import {
@@ -108,7 +99,7 @@ import {
   textBlocksOption,
   type DocxEditorTextBlocksOptions,
 } from './text-blocks/text-blocks.component';
-import { DocxEditorSidePanesComponent } from './docx-editor-side-panes.component';
+import { DocxEditorWorkspaceComponent } from './docx-editor-workspace.component';
 import { keywordsOption, type DocxEditorKeywordsOptions } from './keywords/keywords-pane-options';
 import {
   brandOption,
@@ -117,6 +108,10 @@ import {
 } from './brand/brand-options';
 import type { DocxBrandApplyEvent } from './brand/brand-state';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
+import {
+  DocxWorkspaceEndDirective,
+  DocxWorkspaceStartDirective,
+} from './workspace-slots.directive';
 import {
   snapOption,
   type DocxEditorResolvedSnapOptions,
@@ -127,7 +122,6 @@ import {
   PACKAGED_UNSUPPORTED_REGISTRY,
   UnsupportedElementRegistry,
 } from './unsupported/unsupported-element-registry';
-import { DocxEditorViewportComponent } from './viewport.component';
 import type { DocxEditorOpenFailureOptions } from './open-failure/open-failure-options';
 
 export type { DocxEditorOpenFailureOptions } from './open-failure/open-failure-options';
@@ -279,18 +273,10 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     DocxEditorRootDirective,
     DocxEditorMenuComponent,
     DocxEditorToolbarComponent,
-    DocxEditorViewportComponent,
-    DocxEditorContentComponent,
-    DocxEditorContextMenuComponent,
-    DocxEditorSidePanesComponent,
-    DocxEditorHeaderFooterChromeComponent,
-    DocxEditorNotesChromeComponent,
-    DocxEditorPageNumberComponent,
-    DocxEditorLoadingComponent,
+    DocxEditorWorkspaceComponent,
     DocxEditorFontNoticeComponent,
     DocxEditorOpenFailureComponent,
     DocxEditorHorizontalRulerComponent,
-    DocxEditorVerticalRulerComponent,
   ],
   providers: [
     DocxEditorI18n,
@@ -393,50 +379,23 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
             }
             <docx-editor-font-notice />
           }
-          <div data-testid="docx-editor-workspace" class="docx-ng-workspace">
-            <docx-editor-viewport class="docx-ng-viewport">
-              <docx-editor-side-panes
-                [navigation]="chrome() ? navigation() : null"
-                [textBlocks]="textBlocks()"
-                [keywords]="keywords()"
-                [textBoxStyle]="paneTextBoxStyle()"
-                (textBoxStyleChange)="paneTextBoxStyle.set($event)"
-                (textBlockInsert)="textBlockInsert.emit($event)"
-                (textBlockCreate)="textBlockCreate.emit($event)"
-              />
-              @if (chrome()) {
-                <docx-editor-header-footer-chrome />
-                <docx-editor-notes-chrome />
-              }
-              <docx-editor-content />
-              @if (chrome() && showRulers()) {
-                <!-- The inline start of the chrome direction: the right edge in a right-to-left
-                     interface. -->
-                <div class="docx-ng-vertical-ruler" [attr.dir]="chromeDir() ?? null">
-                  <docx-editor-vertical-ruler />
-                </div>
-              }
-              @if (packagedContextMenu(); as panel) {
-                <div
-                  docxEditorContextMenu
-                  [preset]="panel.preset ?? true"
-                  [disabled]="panel.disabled ?? false"
-                  [t]="panel.t"
-                  [className]="panel.className"
-                  [splitCellHandler]="panel.splitCellHandler"
-                  (openChange)="panel.onOpenChange?.($event)"
-                ></div>
-              }
-            </docx-editor-viewport>
-            <docx-editor-page-number />
-            @if (chrome()) {
-              <docx-editor-loading
-                overlay
-                [when]="report.pending()"
-                [indicator]="loadingIndicator()?.template"
-              />
-            }
-          </div>
+          <div
+            docxEditorWorkspace
+            [chrome]="chrome()"
+            [showRulers]="showRulers()"
+            [navigation]="navigation()"
+            [textBlocks]="textBlocks()"
+            [keywords]="keywords()"
+            [textBoxStyle]="paneTextBoxStyle()"
+            [contextMenu]="packagedContextMenu()"
+            [loading]="report.pending()"
+            [loadingIndicator]="loadingIndicator()?.template"
+            [start]="workspaceStart()?.template"
+            [end]="workspaceEnd()?.template"
+            (textBoxStyleChange)="paneTextBoxStyle.set($event)"
+            (textBlockInsert)="textBlockInsert.emit($event)"
+            (textBlockCreate)="textBlockCreate.emit($event)"
+          ></div>
           <!-- A modal, so it shows with or without chrome: a refused open leaves blank pages. -->
           @if (openFailureDialog(); as dialog) {
             <docx-editor-open-failure
@@ -772,6 +731,16 @@ export class DocxEditorComponent {
   private readonly root = viewChild(DocxEditorRootDirective);
 
   /**
+   * The context of the editor root, or `null` before the root exists and after `document` is
+   * `null`. The report designer reads `revision()` from it.
+   *
+   * @internal
+   */
+  readonly editorContext: Signal<DocxEditorContext | null> = computed(
+    () => this.root()?.context ?? null
+  );
+
+  /**
    * A `docxLoadingIndicator` template inside `<docx-editor>`: your own indicator in place of
    * the packaged spinner. It shows only with `chrome`.
    *
@@ -807,6 +776,14 @@ export class DocxEditorComponent {
   protected readonly titleBarRight: Signal<DocxTitleBarRightDirective | undefined> = contentChild(
     DocxTitleBarRightDirective
   );
+
+  /** A `docxWorkspaceStart` template: a host pane before the pages, with `chrome`. @internal */
+  protected readonly workspaceStart: Signal<DocxWorkspaceStartDirective | undefined> = contentChild(
+    DocxWorkspaceStartDirective
+  );
+  /** A `docxWorkspaceEnd` template: a host pane after the pages, with `chrome`. @internal */
+  protected readonly workspaceEnd: Signal<DocxWorkspaceEndDirective | undefined> =
+    contentChild(DocxWorkspaceEndDirective);
 
   /** @internal */
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();

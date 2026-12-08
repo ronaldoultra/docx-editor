@@ -35,6 +35,10 @@ export {
   DocxTitleBarRightDirective,
 } from './lib/title-bar-slots.directive';
 export {
+  DocxWorkspaceEndDirective,
+  DocxWorkspaceStartDirective,
+} from './lib/workspace-slots.directive';
+export {
   DocxEditorRootDirective,
   type DocxEditorFonts,
   type DocxEditorRootMode,
