@@ -127,6 +127,7 @@ export { DocxToolbarTableInsertComponent } from './lib/toolbar/toolbar-table-ins
 export { DocxEditorMenuComponent } from './lib/menu/menu-bar.component';
 export { DocxMenuComponent } from './lib/menu/menu.component';
 export { DocxMenuItemComponent } from './lib/menu/menu-item.component';
+export { DocxMenuRowsDirective, type DocxMenuRowsContext } from './lib/menu/menu-host-rows';
 export {
   DocxMenuGroupComponent,
   DocxMenuRowComponent,

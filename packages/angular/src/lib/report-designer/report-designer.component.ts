@@ -11,8 +11,9 @@
 // Only the **Problems** pane shows, in the end slot of the preview editor, with the fill warnings.
 // Return to design view destroys the preview editor, shows the design editor again, and focuses it.
 //
-// The **Grid** toggle (`report-designer-snap-grid` design D4) sits next to the switch. While it is
-// on, design view paints the column grid, and the design editor snaps to that same grid.
+// The **Grid** toggle (`report-designer-snap-grid` design D4) is a row of the Format menu, and it is
+// off by default. While it is on, design view paints the column grid, and the design editor snaps
+// to that same grid.
 
 import {
   ChangeDetectionStrategy,
@@ -73,8 +74,9 @@ import { DocxEditorI18n, injectChromeDir } from '../i18n';
 import type { DocxEditorKeywordsOptions } from '../keywords/keywords-pane-options';
 import type { DocxEditorPopups } from '../popups/popup-config';
 import type { DocxEditorFonts, DocxEditorTranslate } from '../root.directive';
+import { DocxMenuRowsDirective } from '../menu/menu-host-rows';
+import { DocxMenuRowComponent, DocxMenuSeparatorComponent } from '../menu/menu-row.component';
 import type { DocxEditorSnapInput } from '../snap/snap-options';
-import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import type { DocxTextBlock, DocxTextBlockInsertEvent } from '../text-blocks/text-block-insert';
 import type { DocxEditorTextBlocksOptions } from '../text-blocks/text-blocks.component';
 import {
@@ -128,7 +130,9 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
     DocxReportStructurePaneComponent,
     DocxReportMarkerInspectorComponent,
     DocxReportProblemsPaneComponent,
-    DocxChromeIconComponent,
+    DocxMenuRowsDirective,
+    DocxMenuRowComponent,
+    DocxMenuSeparatorComponent,
   ],
   providers: [DocxEditorI18n],
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],
@@ -177,18 +181,6 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
             {{ t()('report.preview.preview') }}
           </button>
         </div>
-        <button
-          type="button"
-          class="docx-report-designer-switch__button docx-report-designer-grid-toggle"
-          data-testid="docx-report-designer-grid"
-          [attr.aria-pressed]="!state.snapOff() && showGrid()"
-          [attr.title]="state.snapOff() ? t()('report.grid.snapOff') : t()('report.grid.toggle')"
-          [disabled]="state.snapOff()"
-          (click)="toggleGrid()"
-        >
-          <svg [docxChromeIcon]="gridIcon"></svg>
-          {{ t()('report.grid.toggle') }}
-        </button>
         <p
           class="docx-report-designer-status"
           role="status"
@@ -272,6 +264,20 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
         [attr.hidden]="view() === 'preview' ? '' : null"
         [attr.inert]="view() === 'preview' ? '' : null"
       >
+        <ng-template docxMenuRows="format" let-close>
+          <div docxMenuSeparator></div>
+          <button
+            docxMenuRow="report.grid"
+            data-testid="docx-report-designer-grid"
+            [icon]="gridIcon"
+            [active]="!state.snapOff() && showGrid()"
+            [disabled]="state.snapOff()"
+            [reason]="state.snapOff() ? t()('report.grid.snapOff') : null"
+            (activate)="toggleGrid(); close()"
+          >
+            {{ t()('report.grid.toggle') }}
+          </button>
+        </ng-template>
         <ng-template docxWorkspaceStart>
           @if (view() === 'design') {
             <aside
@@ -404,10 +410,10 @@ export class DocxReportDesignerComponent {
   readonly snap: InputSignal<DocxEditorSnapInput> = input<DocxEditorSnapInput>(undefined);
 
   /**
-   * Show the column grid on the design pages. The **Grid** toggle sets it, so you can bind it
-   * two ways. The preview never shows the grid. Defaults to `true`.
+   * Show the column grid on the design pages. Format > **Grid** sets it, so you can bind it
+   * two ways. The preview never shows the grid. Defaults to `false`.
    */
-  readonly showGrid: ModelSignal<boolean> = model<boolean>(true);
+  readonly showGrid: ModelSignal<boolean> = model<boolean>(false);
 
   /** The keywords pane. As `keywords` of `<docx-editor>`. */
   readonly keywords: InputSignal<boolean | string | DocxEditorKeywordsOptions | null | undefined> =
@@ -559,7 +565,7 @@ export class DocxReportDesignerComponent {
   private readonly injector = inject(Injector);
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
-  /** The `grid_on` icon of the **Grid** toggle. @internal */
+  /** The `grid_on` icon of Format > **Grid**. @internal */
   protected readonly gridIcon: readonly string[] = tableChromeIconPaths('grid_on');
 
   /** The keys that switch the view, for `aria-keyshortcuts`. @internal */

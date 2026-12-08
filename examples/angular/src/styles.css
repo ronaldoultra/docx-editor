@@ -21,7 +21,7 @@ app-root {
   gap: 12px;
   padding: 8px 16px;
   border-bottom: 1px solid #d0d0d0;
-  background: #f6f6f6;
+  background: #888;
 }
 
 .status {

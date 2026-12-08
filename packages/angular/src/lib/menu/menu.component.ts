@@ -27,6 +27,7 @@ import { DocxSlotDirective } from '../slot.directive';
 import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
 import { popupId } from '../toolbar/toolbar-popup';
 import { guardToolbarMousedown } from '../toolbar/toolbar-registry';
+import { DocxMenuHostRows } from './menu-host-rows';
 import { DocxMenuItemComponent } from './menu-item.component';
 import { focusBy, focusEdge, panelItems } from './menu-keyboard';
 import {
@@ -151,6 +152,12 @@ function entrySlots(entries: readonly ChromeMenuEntry[], into = new Set<string>(
           <ng-container [ngTemplateOutlet]="slot.template" />
         }
       }
+      @for (rows of hostRows(); track rows) {
+        <ng-container
+          [ngTemplateOutlet]="rows.template"
+          [ngTemplateOutletContext]="{ $implicit: closeMenu }"
+        />
+      }
       <ng-content />
     </ng-template>
     @if (shown()) {
@@ -266,6 +273,14 @@ export class DocxMenuComponent implements OnInit {
     );
   });
 
+  private readonly editorRows = inject(DocxMenuHostRows, { optional: true });
+
+  /** The `docxMenuRows` templates of the editor for this menu. @internal */
+  protected readonly hostRows = computed(() => this.editorRows?.rowsFor(this.menu()) ?? []);
+
+  /** Closes the menu after a `docxMenuRows` row acts. @internal */
+  protected readonly closeMenu = (): void => this.bar.setOpenMenu(null);
+
   /** @internal */
   protected readonly text = computed(
     () =>
@@ -281,7 +296,8 @@ export class DocxMenuComponent implements OnInit {
       this.menu() === 'help' &&
       this.slotTemplates().length === 0 &&
       this.ownRows().length + this.ownButtons().length === 0 &&
-      this.ownSubmenus().length + this.ownGroups().length === 0
+      this.ownSubmenus().length + this.ownGroups().length === 0 &&
+      this.hostRows().length === 0
   );
 
   /** @internal */

@@ -437,7 +437,7 @@ describe('docx-report-designer', () => {
   });
 });
 
-// The **Grid** toggle and the shown grid (`report-designer-snap-grid` tasks 2.1 to 2.3).
+// Format > **Grid** and the shown grid (`report-designer-snap-grid` tasks 2.1 to 2.3).
 @Component({
   selector: 'spec-report-designer-grid-host',
   imports: [DocxReportDesignerComponent],
@@ -454,6 +454,18 @@ class GridHost {
   readonly sampleData = { company: 'ACME' };
   readonly snap = signal<DocxEditorSnapInput>(undefined);
   readonly showGrid = signal(true);
+  readonly designer = viewChild.required(DocxReportDesignerComponent);
+}
+
+@Component({
+  selector: 'spec-report-designer-default-grid-host',
+  imports: [DocxReportDesignerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-report-designer [template]="template" [sampleData]="sampleData" />`,
+})
+class DefaultGridHost {
+  readonly template = COMPANY;
+  readonly sampleData = { company: 'ACME' };
   readonly designer = viewChild.required(DocxReportDesignerComponent);
 }
 
@@ -476,8 +488,18 @@ function designGrids(): HTMLElement[] {
   ];
 }
 
-function gridToggle(): HTMLButtonElement {
-  return document.querySelector<HTMLButtonElement>('[data-testid="docx-report-designer-grid"]')!;
+/** Format > **Grid** of the design editor. Opens the Format menu when it is closed. */
+async function gridToggle(fixture: ComponentFixture<unknown>): Promise<HTMLButtonElement> {
+  const selector = '[data-testid="docx-report-designer-grid"]';
+  const shown = document.querySelector<HTMLButtonElement>(selector);
+  if (shown) return shown;
+  document
+    .querySelector<HTMLButtonElement>(
+      '.docx-report-designer-editor [data-menu="format"] .docx-menubar__trigger'
+    )!
+    .click();
+  await settle(fixture);
+  return document.querySelector<HTMLButtonElement>(selector)!;
 }
 
 /** The `snap` input of the design editor, after its transform. */
@@ -489,8 +511,33 @@ describe('docx-report-designer grid', () => {
   beforeEach(() => configureZoneless());
   afterEach(() => document.body.replaceChildren());
 
+  test('the grid is off by default, and Format > Grid has no toggle outside the menu', async () => {
+    const fixture = TestBed.createComponent(DefaultGridHost);
+    document.body.append(fixture.nativeElement as HTMLElement);
+    await settle(fixture);
+    const designer = fixture.componentInstance.designer;
+    await waitFor(fixture, () => designer().state.designer() !== null);
+    await settle(fixture);
+    expect(designer().showGrid()).toBe(false);
+    expect(designGrids()).toEqual([]);
+    expect(
+      document.querySelector(
+        '[data-testid="docx-report-designer-modebar"] [data-testid="docx-report-designer-grid"]'
+      )
+    ).toBeNull();
+
+    const toggle = await gridToggle(fixture);
+    expect(toggle.closest('[data-menu="format"]')).not.toBeNull();
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    toggle.click();
+    await settle(fixture);
+    expect(designer().showGrid()).toBe(true);
+    expect(designGrids().length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-testid="docx-report-designer-grid"]')).toBeNull();
+  });
+
   test('with no column grid from the host, design view shows the default grid', async () => {
-    const { host } = await mountGrid();
+    const { fixture, host } = await mountGrid();
     const [layer] = designGrids();
     expect(layer).toBeDefined();
     expect(layer!.querySelectorAll('.docx-column-grid-column')).toHaveLength(24);
@@ -500,9 +547,10 @@ describe('docx-report-designer grid', () => {
       gutterPt: 12,
       rowPitchPt: 18,
     });
-    expect(gridToggle().getAttribute('aria-pressed')).toBe('true');
-    expect(gridToggle().disabled).toBe(false);
-    expect(gridToggle().querySelector('svg')).not.toBeNull();
+    const toggle = await gridToggle(fixture);
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    expect(toggle.getAttribute('aria-disabled')).toBeNull();
+    expect(toggle.querySelector('svg')).not.toBeNull();
   });
 
   test('the column grid of the snap input is the shown grid', async () => {
@@ -530,11 +578,15 @@ describe('docx-report-designer grid', () => {
   });
 
   test('snap false shows no grid and disables the toggle with its reason', async () => {
-    const { host } = await mountGrid((host) => host.snap.set(false));
+    const { fixture, host } = await mountGrid((host) => host.snap.set(false));
     expect(designGrids()).toEqual([]);
-    expect(gridToggle().disabled).toBe(true);
-    expect(gridToggle().getAttribute('aria-pressed')).toBe('false');
-    expect(gridToggle().title).toBe('Snapping is off, so the grid does not show.');
+    const toggle = await gridToggle(fixture);
+    expect(toggle.getAttribute('aria-disabled')).toBe('true');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(toggle.title).toBe('Snapping is off, so the grid does not show.');
+    toggle.click();
+    await settle(fixture);
+    expect(host.showGrid()).toBe(true);
     expect(innerSnap(host)).toBeNull();
   });
 
@@ -543,13 +595,13 @@ describe('docx-report-designer grid', () => {
     const editor = engine(host);
     const before = new Uint8Array(await editor.save());
 
-    gridToggle().click();
+    (await gridToggle(fixture)).click();
     await settle(fixture);
     expect(host.showGrid()).toBe(false);
-    expect(gridToggle().getAttribute('aria-pressed')).toBe('false');
+    expect((await gridToggle(fixture)).getAttribute('aria-checked')).toBe('false');
     expect(designGrids()).toEqual([]);
 
-    gridToggle().click();
+    (await gridToggle(fixture)).click();
     await settle(fixture);
     expect(host.showGrid()).toBe(true);
     expect(designGrids().length).toBeGreaterThan(0);
@@ -563,7 +615,7 @@ describe('docx-report-designer grid', () => {
     host.showGrid.set(false);
     await settle(fixture);
     expect(designGrids()).toEqual([]);
-    expect(gridToggle().getAttribute('aria-pressed')).toBe('false');
+    expect((await gridToggle(fixture)).getAttribute('aria-checked')).toBe('false');
   });
 
   test('the design editor snaps to the shown grid, and a hidden grid gives the host snap back', async () => {

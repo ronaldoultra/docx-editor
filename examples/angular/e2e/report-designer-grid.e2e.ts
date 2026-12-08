@@ -1,5 +1,5 @@
 // Browser test for the design grid of the report designer (`report-designer-snap-grid` task
-// 3.2): the grid shows in design view, the Grid toggle hides it, the preview shows none, and a
+// 3.2): the grid is off by default, Format > Grid shows and hides it, the preview shows none, and a
 // floating box moved near a column start lines up with a painted line at zoom 100% and 150%.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -12,6 +12,15 @@ const GRID_GUIDE = '.docx-snap-guides__line[data-axis="x"][data-kind="grid"]';
 // At 150% the page is wider than the pages area of a 1280 px window. A wide window keeps the
 // moved box and the column lines on the screen.
 test.use({ viewport: { width: 1920, height: 1080 } });
+
+/** Choose Format > Grid of the design editor. The menu closes after the choice. */
+async function chooseGrid(page: Page, checked: boolean) {
+  await designer(page).getByRole('menuitem', { name: 'Formatar', exact: true }).click();
+  const row = page.getByTestId('docx-report-designer-grid');
+  await expect(row).toHaveAttribute('aria-checked', String(!checked));
+  await row.click();
+  await expect(row).toHaveCount(0);
+}
 
 /** The screen x of the painted column lines of the first page, by edge. */
 async function gridLines(page: Page, edge: 'start' | 'end'): Promise<number[]> {
@@ -97,24 +106,23 @@ test('the design grid shows, hides, and aligns a moved box (report-designer-snap
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('/?designer');
-  const toggle = page.getByTestId('docx-report-designer-grid');
   const structure = page.getByTestId('docx-report-structure-pane');
   await expect(structure.locator('[role="treeitem"]').first()).toBeVisible({ timeout: 30_000 });
 
-  // Design view shows the default grid: 12 columns, so 24 column lines, and the row lines.
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  // The grid is off by default. Format > Grid shows the default grid: 12 columns, so 24 column
+  // lines, and the row lines.
   const grid = firstPage(page).locator('.docx-column-grid');
+  await expect(grid).toHaveCount(0);
+  await chooseGrid(page, true);
   await expect(grid).toHaveCount(1);
   await expect(grid).toHaveAttribute('aria-hidden', 'true');
   await expect(grid.locator('.docx-column-grid-column')).toHaveCount(24);
   await expect(grid.locator('.docx-column-grid-rows')).toHaveCount(1);
 
-  // The toggle hides the grid and shows it again.
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  // Format > Grid hides the grid and shows it again.
+  await chooseGrid(page, false);
   await expect(designer(page).locator('.docx-column-grid')).toHaveCount(0);
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await chooseGrid(page, true);
   await expect(grid).toHaveCount(1);
 
   // The preview shows no grid. Design view shows it again.

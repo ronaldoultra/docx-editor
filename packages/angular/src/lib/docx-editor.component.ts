@@ -7,6 +7,7 @@ import {
   booleanAttribute,
   computed,
   contentChild,
+  contentChildren,
   effect,
   inject,
   input,
@@ -107,6 +108,7 @@ import {
   type DocxEditorBrandOptions,
 } from './brand/brand-options';
 import type { DocxBrandApplyEvent } from './brand/brand-state';
+import { DocxMenuHostRows, DocxMenuRowsDirective } from './menu/menu-host-rows';
 import { DocxTitleBarLeftDirective, DocxTitleBarRightDirective } from './title-bar-slots.directive';
 import {
   DocxWorkspaceEndDirective,
@@ -285,6 +287,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
     RevisionStyleRegistry,
     { provide: PACKAGED_REVISION_STYLE_REGISTRY, useExisting: RevisionStyleRegistry },
     DocxReportOpenFailureSource,
+    DocxMenuHostRows,
   ],
   // The wrapper below carries the scope class, so the parts inside do not add it again.
   viewProviders: [{ provide: DOCX_EDITOR_SCOPED, useValue: true }],
@@ -785,6 +788,9 @@ export class DocxEditorComponent {
   protected readonly workspaceEnd: Signal<DocxWorkspaceEndDirective | undefined> =
     contentChild(DocxWorkspaceEndDirective);
 
+  /** The `docxMenuRows` templates: more rows for the menus of the menu bar. */
+  private readonly menuRows = contentChildren(DocxMenuRowsDirective);
+
   /** @internal */
   protected readonly chromeDir: Signal<DocxEditorDirection | undefined> = injectChromeDir();
   /** @internal */
@@ -807,6 +813,7 @@ export class DocxEditorComponent {
   protected readonly dark = computed(() => this.root()?.context.dark() ?? false);
 
   constructor() {
+    inject(DocxMenuHostRows, { self: true }).connect(this.menuRows);
     const i18n = inject(DocxEditorI18n, { self: true });
     i18n.use(() => this.i18n());
     this.t = i18n.t;

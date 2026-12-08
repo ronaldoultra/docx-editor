@@ -370,7 +370,7 @@ The designer has its own inputs for the template and its data:
 | `template` | A blank document | The template DOCX bytes. |
 | `schema` | None | The template schema, as parsed JSON. |
 | `sampleData` | None | The data of one report, for the fields, the problems, and the preview. |
-| `showGrid` | `true` | Shows the column grid in design view. See [Show the grid](#show-the-grid). |
+| `showGrid` | `false` | Shows the column grid in design view. See [Show the grid](#show-the-grid). |
 
 The other inputs and outputs are the ones of `<docx-editor>`, with the same names, types, and defaults. The designer passes them to its design editor. For example, `fonts` sets the fonts of the template pages, and `author` sets the author of tracked changes. For the list, see the "Packaged component API" section of the `@docx-editor.dev/angular` README.
 
@@ -408,9 +408,9 @@ To hide the grid, call `setDesignGrid(null)`. The grid lines are page furniture,
 
 ### Show the grid
 
-Design view shows a column grid on each page, inside the page margins. The grid helps you line up floating boxes, such as a logo or a text box. The lines are page furniture: they are not in a copy, the saved DOCX, or a PDF export. The preview never shows the grid.
+Design view can show a column grid on each page, inside the page margins. The grid is off by default. The grid helps you line up floating boxes, such as a logo or a text box. The lines are page furniture: they are not in a copy, the saved DOCX, or a PDF export. The preview never shows the grid.
 
-To hide or show the grid, select **Grid** next to **Design** and **Preview**. The toggle changes no document and adds no undo step. To read or set the toggle from your host, bind `showGrid` two ways:
+To show or hide the grid, select **Format** > **Grid**. The toggle changes no document and adds no undo step. To read or set the toggle from your host, bind `showGrid` two ways:
 
 ```html
 <docx-report-designer [template]="template()" [(showGrid)]="showGrid" />
