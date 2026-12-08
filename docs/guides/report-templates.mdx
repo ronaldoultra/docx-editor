@@ -349,6 +349,29 @@ Give the designer the template bytes, the schema, and the sample data. The sampl
 - A new `template` reference opens the new template and drops the undo history.
 - A new `schema` or `sampleData` reference updates the fields and the problems. The document does not change.
 
+### Designer inputs
+
+The designer has its own inputs for the template and its data:
+
+| Input | Default | Effect |
+| --- | --- | --- |
+| `template` | A blank document | The template DOCX bytes. |
+| `schema` | None | The template schema, as parsed JSON. |
+| `sampleData` | None | The data of one report, for the fields, the problems, and the preview. |
+
+The other inputs and outputs are the ones of `<docx-editor>`, with the same names, types, and defaults. The designer passes them to its design editor. For example, `fonts` sets the fonts of the template pages, and `author` sets the author of tracked changes. For the list, see the "Packaged component API" section of the `@docx-editor.dev/angular` README.
+
+These `<docx-editor>` members do not apply to the designer:
+
+| Member | Reason |
+| --- | --- |
+| `document` | The designer opens `template`. |
+| `template`, `reportData`, `reportSchema`, `reportOptions`, `reportFilled`, `reportFailed` | The designer fills only in preview, with `sampleData` and `schema`. |
+| `mode` | Design view is always `edit`, and preview is always `view`. |
+| `chrome` | The designer needs the chrome for its panes. |
+
+File > Save runs `save()`, so the schema comes with the bytes. A `saveHandler` in the `menu` input replaces it.
+
 The designer loads `@docx-editor.dev/core/template` when you create it. A host that does not show the designer does not load the template engine.
 
 The example prepares the sample data with `groupRows` and `attachRows`, as in [Prepare the data](#prepare-the-data):

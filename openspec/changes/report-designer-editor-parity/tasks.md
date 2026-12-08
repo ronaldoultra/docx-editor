@@ -15,9 +15,9 @@
 
 ## 3. Forwarded inputs and parity test
 
-- [ ] 3.1 Declare and bind each forwarded `<docx-editor>` input and output on the designer, with the same name, type, and default (design D3). Verify: the "Host fonts" and "Author of edits" scenarios pass as specs.
-- [ ] 3.2 Add `report-designer-parity.spec.ts` with the exclusion table of design D3. Verify: the spec passes, and it fails when you add a test input to `<docx-editor>` (check by hand, then revert).
-- [ ] 3.3 Update the inputs table of `docs/guides/report-templates.mdx`. Verify: each forwarded input is listed or the guide points to the `<docx-editor>` inputs.
+- [x] 3.1 Declare and bind each forwarded `<docx-editor>` input and output on the designer, with the same name, type, and default (design D3). Verify: the "Host fonts" and "Author of edits" scenarios pass as specs.
+- [x] 3.2 Add `report-designer-parity.spec.ts` with the exclusion table of design D3. Verify: the spec passes, and it fails when you add a test input to `<docx-editor>` (check by hand, then revert).
+- [x] 3.3 Update the inputs table of `docs/guides/report-templates.mdx`. Verify: each forwarded input is listed or the guide points to the `<docx-editor>` inputs.
 
 ## 4. Preview with a second editor
 

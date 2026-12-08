@@ -20,23 +20,63 @@ import {
   NgZone,
   ViewEncapsulation,
   afterNextRender,
+  booleanAttribute,
   computed,
   inject,
   input,
+  model,
   output,
   viewChild,
   type InputSignal,
+  type ModelSignal,
   type OutputEmitterRef,
   type Signal,
 } from '@angular/core';
-import { blankDocumentBytes } from '@docx-editor.dev/core/editor';
+import type {
+  DocumentChange,
+  DocumentOpenFailure,
+  Editor,
+  EditorError,
+  EditorFontError,
+  EditorSnapshot,
+  ZoomMode,
+} from '@docx-editor.dev/core/contracts/editor';
+import {
+  blankDocumentBytes,
+  type ContentLockPolicy,
+  type EditorModule,
+  type FieldResultsMode,
+  type FontShapingOptions,
+  type ImageDecodePort,
+  type LockedControlNavigation,
+  type ResolvedRevisionMarkup,
+  type ReviewDisplayMode,
+  type RevisionMarkupOptions,
+} from '@docx-editor.dev/core/editor';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
+import type { DocxEditorBrandInput } from '../brand/brand-options';
+import type { DocxBrandApplyEvent } from '../brand/brand-state';
 import type { DocxEditorColorMode } from '../color-mode';
 import { DOCX_EDITOR_SCOPED } from '../context';
 import { DocxEditorContentComponent } from '../content.component';
-import { DocxEditorComponent, type DocxEditorMenuOptions } from '../docx-editor.component';
+import {
+  DocxEditorComponent,
+  type DocxEditorContextMenuOptions,
+  type DocxEditorMenuOptions,
+  type DocxEditorNavigationOptions,
+  type DocxEditorOpenFailureOptions,
+} from '../docx-editor.component';
 import { DocxEditorI18n, injectChromeDir } from '../i18n';
-import { DocxEditorRootDirective, type DocxEditorTranslate } from '../root.directive';
+import type { DocxEditorKeywordsOptions } from '../keywords/keywords-pane-options';
+import type { DocxEditorPopups } from '../popups/popup-config';
+import {
+  DocxEditorRootDirective,
+  type DocxEditorFonts,
+  type DocxEditorTranslate,
+} from '../root.directive';
+import type { DocxEditorSnapInput } from '../snap/snap-options';
+import type { DocxTextBlock, DocxTextBlockInsertEvent } from '../text-blocks/text-block-insert';
+import type { DocxEditorTextBlocksOptions } from '../text-blocks/text-blocks.component';
 import { DocxEditorViewportComponent } from '../viewport.component';
 import {
   DocxWorkspaceEndDirective,
@@ -183,7 +223,42 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
         [colorMode]="colorMode()"
         [i18n]="i18n()"
         [translate]="translate()"
-        [menu]="menuOptions"
+        [menu]="menuOptions()"
+        [(title)]="title"
+        [contextMenu]="contextMenu()"
+        [navigation]="navigation()"
+        [textBlocks]="textBlocks()"
+        [snap]="snap()"
+        [keywords]="keywords()"
+        [popups]="popups()"
+        [hyperlinkPopup]="hyperlinkPopup()"
+        [rulers]="rulers()"
+        [openFailure]="openFailureDialog()"
+        [brand]="brand()"
+        [locale]="locale()"
+        [author]="author()"
+        [zoom]="zoom()"
+        [zoomMode]="zoomMode()"
+        [fieldResults]="fieldResults()"
+        [contentLockPolicy]="contentLockPolicy()"
+        [lockedControlNavigation]="lockedControlNavigation()"
+        [fonts]="fonts()"
+        [fontShaping]="fontShaping()"
+        [modules]="modules()"
+        [imageDecodePort]="imageDecodePort()"
+        [revisionMarkup]="revisionMarkup()"
+        [reviewDisplayMode]="reviewDisplayMode()"
+        (change)="change.emit($event)"
+        (ready)="ready.emit($event)"
+        (selectionChange)="selectionChange.emit($event)"
+        (error)="error.emit($event)"
+        (openFailure)="openFailure.emit($event)"
+        (fontError)="fontError.emit($event)"
+        (revisionMarkupChange)="revisionMarkupChange.emit($event)"
+        (textBlockInsert)="textBlockInsert.emit($event)"
+        (textBlockCreate)="textBlockCreate.emit($event)"
+        (brandApply)="brandApply.emit($event)"
+        (brandActiveChange)="brandActiveChange.emit($event)"
         [attr.hidden]="view() === 'preview' ? '' : null"
         [attr.inert]="view() === 'preview' ? '' : null"
       >
@@ -280,13 +355,179 @@ export class DocxReportDesignerComponent {
     DocxEditorTranslate | undefined
   >(undefined);
 
+  // The inputs and outputs below are the `<docx-editor>` members of the same name, passed to the
+  // design editor as they are (`report-designer-editor-parity` design D3). The designer keeps
+  // `document`, `mode`, `chrome`, and the report fill inputs: `report-designer-parity.spec.ts`
+  // lists them with a reason.
+
+  /** The document title in the title bar. As `title` of `<docx-editor>`. */
+  readonly title: ModelSignal<string | undefined> = model<string | undefined>(undefined);
+
+  /**
+   * The menu bar. As `menu` of `<docx-editor>`. File > Save runs `save()`, so the schema comes
+   * with the bytes, unless the options give a `saveHandler`.
+   */
+  readonly menu: InputSignal<boolean | string | DocxEditorMenuOptions | null | undefined> = input<
+    boolean | string | DocxEditorMenuOptions | null | undefined
+  >(true);
+
+  /** The right-click menu on the pages. As `contextMenu` of `<docx-editor>`. */
+  readonly contextMenu: InputSignal<
+    boolean | string | DocxEditorContextMenuOptions | null | undefined
+  > = input<boolean | string | DocxEditorContextMenuOptions | null | undefined>(true);
+
+  /** The navigation pane. As `navigation` of `<docx-editor>`. */
+  readonly navigation: InputSignal<
+    boolean | string | DocxEditorNavigationOptions | null | undefined
+  > = input<boolean | string | DocxEditorNavigationOptions | null | undefined>(true);
+
+  /** Host text blocks in a pane beside the pages. As `textBlocks` of `<docx-editor>`. */
+  readonly textBlocks: InputSignal<
+    readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | null | undefined
+  > = input<readonly DocxTextBlock[] | DocxEditorTextBlocksOptions | false | null | undefined>(
+    null
+  );
+
+  /** Snapping and alignment guides. As `snap` of `<docx-editor>`. */
+  readonly snap: InputSignal<DocxEditorSnapInput> = input<DocxEditorSnapInput>(undefined);
+
+  /** The keywords pane. As `keywords` of `<docx-editor>`. */
+  readonly keywords: InputSignal<boolean | string | DocxEditorKeywordsOptions | null | undefined> =
+    input<boolean | string | DocxEditorKeywordsOptions | null | undefined>(true);
+
+  /** The popups that the editor hosts, by id. As `popups` of `<docx-editor>`. */
+  readonly popups: InputSignal<DocxEditorPopups | undefined> = input<DocxEditorPopups | undefined>(
+    undefined
+  );
+
+  /** Show the packaged hyperlink popup. As `hyperlinkPopup` of `<docx-editor>`. */
+  readonly hyperlinkPopup: InputSignal<unknown> = input<unknown>(true);
+
+  /** The horizontal and vertical rulers. As `rulers` of `<docx-editor>`. */
+  readonly rulers: InputSignal<unknown> = input<unknown>(true);
+
+  /** The dialog for a file that the engine refused. As `openFailure` of `<docx-editor>`. */
+  readonly openFailureDialog: InputSignal<
+    boolean | string | DocxEditorOpenFailureOptions | null | undefined
+  > = input<boolean | string | DocxEditorOpenFailureOptions | null | undefined>(true, {
+    alias: 'openFailure',
+  });
+
+  /** The client brand standards. As `brand` of `<docx-editor>`. */
+  readonly brand: InputSignal<DocxEditorBrandInput> = input<DocxEditorBrandInput>(null);
+
+  /** The BCP-47 locale for the labels that the engine makes. As `locale` of `<docx-editor>`. */
+  readonly locale: InputSignal<string | undefined> = input<string | undefined>(undefined);
+
+  /** The author of later comments and tracked changes. As `author` of `<docx-editor>`. */
+  readonly author: InputSignal<string | undefined> = input<string | undefined>(undefined);
+
+  /** The zoom factor, where `1` is 100 percent. As `zoom` of `<docx-editor>`. */
+  readonly zoom: InputSignal<number | undefined> = input<number | undefined>(undefined);
+
+  /** A fixed zoom, or a fit to the viewport. As `zoomMode` of `<docx-editor>`. */
+  readonly zoomMode: InputSignal<ZoomMode | 'auto' | undefined> = input<
+    ZoomMode | 'auto' | undefined
+  >(undefined);
+
+  /** How the reader edits saved field results. As `fieldResults` of `<docx-editor>`. */
+  readonly fieldResults: InputSignal<FieldResultsMode | undefined> = input<
+    FieldResultsMode | undefined
+  >(undefined);
+
+  /** Relaxes content-control locks. As `contentLockPolicy` of `<docx-editor>`. */
+  readonly contentLockPolicy: InputSignal<ContentLockPolicy | undefined> = input<
+    ContentLockPolicy | undefined
+  >(undefined);
+
+  /** The caret through a locked inline control. As `lockedControlNavigation` of `<docx-editor>`. */
+  readonly lockedControlNavigation: InputSignal<LockedControlNavigation | undefined> = input<
+    LockedControlNavigation | undefined
+  >(undefined);
+
+  /** Font sources. As `fonts` of `<docx-editor>`. */
+  readonly fonts: InputSignal<DocxEditorFonts | undefined> = input<DocxEditorFonts | undefined>(
+    undefined
+  );
+
+  /** Font shaping limits. As `fontShaping` of `<docx-editor>`. */
+  readonly fontShaping: InputSignal<FontShapingOptions | undefined> = input<
+    FontShapingOptions | undefined
+  >(undefined);
+
+  /** Engine modules, such as the review module. As `modules` of `<docx-editor>`. */
+  readonly modules: InputSignal<readonly EditorModule[] | undefined> = input<
+    readonly EditorModule[] | undefined
+  >(undefined);
+
+  /** The decoder for raster images. As `imageDecodePort` of `<docx-editor>`. */
+  readonly imageDecodePort: InputSignal<ImageDecodePort | undefined> = input<
+    ImageDecodePort | undefined
+  >(undefined);
+
+  /** The viewer's revision markup. As `revisionMarkup` of `<docx-editor>`. */
+  readonly revisionMarkup: InputSignal<RevisionMarkupOptions | undefined> = input<
+    RevisionMarkupOptions | undefined
+  >(undefined);
+
+  /** The first review display. As `reviewDisplayMode` of `<docx-editor>`. */
+  readonly reviewDisplayMode: InputSignal<ReviewDisplayMode | undefined> = input<
+    ReviewDisplayMode | undefined
+  >(undefined);
+
+  /** Emits each change that the design engine commits. As `change` of `<docx-editor>`. */
+  readonly change: OutputEmitterRef<DocumentChange> = output<DocumentChange>();
+
+  /** Emits once for each design engine, when its document opened. As `ready` of `<docx-editor>`. */
+  readonly ready: OutputEmitterRef<Editor> = output<Editor>();
+
+  /** Emits the snapshot after each selection change. As `selectionChange` of `<docx-editor>`. */
+  readonly selectionChange: OutputEmitterRef<EditorSnapshot> = output<EditorSnapshot>();
+
+  /** Emits the errors that the design engine publishes. As `error` of `<docx-editor>`. */
+  readonly error: OutputEmitterRef<EditorError> = output<EditorError>();
+
+  /** Emits when the engine refuses to open the template. As `openFailure` of `<docx-editor>`. */
+  readonly openFailure: OutputEmitterRef<DocumentOpenFailure> = output<DocumentOpenFailure>();
+
+  /** Emits when a font fails to load. As `fontError` of `<docx-editor>`. */
+  readonly fontError: OutputEmitterRef<EditorFontError> = output<EditorFontError>();
+
+  /** Emits the resolved revision markup. As `revisionMarkupChange` of `<docx-editor>`. */
+  readonly revisionMarkupChange: OutputEmitterRef<ResolvedRevisionMarkup> =
+    output<ResolvedRevisionMarkup>();
+
+  /** Emits after a text block insert. As `textBlockInsert` of `<docx-editor>`. */
+  readonly textBlockInsert: OutputEmitterRef<DocxTextBlockInsertEvent> =
+    output<DocxTextBlockInsertEvent>();
+
+  /** Emits each text block that the user creates. As `textBlockCreate` of `<docx-editor>`. */
+  readonly textBlockCreate: OutputEmitterRef<DocxTextBlock> = output<DocxTextBlock>();
+
+  /** Emits after each brand apply. As `brandApply` of `<docx-editor>`. */
+  readonly brandApply: OutputEmitterRef<DocxBrandApplyEvent> = output<DocxBrandApplyEvent>();
+
+  /** Emits the brand id that the user picks. As `brandActiveChange` of `<docx-editor>`. */
+  readonly brandActiveChange: OutputEmitterRef<string | null> = output<string | null>();
+
   /** File > Save in the menu bar runs `save()`, so the schema comes with the bytes. @internal */
   protected readonly menuSave = (): void => {
     void this.save().catch(() => undefined);
   };
 
-  /** The menu bar of the design editor, with File > Save through `menuSave`. @internal */
-  protected readonly menuOptions: DocxEditorMenuOptions = { saveHandler: this.menuSave };
+  /**
+   * The `menu` input with File > Save through `menuSave`, unless the host gives a `saveHandler`.
+   * `false` removes the menu bar.
+   *
+   * @internal
+   */
+  protected readonly menuOptions: Signal<DocxEditorMenuOptions | false> = computed(() => {
+    const menu = this.menu();
+    if (menu !== null && typeof menu === 'object') {
+      return { ...menu, saveHandler: menu.saveHandler ?? this.menuSave };
+    }
+    return booleanAttribute(menu ?? true) ? { saveHandler: this.menuSave } : false;
+  });
 
   /** Emits the template bytes, the schema, and the `error` problems after each `save()`. */
   readonly templateChange: OutputEmitterRef<DocxReportTemplateChange> =
