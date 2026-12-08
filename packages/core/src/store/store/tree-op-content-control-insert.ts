@@ -27,6 +27,7 @@ import type {
   OoxmlPart,
 } from '../package/ooxml-tree.ts';
 import { splitRunsAt } from './tree-op-apply.ts';
+import { pictureRangeRefusal } from './tree-op-content-control-picture.ts';
 import {
   cloneWithFreshIds,
   contentControlEffect,
@@ -37,7 +38,6 @@ import {
   wmlElement,
   type InsertableContentControlKind,
 } from './tree-op-content-controls.ts';
-import { pictureRangeRefusal } from './tree-op-content-control-picture.ts';
 import { fromEdit, isParagraphPropertiesNode, runPropertiesNodeOf } from './tree-op-nodes.ts';
 import {
   indivisibleAt,

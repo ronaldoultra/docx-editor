@@ -21,10 +21,10 @@ import {
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { SAMPLE_BRANDS, loadSampleBrands } from './brands/sample-brands';
 import { ComposedEditorComponent } from './composed/composed-editor.component';
+import { SAMPLE_KEYWORDS } from './keywords/sample-keywords';
 import { ReportDesignerPageComponent } from './report/report-designer-page.component';
 import { ReportWorkerProbeComponent } from './report/report-worker-probe.component';
 import { SalesReportComponent } from './report/sales-report.component';
-import { SAMPLE_KEYWORDS } from './keywords/sample-keywords';
 import { EXAMPLE_REVIEW_MODULE } from './review-module';
 import { EXAMPLE_SNAP } from './text-blocks/example-snap';
 import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
