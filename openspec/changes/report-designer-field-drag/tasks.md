@@ -19,7 +19,7 @@
 
 ## 3. Integration checks
 
-- [ ] 3.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, and `bun run test:angular`, and compare with the baseline of the active change.
+- [x] 3.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, and `bun run test:angular`, and compare with the baseline of the active change.
 - [ ] 3.2 In the example app, drag a header field, a field into a list band cell, and a list onto an empty paragraph. Save the template, fill it with the sample data, and confirm the result. Record it in `notes/integration-checks.md`.
 - [ ] 3.3 Run `openspec validate report-designer-field-drag --strict`.
 
