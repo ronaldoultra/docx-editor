@@ -2,11 +2,13 @@
 // and "Drag a field from the Fields pane" of `report-designer-field-drag`).
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
 import { docx, headerDocx } from '../../testing/docx';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
+import { DocxReportFieldsPaneComponent } from './fields-pane.component';
 import { DocxReportDesignerComponent } from './report-designer.component';
 
 /** A fixture of the core template tests. `node:fs` loads at run time, where specs run in Node. */
@@ -256,6 +258,139 @@ describe('docx-report-designer fields pane', () => {
           .state.markers()
           .map((marker) => marker.path)
       ).toEqual(['company']);
+    });
+  });
+
+  describe('drop target (task 2.3)', () => {
+    type Point = { x: number; y: number };
+    type Position = { part: string; paragraphId: string; offset: number };
+    /** The protected drag handler of the pane, which the CDK calls in a browser. */
+    interface PaneDragHandlers {
+      onDragMoved(event: { pointerPosition: Point }, row: unknown): void;
+      onDragEnded(): void;
+      rows(): readonly { key: string }[];
+      dropTarget(): unknown;
+    }
+
+    function pane(fixture: ComponentFixture<FieldsHost>): PaneDragHandlers {
+      return fixture.debugElement.query(By.directive(DocxReportFieldsPaneComponent))
+        .componentInstance as PaneDragHandlers;
+    }
+
+    function moveOver(fixture: ComponentFixture<FieldsHost>, key: string, point: Point): void {
+      const handlers = pane(fixture);
+      const target = handlers.rows().find((candidate) => candidate.key === key);
+      if (!target) throw new Error(`no row ${key}`);
+      handlers.onDragMoved({ pointerPosition: point }, target);
+    }
+
+    /** Make `positionAtPoint` give `position`, as the layout hit test does over the pages. */
+    function pointerAt(editor: DocxEditorInstance, position: Position | null): void {
+      editor.positionAtPoint = () => position;
+    }
+
+    const feedback = (): { status: HTMLElement; rect: HTMLElement | null } => ({
+      status: document.querySelector<HTMLElement>('[data-docx-field-drop-status]')!,
+      rect: document.querySelector<HTMLElement>('[data-docx-field-drop-invalid-rect]'),
+    });
+
+    /** The sales template, with the caret in the band of `caretList` and a position in `vendas`. */
+    async function salesWithCaretIn(caretList: 'dias' | 'vendas', scope: string) {
+      const view = await mount((h) => {
+        h.template.set(SALES);
+        h.schema.set(SALES_SCHEMA);
+      });
+      const state = view.host.designer().state;
+      await waitFor(view.fixture, () => state.markers().some((marker) => marker.path === 'vendas'));
+      const anchorOf = (path: string) =>
+        state.markers().find((marker) => marker.path === path)!.selection!.anchor;
+      const caret = anchorOf(caretList);
+      view.editor.surface!.setSelection({ anchor: caret, head: caret });
+      await waitFor(view.fixture, () => state.scope() === scope);
+      await settle(view.fixture);
+      const vendas = anchorOf('vendas');
+      const inVendas = { part: '/word/document.xml', ...vendas };
+      return { ...view, state, inVendas };
+    }
+
+    test('an out-of-scope target shows its translated reason, and the caret does not move', async () => {
+      const { fixture, editor, inVendas } = await salesWithCaretIn('dias', 'dias[]');
+      expect(row('dias[].DTACOMP').getAttribute('aria-disabled')).toBeNull();
+      const before = editor.getSelectionRange();
+      const cell = document.createElement('div');
+      cell.className = 'docx-table-cell';
+      cell.getBoundingClientRect = () => new DOMRect(40, 60, 200, 30);
+      const text = cell.appendChild(document.createElement('span'));
+      document.body.append(cell);
+      Object.defineProperty(document, 'elementFromPoint', {
+        configurable: true,
+        value: () => text,
+      });
+      pointerAt(editor, inVendas);
+
+      moveOver(fixture, 'dias[].DTACOMP', { x: 50, y: 70 });
+      await settle(fixture);
+
+      const { status, rect } = feedback();
+      expect(status.textContent).toBe(
+        'This field is not available here. Move the caret into its list.'
+      );
+      expect(status.style.display).toBe('block');
+      expect([status.style.left, status.style.top]).toEqual(['64px', '84px']);
+      expect(rect).not.toBeNull();
+      expect([rect!.style.left, rect!.style.top, rect!.style.width, rect!.style.height]).toEqual([
+        '40px',
+        '60px',
+        '200px',
+        '30px',
+      ]);
+      expect(editor.getSelectionRange()).toEqual(before);
+      delete (document as { elementFromPoint?: unknown }).elementFromPoint;
+    });
+
+    test('a valid target shows no feedback', async () => {
+      const { fixture, editor, inVendas } = await salesWithCaretIn('vendas', 'dias[].vendas[]');
+      expect(row('dias[].vendas[].TOTAL').getAttribute('aria-disabled')).toBeNull();
+      const before = editor.getSelectionRange();
+      pointerAt(editor, inVendas);
+      moveOver(fixture, 'dias[].vendas[].TOTAL', { x: 50, y: 70 });
+      await settle(fixture);
+      expect(pane(fixture).dropTarget()).toEqual({ valid: true, position: inVendas });
+      expect(feedback().status.style.display).toBe('none');
+      expect(feedback().rect).toBeNull();
+      expect(editor.getSelectionRange()).toEqual(before);
+    });
+
+    test('a pointer off the pages says to drop on the page; the drag end clears it', async () => {
+      const { fixture, editor } = await mount();
+      caretInText(editor);
+      await settle(fixture);
+      pointerAt(editor, null);
+      moveOver(fixture, 'company', { x: 5, y: 5 });
+      await settle(fixture);
+      expect(feedback().status.textContent).toBe('Drop the field on the page.');
+
+      pane(fixture).onDragEnded();
+      await settle(fixture);
+      expect(feedback().status.style.display).toBe('none');
+    });
+
+    test('a move inside the same position does not check again', async () => {
+      const { fixture, editor, state, inVendas } = await salesWithCaretIn('dias', 'dias[]');
+      const designer = state.designer()!;
+      const check = designer.templateDropCheck.bind(designer);
+      let checks = 0;
+      designer.templateDropCheck = (entry, at) => {
+        checks += 1;
+        return check(entry, at);
+      };
+      pointerAt(editor, inVendas);
+      moveOver(fixture, 'dias[].DTACOMP', { x: 50, y: 70 });
+      moveOver(fixture, 'dias[].DTACOMP', { x: 52, y: 71 });
+      await settle(fixture);
+      expect(checks).toBe(1);
+      // The badge still follows the pointer.
+      expect(feedback().status.style.left).toBe('66px');
     });
   });
 

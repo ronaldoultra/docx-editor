@@ -19,10 +19,20 @@ const REFUSAL_KEYS: Readonly<Record<string, TranslationKey>> = {
   'aggregate-type': 'report.refusal.aggregateType',
   'invalid-comparison': 'report.refusal.invalidComparison',
   'not-in-header-footer': 'report.refusal.notInHeaderFooter',
+  // The drop check: a position that the person cannot edit, or not on the open story.
+  locked: 'report.refusal.locked',
+  bound: 'report.refusal.locked',
+  notFound: 'report.refusal.outsidePage',
+  'outside-page': 'report.refusal.outsidePage',
 };
 
+/** A designer result, or a drop target refusal. */
+type DesignerOutcome =
+  | Pick<Extract<TemplateDesignerResult, { ok: true }>, 'ok'>
+  | { readonly ok: false; readonly code: string };
+
 /** The status text of a designer result: `''` on success, the translated refusal otherwise. */
-export function refusalMessage(t: TFunction, result: TemplateDesignerResult): string {
+export function refusalMessage(t: TFunction, result: DesignerOutcome): string {
   if (result.ok) return '';
   return t(
     Object.hasOwn(REFUSAL_KEYS, result.code)

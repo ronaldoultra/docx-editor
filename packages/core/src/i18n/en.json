@@ -1684,7 +1684,9 @@
       "aggregateType": "This total needs a number or currency field.",
       "invalidComparison": "The comparison is not valid.",
       "notInHeaderFooter": "Page fields go in a header or a footer.",
-      "systemNotCollapsed": "A system field goes at the cursor. Click where it goes first."
+      "systemNotCollapsed": "A system field goes at the cursor. Click where it goes first.",
+      "locked": "This place is locked. A field cannot go inside another field or a locked control.",
+      "outsidePage": "Drop the field on the page."
     },
     "preview": {
       "design": "Design",

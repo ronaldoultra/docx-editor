@@ -12,12 +12,14 @@
 //
 // An available value entry or list entry also drags onto the page with Angular CDK. A drag
 // does not start on an unavailable entry, an aggregate or system row, or a read-only document;
-// in preview the pane is not in the DOM. A row click still activates the row.
+// in preview the pane is not in the DOM. A row click still activates the row. On each move the
+// pane checks the position under the pointer with the designer drop check, which does not move
+// the caret, and shows the outline and the reason for an invalid target.
 //
 // The tree follows the WAI-ARIA tree pattern: one tab stop, arrow keys move, Right and Left
 // expand and collapse, Home and End go to the ends, and Enter or Space activates.
 
-import { CdkDrag, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragPreview, CdkDropList, type CdkDragMove } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +28,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
   type InputSignal,
   type Signal,
 } from '@angular/core';
@@ -36,9 +39,12 @@ import {
   type TemplateSystemField,
 } from '@docx-editor.dev/core/editor';
 import type { TemplateAggregateKind, TemplateCatalogEntry } from '@docx-editor.dev/core/template';
+import { injectDocxEditor } from '../context';
+import { DocxDropFeedbackComponent } from '../drop-overlay/drop-feedback.component';
 import { injectEditorCommand } from '../editor-command';
-import { injectEditorState } from '../editor-state';
+import { injectEditorHostDocument, injectEditorState } from '../editor-state';
 import { injectTranslation } from '../i18n';
+import { fieldDropKey, fieldDropTarget, type FieldDropTarget } from './field-drop';
 import { DocxReportListTableDialogComponent } from './list-table-dialog.component';
 import type { ReportDesignerState } from './report-designer-state';
 import { refusalMessage } from './report-designer-refusals';
@@ -119,7 +125,13 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
 @Component({
   selector: 'docx-report-fields-pane',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CdkDrag, CdkDragPreview, CdkDropList, DocxReportListTableDialogComponent],
+  imports: [
+    CdkDrag,
+    CdkDragPreview,
+    CdkDropList,
+    DocxDropFeedbackComponent,
+    DocxReportListTableDialogComponent,
+  ],
   host: { class: 'docx-report-pane', 'data-testid': 'docx-report-fields-pane' },
   styles: REPORT_FIELDS_PANE_STYLES,
   template: `
@@ -171,6 +183,7 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
             [cdkDragData]="row"
             [cdkDragDisabled]="!canDrag() || dragKind(row) === null"
             (cdkDragStarted)="onDragStarted()"
+            (cdkDragMoved)="onDragMoved($event, row)"
             (cdkDragEnded)="onDragEnded()"
             (click)="onRowClick(row)"
             (focus)="activeKey.set(row.key)"
@@ -222,6 +235,12 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
       </ul>
     }
     <p class="docx-report-pane__status" role="status" aria-live="polite">{{ status() }}</p>
+    <docx-drop-feedback
+      variant="field"
+      [message]="dropMessage()"
+      [rect]="dropRect()"
+      [point]="dragPoint()"
+    />
   `,
 })
 export class DocxReportFieldsPaneComponent {
@@ -242,7 +261,26 @@ export class DocxReportFieldsPaneComponent {
   /** True while the document takes edits: a read-only designer drags nothing. @internal */
   protected readonly canDrag: Signal<boolean> = injectEditorState((snapshot) => snapshot.editable);
 
+  /** The latest drop target while an entry drags. @internal */
+  protected readonly dropTarget = signal<FieldDropTarget | null>(null);
+  /** The pointer while the target is invalid: the reason badge follows it. @internal */
+  protected readonly dragPoint = signal<Readonly<{ x: number; y: number }> | null>(null);
+  /** The translated reason of an invalid target, or `''`. @internal */
+  protected readonly dropMessage: Signal<string> = computed(() => {
+    const target = this.dropTarget();
+    return target && !target.valid ? refusalMessage(this.t(), target.refusal) : '';
+  });
+  /** The region to outline for an invalid target, or null. @internal */
+  protected readonly dropRect = computed(() => {
+    const target = this.dropTarget();
+    return target && !target.valid ? target.rect : null;
+  });
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly editor = injectDocxEditor();
+  private readonly hostDocument = injectEditorHostDocument();
+  /** The entry and position of the last drop check, so a move in place skips the check. */
+  private dropKey: string | null = null;
   /** True from a drag start until the click that may follow its release. */
   private dragged = false;
   /** The rows whose open state the person changed: a list starts open, a number closed. */
@@ -443,8 +481,36 @@ export class DocxReportFieldsPaneComponent {
     this.dragged = true;
   }
 
+  /**
+   * Check the position under the pointer. Neither the hit test nor the designer check moves
+   * the caret. @internal
+   */
+  protected onDragMoved(
+    event: Pick<CdkDragMove<FieldRow>, 'pointerPosition'>,
+    row: FieldRow
+  ): void {
+    const kind = dragKindOf(row);
+    const editor = untracked(this.editor);
+    const designer = untracked(this.state().designer);
+    if (kind === null || !row.entry || !editor || !designer) return;
+    const { x, y } = event.pointerPosition;
+    const entry = { key: row.entry.key, kind };
+    const position = editor.positionAtPoint(x, y);
+    const key = fieldDropKey(entry, position);
+    let target = untracked(this.dropTarget);
+    if (key !== this.dropKey || target === null) {
+      this.dropKey = key;
+      target = fieldDropTarget(designer, entry, position, untracked(this.hostDocument), x, y);
+      this.dropTarget.set(target);
+    }
+    this.dragPoint.set(target.valid ? null : { x, y });
+  }
+
   /** @internal */
   protected onDragEnded(): void {
+    this.dropKey = null;
+    this.dropTarget.set(null);
+    this.dragPoint.set(null);
     // Let the click that may follow this release see the flag, then clear it.
     hostWindowOf(this.host.nativeElement).setTimeout(() => (this.dragged = false), 0);
   }

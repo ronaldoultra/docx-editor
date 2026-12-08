@@ -1684,7 +1684,9 @@
       "aggregateType": "Este total precisa de um campo de número ou moeda.",
       "invalidComparison": "A comparação não é válida.",
       "notInHeaderFooter": "Campos de página ficam no cabeçalho ou no rodapé.",
-      "systemNotCollapsed": "Um campo de sistema fica no cursor. Clique onde ele deve ficar primeiro."
+      "systemNotCollapsed": "Um campo de sistema fica no cursor. Clique onde ele deve ficar primeiro.",
+      "locked": "Este local está bloqueado. Um campo não pode ficar dentro de outro campo ou de um controle bloqueado.",
+      "outsidePage": "Solte o campo na página."
     },
     "preview": {
       "design": "Design",
