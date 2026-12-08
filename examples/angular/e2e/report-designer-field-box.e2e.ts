@@ -121,6 +121,16 @@ test('drops a field in a new text box on the design grid (report-designer-textbo
   await page.mouse.up();
   await expect(box).toHaveCount(2);
 
+  // The blank template has one empty paragraph at the top of the page. Each box still goes
+  // where the pointer was, in the empty part of the page, not at the line of that paragraph.
+  const tops = await box.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top).sort((a, b) => a - b)
+  );
+  // The snap can move a box by a few pixels.
+  expect(Math.abs(tops[1]! - tops[0]! - 220)).toBeLessThan(8);
+  const pageTop = (await firstPage(page).boundingBox())!.y;
+  expect(Math.abs(tops[1]! - (pageTop + 420))).toBeLessThan(8);
+
   // The saved template holds each field in its text box, and each `wp:docPr` id is unique.
   const parts = unzipSync(await downloaded(page, 'designer-download-template'));
   const body = strFromU8(parts['word/document.xml']!);

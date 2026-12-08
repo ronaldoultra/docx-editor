@@ -33,7 +33,11 @@ interface TextboxPointTarget {
   readonly pageIndex: number;
   /** The pointer, in points from the content box origin of the page. */
   readonly x: number;
-  /** The top of the line under the pointer, in points from the content box origin. */
+  /**
+   * The top of the box, in points from the content box origin: the top of the line under the
+   * pointer, or the pointer itself where it is above or below that line, such as in the empty
+   * part of a page after the last paragraph.
+   */
   readonly lineTop: number;
 }
 
@@ -43,12 +47,14 @@ function pointTarget(surface: PaginatedSurface, at: TextboxClientPoint): Textbox
   if (!point) return null;
   const { hit } = point;
   const pointerX = point.pointer ? point.pointer.x - point.x : 0;
+  const pointerY = point.pointer ? hit.caret.y + point.pointer.y - point.y : hit.caret.y;
+  const onLine = pointerY >= hit.caret.y && pointerY <= hit.caret.y + hit.caret.height;
   return {
     paragraphId: hit.position.paragraphId,
     offset: hit.position.offset,
     pageIndex: hit.pageIndex,
     x: hit.caret.x + pointerX,
-    lineTop: hit.caret.y,
+    lineTop: onLine ? hit.caret.y : pointerY,
   };
 }
 
@@ -299,7 +305,7 @@ export function textboxAnchorAt(
 /**
  * Insert a textbox. Without `at`, it anchors at the end of the paragraph at the caret. With
  * `at`, it anchors at the text position under the point, its left edge at the pointer and its
- * top at the top of the line there, kept on the page. With `fit: 'text'`, the box writes
+ * top at the top of the line there (or at the pointer, off that line), kept on the page. With `fit: 'text'`, the box writes
  * `a:spAutoFit` and starts at half the width of the page under it. With `marginPosition` (only
  * with `at`), it anchors to the margin at that offset, kept on the page, with no line alignment.
  */

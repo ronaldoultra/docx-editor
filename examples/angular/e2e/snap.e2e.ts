@@ -80,11 +80,13 @@ for (const mode of [
       const line = (await closing.boundingBox())!;
       const textBoxes = page.locator('docx-editor .docx-drawing-textbox-content');
 
-      // Two boxes on the same line: one at the line start, one 300 px to the right.
+      // Two boxes at the same height: one at the line start, one 300 px to the right.
       await dropCard(page, { x: line.x + 10, y: line.y + line.height / 2 });
       await expect(textBoxes).toHaveCount(1);
       await page.keyboard.press('Escape');
-      await dropCard(page, { x: line.x + 310, y: line.y + line.height / 2 });
+      // The first drop can scroll the pages, so the second drop goes at the top of the first box.
+      const placed = (await textBoxes.first().boundingBox())!;
+      await dropCard(page, { x: placed.x + 300, y: placed.y + 2 });
       await expect(textBoxes).toHaveCount(2);
 
       // Each box shows its frame while the caret is in its text.
