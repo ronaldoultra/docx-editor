@@ -1,6 +1,6 @@
-// Browser tests for the trailing edge of an inline content control. A field that the report
-// designer inserts at the end of a line must not keep the caret: a press to the right of it, or
-// ArrowRight at its end, puts the caret after it, and the typed text lands outside it.
+// Browser tests for the trailing edge of a report field. A field that the report designer inserts
+// at the end of a line is content-locked and shows its name. The caret lands after it, and a
+// press to the right of it, or ArrowLeft back to its trailing edge, types beside it.
 import { expect, test, type Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { readFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ async function firstParagraph(page: Page): Promise<string> {
     .replace(/ xml:space="preserve"/g, '');
 }
 
-/** A blank template with "Hello " and a `company` field at the end of the first line. */
+/** A blank template with "Hello " and an empty `company` field at the end of the first line. */
 async function lineEndingInField(page: Page) {
   await page.goto('/?designer');
   await page.getByTestId('docx-report-fields-pane').waitFor({ timeout: 30_000 });
@@ -35,7 +35,7 @@ async function lineEndingInField(page: Page) {
     .locator('[role="treeitem"]', { hasText: 'company' })
     .first()
     .click();
-  await expect(sheet(page)).toContainText('Click here to enter text.');
+  await expect(sheet(page)).toContainText('Hello company');
   return box;
 }
 
@@ -43,45 +43,37 @@ const FIELD = (text: string) =>
   `<w:sdt><w:sdtContent><w:r><w:t>${text}</w:t></w:r></w:sdtContent></w:sdt>`;
 const RUN = (text: string) => `<w:r><w:t>${text}</w:t></w:r>`;
 
-test('a press right of an empty field types after the field and keeps its prompt', async ({
+test('a press right of an empty field types after the field and keeps its name', async ({
   page,
 }) => {
   const box = await lineEndingInField(page);
   await page.mouse.click(box.x + box.width - 120, box.y + 110);
   await page.keyboard.type('X');
-  await expect(sheet(page)).toContainText('Click here to enter text.X');
+  await expect(sheet(page)).toContainText('Hello companyX');
   expect(await firstParagraph(page)).toBe(
-    `<w:p>${RUN('Hello ')}${FIELD('Click here to enter text.')}${RUN('X')}</w:p>`
+    `<w:p>${RUN('Hello ')}${FIELD('company')}${RUN('X')}</w:p>`
   );
 });
 
-test('ArrowRight at the end of a field leaves it, and ArrowLeft goes back in', async ({ page }) => {
+test('the caret lands after a new field, so typed text goes beside it', async ({ page }) => {
   await lineEndingInField(page);
   await page.keyboard.type('abc');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.type('X');
-  // Back over "X", the caret lands on the field's end, inside it.
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.type('d');
-  await expect(sheet(page)).toContainText('abcdX');
-  expect(await firstParagraph(page)).toBe(`<w:p>${RUN('Hello ')}${FIELD('abcd')}${RUN('X')}</w:p>`);
+  await expect(sheet(page)).toContainText('Hello companyabc');
+  expect(await firstParagraph(page)).toBe(
+    `<w:p>${RUN('Hello ')}${FIELD('company')}${RUN('abc')}</w:p>`
+  );
 });
 
-test('a press right of a filled field types after it', async ({ page }) => {
-  const box = await lineEndingInField(page);
-  await page.keyboard.type('abc');
-  await page.mouse.click(box.x + box.width - 120, box.y + 110);
-  await page.keyboard.type('X');
-  await expect(sheet(page)).toContainText('abcX');
-  expect(await firstParagraph(page)).toBe(`<w:p>${RUN('Hello ')}${FIELD('abc')}${RUN('X')}</w:p>`);
-});
-
-test('ArrowLeft after leaving a field with ArrowRight goes back inside it', async ({ page }) => {
+test('ArrowLeft back to the trailing edge of a field types beside it', async ({ page }) => {
   await lineEndingInField(page);
   await page.keyboard.type('abc');
+  // At the end of the line, ArrowRight does not move the caret.
   await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('X');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.type('d');
-  await expect(sheet(page)).toContainText('abcd');
-  expect(await firstParagraph(page)).toBe(`<w:p>${RUN('Hello ')}${FIELD('abcd')}</w:p>`);
+  await expect(sheet(page)).toContainText('Hello companyabcdX');
+  expect(await firstParagraph(page)).toBe(
+    `<w:p>${RUN('Hello ')}${FIELD('company')}${RUN('abcdX')}</w:p>`
+  );
 });
