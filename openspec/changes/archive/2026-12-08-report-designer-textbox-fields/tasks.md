@@ -22,9 +22,9 @@
 
 ## 4. Integration checks
 
-- [ ] 4.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, and `bun run test:angular`, and compare with the baseline of the active change. Record the result in `notes/integration-checks.md`.
-- [ ] 4.2 In the example app, add a browser test: in **Text box** mode, drag `company` onto the page near a column line, check that the new box lines up with a painted line and holds the field, open the preview and check that the box shows the company name in full, and check that the saved template has unique `wp:docPr` ids. Record the result in `notes/integration-checks.md`.
-- [ ] 4.3 Run `openspec validate report-designer-textbox-fields --strict`.
+- [x] 4.1 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, and `bun run test:angular`, and compare with the baseline of the active change. Record the result in `notes/integration-checks.md`.
+- [x] 4.2 In the example app, add a browser test: in **Text box** mode, drag `company` onto the page near a column line, check that the new box lines up with a painted line and holds the field, open the preview and check that the box shows the company name in full, and check that the saved template has unique `wp:docPr` ids. Record the result in `notes/integration-checks.md`.
+- [x] 4.3 Run `openspec validate report-designer-textbox-fields --strict`.
 
 ## Workflow follow-up
 
