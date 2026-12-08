@@ -2,10 +2,10 @@
 
 ## 1. Core drop check and insert at a position
 
-- [ ] 1.1 Move the site check of `landListTable` into a pure `listTableSiteRefusal`, and `insideInlineControl` into a shared helper (D1). Verify that the list table tests pass unchanged.
-- [ ] 1.2 Add `templateDropCheck(entry, at)` in a new `packages/core/src/editor/template-designer-drop.ts`, and expose it on the designer facade (D1). Verify with DOM-free tests for a valid field, `out-of-scope`, `locked` inside a field, `notFound` for an unknown paragraph, `not-a-list`, and `no-table-here`. Each test also checks that the selection and the package revision do not change.
-- [ ] 1.3 Add the optional `at` position to `insertTemplateMarker` (D1). Verify with tests: an insert in a table cell of the `dx:list:vendas` band gives the same control as a click insert, one undo removes it, and a refused insert keeps the document and the previous selection.
-- [ ] 1.4 Add a test that the drop check and the insert give the same result at the same positions, over each paragraph of `template-sales-by-date.docx` and three catalog entries.
+- [x] 1.1 Move the site check of `landListTable` into a pure `listTableSiteRefusal`, and `insideInlineControl` into a shared helper (D1). Verify that the list table tests pass unchanged.
+- [x] 1.2 Add `templateDropCheck(entry, at)` in a new `packages/core/src/editor/template-designer-drop.ts`, and expose it on the designer facade (D1). Verify with DOM-free tests for a valid field, `out-of-scope`, `locked` inside a field, `notFound` for an unknown paragraph, `not-a-list`, and `no-table-here`. Each test also checks that the selection and the package revision do not change.
+- [x] 1.3 Add the optional `at` position to `insertTemplateMarker` (D1). Verify with tests: an insert in a table cell of the `dx:list:vendas` band gives the same control as a click insert, one undo removes it, and a refused insert keeps the document and the previous selection.
+- [x] 1.4 Add a test that the drop check and the insert give the same result at the same positions, over each paragraph of `template-sales-by-date.docx` and three catalog entries.
 
 ## 2. Angular drag from the Fields pane
 

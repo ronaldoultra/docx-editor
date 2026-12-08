@@ -6,7 +6,7 @@
 // the same pattern as the `pdf` lane in `runChromeExport`. A host that never opens the
 // designer never loads the template lane.
 
-import type { EditorCommand } from '../contracts/editor.ts';
+import type { EditorCommand, EditorPointPosition } from '../contracts/editor.ts';
 import type { ExecErrorCode, ExecResult } from '../contracts/types.ts';
 import type { SemanticSelection } from '../layout/semantic-interaction.ts';
 import {
@@ -37,6 +37,12 @@ import {
   type TemplateDesignerValidation,
 } from './template-designer-validate.ts';
 import { catalogKeyOf, wrapLevelOf, type TemplateWrapLevel } from './template-designer-wrap.ts';
+import {
+  dropSiteRefusal,
+  templateDropCheck,
+  type TemplateDropEntry,
+  type TemplateDropResult,
+} from './template-designer-drop.ts';
 import {
   landListTable,
   planListTable,
@@ -71,6 +77,8 @@ export {
   type TemplateDesignerValidation,
   type TemplateListTableColumn,
   type TemplateListTableInsert,
+  type TemplateDropEntry,
+  type TemplateDropResult,
   type TemplateOutlineEntry,
   type TemplateWrapLevel,
 };
@@ -184,6 +192,15 @@ export interface TemplateDesigner {
    */
   markerAt(selection?: SemanticSelection): TemplateOutlineEntry | null;
   /**
+   * Check whether a catalog entry can drop at `at`, a position of the active story, such as
+   * `Editor.positionAtPoint` gives. A field is valid where `insertTemplateMarker` at a
+   * collapsed caret is valid, and a list where `insertListTable` is valid. The check changes
+   * neither the selection nor the document. A position that is not a paragraph of the active
+   * story is refused with `notFound`; one inside another control, or inside content that the
+   * user cannot edit, with `locked`.
+   */
+  templateDropCheck(entry: TemplateDropEntry, at: EditorPointPosition): TemplateDropResult;
+  /**
    * Insert a field or keyword marker at the selection. A field at a collapsed caret is an empty
    * plain text control; over a selection inside one paragraph it wraps the selected text. A
    * keyword is the text `{{ path }}`, which replaces the selection. A key outside the list
@@ -194,8 +211,16 @@ export interface TemplateDesigner {
    * `dias[].vendas[].TOTAL` in the `dias` band. A key that reaches no list from the caret is
    * refused with `aggregate-without-list`, and a numeric aggregate of a catalog entry that is
    * not a `number` or `currency` with `aggregate-type`.
+   *
+   * With `at`, a position of the active story such as `Editor.positionAtPoint` gives, the
+   * marker goes there instead, as at a collapsed caret at `at`. A field runs
+   * `templateDropCheck` first, so a drop and its check agree. The selection moves to `at`
+   * only for the insert, and a refused insert puts back the selection from before the call.
    */
-  insertTemplateMarker(marker: TemplateMarkerInsert): TemplateDesignerResult;
+  insertTemplateMarker(
+    marker: TemplateMarkerInsert,
+    at?: EditorPointPosition
+  ): TemplateDesignerResult;
   /**
    * Wrap the selection in a `dx:list`, `dx:if`, `dx:unless`, or `dx:image` control. Text in one
    * paragraph gives an inline control (refused for a list with `invalid-level`). Rows of one
@@ -453,10 +478,45 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     return null;
   }
 
-  insertTemplateMarker(marker: TemplateMarkerInsert): TemplateDesignerResult {
-    if (!this.host.surface) {
-      return { ok: false, code: 'no-document', reason: 'no document is open' };
-    }
+  templateDropCheck(entry: TemplateDropEntry, at: EditorPointPosition): TemplateDropResult {
+    const catalog = this.options.catalog?.();
+    return templateDropCheck(
+      {
+        surface: this.host.surface,
+        scopeAt: (selection) => this.scopeAt(selection),
+        isValidPath: (path) => this.template.parseTemplateDataPath(path).ok,
+        typeOf: (key) => catalog?.entries.get(key)?.type,
+      },
+      entry,
+      at
+    );
+  }
+
+  insertTemplateMarker(
+    marker: TemplateMarkerInsert,
+    at?: EditorPointPosition
+  ): TemplateDesignerResult {
+    const surface = this.host.surface;
+    if (!surface) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    if (!at) return this.insertMarkerAtSelection(marker);
+    // Typing still in the buffer lands first, so the position names committed text.
+    surface.flushPendingInput();
+    const check =
+      marker.kind === 'field'
+        ? this.templateDropCheck({ key: marker.path, kind: 'field' }, at)
+        : dropSiteRefusal(surface, at, 'field');
+    if (check && !check.ok) return check;
+    const previous = surface.state().selection;
+    const caret = { paragraphId: at.paragraphId, offset: at.offset };
+    // A selection change is not an undo step, so the insert stays one undo step.
+    surface.setSelection({ anchor: caret, head: caret });
+    const result = this.insertMarkerAtSelection(marker);
+    if (!result.ok) surface.setSelection(previous);
+    return result;
+  }
+
+  /** Insert a field, keyword, or aggregate marker at the live selection. */
+  private insertMarkerAtSelection(marker: TemplateMarkerInsert): TemplateDesignerResult {
     if (this.template.isTemplateAggregateKind(marker.kind)) {
       return this.insertAggregate(marker.kind, marker.path);
     }

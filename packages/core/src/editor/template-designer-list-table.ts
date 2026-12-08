@@ -7,22 +7,21 @@
 // command lane applies the editing mode, the locks, and the collaboration gate as usual.
 
 import type { ExecErrorCode } from '../contracts/types.ts';
-import type { SemanticSelection } from '../layout/semantic-interaction.ts';
+import type { SemanticPosition, SemanticSelection } from '../layout/semantic-interaction.ts';
 import { findNode, parentNodeOf } from '../store/package/ooxml-edit.ts';
 import { indexStyles, stylesPartOf } from '../store/package/ooxml-indexes.ts';
-import type { OoxmlParagraphNode } from '../store/package/ooxml-tree.ts';
 import {
   MAX_INSERT_TABLE_COLUMNS,
   MIN_TABLE_COLUMN_WIDTH_TWIPS,
 } from '../store/store/table-constraints.ts';
 import { BLOCK_CONTAINERS } from '../store/store/tree-op-insert-table.ts';
-import { paragraphOffsetIndex } from '../store/store/tree-op-segments.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { validateTreeOp } from '../store/store/tree-op-validate.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import { partOfNodeId, storyScopeOfNodeId } from './surface-scope.ts';
 import { writtenPathAt, type TemplateDesignerRefusalCode } from './template-designer-paths.ts';
 import { listTableNodes, type ListTableColumnNodes } from './template-designer-table.ts';
+import { insideInlineControl } from './template-designer-sites.ts';
 import { catalogKeyOf } from './template-designer-wrap.ts';
 
 /** One column of a list table: a field of the list item and its header label. */
@@ -159,16 +158,6 @@ export function planListTable(
   };
 }
 
-/** True when `offset` is strictly inside an inline content control of the paragraph. */
-function insideInlineControl(paragraph: OoxmlParagraphNode, offset: number): boolean {
-  const index = paragraphOffsetIndex(paragraph);
-  return paragraph.children.some((child) => {
-    if (child.kind !== 'contentControl') return false;
-    const span = index.spanOf(child);
-    return span !== null && span.start < offset && offset < span.end;
-  });
-}
-
 /** `TableGrid` when the styles part defines it as a table style, else no style. */
 function tableStyleOf(surface: PaginatedSurface): string | null {
   const styles = indexStyles(stylesPartOf(surface.session.currentPackage()));
@@ -194,6 +183,31 @@ function storeRefusal(reason: string, detail: string): ListTableRefusal {
 }
 
 /**
+ * `no-table-here` when a list table cannot go at `at`: the paragraph is not in a block container
+ * (body, cell, header, footer, block control), or the offset is strictly inside an inline
+ * content control. `null` when the site takes a table. Reads only; the store validation of the
+ * insert can still refuse.
+ */
+export function listTableSiteRefusal(
+  session: PaginatedSurface['session'],
+  at: Pick<SemanticPosition, 'paragraphId' | 'offset'>
+): ListTableRefusal | null {
+  const part = partOfNodeId(session, at.paragraphId);
+  const paragraph = part ? findNode(part, at.paragraphId) : null;
+  const parent = part ? parentNodeOf(part, at.paragraphId) : null;
+  if (
+    !part ||
+    paragraph?.kind !== 'paragraph' ||
+    !parent ||
+    !BLOCK_CONTAINERS.has(parent.localName) ||
+    insideInlineControl(paragraph, at.offset)
+  ) {
+    return refused('no-table-here', 'a table cannot go at the caret');
+  }
+  return null;
+}
+
+/**
  * Insert a planned list table at the collapsed caret of `surface`, and put the caret in the
  * paragraph after the table, where the person goes on typing.
  */
@@ -204,18 +218,9 @@ export function landListTable(
 ): ListTableResult {
   const { head } = selection;
   const session = surface.session;
-  const part = partOfNodeId(session, head.paragraphId);
-  const paragraph = part ? findNode(part, head.paragraphId) : null;
-  const parent = part ? parentNodeOf(part, head.paragraphId) : null;
-  if (
-    !part ||
-    paragraph?.kind !== 'paragraph' ||
-    !parent ||
-    !BLOCK_CONTAINERS.has(parent.localName) ||
-    insideInlineControl(paragraph, head.offset)
-  ) {
-    return refused('no-table-here', 'a table cannot go at the caret');
-  }
+  const site = listTableSiteRefusal(session, head);
+  if (site) return site;
+  const part = partOfNodeId(session, head.paragraphId)!;
   const op: TreeDocOp = {
     op: 'insertFragment',
     paragraphId: head.paragraphId,

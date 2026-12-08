@@ -16,6 +16,8 @@ export type {
   TemplateDesignerRefusalCode,
   TemplateDesignerResult,
   TemplateDesignerValidation,
+  TemplateDropEntry,
+  TemplateDropResult,
   TemplateInsertKind,
   TemplateListTableColumn,
   TemplateListTableInsert,
