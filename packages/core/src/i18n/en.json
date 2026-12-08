@@ -1697,6 +1697,10 @@
       "failed": "The preview could not be created: {reason}",
       "readOnly": "The preview is read-only.",
       "toggle": "Switch between design and preview ({shortcut})"
+    },
+    "grid": {
+      "toggle": "Grid",
+      "snapOff": "Snapping is off, so the grid does not show."
     }
   }
 }

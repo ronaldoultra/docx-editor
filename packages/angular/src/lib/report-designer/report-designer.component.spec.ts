@@ -13,6 +13,12 @@ import {
 import { docx } from '../../testing/docx';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
 import type { DocxEditorColorMode } from '../color-mode';
+import { DocxEditorComponent } from '../docx-editor.component';
+import {
+  snapOption,
+  type DocxEditorResolvedSnapOptions,
+  type DocxEditorSnapInput,
+} from '../snap/snap-options';
 import { DocxReportDesignerComponent } from './report-designer.component';
 import type { DocxReportTemplateChange } from './report-designer-state';
 
@@ -98,7 +104,7 @@ async function waitFor(
   expect(condition()).toBe(true);
 }
 
-function engine(host: DesignerHost): DocxEditorInstance {
+function engine(host: { designer(): DocxReportDesignerComponent }): DocxEditorInstance {
   const editor = (host.designer() as unknown as { editorRef(): { getEditor(): unknown } })
     .editorRef()
     .getEditor() as DocxEditorInstance | null;
@@ -428,5 +434,161 @@ describe('docx-report-designer', () => {
       .state.markers()
       .find((marker) => marker.path === 'note');
     expect(note?.scope).toBe('items[]');
+  });
+});
+
+// The **Grid** toggle and the shown grid (`report-designer-snap-grid` tasks 2.1 to 2.3).
+@Component({
+  selector: 'spec-report-designer-grid-host',
+  imports: [DocxReportDesignerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-report-designer
+    [template]="template"
+    [sampleData]="sampleData"
+    [snap]="snap()"
+    [(showGrid)]="showGrid"
+  />`,
+})
+class GridHost {
+  readonly template = COMPANY;
+  readonly sampleData = { company: 'ACME' };
+  readonly snap = signal<DocxEditorSnapInput>(undefined);
+  readonly showGrid = signal(true);
+  readonly designer = viewChild.required(DocxReportDesignerComponent);
+}
+
+async function mountGrid(
+  setup: (host: GridHost) => void = () => {}
+): Promise<{ fixture: ComponentFixture<GridHost>; host: GridHost }> {
+  const fixture = TestBed.createComponent(GridHost);
+  setup(fixture.componentInstance);
+  document.body.append(fixture.nativeElement as HTMLElement);
+  await settle(fixture);
+  await waitFor(fixture, () => fixture.componentInstance.designer().state.designer() !== null);
+  await settle(fixture);
+  return { fixture, host: fixture.componentInstance };
+}
+
+/** The grid layers of the design pages. */
+function designGrids(): HTMLElement[] {
+  return [
+    ...document.querySelectorAll<HTMLElement>('.docx-report-designer-editor .docx-column-grid'),
+  ];
+}
+
+function gridToggle(): HTMLButtonElement {
+  return document.querySelector<HTMLButtonElement>('[data-testid="docx-report-designer-grid"]')!;
+}
+
+/** The `snap` input of the design editor, after its transform. */
+function innerSnap(host: GridHost): DocxEditorResolvedSnapOptions | null {
+  return (host.designer() as unknown as { editorRef(): DocxEditorComponent }).editorRef().snap();
+}
+
+describe('docx-report-designer grid', () => {
+  beforeEach(() => configureZoneless());
+  afterEach(() => document.body.replaceChildren());
+
+  test('with no column grid from the host, design view shows the default grid', async () => {
+    const { host } = await mountGrid();
+    const [layer] = designGrids();
+    expect(layer).toBeDefined();
+    expect(layer!.querySelectorAll('.docx-column-grid-column')).toHaveLength(24);
+    expect(layer!.querySelectorAll('.docx-column-grid-rows')).toHaveLength(1);
+    expect(host.designer().state.shownGrid()).toEqual({
+      columns: 12,
+      gutterPt: 12,
+      rowPitchPt: 18,
+    });
+    expect(gridToggle().getAttribute('aria-pressed')).toBe('true');
+    expect(gridToggle().disabled).toBe(false);
+    expect(gridToggle().querySelector('svg')).not.toBeNull();
+  });
+
+  test('the column grid of the snap input is the shown grid', async () => {
+    const columnGrid = { columns: 4, gutterPt: 6 };
+    await mountGrid((host) => host.snap.set({ columnGrid }));
+    const [layer] = designGrids();
+    expect(layer!.querySelectorAll('.docx-column-grid-column')).toHaveLength(8);
+    expect(layer!.querySelectorAll('.docx-column-grid-rows')).toHaveLength(0);
+  });
+
+  test('the preview shows no grid, and design view shows it again', async () => {
+    const { fixture, host } = await mountGrid();
+    expect(designGrids().length).toBeGreaterThan(0);
+
+    await host.designer().showPreview();
+    await settle(fixture);
+    expect(host.designer().view()).toBe('preview');
+    expect(host.designer().state.shownGrid()).toBeNull();
+    expect(document.querySelectorAll('.docx-column-grid')).toHaveLength(0);
+
+    host.designer().showDesign();
+    await settle(fixture);
+    expect(designGrids().length).toBeGreaterThan(0);
+    expect(host.showGrid()).toBe(true);
+  });
+
+  test('snap false shows no grid and disables the toggle with its reason', async () => {
+    const { host } = await mountGrid((host) => host.snap.set(false));
+    expect(designGrids()).toEqual([]);
+    expect(gridToggle().disabled).toBe(true);
+    expect(gridToggle().getAttribute('aria-pressed')).toBe('false');
+    expect(gridToggle().title).toBe('Snapping is off, so the grid does not show.');
+    expect(innerSnap(host)).toBeNull();
+  });
+
+  test('the toggle hides and shows the grid, updates the host, and changes no document', async () => {
+    const { fixture, host } = await mountGrid();
+    const editor = engine(host);
+    const before = new Uint8Array(await editor.save());
+
+    gridToggle().click();
+    await settle(fixture);
+    expect(host.showGrid()).toBe(false);
+    expect(gridToggle().getAttribute('aria-pressed')).toBe('false');
+    expect(designGrids()).toEqual([]);
+
+    gridToggle().click();
+    await settle(fixture);
+    expect(host.showGrid()).toBe(true);
+    expect(designGrids().length).toBeGreaterThan(0);
+
+    expect(editor.snapshot().canUndo).toBe(false);
+    expect(new Uint8Array(await editor.save())).toEqual(before);
+  });
+
+  test('a showGrid of false from the host hides the grid', async () => {
+    const { fixture, host } = await mountGrid();
+    host.showGrid.set(false);
+    await settle(fixture);
+    expect(designGrids()).toEqual([]);
+    expect(gridToggle().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  test('the design editor snaps to the shown grid, and a hidden grid gives the host snap back', async () => {
+    const hostSnap = { lines: false, thresholdPx: 4 };
+    const { fixture, host } = await mountGrid((host) => host.snap.set(hostSnap));
+    expect(host.designer().state.effectiveSnap()).toEqual({
+      lines: false,
+      thresholdPx: 4,
+      columnGrid: { columns: 12, gutterPt: 12, rowPitchPt: 18 },
+    });
+    expect(innerSnap(host)).toEqual({
+      ...snapOption(hostSnap),
+      columnGrid: { columns: 12, gutterPt: 12, rowPitchPt: 18 },
+    });
+
+    host.showGrid.set(false);
+    await settle(fixture);
+    expect(host.designer().state.effectiveSnap()).toBe(hostSnap);
+    expect(innerSnap(host)).toEqual(snapOption(hostSnap));
+    expect(innerSnap(host)!.columnGrid).toBeNull();
+
+    const columnGrid = { columns: 6, gutterPt: 8 };
+    host.snap.set({ columnGrid });
+    host.showGrid.set(true);
+    await settle(fixture);
+    expect(innerSnap(host)!.columnGrid).toBe(columnGrid);
   });
 });

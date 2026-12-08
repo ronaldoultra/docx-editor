@@ -67,6 +67,14 @@ export const REPORT_DESIGNER_STYLES = `
   docx-report-designer .docx-report-designer-switch__button:disabled {
     cursor: default;
   }
+  docx-report-designer .docx-report-designer-grid-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  docx-report-designer .docx-report-designer-grid-toggle:disabled {
+    color: var(--doc-text-muted);
+  }
   docx-report-designer .docx-report-designer-status {
     margin: 0;
     color: var(--doc-text-muted);

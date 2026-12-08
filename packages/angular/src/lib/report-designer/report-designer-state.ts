@@ -38,7 +38,9 @@ import {
   type TemplateSystemFieldRefusal,
 } from '@docx-editor.dev/core/editor';
 import type * as TemplateLane from '@docx-editor.dev/core/template';
+import type { DrawingColumnGrid } from '@docx-editor.dev/core';
 import type { TFunction } from '@docx-editor.dev/core/i18n';
+import { snapOption, type DocxEditorSnapInput } from '../snap/snap-options';
 
 /** The template lane module, as `import()` gives it. */
 type TemplateModule = typeof TemplateLane;
@@ -90,7 +92,25 @@ export interface ReportDesignerSources {
   readonly sampleData: () => unknown;
   /** The active translation function. */
   readonly t: () => TFunction;
+  /** The `snap` input, as the host gave it. */
+  readonly snap: () => DocxEditorSnapInput;
+  /** The `showGrid` input: the state of the **Grid** toggle. */
+  readonly showGrid: () => boolean;
+  /** True in design view, false while the preview shows. */
+  readonly designView: () => boolean;
 }
+
+/**
+ * The grid that design view shows when the `snap` input sets no column grid: 12 columns, a
+ * 12 pt gutter, and an 18 pt row pitch.
+ *
+ * @internal
+ */
+export const DEFAULT_DESIGN_GRID: DrawingColumnGrid = Object.freeze({
+  columns: 12,
+  gutterPt: 12,
+  rowPitchPt: 18,
+});
 
 const EMPTY_SCHEMA: DocxReportSchemaJson = Object.freeze({ version: 1, fields: Object.freeze({}) });
 
@@ -151,6 +171,8 @@ export class ReportDesignerState {
   private readonly designerSignal = signal<TemplateDesigner | null>(null);
   private readonly validationSignal = signal<TemplateDesignerValidation | null>(null);
   private designedSurface: unknown = null;
+  private griddedSurface: unknown = null;
+  private griddedValue: DrawingColumnGrid | null = null;
   private destroyed = false;
 
   /** The core designer facade, or null until the template lane loaded and the engine exists. */
@@ -202,6 +224,25 @@ export class ReportDesignerState {
   readonly validation: Signal<TemplateDesignerValidation | null> =
     this.validationSignal.asReadonly();
 
+  /** True when the `snap` input is `false`: no grid shows, and the **Grid** toggle is disabled. */
+  readonly snapOff: Signal<boolean>;
+
+  /**
+   * The grid while the **Grid** toggle is on, in either view: the `columnGrid` of the `snap`
+   * input, or `DEFAULT_DESIGN_GRID`. Null when the toggle is off or `snap` is `false`.
+   */
+  readonly toggledGrid: Signal<DrawingColumnGrid | null>;
+
+  /** The grid that the design pages paint: `toggledGrid` in design view, null in preview. */
+  readonly shownGrid: Signal<DrawingColumnGrid | null>;
+
+  /**
+   * The `snap` value of the design editor. While the toggle is on, it is the host value with
+   * `columnGrid` set to the grid, so what shows is what snaps. Otherwise it is the host value
+   * unchanged.
+   */
+  readonly effectiveSnap: Signal<DocxEditorSnapInput>;
+
   constructor(private readonly sources: ReportDesignerSources) {
     // A new `schema` input reference replaces the edited schema.
     this.schema = linkedSignal(() => schemaJsonOf(sources.schema()));
@@ -244,6 +285,20 @@ export class ReportDesignerState {
       () => this.templateModule()?.DEFAULT_ISSUED_AT_PATTERN ?? ''
     );
 
+    this.snapOff = computed(() => snapOption(sources.snap()) === null);
+    this.toggledGrid = computed(() => {
+      if (!sources.showGrid()) return null;
+      const snap = snapOption(sources.snap());
+      return snap ? (snap.columnGrid ?? DEFAULT_DESIGN_GRID) : null;
+    });
+    this.shownGrid = computed(() => (sources.designView() ? this.toggledGrid() : null));
+    this.effectiveSnap = computed(() => {
+      const snap = sources.snap();
+      const grid = this.toggledGrid();
+      if (!grid) return snap;
+      return { ...(snap !== null && typeof snap === 'object' ? snap : {}), columnGrid: grid };
+    });
+
     void import('@docx-editor.dev/core/template').then((template) => {
       if (!this.destroyed) this.templateModule.set(template);
     });
@@ -277,6 +332,19 @@ export class ReportDesignerState {
         designer.setDesignView(true);
         designer.setTypedFields(true);
       });
+    });
+    // The grid also belongs to a surface: it is set again on a new surface, and after each
+    // change of the shown grid. A change repaints and does not touch the document.
+    effect(() => {
+      sources.revision();
+      const designer = this.designerSignal();
+      const surface = sources.editor()?.surface ?? null;
+      const grid = this.shownGrid();
+      if (!designer || !surface) return;
+      if (surface === this.griddedSurface && grid === this.griddedValue) return;
+      this.griddedSurface = surface;
+      this.griddedValue = grid;
+      this.zone.runOutsideAngular(() => designer.setDesignGrid(grid));
     });
     // Live validation: after each change of the document or the schema. The facade waits for
     // a quiet time and drops a stale result.
@@ -496,6 +564,7 @@ export class ReportDesignerState {
   private createDesigner(editor: DocxEditorInstance | null): void {
     untracked(() => this.designerSignal.set(null));
     this.designedSurface = null;
+    this.griddedSurface = null;
     if (!editor) return;
     const t = (): TFunction => untracked(this.sources.t);
     void this.zone

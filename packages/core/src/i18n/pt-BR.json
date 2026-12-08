@@ -1697,6 +1697,10 @@
       "failed": "Não foi possível gerar a visualização: {reason}",
       "readOnly": "A visualização é somente leitura.",
       "toggle": "Alternar entre design e visualização ({shortcut})"
+    },
+    "grid": {
+      "toggle": "Grade",
+      "snapOff": "O alinhamento automático está desativado, então a grade não aparece."
     }
   }
 }
