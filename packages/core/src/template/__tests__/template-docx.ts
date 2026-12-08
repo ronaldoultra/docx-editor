@@ -17,6 +17,8 @@ export interface TemplateDocxParts {
   readonly footers?: readonly string[];
   /** A PNG at `word/media/image1.png`, related as `rIdImage` from the main document. */
   readonly image?: Uint8Array;
+  /** More namespace declarations for the root element of every story part. */
+  readonly namespaces?: string;
 }
 
 let nextControlId = 100;
@@ -66,6 +68,59 @@ export function pictureRun(): string {
   );
 }
 
+const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+const WPS = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape';
+const VML = 'urn:schemas-microsoft-com:vml';
+
+/** The namespaces of a text box, for `namespaces` of `templateDocxBytes`, as Word writes them. */
+export const TEXTBOX_NAMESPACES = `xmlns:mc="${MC}" xmlns:wps="${WPS}" xmlns:v="${VML}"`;
+
+export interface TextboxOptions {
+  /** The `wp:docPr` id. 7 by default. */
+  readonly docPrId?: number;
+  /** Also write the VML copy of the story in `mc:Fallback`, as Word does. True by default. */
+  readonly fallback?: boolean;
+  /** The VML copy of the story when it differs from the DrawingML copy. */
+  readonly fallbackStory?: string;
+  /**
+   * Declare the namespaces on the `mc:AlternateContent`. True by default. False needs
+   * `TEXTBOX_NAMESPACES` on the root element.
+   */
+  readonly declare?: boolean;
+  /** The `Requires` prefixes of `mc:Choice`. `wps` by default. */
+  readonly requires?: string;
+}
+
+/** A run with a floating DrawingML text box that holds `story` (block content). */
+export function textboxRun(story: string, options: TextboxOptions = {}): string {
+  const { docPrId = 7, fallback = true, fallbackStory = story, declare = true } = options;
+  const requires = options.requires ?? 'wps';
+  const size = 'cx="1828800" cy="457200"';
+  const drawing =
+    '<w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" ' +
+    'relativeHeight="1" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">' +
+    '<wp:simplePos x="0" y="0"/>' +
+    '<wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
+    '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+    `<wp:extent ${size}/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>` +
+    `<wp:docPr id="${docPrId}" name="Text Box ${docPrId}"/><wp:cNvGraphicFramePr/>` +
+    `<a:graphic xmlns:a="${A}"><a:graphicData uri="${WPS}"><wps:wsp>` +
+    '<wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/>' +
+    `<a:ext ${size}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></wps:spPr>` +
+    `<wps:txbx><w:txbxContent>${story}</w:txbxContent></wps:txbx>` +
+    '<wps:bodyPr><a:spAutoFit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic>' +
+    '</wp:anchor></w:drawing>';
+  const legacy =
+    `<w:pict><v:shape id="Text Box ${docPrId}" type="#_x0000_t202" ` +
+    'style="position:absolute;width:144pt;height:36pt">' +
+    `<v:textbox><w:txbxContent>${fallbackStory}</w:txbxContent></v:textbox></v:shape></w:pict>`;
+  const namespaces = declare ? ` ${TEXTBOX_NAMESPACES}` : '';
+  return (
+    `<w:r><mc:AlternateContent${namespaces}><mc:Choice Requires="${requires}">${drawing}</mc:Choice>` +
+    `${fallback ? `<mc:Fallback>${legacy}</mc:Fallback>` : ''}</mc:AlternateContent></w:r>`
+  );
+}
+
 /**
  * The signature and header of a PNG, `width` pixels wide and 1 high. The store checks the
  * signature and the header of an image, not its pixels, so this is enough for fill tests.
@@ -81,7 +136,14 @@ export function pngHeader(width: number): Uint8Array {
   return bytes;
 }
 
-export function templateDocxBytes({ body, headers = [], footers = [], image }: TemplateDocxParts) {
+export function templateDocxBytes({
+  body,
+  headers = [],
+  footers = [],
+  image,
+  namespaces,
+}: TemplateDocxParts) {
+  const rootNamespaces = namespaces ? `${NS} ${namespaces}` : NS;
   const files: Record<string, string> = {};
   const overrides: string[] = [];
   const relationships: string[] = [];
@@ -90,7 +152,7 @@ export function templateDocxBytes({ body, headers = [], footers = [], image }: T
     const name = `${kind}${index + 1}.xml`;
     const id = `rId${relationships.length + 1}`;
     const root = kind === 'header' ? 'hdr' : 'ftr';
-    files[`word/${name}`] = `<w:${root} ${NS}>${xml}</w:${root}>`;
+    files[`word/${name}`] = `<w:${root} ${rootNamespaces}>${xml}</w:${root}>`;
     overrides.push(`<Override PartName="/word/${name}" ContentType="${WML}.${kind}+xml"/>`);
     relationships.push(`<Relationship Id="${id}" Type="${R}/${kind}" Target="${name}"/>`);
     const variant = index === 0 ? 'default' : 'first';
@@ -119,7 +181,7 @@ export function templateDocxBytes({ body, headers = [], footers = [], image }: T
   files['word/_rels/document.xml.rels'] =
     `<Relationships xmlns="${REL}">${relationships.join('')}</Relationships>`;
   files['word/document.xml'] =
-    `<w:document ${NS}><w:body>${body}<w:sectPr>${references.join('')}</w:sectPr></w:body></w:document>`;
+    `<w:document ${rootNamespaces}><w:body>${body}<w:sectPr>${references.join('')}</w:sectPr></w:body></w:document>`;
 
   const entries: Record<string, Uint8Array> = {};
   for (const [name, xml] of Object.entries(files)) entries[name] = strToU8(xml);

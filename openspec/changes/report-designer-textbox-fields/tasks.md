@@ -2,10 +2,10 @@
 
 ## 1. Template model and fill
 
-- [ ] 1.1 Make the marker walk read only the live branch of `mc:AlternateContent` (D1). Verify with DOM-free tests in `packages/core/src/template/__tests__/`: a DrawingML text box gives one marker, a Word text box with `mc:Choice` and `mc:Fallback` copies gives one marker, a box in a header gives the header part name, and a box in a paragraph list prototype resolves against the item and matches `items[].sku` in a schema.
-- [ ] 1.2 Check that fill of a Word text box fills the live copy and that the saved file has the filled value in both copies. Verify with a fill test that reads both `w:txbxContent` elements of the output.
-- [ ] 1.3 Renumber the `wp:docPr` ids of drawings in the second and later list copies (D2). Verify with fill tests: a text box in a row band and a `dx:image` picture in a row band give unique ids, two fills give the same bytes, and the output reopens with a stable `canonicalOoxmlFingerprint`.
-- [ ] 1.4 Add a "Fields in text boxes" note to `docs/guides/report-templates.mdx`: a field can go in a text box, its list scope, and the body, header, and footer stories. Verify with `bunx prettier --check`.
+- [x] 1.1 Make the marker walk read only the live branch of `mc:AlternateContent` (D1). Verify with DOM-free tests in `packages/core/src/template/__tests__/`: a DrawingML text box gives one marker, a Word text box with `mc:Choice` and `mc:Fallback` copies gives one marker, a box in a header gives the header part name, and a box in a paragraph list prototype resolves against the item and matches `items[].sku` in a schema.
+- [x] 1.2 Check that fill of a Word text box fills the live copy and that the saved file has the filled value in both copies. Verify with a fill test that reads both `w:txbxContent` elements of the output.
+- [x] 1.3 Renumber the `wp:docPr` ids of drawings in the second and later list copies (D2). Verify with fill tests: a text box in a row band and a `dx:image` picture in a row band give unique ids, two fills give the same bytes, and the output reopens with a stable `canonicalOoxmlFingerprint`.
+- [x] 1.4 Add a "Fields in text boxes" note to `docs/guides/report-templates.mdx`: a field can go in a text box, its list scope, and the body, header, and footer stories. Verify with `bunx prettier --check`.
 
 ## 2. Designer facade
 

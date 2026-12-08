@@ -27,6 +27,7 @@ import { findNode } from '../store/package/ooxml-edit.ts';
 import type { OoxmlPart } from '../store/package/ooxml-tree.ts';
 import type { TreeDocOp } from '../store/store/tree-op-types.ts';
 import { FILL_IMAGE_DECODE_PORT } from './template-fill-images.ts';
+import { withUniqueFillDrawingIds } from './template-fill-drawing-ids.ts';
 import {
   markerControlIds,
   resolveFillLimits,
@@ -191,8 +192,10 @@ export async function fillTemplate(
     failure: null,
   };
   const removeMarkers = options.markers !== 'keep';
+  const filledParts: string[] = [];
 
   for (const story of templateStoryParts(store.currentPackage())) {
+    filledParts.push(story.part.name);
     const scope: StoryScope =
       story.story === 'body' ? { kind: 'body' } : { kind: 'headerFooter', rId: story.rId ?? '' };
     throwIfFillAborted(signal);
@@ -246,9 +249,13 @@ export async function fillTemplate(
     }
   }
 
+  // List copies cloned their drawings with the ids of the prototype (design D2).
+  const filled = withUniqueFillDrawingIds(store.currentPackage(), filledParts);
+  if (!filled) return reject({ code: 'fill-failed', detail: 'drawing-ids' });
+
   return Object.freeze({
     ok: true as const,
-    bytes: writeOoxmlPackage(store.currentPackage()),
+    bytes: writeOoxmlPackage(filled),
     warnings: Object.freeze(state.warnings.map((warning) => Object.freeze(warning))),
   });
 }

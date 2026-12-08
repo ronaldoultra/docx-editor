@@ -120,6 +120,18 @@ For the page number and the page count, use Word's own `PAGE`, `NUMPAGES`, and `
 
 A template with `dx:sys:now` needs an engine that reads it. An older engine reports `invalid-tag`, so it refuses the template.
 
+### Fields in text boxes
+
+A marker can go in a text box (**Insert** > **Text Box**) in the body, a header, or a footer. Use a text box to put a value at a fixed place on the page, such as a document number in the top corner.
+
+- A marker in a text box follows the same rules as a marker in the paragraph that anchors the box.
+- A data path in a text box resolves in the list scope of that anchor paragraph. A box anchored in a paragraph of a `dx:list:items` band reads `sku` from each item, and the schema key is `items[].sku`.
+- Validation reports a marker in a header or footer text box with the part name of that header or footer.
+
+Word saves a text box twice: a DrawingML copy for current versions of Word and a VML copy for older versions. Validation and fill read only the copy that Word shows, so each marker counts one time. The filled file holds the same values in both copies.
+
+When a band repeats, each copy of a text box or a picture in the band gets a new drawing id. Word then opens the filled file without a repair.
+
 ## Row bands
 
 A report band is often several table rows: a group header row, the detail rows, and a group footer row. To repeat a band, select the rows and wrap them in one **Rich Text Content Control** with a `dx:list` tag. All the rows that the control wraps repeat together.

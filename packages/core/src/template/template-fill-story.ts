@@ -29,6 +29,12 @@ import {
 import { emptyTableIds, isOnlyBlockOfCell } from './template-fill-structure.ts';
 import { scanParagraphKeywords } from './template-keywords.ts';
 import {
+  liveMcBranchOf,
+  rootTemplateNamespaceScope,
+  templateNamespaceScopeOf,
+  type TemplateNamespaceScope,
+} from './template-mc-branch.ts';
+import {
   hasTemplateValue,
   isTemplateTruthy,
   lookupTemplateValue,
@@ -127,6 +133,8 @@ interface WalkFrame {
   readonly scope: TemplateScope;
   /** The schema key of the innermost enclosing list, such as `dias[].vendas[]`, or ''. */
   readonly listKey: string;
+  /** The namespace bindings in effect, for the live branch of an `mc:AlternateContent`. */
+  readonly namespaces: TemplateNamespaceScope;
 }
 
 /** The schema key of a value path in a frame. A `$.` path starts again at the root. */
@@ -173,7 +181,11 @@ export function cleanFillText(text: string): string {
 
 /** Fill every marker of one story. Sets `state.failure` and stops on a rejection. */
 export function fillStory(state: FillStoryState, transaction: FillStoryTransaction): void {
-  const frame: WalkFrame = { scope: rootScope(state.data), listKey: '' };
+  const frame: WalkFrame = {
+    scope: rootScope(state.data),
+    listKey: '',
+    namespaces: rootTemplateNamespaceScope(),
+  };
 
   const warn = (code: TemplateFillWarningCode, path: TemplateDataPath, detail?: string) => {
     // Strict mode refuses a missing value or a type mismatch; an invalid image only warns.
@@ -388,7 +400,11 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     }
     const listKey = `${schemaKeyIn(frame, path)}[]`;
     for (let index = 0; index < copies.length && !state.failure; index += 1) {
-      const itemFrame: WalkFrame = { scope: elementScope(frame.scope, elements[index]), listKey };
+      const itemFrame: WalkFrame = {
+        scope: elementScope(frame.scope, elements[index]),
+        listKey,
+        namespaces: frame.namespaces,
+      };
       for (const node of copies[index]!) visit(node, itemFrame, depth + 1);
     }
   };
@@ -413,9 +429,17 @@ export function fillStory(state: FillStoryState, transaction: FillStoryTransacti
     transaction.image({ drawingNodeId, path, bytes: image.bytes, mime: image.mime });
   };
 
-  const visit = (node: OoxmlNode, frame: WalkFrame, depth: number): void => {
+  const visit = (node: OoxmlNode, inherited: WalkFrame, depth: number): void => {
     if (state.failure || node.kind === 'textValue' || depth > MAX_WALK_DEPTH) return;
     throwIfFillAborted(state.signal);
+    const namespaces = templateNamespaceScopeOf(inherited.namespaces, node);
+    const frame = namespaces === inherited.namespaces ? inherited : { ...inherited, namespaces };
+    // Fill only the live copy of a text box story. Save copies it over the other copy.
+    const branch = liveMcBranchOf(node, namespaces);
+    if (branch !== undefined) {
+      if (branch) visit(branch, frame, depth + 1);
+      return;
+    }
     if (node.kind === 'paragraph' && state.keywords) {
       // Keywords first, from the template text, so a field value is never read as a keyword.
       // Then the controls of the paragraph, read again after the text ops.

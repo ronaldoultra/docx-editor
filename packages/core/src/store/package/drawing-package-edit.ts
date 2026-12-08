@@ -128,6 +128,11 @@ function parseValidDocPrId(raw: string | undefined): number | null {
   return value;
 }
 
+/** The valid `wp:docPr/@id` of a node, or null when it is not a `wp:docPr` or has none. */
+export function drawingPropertyIdOf(node: OoxmlNode): number | null {
+  return isDocPrNode(node) ? parseValidDocPrId(docPrIdAttributeValue(node)) : null;
+}
+
 function walkNodes(node: OoxmlNode, visit: (node: OoxmlNode) => void): void {
   visit(node);
   if (node.kind === 'textValue') return;

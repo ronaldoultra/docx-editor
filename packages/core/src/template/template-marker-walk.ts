@@ -19,6 +19,10 @@
 //
 // A unit whose markers would pass the marker cap is walked in place, so the walk stops at the
 // same marker as before.
+//
+// An `mc:AlternateContent` gives the markers of its live branch only (`template-mc-branch.ts`).
+// The choice of the branch depends on the namespace bindings above it, so the cache key of a
+// unit holds the key of the scope that the unit inherits.
 
 import {
   MAX_CONTENT_CONTROL_NESTING,
@@ -36,6 +40,13 @@ import type {
   OoxmlTableRowNode,
 } from '../store/package/ooxml-tree.ts';
 import { scanParagraphKeywords } from './template-keywords.ts';
+import {
+  liveMcBranchOf,
+  rootTemplateNamespaceScope,
+  templateNamespaceScopeKey,
+  templateNamespaceScopeOf,
+  type TemplateNamespaceScope,
+} from './template-mc-branch.ts';
 import type {
   TemplateCollectProblem,
   TemplateControlMarker,
@@ -226,11 +237,27 @@ interface Frame {
   readonly table: TableRows | null;
   /** True inside a paragraph: its keywords need the markers of its controls in place. */
   readonly inParagraph: boolean;
+  /** The namespace bindings in effect, for the live branch of an `mc:AlternateContent`. */
+  readonly scope: TemplateNamespaceScope;
+  /** The key of `scope`, for the unit cache. */
+  readonly scopeKey: number;
 }
 
 /** The frame at the top of a story, and of the walk of a unit. */
-function topFrame(controlDepth: number): Frame {
-  return { marker: null, listDepth: 0, depth: 0, controlDepth, table: null, inParagraph: false };
+function topFrame(
+  controlDepth: number,
+  scope: TemplateNamespaceScope = rootTemplateNamespaceScope()
+): Frame {
+  return {
+    marker: null,
+    listDepth: 0,
+    depth: 0,
+    controlDepth,
+    table: null,
+    inParagraph: false,
+    scope,
+    scopeKey: templateNamespaceScopeKey(scope),
+  };
 }
 
 /** What a walk collects. One sink spans every story part of a package. */
@@ -276,7 +303,10 @@ interface UnitEntry {
   placed: Placement | null;
 }
 
-/** The walks of each unit object, for each story, part, keyword setting, and control depth. */
+/**
+ * The walks of each unit object, for each story, part, keyword setting, control depth, and
+ * inherited namespace scope.
+ */
 const unitWalks = new WeakMap<OoxmlNode, Map<string, UnitEntry>>();
 
 function isUnit(node: OoxmlNode, frame: Frame): boolean {
@@ -328,7 +358,9 @@ function place(
 }
 
 function visitUnit(sink: MarkerSink, node: OoxmlNode, frame: Frame): void {
-  const key = `${sink.story}\n${sink.partName}\n${sink.scanKeywords ? 1 : 0}\n${frame.controlDepth}`;
+  const key =
+    `${sink.story}\n${sink.partName}\n${sink.scanKeywords ? 1 : 0}\n${frame.controlDepth}` +
+    `\n${frame.scopeKey}`;
   let byKey = unitWalks.get(node);
   let entry = byKey?.get(key);
   if (!entry) {
@@ -336,7 +368,7 @@ function visitUnit(sink: MarkerSink, node: OoxmlNode, frame: Frame): void {
     const unit = new MarkerSink(MAX_TEMPLATE_MARKERS, sink.scanKeywords);
     unit.story = sink.story;
     unit.partName = sink.partName;
-    visitNode(unit, node, topFrame(frame.controlDepth));
+    visitNode(unit, node, topFrame(frame.controlDepth, frame.scope));
     entry = { own: unit.collection(), placed: null };
     if (!byKey) {
       byKey = new Map();
@@ -562,8 +594,19 @@ function visitControl(sink: MarkerSink, control: OoxmlContentControlNode, frame:
 }
 
 /** Walk one node in place. */
-function visitNode(sink: MarkerSink, node: OoxmlNode, frame: Frame): void {
+function visitNode(sink: MarkerSink, node: OoxmlNode, inherited: Frame): void {
   if (node.kind === 'textValue') return;
+  const scope = templateNamespaceScopeOf(inherited.scope, node);
+  const frame =
+    scope === inherited.scope
+      ? inherited
+      : { ...inherited, scope, scopeKey: templateNamespaceScopeKey(scope) };
+  // Only the live copy of a text box story, or of any other alternate content, gives markers.
+  const branch = liveMcBranchOf(node, scope);
+  if (branch !== undefined) {
+    if (branch) walkChildren(sink, [branch], frame);
+    return;
+  }
   if (node.kind === 'contentControl') {
     if (frame.controlDepth < MAX_CONTENT_CONTROL_NESTING) visitControl(sink, node, frame);
     return;

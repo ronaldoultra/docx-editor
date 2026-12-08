@@ -39,7 +39,9 @@ The marker walk (`template-marker-walk.ts`) goes into every child node, so it re
 
 ### D1. The marker walk reads the live copy of `mc:AlternateContent`
 
-The walk SHALL treat `mc:AlternateContent` as the layout does: it reads the branch that `resolveRunLevelMcAtom` selects and skips the other one. Fill uses the same walk, so it fills only the live copy, and save copies the live story over the fallback.
+The walk SHALL treat `mc:AlternateContent` as the layout does: it reads the branch that `selectedRunLevelMcBranch` selects (the selection that `resolveRunLevelMcAtom` uses) and skips the other one. Fill has its own walk (`template-fill-story.ts`), and it uses the same selection through `template-mc-branch.ts`, so it fills only the live copy. Save copies the live story over the fallback.
+
+The selection reads the `mc:Choice` `Requires` prefixes through the namespace bindings above the node, so both walks carry the namespace scope. The unit cache of the marker walk adds a key of the inherited scope to its cache key.
 
 - _Alternative: read both copies and merge equal markers._ Two copies can differ (an older editor changed one), and a merge would need a rule for which copy wins. The live copy is the one the person sees and edits.
 - _Alternative: fill both copies._ That is today's behavior, and it gives two markers in validation. Save already makes the fallback equal to the live copy, so a fill of the fallback is wasted work.
@@ -48,9 +50,12 @@ The fallback sync skips a part that exceeds its node budget. In that part the fa
 
 ### D2. Fill renumbers `wp:docPr` ids of list copies
 
-After a list expands, fill gives every `wp:docPr` in the second and later copies a new id. The new ids start above the largest `wp:docPr` id of the part and go up in document order, so the result depends only on the inputs. The first copy keeps the ids of the template. The step uses the same id rule as `allocateDrawingPropertyId`, so a later insert in the engine does not collide.
+After the stories are filled, one step (`template-fill-drawing-ids.ts`) reads the `wp:docPr` ids of the filled stories in fill order and document order. Each `wp:docPr` whose id an earlier one already uses gets a new id. A list copy follows its prototype, so the first copy keeps the ids of the template and the second and later copies get new ids. The new ids start above the largest `wp:docPr` id of the package and skip VML shape numbers, as `allocateDrawingPropertyId` does, so a later insert in the engine does not collide. The result depends only on the inputs.
 
-- _Alternative: renumber all drawings of the part on save._ That changes ids of a template that never repeated anything, and changes the bytes of files the person did not change.
+The store has no tree op that sets a `wp:docPr` id, so the step rewrites the filled package with `replaceNodesForExport`, after the last story transaction. Word treats these ids as global to the document, so the step reads the ids of the whole package.
+
+- _Alternative: renumber all drawings of the part on save._ That changes ids of a template that never repeated anything, and changes the bytes of files the person did not change. The chosen step changes only an id that is used a second time.
+- _Alternative: renumber inside `expandRepeatingSection`._ The op sees one part only, and Word needs ids that are unique in the package.
 
 ### D3. A caret in a text box uses the scope of the anchor paragraph
 
