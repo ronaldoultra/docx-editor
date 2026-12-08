@@ -137,3 +137,22 @@ test('Backspace on the selected rows of a list band deletes the list', async ({ 
   await expect(band(page, 'vendas')).toBeVisible();
   await expect(designer(page).locator('.docx-page').first()).not.toContainText('[CODIGO]');
 });
+
+test('a Fields pane drag to the bottom edge of the pages scrolls them', async ({ page }) => {
+  await page.goto('/?designer');
+  const pane = page.getByTestId('docx-report-fields-pane');
+  await expect(pane).toContainText('company', { timeout: 30_000 });
+  const scroller = designer(page).locator('docx-editor-viewport').first();
+  expect(await scroller.evaluate((element) => element.scrollTop)).toBe(0);
+
+  const row = (await pane.locator('[role=treeitem][data-key="company"]').boundingBox())!;
+  const pages = (await scroller.boundingBox())!;
+  await page.mouse.move(row.x + 10, row.y + row.height / 2);
+  await page.mouse.down();
+  // Past the drag threshold, then onto the pages, then near their bottom edge, and hold.
+  await page.mouse.move(row.x + 30, row.y + row.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(pages.x + pages.width / 2, pages.y + pages.height - 4, { steps: 10 });
+  await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.mouse.up();
+});

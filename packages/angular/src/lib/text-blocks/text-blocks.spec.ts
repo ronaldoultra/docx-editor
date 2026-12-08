@@ -519,6 +519,20 @@ describe('evaluateTextBlockDropTarget', () => {
     expect(evaluateTextBlockDropTarget(table.editor, point.x, point.y, document).valid).toBe(true);
   });
 
+  test('a card drag scrolls the pages at their edge, and the drag end stops it', async () => {
+    const view = await mount((host) => {
+      host.textBlocks.set({ blocks: [FORM], defaultOpen: true });
+    });
+    const calls: string[] = [];
+    view.editor.dragAutoScroll = (x, y) => calls.push(`follow ${x},${y}`);
+    view.editor.stopDragAutoScroll = () => calls.push('stop');
+    const pane = paneHandlers(view.fixture);
+    pane.onDragMoved({ pointerPosition: OUTSIDE });
+    pane.onDragEnded({ dropPoint: OUTSIDE }, FORM);
+    await settle(view.fixture, 2);
+    expect(calls).toEqual([`follow ${OUTSIDE.x},${OUTSIDE.y}`, 'stop']);
+  });
+
   test('outlines a closed header band under the pointer, keeps the caret, and clears on drop', async () => {
     const view = await mount((host) => {
       host.bytes.set(headerDocx());

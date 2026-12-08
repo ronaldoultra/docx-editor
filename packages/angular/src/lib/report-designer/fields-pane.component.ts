@@ -14,10 +14,12 @@
 // does not start on an unavailable entry, an aggregate or system row, or a read-only document;
 // in preview the pane is not in the DOM. A row click still activates the row. On each move the
 // pane checks the position under the pointer with the designer drop check, which does not move
-// the caret, and shows the outline and the reason for an invalid target. A field dropped on a
-// valid position goes there, and the focus goes back to the document. A refused drop, or a drop
-// off the pages, changes nothing and shows the reason in the pane status. A list dropped on a
-// valid position moves the caret there and opens the **Insert list table** dialog with that list.
+// the caret, and shows the outline and the reason for an invalid target. Near the top or bottom
+// edge of the pages, the pages scroll (`Editor.dragAutoScroll`), as in the text blocks pane. A
+// field dropped on a valid position goes there, and the focus goes back to the document. A
+// refused drop, or a drop off the pages, changes nothing and shows the reason in the pane status.
+// A list dropped on a valid position moves the caret there and opens the **Insert list table**
+// dialog with that list.
 //
 // The tree follows the WAI-ARIA tree pattern: one tab stop, arrow keys move, Right and Left
 // expand and collapse, Home and End go to the ends, and Enter or Space activates.
@@ -33,6 +35,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  NgZone,
   computed,
   inject,
   input,
@@ -291,6 +294,7 @@ export class DocxReportFieldsPaneComponent {
   });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly zone = inject(NgZone);
   private readonly editor = injectDocxEditor();
   private readonly hostDocument = injectEditorHostDocument();
   /** The entry and position of the last drop check, so a move in place skips the check. */
@@ -508,6 +512,8 @@ export class DocxReportFieldsPaneComponent {
     const designer = untracked(this.state().designer);
     if (kind === null || !row.entry || !editor || !designer) return;
     const { x, y } = event.pointerPosition;
+    // The pages scroll while the pointer stays near their top or bottom edge.
+    this.zone.runOutsideAngular(() => editor.dragAutoScroll(x, y));
     const entry = { key: row.entry.key, kind };
     const position = editor.positionAtPoint(x, y);
     const key = fieldDropKey(entry, position);
@@ -528,6 +534,7 @@ export class DocxReportFieldsPaneComponent {
     this.dropKey = null;
     this.dropTarget.set(null);
     this.dragPoint.set(null);
+    untracked(this.editor)?.stopDragAutoScroll();
     // Let the click that may follow this release see the flag, then clear it.
     hostWindowOf(this.host.nativeElement).setTimeout(() => (this.dragged = false), 0);
     this.drop(row, event.dropPoint.x, event.dropPoint.y);

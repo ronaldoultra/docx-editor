@@ -349,3 +349,21 @@ for (const mode of [
     });
   });
 }
+
+test('a card drag to the bottom edge of the pages scrolls them', async ({ page }) => {
+  await page.goto('/');
+  await open(page, fileURLToPath(new URL('./fixtures/styled-sample.docx', import.meta.url)));
+  const scroller = page.locator('docx-editor docx-editor-viewport').first();
+  expect(await scroller.evaluate((element) => element.scrollTop)).toBe(0);
+
+  const card = (await page.locator(CARD).boundingBox())!;
+  const pages = (await scroller.boundingBox())!;
+  await page.mouse.move(card.x + 10, card.y + card.height / 2);
+  await page.mouse.down();
+  // Past the drag threshold, then near the bottom edge of the pages, and hold.
+  await page.mouse.move(card.x + 30, card.y + card.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(pages.x + pages.width / 2, pages.y + pages.height - 4, { steps: 10 });
+  await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.mouse.up();
+});

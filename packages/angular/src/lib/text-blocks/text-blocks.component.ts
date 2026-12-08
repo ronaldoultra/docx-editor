@@ -632,6 +632,9 @@ export class DocxEditorTextBlocksComponent {
   protected onDragMoved(event: CdkDragMove<DocxTextBlock>): void {
     const { x, y } = event.pointerPosition;
     this.pending = { x, y, block: event.source?.data ?? null, alt: altKeyOf(event.event) };
+    // The pages scroll while the pointer stays near their top or bottom edge.
+    const editor = untracked(this.editor);
+    if (editor) this.zone.runOutsideAngular(() => editor.dragAutoScroll(x, y));
     if (this.frame !== null) return;
     const view = hostWindowOf(this.element);
     this.zone.runOutsideAngular(() => {
@@ -653,6 +656,7 @@ export class DocxEditorTextBlocksComponent {
     view.setTimeout(() => (this.dragged = false), 0);
     const editor = this.editor();
     if (!editor) return;
+    editor.stopDragAutoScroll();
     const point = { x: event.dropPoint.x, y: event.dropPoint.y };
     const mode = this.activeInsertMode();
     // A box goes where its ghost was: the snapped place, anchored to the margin.

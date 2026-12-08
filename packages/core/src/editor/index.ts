@@ -961,6 +961,7 @@ export type {
   EditorPointPosition,
   EditorDropEvent,
   EditorHostDragEvent,
+  EditorPointerDrag,
 } from '../contracts/editor-drop.ts';
 export { canMoveInlineImage, beginInlineImageDrag } from './inline-image-drag.ts';
 export {

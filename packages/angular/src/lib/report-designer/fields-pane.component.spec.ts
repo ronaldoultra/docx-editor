@@ -389,6 +389,21 @@ describe('docx-report-designer fields pane', () => {
       expect(feedback().status.style.display).toBe('none');
     });
 
+    test('a drag move scrolls the pages at their edge, and the drag end stops it (task 2.6)', async () => {
+      const { fixture, editor } = await mount();
+      caretInText(editor);
+      await settle(fixture);
+      const calls: string[] = [];
+      editor.dragAutoScroll = (x, y) => calls.push(`follow ${x},${y}`);
+      editor.stopDragAutoScroll = () => calls.push('stop');
+      pointerAt(editor, null);
+      moveOver(fixture, 'company', { x: 40, y: 890 });
+      moveOver(fixture, 'company', { x: 41, y: 895 });
+      dropAt(fixture, 'company', { x: 41, y: 895 });
+      await settle(fixture);
+      expect(calls).toEqual(['follow 40,890', 'follow 41,895', 'stop']);
+    });
+
     test('a move inside the same position does not check again', async () => {
       const { fixture, editor, state, inVendas } = await salesWithCaretIn('dias', 'dias[]');
       const designer = state.designer()!;

@@ -1,3 +1,5 @@
+import { hostTimers } from './host-realm.ts';
+import { createDropAutoScroll } from './surface-drop-autoscroll.ts';
 import { partOfNodeId } from './surface-scope.ts';
 import type { EditorPointPosition } from '../contracts/editor-drop.ts';
 import type { Editor, ExecResult } from '../contracts/editor.ts';
@@ -25,7 +27,28 @@ const identities = new WeakMap<EditorPointPosition, PointIdentity>();
 export function createEditorPointMembers(
   readSurface: () => PaginatedSurface | null,
   mounted: () => boolean
-): Pick<Editor, 'relayout' | 'positionAtPoint' | 'retainSelection' | 'releaseSelection'> {
+): Pick<
+  Editor,
+  | 'relayout'
+  | 'positionAtPoint'
+  | 'dragAutoScroll'
+  | 'stopDragAutoScroll'
+  | 'retainSelection'
+  | 'releaseSelection'
+> {
+  // The scroll container and the window resolve at use time: the surface can move to another
+  // window between two drags.
+  const scroller = () =>
+    mounted()
+      ? (readSurface()?.hostElement().closest<HTMLElement>('.docx-editor__scroll-container') ??
+        null)
+      : null;
+  const autoScroll = createDropAutoScroll({
+    scroller,
+    frames: hostTimers(() => readSurface()?.hostElement()),
+    active: () => scroller()?.isConnected === true,
+    moved: () => {},
+  });
   return {
     relayout(options) {
       // Reading layout flushes pending commits and publishes through the surface scheduler.
@@ -37,6 +60,12 @@ export function createEditorPointMembers(
       if (!mounted() || !surface) return null;
       const point = surface.pointAt(x, y);
       return point ? capturePointPosition(surface, point.hit.position) : null;
+    },
+    dragAutoScroll(x, y) {
+      autoScroll.follow(x, y);
+    },
+    stopDragAutoScroll() {
+      autoScroll.stop();
     },
     retainSelection: () => (mounted() ? (readSurface()?.retainSelection() ?? null) : null),
     releaseSelection: (pin) => readSurface()?.releaseSelection(pin),

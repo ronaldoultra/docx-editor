@@ -1,9 +1,14 @@
 import type { CompareDocumentsRequest } from './compare-documents.ts';
-import type { EditorPointPosition } from './editor-drop.ts';
+import type { EditorPointerDrag, EditorPointPosition } from './editor-drop.ts';
 import type { ReplaceDocumentRequest } from './replace-document.ts';
 import type { ResolvedReviewPane } from './review-pane.ts';
 import type { ResolvedRevisionMarkup } from './revision-markup.ts';
-export type { EditorDropEvent, EditorHostDragEvent, EditorPointPosition } from './editor-drop.ts';
+export type {
+  EditorDropEvent,
+  EditorHostDragEvent,
+  EditorPointerDrag,
+  EditorPointPosition,
+} from './editor-drop.ts';
 /**
  * `@docx-editor.dev/core/contracts/editor` — the `Editor` contract adapters are written against.
  *
@@ -292,6 +297,7 @@ export interface Editor
     EditorAnchorNavigation,
     EditorHighlights,
     EditorParagraphText,
+    EditorPointerDrag,
     EditorReviewHits,
     EditorSelectionReads {
   /**
@@ -850,12 +856,6 @@ export interface Editor
   // layout lane (`layout/semantic-hit-test.ts`) and the paginated surface calls it directly.
   // Re-exposing any of it here is a small wiring job on the day a host actually needs it.
 
-  /**
-   * Resolve client pixels in the active story without moving the selection.
-   * Returns null outside that story, while detached, and for unsupported text boxes.
-   * Pass the exact result to `insertImage.at` before the document or scope changes.
-   */
-  positionAtPoint(clientX: number, clientY: number): EditorPointPosition | null;
   /** Page boxes in stack coordinates, each with the text area the engine laid out.
    * `contentBox` is the page inset by the section margin. Rulers use it for margin zones.
    * The engine's margin is uniform, so do not present this as per-side fidelity.
