@@ -2048,7 +2048,9 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
       if (reviewResult) return reviewResult;
       if (isContentControlEditorCommand(command)) {
         // The LIVE mode, not the constructed one — see `gateModeOf`.
-        return runContentControlCommand(command, surface, gateModeOf(editingMode), options);
+        const run = () =>
+          runContentControlCommand(command, surface, gateModeOf(editingMode), options);
+        return surface ? historyGroups.run(surface, command, options, run) : run();
       }
       // Viewing refuses every EDIT, reversibly — the reader chose it and can choose again.
       // Checked HERE as well as in `can`, because a host that calls `exec` directly is not

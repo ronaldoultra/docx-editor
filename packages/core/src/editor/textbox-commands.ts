@@ -230,21 +230,21 @@ export function textboxPlacementAt(
   };
 }
 
-/**
- * Insert a textbox. Without `at`, it anchors at the end of the paragraph at the caret. With
- * `at`, it anchors at the text position under the point, its left edge at the pointer and its
- * top at the top of the line there, kept on the page. With `fit: 'text'`, the box writes
- * `a:spAutoFit` and starts at half the width of the page under it. With `marginPosition` (only
- * with `at`), it anchors to the margin at that offset, kept on the page, with no line alignment.
- */
-export function insertTextbox(
+/** Where a new box goes: its anchor paragraph and offset, its width, and its frame. */
+interface TextboxPlan {
+  readonly anchorId: string;
+  readonly offset: number;
+  readonly width: number;
+  readonly frame: TextboxPagePosition | undefined;
+}
+
+/** The plan of an insert that `textboxInsertionRefusal` allows, or why it cannot go. */
+function planTextbox(
   surface: PaginatedSurface,
-  at?: TextboxClientPoint,
-  fit?: 'text',
-  marginPosition?: TextboxMarginPosition
-): ExecResult {
-  const refusal = textboxInsertionRefusal(surface, at, marginPosition);
-  if (refusal) return refusal;
+  at: TextboxClientPoint | undefined,
+  fit: 'text' | undefined,
+  marginPosition: TextboxMarginPosition | undefined
+): TextboxPlan | Exclude<ExecResult, { ok: true }> {
   const scope = surface.activeScope();
   const target = at ? pointTarget(surface, at) : null;
   const paragraphId = target
@@ -256,13 +256,6 @@ export function insertTextbox(
   const paragraph = findNode(part, paragraphId);
   if (!paragraph || paragraph.kind !== 'paragraph')
     return { ok: false, code: 'notFound', reason: 'Textbox anchor is missing' };
-  const allocated = allocateDrawingPropertyId(
-    surface.session.currentPackage(),
-    surface.collaborationSession()?.identity.actorId
-  );
-  if (!allocated.ok)
-    return { ok: false, code: 'invalidArgs', reason: 'Cannot allocate textbox identity' };
-  const before = new Set(textboxStoriesInPart(part).map((story) => story.root.id));
   const pages = surface.layout().pages;
   const page = target
     ? pages[target.pageIndex]
@@ -278,18 +271,62 @@ export function insertTextbox(
   if (target && !position)
     return { ok: false, code: 'notFound', reason: 'The page under the point is missing' };
   const pinned = page ? designPin(surface, page, paragraphId, width, position) : null;
-  if (scope.kind === 'frame') surface.setActiveScope({ kind: 'body' });
   // A dropped box anchors where it lands, so the anchor stays on that page.
   const anchorId = pinned?.anchorId ?? paragraphId;
   const anchorNode = anchorId === paragraphId ? paragraph : findNode(part, anchorId);
   if (!anchorNode || anchorNode.kind !== 'paragraph')
     return { ok: false, code: 'notFound', reason: 'Textbox anchor is missing' };
   const offset = target && anchorId === paragraphId ? target.offset : paragraphLength(anchorNode);
+  return { anchorId, offset, width, frame: pinned?.position ?? position ?? undefined };
+}
+
+/**
+ * The body position where {@link insertTextbox} with these arguments anchors the box, or the
+ * refusal of that insert. It changes neither the document nor the selection.
+ */
+export function textboxAnchorAt(
+  surface: PaginatedSurface,
+  at: TextboxClientPoint,
+  fit?: 'text',
+  marginPosition?: TextboxMarginPosition
+): { readonly paragraphId: string; readonly offset: number } | Exclude<ExecResult, { ok: true }> {
+  const refusal = textboxInsertionRefusal(surface, at, marginPosition);
+  if (refusal) return refusal;
+  const plan = planTextbox(surface, at, fit, marginPosition);
+  return 'ok' in plan ? plan : { paragraphId: plan.anchorId, offset: plan.offset };
+}
+
+/**
+ * Insert a textbox. Without `at`, it anchors at the end of the paragraph at the caret. With
+ * `at`, it anchors at the text position under the point, its left edge at the pointer and its
+ * top at the top of the line there, kept on the page. With `fit: 'text'`, the box writes
+ * `a:spAutoFit` and starts at half the width of the page under it. With `marginPosition` (only
+ * with `at`), it anchors to the margin at that offset, kept on the page, with no line alignment.
+ */
+export function insertTextbox(
+  surface: PaginatedSurface,
+  at?: TextboxClientPoint,
+  fit?: 'text',
+  marginPosition?: TextboxMarginPosition
+): ExecResult {
+  const refusal = textboxInsertionRefusal(surface, at, marginPosition);
+  if (refusal) return refusal;
+  const plan = planTextbox(surface, at, fit, marginPosition);
+  if ('ok' in plan) return plan;
+  const { anchorId, offset, width, frame } = plan;
+  const part = surface.session.part();
+  const allocated = allocateDrawingPropertyId(
+    surface.session.currentPackage(),
+    surface.collaborationSession()?.identity.actorId
+  );
+  if (!allocated.ok)
+    return { ok: false, code: 'invalidArgs', reason: 'Cannot allocate textbox identity' };
+  const before = new Set(textboxStoriesInPart(part).map((story) => story.root.id));
+  if (surface.activeScope().kind === 'frame') surface.setActiveScope({ kind: 'body' });
   surface.setSelection({
     anchor: { paragraphId: anchorId, offset },
     head: { paragraphId: anchorId, offset },
   });
-  const frame = pinned?.position ?? position ?? undefined;
   const drawing = buildTextboxDrawing(allocated.id, width, frame, fit);
   const result = surface.applyDrawingOps([
     { op: 'insertDrawing', paragraphId: anchorId, offset, drawing },

@@ -9,9 +9,9 @@
 
 ## 2. Designer facade
 
-- [ ] 2.1 Use the anchor paragraph of a text box for the list scope, the lock checks, and the drop check when the caret or the position is in a text box, and sort an outline entry at its anchor (D3). Verify with tests in `packages/core/src/editor/__tests__/`: a field insert in a body text box, the `dx:field:sku` tag in a box in a list prototype, a drop check in a box, and an outline entry that selects the control in the box.
-- [ ] 2.2 Add `insertTemplateFieldBox(path, at)` to the template designer facade, with its result codes (D4). Verify with tests: the box is at the margin position, holds the field, writes `a:spAutoFit`, and one undo removes it; a table cell, a header, and suggesting mode refuse with the text box codes; `items[].sku` outside a list refuses with `out-of-scope`; a refusal changes neither the document nor the selection.
-- [ ] 2.3 Document `insertTemplateFieldBox` in `docs/guides/report-templates.mdx` with the other designer commands. Verify with `bunx prettier --check`.
+- [x] 2.1 Use the anchor paragraph of a text box for the list scope, the lock checks, and the drop check when the caret or the position is in a text box, and sort an outline entry at its anchor (D3). Verify with tests in `packages/core/src/editor/__tests__/`: a field insert in a body text box, the `dx:field:sku` tag in a box in a list prototype, a drop check in a box, and an outline entry that selects the control in the box.
+- [x] 2.2 Add `insertTemplateFieldBox(path, at)` to the template designer facade, with its result codes (D4). Verify with tests: the box is at the margin position, holds the field, writes `a:spAutoFit`, and one undo removes it; a table cell, a header, and suggesting mode refuse with the text box codes; `items[].sku` outside a list refuses with `out-of-scope`; a refusal changes neither the document nor the selection.
+- [x] 2.3 Document `insertTemplateFieldBox` in `docs/guides/report-templates.mdx` with the other designer commands. Verify with `bunx prettier --check`.
 
 ## 3. Angular designer
 

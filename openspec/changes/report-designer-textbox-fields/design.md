@@ -61,11 +61,15 @@ The store has no tree op that sets a `wp:docPr` id, so the step rewrites the fil
 
 The designer computes the list scope, the lock checks, and the drop check from the paragraph that anchors the box when the caret or the position is in a text box. The anchor paragraph comes from the frame scope of the surface (`hostParagraphId`). The outline sorts a marker in a box at the place of its anchor.
 
+Task 2.1 found that the facade already does this. The story of a text box is in the tree of its part, under the run that holds the drawing. `parentNodeOf` goes up from a paragraph in the box through the drawing nodes to the anchor paragraph, so the scope walk, the lock walk, and the marker walk pass the controls that hold the anchor. The outline is in tree order, so a marker in a box comes at the place of the run that anchors the box. The surface keeps the body story scope while a text box is open for edits, so the drop check accepts a position in a body box. No code reads `hostParagraphId` for this. The tests in `template-designer-textbox.test.ts` keep the behavior.
+
 ### D4. `insertTemplateFieldBox` composes two existing commands in one transaction
 
 The command checks the field path at the anchor paragraph first (as `templateDropCheck` does for a field), then runs the text box insert with `fit: 'text'` and the margin position, then inserts the field control in the empty paragraph of the new box. The three steps run in one undo group, so one undo removes the box. A refusal of any step restores the selection and the document.
 
 - _Alternative: build the box XML with the field inside._ That duplicates the text box builder and the field control builder, and they would drift.
+
+Task 2.2 gives the position as the drop point and the margin offsets (`TemplateFieldBoxAt`), because `insertTextBox` finds the page and the anchor paragraph from the drop point. `textboxAnchorAt` gives the anchor paragraph and offset that the insert will use, so the field check runs before any write. The undo group is a history group from `TemplateDesignerHost.beginHistoryGroup`: `insertTextBox` and `insertContentControl` now accept `historyGroup`, and the gated write of the content control commands takes the group of its command. A field that refuses after the box landed undoes the box and puts back the scope and the selection.
 
 ### D5. The Fields pane drop mode reuses the text block plan
 

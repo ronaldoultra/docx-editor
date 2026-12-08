@@ -85,4 +85,14 @@ export class CommitHistoryGroup {
     if (group !== undefined && !landed(result)) returnHistoryGroup(owner, group);
     return result;
   }
+
+  /**
+   * Run a write that can land outside a commit, such as a content control command. Outside a
+   * commit it takes the group bound to `owner`, as a commit does. Inside one it keeps the
+   * group of that commit.
+   */
+  standalone<T extends { readonly committed: boolean }>(owner: object, run: () => T): T {
+    if (this.current !== undefined) return run();
+    return this.around(owner, run, (result) => result.committed, false);
+  }
 }

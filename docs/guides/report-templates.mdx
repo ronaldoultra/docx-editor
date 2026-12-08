@@ -518,6 +518,20 @@ if (at) {
 
 The check changes neither the document nor the selection, and it gives the same answer as the insert at the same position. A position that is not a paragraph of the open story is refused with `notFound`. A position inside another field, or inside content that you cannot edit, is refused with `locked`, and a position inside a control bound to data with `bound`. Use the position before the document changes. During a drag of your own, call `editor.dragAutoScroll(clientX, clientY)` on each pointer move to scroll the pages near their edge, and `editor.stopDragAutoScroll()` when the drag ends.
 
+To put the dropped field in a new floating text box, call `insertTemplateFieldBox` with the catalog key and the drop point. Give the top-left corner of the box in points from the margin box of the page under the point:
+
+```ts
+const result = designer.insertTemplateFieldBox('company', {
+  clientX: event.clientX,
+  clientY: event.clientY,
+  leftPt: 72,
+  topPt: 36,
+});
+if (!result.ok) console.warn(result.code, result.reason);
+```
+
+The box anchors to the body paragraph under the point, fits its text, and holds the field. The caret goes after the field, in the box. One undo removes the box. The designer writes the path in the list scope of the anchor paragraph, so `items[].sku` outside every list is refused with `out-of-scope`. Where a text box cannot go, the command is refused with `unsupported`: a header, a footer, a note, a table cell, a viewing editor, and suggesting mode. A refusal changes neither the document nor the selection.
+
 ### Set formats
 
 The **Marker** pane shows the marker at the caret. Edit the **Data path** and the **Kind** of the marker there. Each change is one undo step.

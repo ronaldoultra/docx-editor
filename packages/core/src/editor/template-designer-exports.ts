@@ -18,6 +18,7 @@ export type {
   TemplateDesignerValidation,
   TemplateDropEntry,
   TemplateDropResult,
+  TemplateFieldBoxAt,
   TemplateInsertKind,
   TemplateListTableColumn,
   TemplateListTableInsert,

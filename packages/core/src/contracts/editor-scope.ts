@@ -118,7 +118,8 @@ export interface EditorExecOptions extends HistoryGroupOptions {
   /**
    * An open handle from this editor. Supported for synchronous formatting commands, tracked
    * proposals (`proposeInsertion`, `proposeDeletion`, `proposeReplacement`), `replaceMatch`,
-   * `resolveAllReviewChanges`, and `setReviewChangesAuthor`. Other commands refuse a handle
+   * `resolveAllReviewChanges`, `setReviewChangesAuthor`, `insertTextBox`, and
+   * `insertContentControl`. Other commands refuse a handle
    * with `code: 'unsupported'`.
    * Intervening writes and undo/redo can split a gesture; inspect `ExecResult.history`.
    * Read-only commands do not close a gesture. Ungrouped collaboration uses timed capture.

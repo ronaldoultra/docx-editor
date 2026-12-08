@@ -4423,11 +4423,12 @@ export function mountPaginatedSurface(
   let destroyed = false;
   const surface: ScaleMutableSurface = {
     session,
-    // The internal gated write — see the `ScaleMutableSurface` note. The content-control
-    // commands wrote `session.applyTreeOps` directly, which skipped the collaboration gate
-    // and actor binding every other lane goes through.
+    // The internal gated write (see `ScaleMutableSurface`): the collaboration gate, the actor
+    // binding, and the history group of the command, as every other lane has them.
     applyGatedTreeOps: (ops, before, after, scope) =>
-      applyJournaledOps(ops, before, after, scope ?? storyScope()),
+      commitHistoryGroup.standalone(surface, () =>
+        applyJournaledOps(ops, before, after, scope ?? storyScope())
+      ),
     storyScope,
     imageDecodePort: () => decodePort,
     textMeasurer: () => measurer,

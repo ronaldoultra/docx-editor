@@ -6,7 +6,12 @@
 // the same pattern as the `pdf` lane in `runChromeExport`. A host that never opens the
 // designer never loads the template lane.
 
-import type { EditorCommand, EditorPointPosition } from '../contracts/editor.ts';
+import type {
+  EditorCommand,
+  EditorExecOptions,
+  EditorPointPosition,
+  HistoryGroup,
+} from '../contracts/editor.ts';
 import type { DrawingColumnGrid } from '../contracts/drawing-snap.ts';
 import type { ExecErrorCode, ExecResult } from '../contracts/types.ts';
 import type { SemanticSelection } from '../layout/semantic-interaction.ts';
@@ -20,6 +25,7 @@ import type * as TemplateLane from '../template/index.ts';
 import type { OoxmlPackage } from '../store/package/ooxml-package.ts';
 import type { PaginatedSurface, SurfaceTypedText } from './paginated-surface-contract.ts';
 import { partOfNodeId } from './surface-scope.ts';
+import { textboxAnchorAt } from './textbox-commands.ts';
 import {
   joinListScope,
   templateOutline,
@@ -94,7 +100,26 @@ type TemplateModule = typeof TemplateLane;
 export interface TemplateDesignerHost {
   readonly surface: PaginatedSurface | null;
   /** The editor's own command path, so mode, protection, locks, and undo apply as usual. */
-  exec(command: EditorCommand): ExecResult;
+  exec(command: EditorCommand, options?: EditorExecOptions): ExecResult;
+  /**
+   * Open a history group, so the steps of `insertTemplateFieldBox` are one undo step. Without
+   * it, the box and the field are two undo steps.
+   */
+  beginHistoryGroup?(): HistoryGroup;
+}
+
+/**
+ * Where `insertTemplateFieldBox` puts a box: the drop point, which names the page and the body
+ * paragraph under it, and the top-left corner of the box on that page.
+ */
+export interface TemplateFieldBoxAt {
+  /** The drop point, in client pixels. */
+  readonly clientX: number;
+  readonly clientY: number;
+  /** The left edge of the box, in points from the left edge of the margin box of the page. */
+  readonly leftPt: number;
+  /** The top edge of the box, in points from the top edge of the margin box of the page. */
+  readonly topPt: number;
 }
 
 /** The marker kinds that `insertTemplateMarker` places at the selection. */
@@ -222,6 +247,20 @@ export interface TemplateDesigner {
     marker: TemplateMarkerInsert,
     at?: EditorPointPosition
   ): TemplateDesignerResult;
+  /**
+   * Insert a floating text box that holds one field for the catalog key `path`, as one undo
+   * step. The box anchors to the body paragraph under the drop point of `at`, as
+   * `insertTextBox` with `at` anchors it, and it goes at `leftPt` and `topPt` from the margin
+   * box of that page. It fits its text (`a:spAutoFit`). The field is written as
+   * `insertTemplateMarker` writes it at a collapsed caret in the anchor paragraph, so a key
+   * outside the list scope of the anchor is refused with `out-of-scope`. The caret goes after
+   * the field, in the box.
+   *
+   * Where `insertTextBox` refuses (a header, a footer, a note, a table cell, a viewing editor,
+   * or suggesting mode), the command is refused with the code of that refusal. A refusal
+   * changes neither the document nor the selection.
+   */
+  insertTemplateFieldBox(path: string, at: TemplateFieldBoxAt): TemplateDesignerResult;
   /**
    * Wrap the selection in a `dx:list`, `dx:if`, `dx:unless`, or `dx:image` control. Text in one
    * paragraph gives an inline control (refused for a list with `invalid-level`). Rows of one
@@ -531,8 +570,47 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     return result;
   }
 
+  insertTemplateFieldBox(path: string, at: TemplateFieldBoxAt): TemplateDesignerResult {
+    const surface = this.host.surface;
+    if (!surface) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    surface.flushPendingInput();
+    const point = { clientX: at.clientX, clientY: at.clientY };
+    const position = { leftPt: at.leftPt, topPt: at.topPt };
+    const anchor = textboxAnchorAt(surface, point, 'text', position);
+    if ('ok' in anchor) return { ok: false, code: anchor.code, reason: anchor.reason };
+    const part = surface.session.part().name;
+    const check = this.templateDropCheck({ key: path, kind: 'field' }, { part, ...anchor });
+    if (!check.ok) return check;
+    const previous = { selection: surface.state().selection, scope: surface.activeScope() };
+    const group = this.host.beginHistoryGroup?.();
+    const options = group ? { historyGroup: group } : undefined;
+    try {
+      const box = this.host.exec(
+        { type: 'insertTextBox', at: point, position, fit: 'text' },
+        options
+      );
+      if (!box.ok) {
+        surface.setSelection(previous.selection);
+        return { ok: false, code: box.code, reason: box.reason };
+      }
+      const field = this.insertMarkerAtSelection({ kind: 'field', path }, options);
+      if (!field.ok) {
+        group?.end();
+        this.host.exec({ type: 'undo' });
+        surface.setActiveScope(previous.scope);
+        surface.setSelection(previous.selection);
+      }
+      return field;
+    } finally {
+      group?.end();
+    }
+  }
+
   /** Insert a field, keyword, or aggregate marker at the live selection. */
-  private insertMarkerAtSelection(marker: TemplateMarkerInsert): TemplateDesignerResult {
+  private insertMarkerAtSelection(
+    marker: TemplateMarkerInsert,
+    options?: EditorExecOptions
+  ): TemplateDesignerResult {
     if (this.template.isTemplateAggregateKind(marker.kind)) {
       return this.insertAggregate(marker.kind, marker.path);
     }
@@ -559,7 +637,7 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
             placeholder: this.fieldNameOf(marker.path),
             ...FIELD_INSERT,
           };
-    return this.run(command, written.path);
+    return this.run(command, written.path, options);
   }
 
   /** Insert an aggregate control at the selection, after the catalog checks. */
@@ -829,8 +907,12 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     return this.options.title?.(kind, path) ?? path;
   }
 
-  private run(command: EditorCommand, path: string): TemplateDesignerResult {
-    const result = this.host.exec(command);
+  private run(
+    command: EditorCommand,
+    path: string,
+    options?: EditorExecOptions
+  ): TemplateDesignerResult {
+    const result = this.host.exec(command, options);
     if (!result.ok) return { ok: false, code: result.code, reason: result.reason };
     return { ok: true, changed: result.changed, path };
   }

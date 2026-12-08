@@ -46,6 +46,8 @@ const GROUPABLE = new Set<EditorCommand['type']>([
   'setParagraphSpacing',
   'setParagraphStyle',
   'setParagraphFormat',
+  'insertTextBox',
+  'insertContentControl',
 ]);
 const CLOSED_GROUP_REFUSAL = Object.freeze({
   ok: false as const,
