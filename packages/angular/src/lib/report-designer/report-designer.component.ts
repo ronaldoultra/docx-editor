@@ -5,9 +5,9 @@
 // The **Fields** pane goes in the `docxWorkspaceStart` slot and the other panes in
 // `docxWorkspaceEnd`. The panes, the inspector, and the preview build on the designer state.
 //
-// The **Design** / **Preview** switch (design D4 and D5): the mode bar stays above the editor in
-// both views. In preview, the design editor stays in the DOM with `hidden` and `inert`, so its
-// caret and undo history stay, and a second `<docx-editor mode="view">` opens the filled bytes.
+// The **Design** / **Preview** switch (design D4 and D5): the mode bar goes in the title bar of the
+// editor that shows, next to the menu bar. In preview, the design editor stays in the DOM with
+// `hidden` and `inert`, so its caret and undo history stay, and a second `<docx-editor mode="view">` opens the filled bytes.
 // Only the **Problems** pane shows, in the end slot of the preview editor, with the fill warnings.
 // Return to design view destroys the preview editor, shows the design editor again, and focuses it.
 //
@@ -58,6 +58,7 @@ import {
   type ReviewDisplayMode,
   type RevisionMarkupOptions,
 } from '@docx-editor.dev/core/editor';
+import { NgTemplateOutlet } from '@angular/common';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import type { DocxEditorBrandInput } from '../brand/brand-options';
 import type { DocxBrandApplyEvent } from '../brand/brand-state';
@@ -79,6 +80,7 @@ import { DocxMenuRowComponent, DocxMenuSeparatorComponent } from '../menu/menu-r
 import type { DocxEditorSnapInput } from '../snap/snap-options';
 import type { DocxTextBlock, DocxTextBlockInsertEvent } from '../text-blocks/text-block-insert';
 import type { DocxEditorTextBlocksOptions } from '../text-blocks/text-blocks.component';
+import { DocxTitleBarRightDirective } from '../title-bar-slots.directive';
 import {
   DocxWorkspaceEndDirective,
   DocxWorkspaceStartDirective,
@@ -124,7 +126,9 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [
+    NgTemplateOutlet,
     DocxEditorComponent,
+    DocxTitleBarRightDirective,
     DocxWorkspaceStartDirective,
     DocxWorkspaceEndDirective,
     DocxReportFieldsPaneComponent,
@@ -145,78 +149,77 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
       data-testid="docx-report-designer"
       [attr.dir]="chromeDir() ?? null"
     >
-      <div
-        class="docx-editor docx-report-designer-modebar"
-        data-testid="docx-report-designer-modebar"
-        [class.dark]="dark()"
-      >
-        <div
-          class="docx-report-designer-switch"
-          role="group"
-          [attr.aria-label]="t()('report.toolbar.preview')"
-        >
-          <button
-            #designButton
-            type="button"
-            class="docx-report-designer-switch__button"
-            data-testid="docx-report-designer-design"
-            [attr.aria-keyshortcuts]="toggleKeys"
-            [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
-            [attr.aria-pressed]="view() === 'design'"
-            (click)="showDesign()"
+      <!-- The mode bar goes in the title bar of the editor that shows, next to the menu bar. -->
+      <ng-template #modebar>
+        <div class="docx-report-designer-modebar" data-testid="docx-report-designer-modebar">
+          <div
+            class="docx-report-designer-switch"
+            role="group"
+            [attr.aria-label]="t()('report.toolbar.preview')"
           >
-            {{ t()('report.preview.design') }}
-          </button>
-          <button
-            #previewButton
-            type="button"
-            class="docx-report-designer-switch__button"
-            data-testid="docx-report-designer-preview-switch"
-            [attr.aria-keyshortcuts]="toggleKeys"
-            [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
-            [attr.aria-pressed]="view() === 'preview'"
-            [attr.aria-busy]="preview.pending() ? true : null"
-            [disabled]="preview.pending()"
-            (click)="showPreview()"
-          >
-            {{ t()('report.preview.preview') }}
-          </button>
-        </div>
-        <p
-          class="docx-report-designer-status"
-          role="status"
-          data-testid="docx-report-designer-status"
-        >
-          @if (preview.pending()) {
-            {{ t()('report.preview.loading') }}
-          } @else if (view() === 'preview') {
-            {{ t()('report.preview.readOnly') }}
-            @if (noSampleData()) {
-              {{ t()('report.preview.noSampleData') }}
-            }
-          }
-        </p>
-        @if (preview.pending()) {
-          <button
-            type="button"
-            class="docx-report-designer-switch__button"
-            data-testid="docx-report-designer-cancel"
-            (click)="preview.cancel()"
-          >
-            {{ t()('report.preview.cancel') }}
-          </button>
-        }
-        @if (preview.failure(); as failure) {
+            <button
+              #designButton
+              type="button"
+              class="docx-report-designer-switch__button"
+              data-testid="docx-report-designer-design"
+              [attr.aria-keyshortcuts]="toggleKeys"
+              [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
+              [attr.aria-pressed]="view() === 'design'"
+              (click)="showDesign()"
+            >
+              {{ t()('report.preview.design') }}
+            </button>
+            <button
+              #previewButton
+              type="button"
+              class="docx-report-designer-switch__button"
+              data-testid="docx-report-designer-preview-switch"
+              [attr.aria-keyshortcuts]="toggleKeys"
+              [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
+              [attr.aria-pressed]="view() === 'preview'"
+              [attr.aria-busy]="preview.pending() ? true : null"
+              [disabled]="preview.pending()"
+              (click)="showPreview()"
+            >
+              {{ t()('report.preview.preview') }}
+            </button>
+          </div>
           <p
-            class="docx-report-designer-failure"
-            role="alert"
-            data-testid="docx-report-designer-failure"
-            [attr.data-code]="failure.code"
+            class="docx-report-designer-status"
+            role="status"
+            data-testid="docx-report-designer-status"
           >
-            {{ t()('report.preview.failed', { reason: failure.code }) }}
+            @if (preview.pending()) {
+              {{ t()('report.preview.loading') }}
+            } @else if (view() === 'preview') {
+              {{ t()('report.preview.readOnly') }}
+              @if (noSampleData()) {
+                {{ t()('report.preview.noSampleData') }}
+              }
+            }
           </p>
-        }
-      </div>
+          @if (preview.pending()) {
+            <button
+              type="button"
+              class="docx-report-designer-switch__button"
+              data-testid="docx-report-designer-cancel"
+              (click)="preview.cancel()"
+            >
+              {{ t()('report.preview.cancel') }}
+            </button>
+          }
+          @if (preview.failure(); as failure) {
+            <p
+              class="docx-report-designer-failure"
+              role="alert"
+              data-testid="docx-report-designer-failure"
+              [attr.data-code]="failure.code"
+            >
+              {{ t()('report.preview.failed', { reason: failure.code }) }}
+            </p>
+          }
+        </div>
+      </ng-template>
       <!-- Preview hides the design editor and keeps its engine, caret, and undo history. -->
       <docx-editor
         #designEditor
@@ -265,6 +268,11 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
         [attr.hidden]="view() === 'preview' ? '' : null"
         [attr.inert]="view() === 'preview' ? '' : null"
       >
+        <ng-template docxTitleBarRight>
+          @if (view() === 'design') {
+            <ng-container [ngTemplateOutlet]="modebar" />
+          }
+        </ng-template>
         <ng-template docxMenuRows="format" let-close>
           <div docxMenuSeparator></div>
           <button
@@ -320,6 +328,9 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
           [zoom]="zoom()"
           [fonts]="fonts()"
         >
+          <ng-template docxTitleBarRight>
+            <ng-container [ngTemplateOutlet]="modebar" />
+          </ng-template>
           <ng-template docxWorkspaceEnd>
             <aside
               class="docx-report-designer-panes docx-report-designer-panes--end"
@@ -586,10 +597,6 @@ export class DocxReportDesignerComponent {
   protected readonly chromeDir = injectChromeDir();
   /** @internal */
   protected readonly t: Signal<TFunction>;
-  /** @internal */
-  protected readonly dark: Signal<boolean> = computed(
-    () => this.editorRef()?.editorContext()?.dark() ?? false
-  );
   /**
    * The document that the design editor opens: the template, or Word's blank document. A new
    * blank is made only when the template input changes.

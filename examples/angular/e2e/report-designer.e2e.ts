@@ -118,6 +118,19 @@ test('opens the other sample templates from the "Modelo" list', async ({ page })
   expect(errors).toEqual([]);
 });
 
+test('the Design and Preview switch is next to the last menu of the menu bar', async ({ page }) => {
+  await page.goto('/?designer');
+  await expect(band(page, 'dias')).toBeVisible({ timeout: 30_000 });
+  const lastMenu = (await page
+    .locator('.docx-ng-menu-bar .docx-menubar__trigger:visible')
+    .last()
+    .boundingBox())!;
+  const modebar = (await page.getByTestId('docx-report-designer-modebar').boundingBox())!;
+  const gap = modebar.x - (lastMenu.x + lastMenu.width);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(24);
+});
+
 test('Backspace on the selected rows of a list band deletes the list', async ({ page }) => {
   await page.goto('/?designer');
   await expect(band(page, 'produtos')).toBeVisible({ timeout: 30_000 });

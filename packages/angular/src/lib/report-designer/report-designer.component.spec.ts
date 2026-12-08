@@ -144,19 +144,18 @@ describe('docx-report-designer', () => {
     ).toEqual(['company']);
   });
 
-  test('colorMode dark puts the mode bar and the design editor in dark mode, and a change applies at once', async () => {
+  test('colorMode dark puts the design editor and its mode bar in dark mode, and a change applies at once', async () => {
     const { fixture, host } = await mount((h) => h.colorMode.set('dark'));
-    const scoped = () => [
-      document.querySelector<HTMLElement>('[data-testid="docx-report-designer-modebar"]')!,
+    const editor = () =>
       document.querySelector<HTMLElement>(
         '[data-testid="docx-report-designer"] [data-testid="docx-editor"]'
-      )!,
-    ];
-    expect(scoped().map((element) => element.classList.contains('dark'))).toEqual([true, true]);
+      )!;
+    expect(editor().classList.contains('dark')).toBe(true);
+    expect(editor().querySelector('[data-testid="docx-report-designer-modebar"]')).not.toBeNull();
 
     host.colorMode.set('light');
     await settle(fixture);
-    expect(scoped().map((element) => element.classList.contains('dark'))).toEqual([false, false]);
+    expect(editor().classList.contains('dark')).toBe(false);
   });
 
   test('design view shows the menu bar and the toolbar, and File > Save runs save()', async () => {
@@ -217,14 +216,18 @@ describe('docx-report-designer', () => {
       getComputedStyle(frame.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!).width;
     expect(width('docx-report-designer-catalog')).toBe('260px');
     expect(width('docx-report-designer-panes')).toBe('300px');
-    // The mode bar and the design editor each carry one scope class.
+    // Only the design editor carries the scope class. The mode bar is in its title bar, after the
+    // menu bar.
     expect(frame.classList.contains('docx-editor')).toBe(false);
     expect(frame.querySelectorAll('.docx-editor .docx-editor')).toHaveLength(0);
+    const modebar = frame.querySelector<HTMLElement>(
+      '[data-testid="docx-report-designer-modebar"]'
+    )!;
+    expect(modebar.closest('.docx-ng-title-bar')).not.toBeNull();
+    const menuBar = frame.querySelector('.docx-ng-menu-bar')!;
     expect(
-      frame
-        .querySelector('[data-testid="docx-report-designer-modebar"]')!
-        .classList.contains('docx-editor')
-    ).toBe(true);
+      menuBar.compareDocumentPosition(modebar) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   test('a new sample data reference updates the fields and keeps the document', async () => {

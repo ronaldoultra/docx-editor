@@ -14,19 +14,20 @@ export const REPORT_DESIGNER_STYLES = `
     width: 100%;
     background-color: var(--doc-bg);
   }
-  /* The mode bar carries the scope class, and each editor carries its own, so the scoped styles
-     do not nest. */
+  /* The mode bar is in the title bar of each editor. The title row does not grow, so the mode bar
+     comes right after the menu bar. The rule names docx-editor so that it is more specific than the
+     editor rule, which can load later. */
+  docx-report-designer docx-editor .docx-ng-title-row {
+    flex: 0 1 auto;
+  }
   docx-report-designer .docx-report-designer-modebar {
-    flex: none;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding: 4px 8px;
+    min-width: 0;
     font-size: 13px;
     color: var(--doc-text);
-    background-color: var(--doc-surface);
-    border-bottom: 1px solid var(--doc-border);
   }
   docx-report-designer .docx-report-designer-editor {
     flex: 1;
