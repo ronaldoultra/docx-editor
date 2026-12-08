@@ -1,13 +1,15 @@
 // `<docx-report-designer>`: authors a report template and its schema (`report-template-designer`
-// design D9). It hosts a `docxEditorRoot` with the packaged toolbar and viewport, turns the design
-// view on, and keeps the schema. The design view has the context menu of `<docx-editor>`, so
-// a table in a template has the same row, column, and cell actions as in the text editor. The
-// panes, the inspector, and the preview build on its state.
+// design D9). Design view is one `<docx-editor mode="edit">` (`report-designer-editor-parity`
+// design D1), so the designer has every editing feature of the text editor: the menu bar, the
+// toolbar, the context menu, the rulers, the header and footer chrome, and the packaged popups.
+// The **Fields** pane goes in the `docxWorkspaceStart` slot and the other panes in
+// `docxWorkspaceEnd`. The panes, the inspector, and the preview build on the designer state.
 //
-// The **Design** / **Preview** switch (design D7): in preview, the design content element goes
-// away, so the design editor detaches and keeps its caret and undo history, and a second,
-// read-only root opens the filled bytes. Only the **Problems** pane stays, with the fill
-// warnings. Return to design view destroys the preview root and attaches the design editor.
+// The **Design** / **Preview** switch (design D4 and D5): the mode bar stays above the editor in
+// both views. In preview, the design editor stays in the DOM with `hidden` and `inert`, so its
+// caret and undo history stay, and a second, read-only root opens the filled bytes. Only the
+// **Problems** pane shows, with the fill warnings. Return to design view destroys the preview
+// root and shows the design editor again.
 
 import {
   ChangeDetectionStrategy,
@@ -27,17 +29,19 @@ import {
   type OutputEmitterRef,
   type Signal,
 } from '@angular/core';
-import type { DocumentSource } from '@docx-editor.dev/core/contracts/editor';
+import { blankDocumentBytes } from '@docx-editor.dev/core/editor';
 import type { TFunction, Translations } from '@docx-editor.dev/core/i18n';
 import type { DocxEditorColorMode } from '../color-mode';
 import { DOCX_EDITOR_SCOPED } from '../context';
 import { DocxEditorContentComponent } from '../content.component';
-import { DocxEditorContextMenuComponent } from '../context-menu/context-menu.component';
+import { DocxEditorComponent, type DocxEditorMenuOptions } from '../docx-editor.component';
 import { DocxEditorI18n, injectChromeDir } from '../i18n';
 import { DocxEditorRootDirective, type DocxEditorTranslate } from '../root.directive';
-import { DocxEditorMenuComponent } from '../menu/menu-bar.component';
-import { DocxEditorToolbarComponent } from '../toolbar/toolbar.component';
 import { DocxEditorViewportComponent } from '../viewport.component';
+import {
+  DocxWorkspaceEndDirective,
+  DocxWorkspaceStartDirective,
+} from '../workspace-slots.directive';
 import { DocxReportFieldsPaneComponent } from './fields-pane.component';
 import { DocxReportMarkerInspectorComponent } from './marker-inspector.component';
 import { DocxReportProblemsPaneComponent } from './problems-pane.component';
@@ -78,12 +82,12 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [
+    DocxEditorComponent,
+    DocxWorkspaceStartDirective,
+    DocxWorkspaceEndDirective,
     DocxEditorRootDirective,
-    DocxEditorMenuComponent,
-    DocxEditorToolbarComponent,
     DocxEditorViewportComponent,
     DocxEditorContentComponent,
-    DocxEditorContextMenuComponent,
     DocxReportFieldsPaneComponent,
     DocxReportStructurePaneComponent,
     DocxReportMarkerInspectorComponent,
@@ -95,96 +99,95 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
   template: `
     <div
       #frame
-      class="docx-editor docx-report-designer-frame"
+      class="docx-report-designer-frame"
       data-testid="docx-report-designer"
-      [class.dark]="dark()"
       [attr.dir]="chromeDir() ?? null"
     >
-      <ng-container
-        docxEditorRoot
-        #designRoot="docxEditorRoot"
+      <div
+        class="docx-editor docx-report-designer-modebar"
+        data-testid="docx-report-designer-modebar"
+        [class.dark]="dark()"
+      >
+        <div
+          class="docx-report-designer-switch"
+          role="group"
+          [attr.aria-label]="t()('report.toolbar.preview')"
+        >
+          <button
+            #designButton
+            type="button"
+            class="docx-report-designer-switch__button"
+            data-testid="docx-report-designer-design"
+            [attr.aria-keyshortcuts]="toggleKeys"
+            [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
+            [attr.aria-pressed]="view() === 'design'"
+            (click)="showDesign()"
+          >
+            {{ t()('report.preview.design') }}
+          </button>
+          <button
+            #previewButton
+            type="button"
+            class="docx-report-designer-switch__button"
+            data-testid="docx-report-designer-preview-switch"
+            [attr.aria-keyshortcuts]="toggleKeys"
+            [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
+            [attr.aria-pressed]="view() === 'preview'"
+            [attr.aria-busy]="preview.pending() ? true : null"
+            [disabled]="preview.pending()"
+            (click)="showPreview()"
+          >
+            {{ t()('report.preview.preview') }}
+          </button>
+        </div>
+        <p
+          class="docx-report-designer-status"
+          role="status"
+          data-testid="docx-report-designer-status"
+        >
+          @if (preview.pending()) {
+            {{ t()('report.preview.loading') }}
+          } @else if (view() === 'preview') {
+            {{ t()('report.preview.readOnly') }}
+            @if (noSampleData()) {
+              {{ t()('report.preview.noSampleData') }}
+            }
+          }
+        </p>
+        @if (preview.pending()) {
+          <button
+            type="button"
+            class="docx-report-designer-switch__button"
+            data-testid="docx-report-designer-cancel"
+            (click)="preview.cancel()"
+          >
+            {{ t()('report.preview.cancel') }}
+          </button>
+        }
+        @if (preview.failure(); as failure) {
+          <p
+            class="docx-report-designer-failure"
+            role="alert"
+            data-testid="docx-report-designer-failure"
+            [attr.data-code]="failure.code"
+          >
+            {{ t()('report.preview.failed', { reason: failure.code }) }}
+          </p>
+        }
+      </div>
+      <!-- Preview hides the design editor and keeps its engine, caret, and undo history. -->
+      <docx-editor
+        class="docx-report-designer-editor"
         [document]="document()"
         mode="edit"
         [colorMode]="colorMode()"
+        [i18n]="i18n()"
         [translate]="translate()"
+        [menu]="menuOptions"
+        [attr.hidden]="view() === 'preview' ? '' : null"
+        [attr.inert]="view() === 'preview' ? '' : null"
       >
-        <div class="docx-report-designer-chrome">
-          <div class="docx-report-designer-modebar" data-testid="docx-report-designer-modebar">
-            @if (view() === 'design') {
-              <div docxEditorMenu class="docx-report-designer-menu" [saveHandler]="menuSave"></div>
-            }
-            <div
-              class="docx-report-designer-switch"
-              role="group"
-              [attr.aria-label]="t()('report.toolbar.preview')"
-            >
-              <button
-                #designButton
-                type="button"
-                class="docx-report-designer-switch__button"
-                data-testid="docx-report-designer-design"
-                [attr.aria-keyshortcuts]="toggleKeys"
-                [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
-                [attr.aria-pressed]="view() === 'design'"
-                (click)="showDesign()"
-              >
-                {{ t()('report.preview.design') }}
-              </button>
-              <button
-                #previewButton
-                type="button"
-                class="docx-report-designer-switch__button"
-                data-testid="docx-report-designer-preview-switch"
-                [attr.aria-keyshortcuts]="toggleKeys"
-                [attr.title]="t()('report.preview.toggle', { shortcut: toggleLabel })"
-                [attr.aria-pressed]="view() === 'preview'"
-                [attr.aria-busy]="preview.pending() ? true : null"
-                [disabled]="preview.pending()"
-                (click)="showPreview()"
-              >
-                {{ t()('report.preview.preview') }}
-              </button>
-            </div>
-            <p
-              class="docx-report-designer-status"
-              role="status"
-              data-testid="docx-report-designer-status"
-            >
-              @if (preview.pending()) {
-                {{ t()('report.preview.loading') }}
-              } @else if (view() === 'preview') {
-                {{ t()('report.preview.readOnly') }}
-                @if (noSampleData()) {
-                  {{ t()('report.preview.noSampleData') }}
-                }
-              }
-            </p>
-            @if (preview.pending()) {
-              <button
-                type="button"
-                class="docx-report-designer-switch__button"
-                data-testid="docx-report-designer-cancel"
-                (click)="preview.cancel()"
-              >
-                {{ t()('report.preview.cancel') }}
-              </button>
-            }
-            @if (preview.failure(); as failure) {
-              <p
-                class="docx-report-designer-failure"
-                role="alert"
-                data-testid="docx-report-designer-failure"
-                [attr.data-code]="failure.code"
-              >
-                {{ t()('report.preview.failed', { reason: failure.code }) }}
-              </p>
-            }
-          </div>
-          @if (view() === 'design') {
-            <fieldset docxEditorToolbar></fieldset>
-          }
-        </div>
-        <div class="docx-report-designer-workspace" data-testid="docx-report-designer-workspace">
+        <ng-template docxWorkspaceStart>
           @if (view() === 'design') {
             <aside
               class="docx-report-designer-panes docx-report-designer-panes--start"
@@ -193,41 +196,51 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
             >
               <docx-report-fields-pane [state]="state" />
             </aside>
-            <docx-editor-viewport class="docx-report-designer-viewport">
-              <docx-editor-content />
-              <!-- The packaged context menu of <docx-editor>: the same table, link, and
-                   clipboard rows as the text editor. -->
-              <div docxEditorContextMenu></div>
-            </docx-editor-viewport>
-          } @else {
-            <ng-container
-              docxEditorRoot
-              [document]="preview.bytes()"
-              mode="view"
-              [colorMode]="colorMode()"
-              [translate]="translate()"
-            >
-              <docx-editor-viewport
-                class="docx-report-designer-viewport"
-                data-testid="docx-report-designer-preview"
-              >
-                <docx-editor-content />
-              </docx-editor-viewport>
-            </ng-container>
           }
+        </ng-template>
+        <ng-template docxWorkspaceEnd>
+          @if (view() === 'design') {
+            <aside
+              class="docx-report-designer-panes docx-report-designer-panes--end"
+              data-testid="docx-report-designer-panes"
+              [attr.aria-label]="t()('report.toolbar.group')"
+            >
+              <docx-report-structure-pane [state]="state" />
+              <docx-report-marker-inspector [state]="state" />
+              <docx-report-problems-pane [state]="state" [preview]="preview" />
+            </aside>
+          }
+        </ng-template>
+      </docx-editor>
+      @if (view() === 'preview') {
+        <div
+          class="docx-editor docx-report-designer-workspace"
+          data-testid="docx-report-designer-preview-workspace"
+          [class.dark]="dark()"
+        >
+          <ng-container
+            docxEditorRoot
+            [document]="preview.bytes()"
+            mode="view"
+            [colorMode]="colorMode()"
+            [translate]="translate()"
+          >
+            <docx-editor-viewport
+              class="docx-report-designer-viewport"
+              data-testid="docx-report-designer-preview"
+            >
+              <docx-editor-content />
+            </docx-editor-viewport>
+          </ng-container>
           <aside
             class="docx-report-designer-panes docx-report-designer-panes--end"
             data-testid="docx-report-designer-panes"
             [attr.aria-label]="t()('report.toolbar.group')"
           >
-            @if (view() === 'design') {
-              <docx-report-structure-pane [state]="state" />
-              <docx-report-marker-inspector [state]="state" />
-            }
             <docx-report-problems-pane [state]="state" [preview]="preview" />
           </aside>
         </div>
-      </ng-container>
+      }
     </div>
   `,
 })
@@ -272,12 +285,15 @@ export class DocxReportDesignerComponent {
     void this.save().catch(() => undefined);
   };
 
+  /** The menu bar of the design editor, with File > Save through `menuSave`. @internal */
+  protected readonly menuOptions: DocxEditorMenuOptions = { saveHandler: this.menuSave };
+
   /** Emits the template bytes, the schema, and the `error` problems after each `save()`. */
   readonly templateChange: OutputEmitterRef<DocxReportTemplateChange> =
     output<DocxReportTemplateChange>();
 
   private readonly zone = inject(NgZone);
-  private readonly root = viewChild('designRoot', { read: DocxEditorRootDirective });
+  private readonly editorRef = viewChild(DocxEditorComponent);
   private readonly designButton = viewChild<ElementRef<HTMLButtonElement>>('designButton');
   private readonly previewButton = viewChild<ElementRef<HTMLButtonElement>>('previewButton');
   private readonly injector = inject(Injector);
@@ -293,9 +309,18 @@ export class DocxReportDesignerComponent {
   /** @internal */
   protected readonly t: Signal<TFunction>;
   /** @internal */
-  protected readonly dark: Signal<boolean> = computed(() => this.root()?.context.dark() ?? false);
-  /** The document that the root opens: the template, or a blank document. @internal */
-  protected readonly document: Signal<DocumentSource> = computed(() => this.template() ?? 'blank');
+  protected readonly dark: Signal<boolean> = computed(
+    () => this.editorRef()?.editorContext()?.dark() ?? false
+  );
+  /**
+   * The document that the design editor opens: the template, or Word's blank document. A new
+   * blank is made only when the template input changes.
+   *
+   * @internal
+   */
+  protected readonly document: Signal<DocxReportDesignerTemplate> = computed(
+    () => this.template() ?? blankDocumentBytes()
+  );
 
   /**
    * The designer state: the facade, the schema, the catalog, the outline, and the problems.
@@ -321,15 +346,15 @@ export class DocxReportDesignerComponent {
     i18n.use(() => this.i18n());
     this.t = i18n.t;
     this.state = new ReportDesignerState({
-      editor: () => this.root()?.context.editor() ?? null,
-      revision: () => this.root()?.context.revision() ?? 0,
+      editor: () => this.editorRef()?.getEditor() ?? null,
+      revision: () => this.editorRef()?.editorContext()?.revision() ?? 0,
       schema: () => this.schema(),
       sampleData: () => this.sampleData(),
       t: () => i18n.t(),
     });
     this.preview = new ReportDesignerPreview(
       {
-        editor: () => this.root()?.context.editor() ?? null,
+        editor: () => this.editorRef()?.getEditor() ?? null,
         sampleData: () => this.sampleData(),
       },
       this.state
@@ -374,7 +399,7 @@ export class DocxReportDesignerComponent {
     this.showDesign();
     afterNextRender(
       () => {
-        const editor = this.root()?.context.editor();
+        const editor = this.editorRef()?.getEditor();
         if (editor) editor.focus();
         else this.designButton()?.nativeElement.focus();
       },

@@ -111,15 +111,19 @@ describe('docx-report-designer preview', () => {
     expect(roots[0]).toBe(design);
     await waitFor(fixture, () => roots[1]!.snapshot().isLoading === false);
     expect(roots[1]!.snapshot().editable).toBe(false);
-    // Only the problems pane stays, and the toolbar goes away.
+    // Only the problems pane stays. The design editor is hidden and inert, with its toolbar.
     expect(document.querySelector('docx-report-fields-pane')).toBeNull();
-    expect(document.querySelector('[docxEditorToolbar]')).toBeNull();
+    const designEditor = document.querySelector<HTMLElement>('.docx-report-designer-editor')!;
+    expect(designEditor.hidden).toBe(true);
+    expect(designEditor.hasAttribute('inert')).toBe(true);
     expect(button('docx-report-designer-preview-switch').getAttribute('aria-pressed')).toBe('true');
 
     button('docx-report-designer-design').click();
     await settle(fixture);
     expect(host.designer().view()).toBe('design');
     expect(engines(fixture)).toEqual([design]);
+    expect(designEditor.hidden).toBe(false);
+    expect(designEditor.hasAttribute('inert')).toBe(false);
     expect(previewText()).toBe('');
     expect(design.surface!.session.bodyText()).toBe(text);
     expect(design.surface!.state().selection).toEqual(selection);

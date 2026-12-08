@@ -99,9 +99,9 @@ async function waitFor(
 }
 
 function engine(host: DesignerHost): DocxEditorInstance {
-  const editor = (host.designer() as unknown as { root(): { context: { editor(): unknown } } })
-    .root()
-    .context.editor() as DocxEditorInstance | null;
+  const editor = (host.designer() as unknown as { editorRef(): { getEditor(): unknown } })
+    .editorRef()
+    .getEditor() as DocxEditorInstance | null;
   return engineOf(editor);
 }
 
@@ -138,22 +138,26 @@ describe('docx-report-designer', () => {
     ).toEqual(['company']);
   });
 
-  test('colorMode dark puts the frame in dark mode, and a change applies at once', async () => {
+  test('colorMode dark puts the mode bar and the design editor in dark mode, and a change applies at once', async () => {
     const { fixture, host } = await mount((h) => h.colorMode.set('dark'));
-    const frame = () =>
-      document.querySelector<HTMLElement>('[data-testid="docx-report-designer"]')!;
-    expect(frame().classList.contains('dark')).toBe(true);
+    const scoped = () => [
+      document.querySelector<HTMLElement>('[data-testid="docx-report-designer-modebar"]')!,
+      document.querySelector<HTMLElement>(
+        '[data-testid="docx-report-designer"] [data-testid="docx-editor"]'
+      )!,
+    ];
+    expect(scoped().map((element) => element.classList.contains('dark'))).toEqual([true, true]);
 
     host.colorMode.set('light');
     await settle(fixture);
-    expect(frame().classList.contains('dark')).toBe(false);
+    expect(scoped().map((element) => element.classList.contains('dark'))).toEqual([false, false]);
   });
 
   test('design view shows the menu bar and the toolbar, and File > Save runs save()', async () => {
     const { fixture, host } = await mount((h) => h.template.set(COMPANY));
     const chrome = document.querySelector(
-      '[data-testid="docx-report-designer-modebar"]'
-    )!.parentElement!;
+      '[data-testid="docx-report-designer"] [data-testid="docx-editor-chrome-band"]'
+    )!;
     const menubar = chrome.querySelector<HTMLElement>('[data-testid="docx-menubar"]');
     expect(menubar).not.toBeNull();
     const menus = [...menubar!.querySelectorAll<HTMLElement>('[role=menuitem]')].map((item) =>
@@ -169,10 +173,18 @@ describe('docx-report-designer', () => {
 
   test('the Fields pane sits before the page, and the other panes after it', async () => {
     await mount((h) => h.template.set(COMPANY));
-    const workspace = document.querySelector('[data-testid="docx-report-designer-workspace"]')!;
-    const order = [...workspace.children].map(
-      (child) => child.getAttribute('data-testid') ?? child.tagName.toLowerCase()
-    );
+    const workspace = document.querySelector(
+      '[data-testid="docx-report-designer"] [data-testid="docx-editor-workspace"]'
+    )!;
+    const order = [...workspace.children]
+      .map((child) => child.getAttribute('data-testid') ?? child.tagName.toLowerCase())
+      .filter((id) =>
+        [
+          'docx-report-designer-catalog',
+          'docx-editor-scroll',
+          'docx-report-designer-panes',
+        ].includes(id)
+      );
     expect(order).toEqual([
       'docx-report-designer-catalog',
       'docx-editor-scroll',
@@ -190,6 +202,23 @@ describe('docx-report-designer', () => {
       'docx-report-marker-inspector',
       'docx-report-problems-pane',
     ]);
+  });
+
+  test('the panes keep their widths, and the scope class does not nest', async () => {
+    await mount((h) => h.template.set(COMPANY));
+    const frame = document.querySelector<HTMLElement>('[data-testid="docx-report-designer"]')!;
+    const width = (testId: string): string =>
+      getComputedStyle(frame.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!).width;
+    expect(width('docx-report-designer-catalog')).toBe('260px');
+    expect(width('docx-report-designer-panes')).toBe('300px');
+    // The mode bar and the design editor each carry one scope class.
+    expect(frame.classList.contains('docx-editor')).toBe(false);
+    expect(frame.querySelectorAll('.docx-editor .docx-editor')).toHaveLength(0);
+    expect(
+      frame
+        .querySelector('[data-testid="docx-report-designer-modebar"]')!
+        .classList.contains('docx-editor')
+    ).toBe(true);
   });
 
   test('a new sample data reference updates the fields and keeps the document', async () => {

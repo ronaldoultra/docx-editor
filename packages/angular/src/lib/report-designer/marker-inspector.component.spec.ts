@@ -62,9 +62,9 @@ async function mount(): Promise<Mounted> {
   );
   await settle(fixture);
   const editor = engineOf(
-    (host.designer() as unknown as { root(): { context: { editor(): DocxEditorInstance } } })
-      .root()
-      .context.editor()
+    (host.designer() as unknown as { editorRef(): { getEditor(): DocxEditorInstance } })
+      .editorRef()
+      .getEditor()
   );
   return { fixture, host, editor };
 }

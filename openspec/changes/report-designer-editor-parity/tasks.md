@@ -9,9 +9,9 @@
 
 ## 2. Designer on `<docx-editor>`
 
-- [ ] 2.1 Replace the composition in `report-designer.component.ts` with one `<docx-editor>`: the **Fields** pane in `docxWorkspaceStart`, the other panes in `docxWorkspaceEnd`, and File > Save through `menu.saveHandler` (design D1). Verify: `report-designer.component.spec.ts`, `report-designer-adapter.spec.ts`, and the pane specs pass, with test ids updated where the DOM moved.
-- [ ] 2.2 Move the `docx-editor` scope class from the designer frame to the mode bar, and fix the pane styles (design D5). Verify: a spec checks the computed width of the start and end panes, and the designer page of `examples/angular` looks the same in light and dark mode.
-- [ ] 2.3 Add specs for the parity scenarios of "Same editing features as the text editor": the table context menu, a footer opened for editing with a **Page number** field, and the content control popup. Verify: the three specs pass.
+- [x] 2.1 Replace the composition in `report-designer.component.ts` with one `<docx-editor>`: the **Fields** pane in `docxWorkspaceStart`, the other panes in `docxWorkspaceEnd`, and File > Save through `menu.saveHandler` (design D1). Verify: `report-designer.component.spec.ts`, `report-designer-adapter.spec.ts`, and the pane specs pass, with test ids updated where the DOM moved.
+- [x] 2.2 Move the `docx-editor` scope class from the designer frame to the mode bar, and fix the pane styles (design D5). Verify: a spec checks the computed width of the start and end panes, and the designer page of `examples/angular` looks the same in light and dark mode.
+- [x] 2.3 Add specs for the parity scenarios of "Same editing features as the text editor": the table context menu, a footer opened for editing with a **Page number** field, and the content control popup. Verify: the three specs pass.
 
 ## 3. Forwarded inputs and parity test
 

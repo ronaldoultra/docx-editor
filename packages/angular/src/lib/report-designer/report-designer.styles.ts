@@ -1,6 +1,6 @@
 /**
- * The layout of the `<docx-report-designer>` shell: the frame, the toolbar band, and the
- * workspace. The component has no view encapsulation, so each rule is scoped to
+ * The layout of the `<docx-report-designer>` shell: the frame, the mode bar, the design editor,
+ * and the preview workspace. The component has no view encapsulation, so each rule is scoped to
  * `docx-report-designer`. Colors come from the `--doc-*` tokens of the core stylesheet.
  */
 export const REPORT_DESIGNER_STYLES = `
@@ -14,15 +14,10 @@ export const REPORT_DESIGNER_STYLES = `
     width: 100%;
     background-color: var(--doc-bg);
   }
-  docx-report-designer .docx-report-designer-chrome {
-    flex: none;
-    position: relative;
-    z-index: var(--doc-z-overlay);
-    background-color: var(--doc-surface);
-    border-bottom: 1px solid var(--doc-border);
-    box-shadow: 0 1px 3px var(--doc-shadow-subtle);
-  }
+  /* The mode bar and the preview workspace carry the scope class, and the design editor carries
+     its own, so the scoped styles do not nest. */
   docx-report-designer .docx-report-designer-modebar {
+    flex: none;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -30,6 +25,15 @@ export const REPORT_DESIGNER_STYLES = `
     padding: 4px 8px;
     font-size: 13px;
     color: var(--doc-text);
+    background-color: var(--doc-surface);
+    border-bottom: 1px solid var(--doc-border);
+  }
+  docx-report-designer .docx-report-designer-editor {
+    flex: 1;
+    min-height: 0;
+  }
+  docx-report-designer .docx-report-designer-editor[hidden] {
+    display: none;
   }
   docx-report-designer .docx-report-designer-switch {
     display: inline-flex;
@@ -45,9 +49,6 @@ export const REPORT_DESIGNER_STYLES = `
     border: 0;
     cursor: pointer;
     outline: none;
-  }
-  docx-report-designer .docx-report-designer-menu {
-    min-width: 0;
   }
   docx-report-designer .docx-report-designer-modebar > .docx-report-designer-switch__button {
     border: 1px solid var(--doc-border);
@@ -76,6 +77,7 @@ export const REPORT_DESIGNER_STYLES = `
   }
   docx-report-designer .docx-report-designer-workspace {
     position: relative;
+    background-color: var(--doc-bg);
     display: flex;
     flex: 1;
     min-height: 0;
