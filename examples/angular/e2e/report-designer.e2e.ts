@@ -156,3 +156,113 @@ test('a Fields pane drag to the bottom edge of the pages scrolls them', async ({
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   await page.mouse.up();
 });
+
+/** Drag the Fields pane entry `key` onto the client point `(x, y)` and release it there. */
+async function dragField(page: Page, key: string, x: number, y: number): Promise<void> {
+  const row = page
+    .getByTestId('docx-report-fields-pane')
+    .locator(`[role=treeitem][data-key="${key}"]`);
+  await row.scrollIntoViewIfNeeded();
+  const box = (await row.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + box.height / 2);
+  await page.mouse.down();
+  // Past the drag threshold, then onto the page.
+  await page.mouse.move(box.x + 30, box.y + box.height / 2 + 10, { steps: 5 });
+  await page.mouse.move(x, y, { steps: 10 });
+  await expect(page.locator('[data-docx-field-drop-status]')).toBeHidden();
+  await page.mouse.up();
+}
+
+/** The number of times `text` shows in the filled preview. */
+async function previewCount(page: Page, text: string): Promise<number> {
+  const preview = page.getByTestId('docx-report-designer-preview');
+  const all = (await preview.locator('.docx-page').allTextContents()).join('\n');
+  return all.split(text).length - 1;
+}
+
+async function previewCounts(page: Page, texts: readonly string[]): Promise<number[]> {
+  await page.getByTestId('docx-report-designer-preview-switch').click();
+  const preview = page.getByTestId('docx-report-designer-preview');
+  await expect(preview.locator('.docx-page').first()).toContainText('Comercial Exemplo Ltda.', {
+    timeout: 30_000,
+  });
+  const counts = await Promise.all(texts.map((text) => previewCount(page, text)));
+  await page.getByTestId('docx-report-designer-design').click();
+  await expect(preview).toHaveCount(0);
+  return counts;
+}
+
+test('drags a header field, a field into a list band cell, and a list onto the page (report-designer-field-drag task 3.2)', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?designer');
+  await expect(band(page, 'vendas')).toBeVisible({ timeout: 30_000 });
+  // The title, a payment term, and a payment form of the sample data.
+  const texts = ['Vendas por data', 'À vista', 'Dinheiro'];
+  const before = await previewCounts(page, texts);
+
+  // A header field: open the header, then drop `title` at the start of the "Período" line.
+  const periodo = designer(page).locator('[data-docx-hf] [data-paragraph-id]', {
+    hasText: 'Período',
+  });
+  let box = (await periodo.first().boundingBox())!;
+  await page.mouse.dblclick(box.x + 20, box.y + box.height / 2);
+  box = (await periodo.first().boundingBox())!;
+  await dragField(page, 'title', box.x + 1, box.y + box.height / 2);
+  await page.keyboard.press('Escape');
+
+  // A field into a list band cell: `PRAZO` at the end of the `VENDEDOR` cell of `vendas`.
+  const vendedor = designer(page)
+    .locator('.docx-page [data-paragraph-id]', { hasText: '[VENDEDOR]' })
+    .first();
+  const cell = (await vendedor
+    .locator('xpath=ancestor::*[contains(@class,"docx-table-cell")][1]')
+    .boundingBox())!;
+  box = (await vendedor.boundingBox())!;
+  // An entry drags only where it is available at the caret, so put the caret in the band first.
+  await page.mouse.dblclick(cell.x + cell.width - 2, box.y + box.height / 2);
+  await expect(
+    page
+      .getByTestId('docx-report-fields-pane')
+      .locator('[role=treeitem][data-key="dias[].vendas[].PRAZO"]')
+  ).not.toHaveAttribute('aria-disabled', 'true');
+  await dragField(page, 'dias[].vendas[].PRAZO', cell.x + cell.width - 2, box.y + box.height / 2);
+
+  // A list onto the empty last paragraph of the body: the list table dialog opens with it.
+  const empty = designer(page)
+    .locator('.docx-page [data-paragraph-id]:not([data-docx-hf] *)')
+    .filter({ hasText: /^$/ })
+    .last();
+  box = (await empty.boundingBox())!;
+  await dragField(page, 'formas', box.x + 5, box.y + box.height / 2);
+  const dialog = page.getByTestId('docx-report-list-table-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId('docx-report-list-table-list')).toHaveValue('formas');
+  for (const check of await dialog.getByTestId('docx-report-list-table-check').all()) {
+    await check.check();
+  }
+  await dialog.getByTestId('docx-report-list-table-insert').click();
+  await expect(dialog).toHaveCount(0);
+
+  // The saved template holds the three new controls.
+  const parts = unzipSync(await downloaded(page, 'designer-download-template'));
+  const count = (part: string, tag: string) =>
+    strFromU8(parts[part]!).split(`<w:tag w:val="${tag}"`).length - 1;
+  const header = Object.keys(parts).find(
+    (name) => /^word\/header\d+\.xml$/.test(name) && count(name, 'dx:field:company') > 0
+  )!;
+  expect(count(header, 'dx:field:title')).toBe(2);
+  expect(count('word/document.xml', 'dx:field:PRAZO')).toBe(2);
+  expect(count('word/document.xml', 'dx:list:formas')).toBe(2);
+  await expect(page.getByTestId('designer-status')).toHaveAttribute('data-errors', '0');
+
+  // Filled with the sample data, the report shows the title once more on each page, the term
+  // of each sale, and the payment forms in a second table.
+  const after = await previewCounts(page, texts);
+  expect(after[0]).toBeGreaterThan(before[0]!);
+  expect(after[1]).toBeGreaterThan(before[1]!);
+  expect(after[2]).toBe(before[2]! * 2);
+  expect(errors).toEqual([]);
+});
