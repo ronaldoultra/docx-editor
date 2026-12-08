@@ -441,6 +441,36 @@ if (!result.ok) console.warn(result.code, result.reason);
 
 A refusal changes nothing. The codes are `not-a-list` for a path that is not a list, `out-of-scope` for a column outside the list item, `not-collapsed` for a selected range, and `no-table-here` for a caret where a table cannot go.
 
+### Drag a field onto the page
+
+You can also drag an entry from the **Fields** pane to the place where it goes. You do not have to move the caret first.
+
+1. In the **Fields** pane, press the pointer on a field or a list entry.
+2. Drag the entry onto the page. To reach a part of the document that is not visible, hold the pointer near the top or bottom edge of the pages. The pages scroll.
+3. Release the pointer where the field goes.
+
+While you drag, the designer checks the position under the pointer, and the caret does not move. If the entry cannot go there, the designer outlines the paragraph or cell and shows the reason near the pointer. For example, `dias[].DTACOMP` cannot go in a row of the `vendas` band, because that row repeats once for each sale, not once for each date.
+
+What the drop does depends on the entry:
+
+- **A field** goes at the drop position, and the focus goes back to the document. One undo removes it. The designer writes the path relative to the band at the drop position, as for an insert at the caret.
+- **A list** moves the caret to the drop position and opens the **Insert list table** dialog with that list chosen. If you select **Cancel**, the caret stays at the drop position.
+
+A drop on a position where the entry cannot go, or outside the pages, changes nothing. The **Fields** pane status shows the reason. You cannot drag an unavailable entry, a total, or a **System** entry. Select these entries instead. Nothing drags in preview or in a read-only designer.
+
+To drop a field from code, get the position under the pointer with `editor.positionAtPoint`. Then check it with `templateDropCheck`, and give the same position to `insertTemplateMarker`:
+
+```ts
+const at = editor.positionAtPoint(event.clientX, event.clientY);
+if (at) {
+  const check = designer.templateDropCheck({ key: 'dias[].vendas[].TOTAL', kind: 'field' }, at);
+  if (check.ok) designer.insertTemplateMarker({ kind: 'field', path: 'dias[].vendas[].TOTAL' }, at);
+  else console.warn(check.code, check.reason);
+}
+```
+
+The check changes neither the document nor the selection, and it gives the same answer as the insert at the same position. A position that is not a paragraph of the open story is refused with `notFound`. A position inside another field, or inside content that you cannot edit, is refused with `locked`, and a position inside a control bound to data with `bound`. Use the position before the document changes. During a drag of your own, call `editor.dragAutoScroll(clientX, clientY)` on each pointer move to scroll the pages near their edge, and `editor.stopDragAutoScroll()` when the drag ends.
+
 ### Set formats
 
 The **Marker** pane shows the marker at the caret. Edit the **Data path** and the **Kind** of the marker there. Each change is one undo step.
