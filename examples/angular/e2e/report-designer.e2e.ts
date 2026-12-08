@@ -117,3 +117,23 @@ test('opens the other sample templates from the "Modelo" list', async ({ page })
 
   expect(errors).toEqual([]);
 });
+
+test('Backspace on the selected rows of a list band deletes the list', async ({ page }) => {
+  await page.goto('/?designer');
+  await expect(band(page, 'produtos')).toBeVisible({ timeout: 30_000 });
+
+  // Drag across the one row of the `produtos` band, from its first cell to its last.
+  const first = designer(page)
+    .locator('.docx-page [data-paragraph-id]', { hasText: '[CODIGO]' })
+    .first();
+  const box = (await first.boundingBox())!;
+  await page.mouse.move(box.x + 1, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 600, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await page.keyboard.press('Backspace');
+
+  await expect(band(page, 'produtos')).toHaveCount(0);
+  await expect(band(page, 'vendas')).toBeVisible();
+  await expect(designer(page).locator('.docx-page').first()).not.toContainText('[CODIGO]');
+});

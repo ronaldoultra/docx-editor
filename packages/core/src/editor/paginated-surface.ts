@@ -323,7 +323,7 @@ import { applyPagesEditableChrome } from './surface-view-mode.ts';
 import { createSurfaceWordDeletion } from './surface-word-deletion.ts';
 import { defaultTableLabel, type TableInteractionLabelKey } from './table-chrome.ts';
 import type { TableCommandPlan } from './table-command-plan.ts';
-import { wholeTableDeletionPlan } from './table-select-plan.ts';
+import { cellDeletionPlan } from './table-select-plan.ts';
 // Deep import, not the store barrel: re-exporting a bound from there pulls the whole store
 // namespace into the published editor surface for one number.
 import { revisionDateNow } from '../store/store/revision-date.ts';
@@ -4584,8 +4584,8 @@ export function mountPaginatedSurface(
     insertPlainText: (text: string) => insertPlainText(text),
 
     deleteBackward() {
-      const tableDeletion = wholeTableDeletionPlan(editingLayout(), cellSelection, editingMode);
-      if (tableDeletion) return void surface.applyTableCommandPlan(tableDeletion);
+      const tableDel = cellDeletionPlan(editingLayout(), cellSelection, editingMode, session);
+      if (tableDel) return void surface.applyTableCommandPlan(tableDel);
       if (textFormInteraction?.selectForDeletion('backward')) return;
       if (deleteAtomicControl('backward')) return;
       const plan = deleteSelectionPlan();
