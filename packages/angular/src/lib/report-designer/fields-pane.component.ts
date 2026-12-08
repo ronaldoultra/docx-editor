@@ -16,7 +16,8 @@
 // pane checks the position under the pointer with the designer drop check, which does not move
 // the caret, and shows the outline and the reason for an invalid target. A field dropped on a
 // valid position goes there, and the focus goes back to the document. A refused drop, or a drop
-// off the pages, changes nothing and shows the reason in the pane status.
+// off the pages, changes nothing and shows the reason in the pane status. A list dropped on a
+// valid position moves the caret there and opens the **Insert list table** dialog with that list.
 //
 // The tree follows the WAI-ARIA tree pattern: one tab stop, arrow keys move, Right and Left
 // expand and collapse, Home and End go to the ends, and Enter or Space activates.
@@ -550,8 +551,8 @@ export class DocxReportFieldsPaneComponent {
       );
       return;
     }
-    const check = designer.templateDropCheck({ key: row.entry.key, kind }, at);
-    this.status.set(refusalMessage(this.t(), check));
+    // A list moves the caret and opens the **Insert list table** dialog with the list chosen.
+    this.status.set(refusalMessage(this.t(), this.state().openListTableAt(row.entry.key, at)));
   }
 
   /** @internal */

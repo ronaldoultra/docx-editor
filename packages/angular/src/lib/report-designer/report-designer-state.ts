@@ -30,6 +30,7 @@ import {
   type TemplateDesignerProblem,
   type TemplateDesignerResult,
   type TemplateDesignerValidation,
+  type TemplateDropResult,
   type TemplateListTableInsert,
   type TemplateMarkerChange,
   type TemplateOutlineEntry,
@@ -191,6 +192,12 @@ export class ReportDesignerState {
    */
   readonly listTableOpen: WritableSignal<boolean> = signal(false);
 
+  /**
+   * The catalog key of the list that the **Insert list table** dialog chooses when it opens, or
+   * null for the first list. A list drop sets it; the dialog clears it when it closes.
+   */
+  readonly listTableInitialList: WritableSignal<string | null> = signal(null);
+
   /** The latest live validation, or null before the first one completes. */
   readonly validation: Signal<TemplateDesignerValidation | null> =
     this.validationSignal.asReadonly();
@@ -320,6 +327,31 @@ export class ReportDesignerState {
     );
     if (result.ok) this.focusDocument();
     return result;
+  }
+
+  /**
+   * Move the caret to a drop position and open the **Insert list table** dialog with `list`
+   * chosen. The designer drop check runs first; a refusal changes nothing.
+   */
+  openListTableAt(list: string, at: EditorPointPosition): TemplateDropResult {
+    const designer = this.designerSignal();
+    const surface = this.sources.editor()?.surface;
+    if (!designer || !surface) {
+      return { ok: false, code: 'no-document', reason: 'no document is open' };
+    }
+    const check = this.zone.runOutsideAngular(() =>
+      designer.templateDropCheck({ key: list, kind: 'list' }, at)
+    );
+    if (!check.ok) return check;
+    const caret = { paragraphId: at.paragraphId, offset: at.offset };
+    this.zone.runOutsideAngular(() => {
+      // Typing still in the buffer lands first, so the position names committed text.
+      surface.flushPendingInput();
+      surface.setSelection({ anchor: caret, head: caret });
+    });
+    this.listTableInitialList.set(list);
+    this.listTableOpen.set(true);
+    return check;
   }
 
   /**

@@ -1,7 +1,8 @@
 // The **Insert list table** dialog of `<docx-report-designer>` (`angular-report-designer`:
 // "Insert list table dialog").
 //
-// It lists the lists that the caret's scope can reach. For the chosen list, it lists the item
+// It lists the lists that the caret's scope can reach, and chooses the dropped list after a list
+// drop from the **Fields** pane (`listTableInitialList`). For the chosen list, it lists the item
 // fields, each with a check box, a header label that starts as the field name, and buttons that
 // move it up or down. A totals row offers a sum check box for each `number` or `currency`
 // column. **Insert** runs the list table action of the designer; a refusal shows its reason and
@@ -237,8 +238,11 @@ export class DocxReportListTableDialogComponent {
     return catalog ? listsAt(catalog.roots, this.state().scope()) : [];
   });
 
-  /** The key of the chosen list: the first list again when the lists change. @internal */
-  protected readonly listKey = linkedSignal<string>(() => this.lists()[0]?.key ?? '');
+  /**
+   * The key of the chosen list: the dropped list when the lists hold it, else the first list.
+   * It starts again when the lists change. @internal
+   */
+  protected readonly listKey = linkedSignal<string>(() => this.startList());
 
   /** The fields of the chosen list, as the person checks, labels, and orders them. @internal */
   protected readonly columns = linkedSignal<readonly ColumnDraft[]>(() => {
@@ -249,14 +253,28 @@ export class DocxReportListTableDialogComponent {
   constructor() {
     // Each time the dialog opens, it starts again, and the focus goes to its first control.
     effect(() => {
-      if (!this.state().listTableOpen()) return;
+      const state = this.state();
+      if (!state.listTableOpen()) {
+        // A closed dialog forgets the dropped list, so the next open from the button starts
+        // with the first list.
+        untracked(() => state.listTableInitialList.set(null));
+        return;
+      }
       untracked(() => {
         this.status.set('');
         this.totals.set(false);
-        this.listKey.set(this.lists()[0]?.key ?? '');
+        this.listKey.set(this.startList());
       });
       afterNextRender(() => this.focusFirst(), { injector: this.injector });
     });
+  }
+
+  /** The list to choose first: the dropped list when the lists hold it, else the first list. */
+  private startList(): string {
+    const lists = this.lists();
+    const initial = this.state().listTableInitialList();
+    if (initial !== null && lists.some((entry) => entry.key === initial)) return initial;
+    return lists[0]?.key ?? '';
   }
 
   /** @internal */

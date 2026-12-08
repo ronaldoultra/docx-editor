@@ -1,11 +1,13 @@
 // The **Insert list table** dialog of `<docx-report-designer>` (`angular-report-designer`:
-// "Insert list table dialog").
+// "Insert list table dialog", and the list drop of `report-designer-field-drag`).
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { docx } from '../../testing/docx';
 import { configureZoneless, engineOf, settle } from '../../testing/harness';
+import { DocxReportFieldsPaneComponent } from './fields-pane.component';
 import { DocxReportDesignerComponent } from './report-designer.component';
 
 const PLAIN = docx('<w:p><w:r><w:t>Report for </w:t></w:r></w:p>');
@@ -39,12 +41,13 @@ async function waitFor(
   expect(condition()).toBe(true);
 }
 
-async function mount(): Promise<{
+async function mount(setup: (host: ListTableHost) => void = () => {}): Promise<{
   fixture: ComponentFixture<ListTableHost>;
   host: ListTableHost;
   editor: DocxEditorInstance;
 }> {
   const fixture = TestBed.createComponent(ListTableHost);
+  setup(fixture.componentInstance);
   document.body.append(fixture.nativeElement as HTMLElement);
   await settle(fixture);
   const host = fixture.componentInstance;
@@ -259,5 +262,106 @@ describe('docx-report-designer insert list table dialog', () => {
     expect(document.querySelector('[data-testid=docx-report-list-table-dialog]')).toBeNull();
     expect(host.designer().state.markers()).toEqual([]);
     expect(focusCalls()).toBe(1);
+  });
+
+  describe('list drop from the Fields pane (task 2.5)', () => {
+    const TWO_LISTS = {
+      version: 1,
+      fields: {
+        'items[].name': { type: 'text' },
+        'orders[].number': { type: 'text' },
+        'orders[].total': { type: 'number', decimals: 2 },
+      },
+    };
+    type Position = { part: string; paragraphId: string; offset: number };
+
+    /** Drop the pane row `key` where `positionAtPoint` gives `position`, as the CDK does. */
+    function dropList(
+      fixture: ComponentFixture<ListTableHost>,
+      editor: DocxEditorInstance,
+      key: string,
+      position: Position | null
+    ): void {
+      editor.positionAtPoint = () => position;
+      const pane = fixture.debugElement.query(By.directive(DocxReportFieldsPaneComponent))
+        .componentInstance as {
+        rows(): readonly { key: string }[];
+        onDragEnded(event: { dropPoint: { x: number; y: number } }, row: unknown): void;
+      };
+      const row = pane.rows().find((candidate) => candidate.key === key);
+      if (!row) throw new Error(`no row ${key}`);
+      pane.onDragEnded({ dropPoint: { x: 50, y: 70 } }, row);
+    }
+
+    const columnKeys = (): (string | undefined)[] =>
+      [...document.querySelectorAll<HTMLElement>('.docx-report-dialog__column')].map(
+        (row) => row.dataset['key']
+      );
+
+    async function twoLists() {
+      const view = await mount((h) => h.schema.set(TWO_LISTS));
+      caretAt(view.editor, 0);
+      await settle(view.fixture);
+      const paragraphId = view.editor.surface!.session.paragraphIds()[0]!;
+      const at = { part: '/word/document.xml', paragraphId, offset: 'Report'.length };
+      return { ...view, paragraphId, at };
+    }
+
+    test('a list drop moves the caret and opens the dialog with that list chosen', async () => {
+      const { fixture, host, editor, paragraphId, at } = await twoLists();
+      dropList(fixture, editor, 'orders', at);
+      await settle(fixture);
+
+      expect(document.querySelector('[data-testid=docx-report-list-table-dialog]')).not.toBeNull();
+      const list = byTestId<HTMLSelectElement>('docx-report-list-table-list');
+      expect([...list.options].map((option) => option.value)).toEqual(['items', 'orders']);
+      expect(list.value).toBe('orders');
+      expect(columnKeys()).toEqual(['orders[].number', 'orders[].total']);
+      expect(editor.surface!.state().selection).toMatchObject({
+        anchor: { paragraphId, offset: 'Report'.length },
+        head: { paragraphId, offset: 'Report'.length },
+      });
+
+      check('orders[].number');
+      await settle(fixture);
+      byTestId('docx-report-list-table-insert').click();
+      await settle(fixture);
+      expect(
+        host
+          .designer()
+          .state.markers()
+          .map((marker) => [marker.kind, marker.path])
+      ).toEqual([
+        ['list', 'orders'],
+        ['field', 'number'],
+      ]);
+    });
+
+    test('after the dialog closes, the button opens it with the first list again', async () => {
+      const { fixture, host, editor, at } = await twoLists();
+      dropList(fixture, editor, 'orders', at);
+      await settle(fixture);
+      byTestId('docx-report-list-table-cancel').click();
+      await settle(fixture);
+      expect(host.designer().state.listTableInitialList()).toBeNull();
+
+      await openDialog(fixture);
+      expect(byTestId<HTMLSelectElement>('docx-report-list-table-list').value).toBe('items');
+      expect(columnKeys()).toEqual(['items[].name']);
+    });
+
+    test('a refused list drop opens nothing and keeps the caret', async () => {
+      const { fixture, host, editor, at } = await twoLists();
+      const before = editor.surface!.state().selection;
+      dropList(fixture, editor, 'orders', { ...at, paragraphId: 'no-such-paragraph' });
+      await settle(fixture);
+
+      expect(document.querySelector('[data-testid=docx-report-list-table-dialog]')).toBeNull();
+      expect(host.designer().state.listTableInitialList()).toBeNull();
+      expect(editor.surface!.state().selection).toEqual(before);
+      expect(
+        document.querySelector('[data-testid=docx-report-fields-pane] [role=status]')!.textContent
+      ).toContain('Drop the field on the page.');
+    });
   });
 });

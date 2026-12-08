@@ -13,7 +13,7 @@
 - [x] 2.2 Make the available value entries and list entries of the **Fields** pane drag with CDK, disabled for unavailable entries, preview, and a read-only designer (D2). Verify with `fields-pane.component.spec.ts`: the drag is disabled where the spec says, and a row click still inserts.
 - [x] 2.3 Check the target on each drag move with `positionAtPoint` and `templateDropCheck`, and show the drop feedback for an invalid target. Verify with a spec that an `out-of-scope` target shows its translated reason and that the caret does not move.
 - [x] 2.4 Insert a dropped field at the drop point and focus the document. Show the reason in the pane status for an invalid drop or a drop outside the page. Verify with specs for a drop in a cell, a refused drop, and a drop with no position.
-- [ ] 2.5 Add `listTableInitialList` to `report-designer-state.ts`, and make a list drop move the caret and open the **Insert list table** dialog with that list chosen. Verify with `list-table-dialog.component.spec.ts`.
+- [x] 2.5 Add `listTableInitialList` to `report-designer-state.ts`, and make a list drop move the caret and open the **Insert list table** dialog with that list chosen. Verify with `list-table-dialog.component.spec.ts`.
 - [ ] 2.6 Confirm the autoscroll path of the text blocks pane and use it for the **Fields** pane (D4). Verify in the example app that a drag to the bottom edge scrolls the pages.
 - [ ] 2.7 Add the drop strings to `en.json` and `pt-BR.json`, and add a "Drag a field onto the page" section to `docs/guides/report-templates.mdx`.
 
