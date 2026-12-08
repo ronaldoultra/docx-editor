@@ -21,12 +21,12 @@
 
 ## 4. Preview with a second editor
 
-- [ ] 4.1 Change `ReportDesignerPreview` and the template so preview hides the design editor with `hidden` and `inert` and opens a second `<docx-editor mode="view">` (design D4). Verify: `report-designer-preview.spec.ts` passes, plus a new spec for "Return from preview keeps the design state" and a spec that a key press in preview does not reach the hidden editor.
-- [ ] 4.2 Update the Angular e2e tests and the example page for the new test ids. Verify: `bun run build:packages`, an example build, and `bun run test:e2e:angular` pass.
+- [x] 4.1 Change `ReportDesignerPreview` and the template so preview hides the design editor with `hidden` and `inert` and opens a second `<docx-editor mode="view">` (design D4). Verify: `report-designer-preview.spec.ts` passes, plus a new spec for "Return from preview keeps the design state" and a spec that a key press in preview does not reach the hidden editor.
+- [x] 4.2 Update the Angular e2e tests and the example page for the new test ids. Verify: `bun run build:packages`, an example build, and `bun run test:e2e:angular` pass.
 
 ## 5. Integration
 
-- [ ] 5.1 Run the verify set of `AGENTS.md`: `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, `bun run test:angular`, and `openspec validate report-designer-editor-parity --strict`. Verify: each command passes, or each failure is in the non-clean baseline of the active change.
+- [x] 5.1 Run the verify set of `AGENTS.md`: `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:core`, `bun run test:angular`, and `openspec validate report-designer-editor-parity --strict`. Verify: each command passes, or each failure is in the non-clean baseline of the active change.
 
 ## Workflow follow-up
 

@@ -64,7 +64,7 @@ Alternatives:
 
 ### D4. Preview hides the design editor
 
-In preview, the design `<docx-editor>` stays in the DOM with `hidden` and `inert`. The engine, the caret, and the undo history stay, with no detach. A second `<docx-editor mode="view">` opens the filled bytes. It gets the same forwarded display inputs (`fonts`, `zoom`, `colorMode`, `locale`, `translate`), a `menu` of `false`, and no workspace panes. Return to design view destroys the preview editor and removes `hidden`, then focuses the design editor.
+In preview, the design `<docx-editor>` stays in the DOM with `hidden` and `inert`. The engine, the caret, and the undo history stay, with no detach. A second `<docx-editor mode="view">` opens the filled bytes. It gets the same forwarded display inputs (`fonts`, `zoom`, `colorMode`, `locale`, `translate`), the designer's `i18n` and `title`, and a `menu` of `false`. Its only workspace pane is the **Problems** pane in `docxWorkspaceEnd`, because the fill warnings show there. Return to design view destroys the preview editor and removes `hidden`, then focuses the design editor.
 
 `inert` stops focus, input, and the document-level keymap from reaching the hidden editor. The designer's own Ctrl+Alt+P listener stays on the frame's document, as now.
 
