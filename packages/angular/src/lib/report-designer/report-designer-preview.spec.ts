@@ -68,8 +68,43 @@ function engines(fixture: ComponentFixture<unknown>): DocxEditorInstance[] {
     .map((element) => engineOf(element.injector.get(DocxEditorRootDirective).context.editor()));
 }
 
+/** The text of the preview pages. The chrome of the preview editor is not in it. */
 function previewText(): string {
-  return document.querySelector('[data-testid="docx-report-designer-preview"]')?.textContent ?? '';
+  return (
+    document.querySelector('[data-testid="docx-report-designer-preview"] .docx-pages')
+      ?.textContent ?? ''
+  );
+}
+
+function previewPages(): HTMLElement {
+  return document.querySelector<HTMLElement>(
+    '[data-testid="docx-report-designer-preview"] .docx-pages'
+  )!;
+}
+
+function designEditor(): HTMLElement {
+  return document.querySelector<HTMLElement>('.docx-report-designer-editor')!;
+}
+
+/** Put the caret at the start of the design document and type "Hi ". */
+async function typeInDesign(
+  fixture: ComponentFixture<unknown>,
+  design: DocxEditorInstance
+): Promise<void> {
+  const paragraphId = design.surface!.session.paragraphIds()[0]!;
+  design.surface!.setSelection({
+    anchor: { paragraphId, offset: 0 },
+    head: { paragraphId, offset: 0 },
+  });
+  expect(design.exec({ type: 'insertText', text: 'Hi ' }).ok).toBe(true);
+  await settle(fixture);
+}
+
+async function openPreview(fixture: ComponentFixture<PreviewHost>): Promise<void> {
+  const host = fixture.componentInstance;
+  button('docx-report-designer-preview-switch').click();
+  await waitFor(fixture, () => host.designer().view() === 'preview');
+  await waitFor(fixture, () => previewText().includes('ACME'));
 }
 
 function previewRows(): HTMLButtonElement[] {
@@ -87,22 +122,12 @@ function button(testId: string): HTMLButtonElement {
 describe('docx-report-designer preview', () => {
   afterEach(() => document.body.replaceChildren());
 
-  test('preview shows the filled report read-only, and return keeps the caret and the undo history', async () => {
-    const { fixture, host } = await mount({ company: 'ACME', customer: { name: 'Ana' } });
+  test('preview opens the filled report in a second, read-only docx-editor', async () => {
+    const { fixture } = await mount({ company: 'ACME', customer: { name: 'Ana' } });
     const design = engines(fixture)[0]!;
-    const paragraphId = design.surface!.session.paragraphIds()[0]!;
-    design.surface!.setSelection({
-      anchor: { paragraphId, offset: 0 },
-      head: { paragraphId, offset: 0 },
-    });
-    expect(design.exec({ type: 'insertText', text: 'Hi ' }).ok).toBe(true);
-    await settle(fixture);
-    const selection = design.surface!.state().selection;
-    const text = design.surface!.session.bodyText();
+    await typeInDesign(fixture, design);
 
-    button('docx-report-designer-preview-switch').click();
-    await waitFor(fixture, () => host.designer().view() === 'preview');
-    await waitFor(fixture, () => previewText().includes('ACME'));
+    await openPreview(fixture);
     expect(previewText()).toContain('Ana');
     // The edit before the preview is in the filled report.
     expect(previewText()).toContain('Hi Invoice');
@@ -111,25 +136,91 @@ describe('docx-report-designer preview', () => {
     expect(roots[0]).toBe(design);
     await waitFor(fixture, () => roots[1]!.snapshot().isLoading === false);
     expect(roots[1]!.snapshot().editable).toBe(false);
-    // Only the problems pane stays. The design editor is hidden and inert, with its toolbar.
+    // The preview is a `<docx-editor>` with no menu bar and only the Problems pane.
+    const preview = document.querySelector<HTMLElement>(
+      '[data-testid="docx-report-designer-preview"]'
+    )!;
+    expect(preview.tagName).toBe('DOCX-EDITOR');
+    expect(preview.querySelector('[docxEditorMenu]')).toBeNull();
+    expect(preview.querySelector('docx-report-problems-pane')).not.toBeNull();
     expect(document.querySelector('docx-report-fields-pane')).toBeNull();
-    const designEditor = document.querySelector<HTMLElement>('.docx-report-designer-editor')!;
-    expect(designEditor.hidden).toBe(true);
-    expect(designEditor.hasAttribute('inert')).toBe(true);
+    expect(document.querySelector('docx-report-structure-pane')).toBeNull();
+    // The design editor is hidden and inert, with its toolbar.
+    expect(designEditor().hidden).toBe(true);
+    expect(designEditor().hasAttribute('inert')).toBe(true);
     expect(button('docx-report-designer-preview-switch').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  test('return from preview keeps the design state', async () => {
+    const { fixture, host } = await mount({ company: 'ACME', customer: { name: 'Ana' } });
+    const design = engines(fixture)[0]!;
+    await typeInDesign(fixture, design);
+    const selection = design.surface!.state().selection;
+    const text = design.surface!.session.bodyText();
+    await openPreview(fixture);
+    let focused = 0;
+    const focus = design.focus.bind(design);
+    design.focus = (scope) => {
+      focused += 1;
+      return focus(scope);
+    };
 
     button('docx-report-designer-design').click();
     await settle(fixture);
     expect(host.designer().view()).toBe('design');
     expect(engines(fixture)).toEqual([design]);
-    expect(designEditor.hidden).toBe(false);
-    expect(designEditor.hasAttribute('inert')).toBe(false);
-    expect(previewText()).toBe('');
+    expect(document.querySelector('[data-testid="docx-report-designer-preview"]')).toBeNull();
+    expect(designEditor().hidden).toBe(false);
+    expect(designEditor().hasAttribute('inert')).toBe(false);
+    // Focus goes back to the design document.
+    expect(focused).toBe(1);
+    // The caret is at the same position, and one undo removes the typed text.
     expect(design.surface!.session.bodyText()).toBe(text);
     expect(design.surface!.state().selection).toEqual(selection);
     expect(design.snapshot().canUndo).toBe(true);
     expect(design.exec({ type: 'undo' }).ok).toBe(true);
     expect(design.surface!.session.bodyText()).toBe(text.replace('Hi ', ''));
+  });
+
+  test('a key press in preview does not reach the hidden design editor', async () => {
+    const saved: unknown[] = [];
+    const { fixture } = await mount({ company: 'ACME', customer: { name: 'Ana' } });
+    const designer = fixture.componentInstance.designer();
+    designer.templateChange.subscribe((change) => saved.push(change));
+    const design = engines(fixture)[0]!;
+    const text = design.surface!.session.bodyText();
+    expect(design.snapshot().canUndo).toBe(false);
+    await openPreview(fixture);
+    const nav = designEditor().querySelector<HTMLElement>('.docx-nav')!;
+    expect(nav.getAttribute('data-open')).toBe('false');
+
+    const press = (target: Element, init: KeyboardEventInit): void => {
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
+      );
+    };
+    for (const target of [previewPages(), document.body]) {
+      press(target, { key: 'a' });
+      target.dispatchEvent(
+        new InputEvent('beforeinput', {
+          inputType: 'insertText',
+          data: 'a',
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      press(target, { key: 'Backspace' });
+      press(target, { key: 'z', ctrlKey: true });
+      press(target, { key: 's', ctrlKey: true });
+      press(target, { key: 'f', ctrlKey: true });
+    }
+    await settle(fixture);
+
+    expect(design.surface!.session.bodyText()).toBe(text);
+    expect(design.snapshot().canUndo).toBe(false);
+    expect(nav.getAttribute('data-open')).toBe('false');
+    expect(saved).toEqual([]);
+    expect(designer.view()).toBe('preview');
   });
 
   test('Ctrl+Alt+P switches between design view and preview', async () => {

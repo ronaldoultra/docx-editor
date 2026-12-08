@@ -7,9 +7,9 @@
 //
 // The **Design** / **Preview** switch (design D4 and D5): the mode bar stays above the editor in
 // both views. In preview, the design editor stays in the DOM with `hidden` and `inert`, so its
-// caret and undo history stay, and a second, read-only root opens the filled bytes. Only the
-// **Problems** pane shows, with the fill warnings. Return to design view destroys the preview
-// root and shows the design editor again.
+// caret and undo history stay, and a second `<docx-editor mode="view">` opens the filled bytes.
+// Only the **Problems** pane shows, in the end slot of the preview editor, with the fill warnings.
+// Return to design view destroys the preview editor, shows the design editor again, and focuses it.
 
 import {
   ChangeDetectionStrategy,
@@ -58,7 +58,6 @@ import type { DocxEditorBrandInput } from '../brand/brand-options';
 import type { DocxBrandApplyEvent } from '../brand/brand-state';
 import type { DocxEditorColorMode } from '../color-mode';
 import { DOCX_EDITOR_SCOPED } from '../context';
-import { DocxEditorContentComponent } from '../content.component';
 import {
   DocxEditorComponent,
   type DocxEditorContextMenuOptions,
@@ -69,15 +68,10 @@ import {
 import { DocxEditorI18n, injectChromeDir } from '../i18n';
 import type { DocxEditorKeywordsOptions } from '../keywords/keywords-pane-options';
 import type { DocxEditorPopups } from '../popups/popup-config';
-import {
-  DocxEditorRootDirective,
-  type DocxEditorFonts,
-  type DocxEditorTranslate,
-} from '../root.directive';
+import type { DocxEditorFonts, DocxEditorTranslate } from '../root.directive';
 import type { DocxEditorSnapInput } from '../snap/snap-options';
 import type { DocxTextBlock, DocxTextBlockInsertEvent } from '../text-blocks/text-block-insert';
 import type { DocxEditorTextBlocksOptions } from '../text-blocks/text-blocks.component';
-import { DocxEditorViewportComponent } from '../viewport.component';
 import {
   DocxWorkspaceEndDirective,
   DocxWorkspaceStartDirective,
@@ -125,9 +119,6 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
     DocxEditorComponent,
     DocxWorkspaceStartDirective,
     DocxWorkspaceEndDirective,
-    DocxEditorRootDirective,
-    DocxEditorViewportComponent,
-    DocxEditorContentComponent,
     DocxReportFieldsPaneComponent,
     DocxReportStructurePaneComponent,
     DocxReportMarkerInspectorComponent,
@@ -217,6 +208,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
       </div>
       <!-- Preview hides the design editor and keeps its engine, caret, and undo history. -->
       <docx-editor
+        #designEditor
         class="docx-report-designer-editor"
         [document]="document()"
         mode="edit"
@@ -288,33 +280,31 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
         </ng-template>
       </docx-editor>
       @if (view() === 'preview') {
-        <div
-          class="docx-editor docx-report-designer-workspace"
-          data-testid="docx-report-designer-preview-workspace"
-          [class.dark]="dark()"
+        <!-- The filled report, read-only, with the same display inputs and the Problems pane. -->
+        <docx-editor
+          class="docx-report-designer-preview-editor"
+          data-testid="docx-report-designer-preview"
+          [document]="preview.bytes()"
+          mode="view"
+          [menu]="false"
+          [title]="title()"
+          [colorMode]="colorMode()"
+          [i18n]="i18n()"
+          [translate]="translate()"
+          [locale]="locale()"
+          [zoom]="zoom()"
+          [fonts]="fonts()"
         >
-          <ng-container
-            docxEditorRoot
-            [document]="preview.bytes()"
-            mode="view"
-            [colorMode]="colorMode()"
-            [translate]="translate()"
-          >
-            <docx-editor-viewport
-              class="docx-report-designer-viewport"
-              data-testid="docx-report-designer-preview"
+          <ng-template docxWorkspaceEnd>
+            <aside
+              class="docx-report-designer-panes docx-report-designer-panes--end"
+              data-testid="docx-report-designer-panes"
+              [attr.aria-label]="t()('report.toolbar.group')"
             >
-              <docx-editor-content />
-            </docx-editor-viewport>
-          </ng-container>
-          <aside
-            class="docx-report-designer-panes docx-report-designer-panes--end"
-            data-testid="docx-report-designer-panes"
-            [attr.aria-label]="t()('report.toolbar.group')"
-          >
-            <docx-report-problems-pane [state]="state" [preview]="preview" />
-          </aside>
-        </div>
+              <docx-report-problems-pane [state]="state" [preview]="preview" />
+            </aside>
+          </ng-template>
+        </docx-editor>
       }
     </div>
   `,
@@ -534,7 +524,8 @@ export class DocxReportDesignerComponent {
     output<DocxReportTemplateChange>();
 
   private readonly zone = inject(NgZone);
-  private readonly editorRef = viewChild(DocxEditorComponent);
+  // By name: in preview, a second `<docx-editor>` shows the filled report.
+  private readonly editorRef = viewChild('designEditor', { read: DocxEditorComponent });
   private readonly designButton = viewChild<ElementRef<HTMLButtonElement>>('designButton');
   private readonly previewButton = viewChild<ElementRef<HTMLButtonElement>>('previewButton');
   private readonly injector = inject(Injector);
@@ -614,9 +605,14 @@ export class DocxReportDesignerComponent {
     return this.preview.open();
   }
 
-  /** Return to design view, or cancel a running preview fill. */
+  /**
+   * Return to design view, or cancel a running preview fill. A return from preview puts the focus
+   * on the design document.
+   */
   showDesign(): void {
+    const returning = this.view() === 'preview';
     this.preview.close();
+    if (returning) this.focusDesign();
   }
 
   /**
@@ -637,7 +633,12 @@ export class DocxReportDesignerComponent {
       });
       return;
     }
-    this.showDesign();
+    this.preview.close();
+    this.focusDesign();
+  }
+
+  /** After the next render, focus the design document, or the **Design** button without one. */
+  private focusDesign(): void {
     afterNextRender(
       () => {
         const editor = this.editorRef()?.getEditor();

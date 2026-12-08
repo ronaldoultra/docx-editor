@@ -2,10 +2,10 @@
 // design D7, `angular-report-designer`: "Design and preview switch").
 //
 // Preview saves the current revision of the design editor, fills it with the sample data and the
-// schema through the configured `DocxReportFiller`, and opens the filled bytes in a second,
-// read-only root. The component then removes the design content element, so the design editor
-// detaches and keeps its document, selection, and undo history. Return to design view destroys
-// the preview root, and the design content attaches the design editor again.
+// schema through the configured `DocxReportFiller`, and opens the filled bytes in a second
+// `<docx-editor mode="view">` (`report-designer-editor-parity` design D4). The design editor stays
+// attached with `hidden` and `inert`, so it keeps its document, selection, and undo history.
+// Return to design view destroys the preview editor and shows the design editor again.
 //
 // The fill warnings stay until the next preview opens. Each warning links to the marker whose
 // path it names: activating it returns to design view and selects that marker.
@@ -91,7 +91,7 @@ export class ReportDesignerPreview {
   /** `'preview'` while the filled report shows, else `'design'`. */
   readonly view: Signal<DocxReportDesignerView> = this.viewSignal.asReadonly();
 
-  /** The filled bytes that the preview root opens, or null in design view. */
+  /** The filled bytes that the preview editor opens, or null in design view. */
   readonly bytes: Signal<Uint8Array | null> = this.bytesSignal.asReadonly();
 
   /** True while a fill runs. The design view stays until it ends. */
@@ -165,7 +165,7 @@ export class ReportDesignerPreview {
     this.pendingSignal.set(false);
   }
 
-  /** Return to design view. The design editor attaches again with its caret and undo history. */
+  /** Return to design view. The design editor shows again with its caret and undo history. */
   close(): void {
     this.cancel();
     this.viewSignal.set('design');
@@ -191,7 +191,7 @@ export class ReportDesignerPreview {
     if (!marker) return false;
     if (this.viewSignal() === 'design') return this.state.selectMarker(marker);
     this.close();
-    // The design content mounts again in the next render, and the editor attaches there.
+    // The design editor shows again in the next render, so the selection scrolls into view there.
     afterNextRender(() => this.state.selectMarker(marker), { injector: this.injector });
     return true;
   }

@@ -1,6 +1,6 @@
 /**
  * The layout of the `<docx-report-designer>` shell: the frame, the mode bar, the design editor,
- * and the preview workspace. The component has no view encapsulation, so each rule is scoped to
+ * and the preview editor. The component has no view encapsulation, so each rule is scoped to
  * `docx-report-designer`. Colors come from the `--doc-*` tokens of the core stylesheet.
  */
 export const REPORT_DESIGNER_STYLES = `
@@ -14,8 +14,8 @@ export const REPORT_DESIGNER_STYLES = `
     width: 100%;
     background-color: var(--doc-bg);
   }
-  /* The mode bar and the preview workspace carry the scope class, and the design editor carries
-     its own, so the scoped styles do not nest. */
+  /* The mode bar carries the scope class, and each editor carries its own, so the scoped styles
+     do not nest. */
   docx-report-designer .docx-report-designer-modebar {
     flex: none;
     display: flex;
@@ -75,19 +75,9 @@ export const REPORT_DESIGNER_STYLES = `
     margin: 0;
     color: var(--doc-error);
   }
-  docx-report-designer .docx-report-designer-workspace {
-    position: relative;
-    background-color: var(--doc-bg);
-    display: flex;
+  docx-report-designer .docx-report-designer-preview-editor {
     flex: 1;
     min-height: 0;
-    min-width: 0;
-  }
-  docx-report-designer .docx-report-designer-viewport {
-    flex: 1;
-    min-height: 0;
-    min-width: 0;
-    overflow-anchor: none;
   }
   docx-report-designer .docx-report-designer-panes {
     flex: none;
