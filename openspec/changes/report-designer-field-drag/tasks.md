@@ -9,8 +9,8 @@
 
 ## 2. Angular drag from the Fields pane
 
-- [ ] 2.1 Extract the internal drop feedback part from `text-block-drop-overlay.component.ts`, and keep the public text-block overlay as a wrapper with the same inputs (D3). Verify that `text-block-drop-overlay.spec.ts` and `text-blocks.spec.ts` pass unchanged.
-- [ ] 2.2 Make the available value entries and list entries of the **Fields** pane drag with CDK, disabled for unavailable entries, preview, and a read-only designer (D2). Verify with `fields-pane.component.spec.ts`: the drag is disabled where the spec says, and a row click still inserts.
+- [x] 2.1 Extract the internal drop feedback part from `text-block-drop-overlay.component.ts`, and keep the public text-block overlay as a wrapper with the same inputs (D3). Verify that `text-block-drop-overlay.spec.ts` and `text-blocks.spec.ts` pass unchanged.
+- [x] 2.2 Make the available value entries and list entries of the **Fields** pane drag with CDK, disabled for unavailable entries, preview, and a read-only designer (D2). Verify with `fields-pane.component.spec.ts`: the drag is disabled where the spec says, and a row click still inserts.
 - [ ] 2.3 Check the target on each drag move with `positionAtPoint` and `templateDropCheck`, and show the drop feedback for an invalid target. Verify with a spec that an `out-of-scope` target shows its translated reason and that the caret does not move.
 - [ ] 2.4 Insert a dropped field at the drop point and focus the document. Show the reason in the pane status for an invalid drop or a drop outside the page. Verify with specs for a drop in a cell, a refused drop, and a drop with no position.
 - [ ] 2.5 Add `listTableInitialList` to `report-designer-state.ts`, and make a list drop move the caret and open the **Insert list table** dialog with that list chosen. Verify with `list-table-dialog.component.spec.ts`.

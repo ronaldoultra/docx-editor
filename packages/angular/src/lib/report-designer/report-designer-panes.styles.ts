@@ -57,6 +57,38 @@ const FIELDS_STYLES = `
     font-size: 11px;
     color: var(--doc-text-subtle);
   }
+  .docx-report-fields__preview {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
+    max-width: 280px;
+    padding: 4px 8px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--doc-text);
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    border-radius: 4px;
+    box-shadow: 0 4px 16px var(--doc-shadow);
+    cursor: grabbing;
+  }
+  .docx-report-fields__preview[data-invalid] {
+    border: 2px dashed var(--doc-danger);
+    background: var(--doc-error-bg);
+    cursor: no-drop;
+  }
+  .docx-report-fields__preview-reason {
+    color: var(--doc-danger);
+  }
+  .docx-report-tree .cdk-drag-placeholder {
+    opacity: 0.4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .docx-report-tree .cdk-drag-animating {
+      transition: none;
+    }
+  }
 `;
 
 /** The tree that the Fields and Structure panes share. @internal */

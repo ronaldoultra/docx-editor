@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, type Signal } from '@angular/core';
+import {
+  DocxDropFeedbackComponent,
+  dropFeedbackBadge,
+} from '../drop-overlay/drop-feedback.component';
 import type { DocxEditorTranslate } from '../root.directive';
 import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import type {
@@ -6,9 +10,6 @@ import type {
   DocxTextBlockDropTarget,
   DocxTextBlockInvalidRect,
 } from './text-block-insert';
-
-/** The badge offset from the pointer, in px. */
-const BADGE_OFFSET = 14;
 
 /**
  * Live feedback for an invalid text-block drop. It outlines the refused region (`invalidRect`)
@@ -28,33 +29,19 @@ const BADGE_OFFSET = 14;
 @Component({
   selector: 'docx-editor-text-block-drop-overlay',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DocxDropFeedbackComponent],
   host: {
     contenteditable: 'false',
     'data-docx-text-block-drop-overlay': '',
     style: 'display: contents',
   },
   template: `
-    @if (rect(); as box) {
-      <div
-        data-docx-text-block-invalid-rect
-        aria-hidden="true"
-        style="position: fixed; box-sizing: border-box; pointer-events: none; z-index: 60; border: 2px dashed var(--doc-danger); border-radius: 4px; background-color: color-mix(in srgb, var(--doc-error-bg) 55%, transparent)"
-        [style.left.px]="box.left"
-        [style.top.px]="box.top"
-        [style.width.px]="box.width"
-        [style.height.px]="box.height"
-      ></div>
-    }
-    <div
-      data-docx-text-block-drop-status
-      role="status"
-      aria-live="polite"
-      style="position: fixed; pointer-events: none; z-index: 61; max-width: 280px; padding: 4px 8px; border-radius: 4px; font-size: 12px; line-height: 16px; color: var(--doc-danger); background-color: var(--doc-error-bg); border: 1px solid var(--doc-danger); box-shadow: var(--doc-shadow)"
-      [style.display]="message() ? 'block' : 'none'"
-      [style.left.px]="badge().x"
-      [style.top.px]="badge().y"
-      [textContent]="message()"
-    ></div>
+    <docx-drop-feedback
+      variant="text-block"
+      [message]="message()"
+      [rect]="rect()"
+      [point]="point()"
+    />
   `,
 })
 export class DocxEditorTextBlockDropOverlayComponent {
@@ -88,10 +75,7 @@ export class DocxEditorTextBlockDropOverlayComponent {
   });
 
   /** Where the badge goes: beside the pointer, or at the top of the outlined region. */
-  readonly badge: Signal<Readonly<{ x: number; y: number }>> = computed(() => {
-    const point = this.point();
-    if (point) return { x: point.x + BADGE_OFFSET, y: point.y + BADGE_OFFSET };
-    const rect = this.rect();
-    return rect ? { x: rect.left, y: rect.top } : { x: 0, y: 0 };
-  });
+  readonly badge: Signal<Readonly<{ x: number; y: number }>> = computed(() =>
+    dropFeedbackBadge(this.point(), this.rect())
+  );
 }

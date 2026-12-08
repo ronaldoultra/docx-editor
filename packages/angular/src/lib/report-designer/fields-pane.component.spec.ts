@@ -1,4 +1,5 @@
-// The **Fields** pane of `<docx-report-designer>` (`angular-report-designer`: "Fields pane").
+// The **Fields** pane of `<docx-report-designer>` (`angular-report-designer`: "Fields pane",
+// and "Drag a field from the Fields pane" of `report-designer-field-drag`).
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
@@ -196,6 +197,66 @@ describe('docx-report-designer fields pane', () => {
         .state.markers()
         .map((marker) => [marker.kind, marker.path, marker.level])
     ).toEqual([['list', 'items', 'block']]);
+  });
+
+  describe('drag (task 2.2)', () => {
+    const draggable = (key: string): boolean => !row(key).classList.contains('cdk-drag-disabled');
+
+    test('available value and list entries drag; other rows do not', async () => {
+      await mount();
+      expect(row('company').classList.contains('cdk-drag')).toBe(true);
+      expect(draggable('company')).toBe(true);
+      expect(draggable('items')).toBe(true);
+      // Unavailable at the root scope: a field of the `items` list.
+      expect(row('items[].name').getAttribute('aria-disabled')).toBe('true');
+      expect(draggable('items[].name')).toBe(false);
+      // Aggregate and system rows insert at the caret only.
+      expect(draggable('items#count')).toBe(false);
+      expect(draggable('@system')).toBe(false);
+      expect(draggable('@system#now')).toBe(false);
+    });
+
+    test('an entry that becomes unavailable stops dragging', async () => {
+      const { fixture, host, editor } = await mount((h) => {
+        h.template.set(SALES);
+        h.schema.set(SALES_SCHEMA);
+      });
+      const state = host.designer().state;
+      expect(draggable('dias[].DTACOMP')).toBe(false);
+      await waitFor(fixture, () => state.markers().some((marker) => marker.path === 'vendas'));
+      const anchor = state.markers().find((marker) => marker.path === 'vendas')!.selection!.anchor;
+      editor.surface!.setSelection({ anchor, head: anchor });
+      await waitFor(fixture, () => state.scope() === 'dias[].vendas[]');
+      await settle(fixture);
+      expect(draggable('dias[].DTACOMP')).toBe(false);
+      expect(draggable('dias[].vendas[].TOTAL')).toBe(true);
+      expect(draggable('company')).toBe(true);
+    });
+
+    test('a read-only designer drags nothing', async () => {
+      const { fixture, editor } = await mount();
+      const snapshot = editor.snapshot.bind(editor);
+      editor.snapshot = () => ({ ...snapshot(), editable: false });
+      // Any published change makes the pane read the snapshot again.
+      caretInText(editor);
+      await settle(fixture);
+      expect(draggable('company')).toBe(false);
+      expect(draggable('items')).toBe(false);
+    });
+
+    test('a row click still inserts the field', async () => {
+      const { fixture, host, editor } = await mount();
+      caretInText(editor);
+      await settle(fixture);
+      row('company').click();
+      await settle(fixture);
+      expect(
+        host
+          .designer()
+          .state.markers()
+          .map((marker) => marker.path)
+      ).toEqual(['company']);
+    });
   });
 
   test('the twisty of a list entry collapses it and inserts nothing', async () => {

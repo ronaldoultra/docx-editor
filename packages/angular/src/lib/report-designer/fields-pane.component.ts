@@ -10,9 +10,14 @@
 // **Insert list table** button opens the list table dialog through the `report.insertListTable`
 // control, so its enabled state and its reason come from the engine.
 //
+// An available value entry or list entry also drags onto the page with Angular CDK. A drag
+// does not start on an unavailable entry, an aggregate or system row, or a read-only document;
+// in preview the pane is not in the DOM. A row click still activates the row.
+//
 // The tree follows the WAI-ARIA tree pattern: one tab stop, arrow keys move, Right and Left
 // expand and collapse, Home and End go to the ends, and Enter or Space activates.
 
+import { CdkDrag, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -26,11 +31,13 @@ import {
 } from '@angular/core';
 import {
   TEMPLATE_SYSTEM_FIELDS,
+  hostWindowOf,
   type TemplateDesignerResult,
   type TemplateSystemField,
 } from '@docx-editor.dev/core/editor';
 import type { TemplateAggregateKind, TemplateCatalogEntry } from '@docx-editor.dev/core/template';
 import { injectEditorCommand } from '../editor-command';
+import { injectEditorState } from '../editor-state';
 import { injectTranslation } from '../i18n';
 import { DocxReportListTableDialogComponent } from './list-table-dialog.component';
 import type { ReportDesignerState } from './report-designer-state';
@@ -85,6 +92,19 @@ function actionOf(entry: TemplateCatalogEntry | null): FieldAction {
   return 'field';
 }
 
+/** What a row drops on the page: a field marker, a list, or nothing. */
+type FieldDragKind = 'field' | 'list';
+
+/**
+ * What a row drags as: an available value entry drags as a field, an available list entry as
+ * a list. An aggregate row, a system row, and an unavailable entry do not drag.
+ */
+function dragKindOf(row: FieldRow): FieldDragKind | null {
+  if (row.system !== null || row.aggregate !== null || row.reason !== null) return null;
+  const action = actionOf(row.entry);
+  return action === 'field' || action === 'list' ? action : null;
+}
+
 /**
  * Whether a marker at `scope` can use an entry: the entry is in the scope, or outside every
  * list. Null when it can, otherwise the list scope the caret must move into, or `''` when the
@@ -99,7 +119,7 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
 @Component({
   selector: 'docx-report-fields-pane',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DocxReportListTableDialogComponent],
+  imports: [CdkDrag, CdkDragPreview, CdkDropList, DocxReportListTableDialogComponent],
   host: { class: 'docx-report-pane', 'data-testid': 'docx-report-fields-pane' },
   styles: REPORT_FIELDS_PANE_STYLES,
   template: `
@@ -128,6 +148,8 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
       <ul
         role="tree"
         class="docx-report-tree"
+        cdkDropList
+        cdkDropListSortingDisabled
         [attr.aria-labelledby]="titleId"
         (keydown)="onKeydown($event)"
       >
@@ -144,6 +166,12 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
             [attr.tabindex]="row.key === tabKey() ? 0 : -1"
             [class.docx-report-tree__item--unavailable]="row.reason !== null"
             [style.padding-inline-start.px]="(row.level - 1) * 14 + 6"
+            cdkDrag
+            cdkDragPreviewContainer="parent"
+            [cdkDragData]="row"
+            [cdkDragDisabled]="!canDrag() || dragKind(row) === null"
+            (cdkDragStarted)="onDragStarted()"
+            (cdkDragEnded)="onDragEnded()"
             (click)="onRowClick(row)"
             (focus)="activeKey.set(row.key)"
           >
@@ -182,6 +210,13 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
                 t()('report.fields.unavailable', { reason: row.reason })
               }}</span>
             }
+            <div
+              *cdkDragPreview
+              class="docx-report-fields__preview"
+              data-testid="docx-report-field-drag-preview"
+            >
+              <span>{{ row.entry?.name }}</span>
+            </div>
           </li>
         }
       </ul>
@@ -204,7 +239,12 @@ export class DocxReportFieldsPaneComponent {
   /** The `report.insertListTable` control: its state, and the press that opens the dialog. */
   protected readonly insertListTable = injectEditorCommand('report.insertListTable');
 
+  /** True while the document takes edits: a read-only designer drags nothing. @internal */
+  protected readonly canDrag: Signal<boolean> = injectEditorState((snapshot) => snapshot.editable);
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** True from a drag start until the click that may follow its release. */
+  private dragged = false;
   /** The rows whose open state the person changed: a list starts open, a number closed. */
   private readonly toggled = signal<ReadonlySet<string>>(new Set());
 
@@ -393,8 +433,29 @@ export class DocxReportFieldsPaneComponent {
     });
   }
 
+  /** What a row drags as, or null when it does not drag. @internal */
+  protected dragKind(row: FieldRow): FieldDragKind | null {
+    return dragKindOf(row);
+  }
+
+  /** @internal */
+  protected onDragStarted(): void {
+    this.dragged = true;
+  }
+
+  /** @internal */
+  protected onDragEnded(): void {
+    // Let the click that may follow this release see the flag, then clear it.
+    hostWindowOf(this.host.nativeElement).setTimeout(() => (this.dragged = false), 0);
+  }
+
   /** @internal */
   protected onRowClick(row: FieldRow): void {
+    // A release after a drag can still send a click. The drop already ran.
+    if (this.dragged) {
+      this.dragged = false;
+      return;
+    }
     this.activeKey.set(row.key);
     // A row that inserts nothing only opens or closes; every other row acts.
     if (row.aggregate === null && row.expandable && actionOf(row.entry) === null) {
