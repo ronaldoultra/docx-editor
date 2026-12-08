@@ -261,13 +261,13 @@ describe('docx-report-designer fields pane', () => {
     });
   });
 
-  describe('drop target (task 2.3)', () => {
+  describe('drop target and drop (tasks 2.3 and 2.4)', () => {
     type Point = { x: number; y: number };
     type Position = { part: string; paragraphId: string; offset: number };
     /** The protected drag handler of the pane, which the CDK calls in a browser. */
     interface PaneDragHandlers {
       onDragMoved(event: { pointerPosition: Point }, row: unknown): void;
-      onDragEnded(): void;
+      onDragEnded(event: { dropPoint: Point }, row: unknown): void;
       rows(): readonly { key: string }[];
       dropTarget(): unknown;
     }
@@ -277,12 +277,26 @@ describe('docx-report-designer fields pane', () => {
         .componentInstance as PaneDragHandlers;
     }
 
-    function moveOver(fixture: ComponentFixture<FieldsHost>, key: string, point: Point): void {
-      const handlers = pane(fixture);
-      const target = handlers.rows().find((candidate) => candidate.key === key);
+    function paneRow(fixture: ComponentFixture<FieldsHost>, key: string): unknown {
+      const target = pane(fixture)
+        .rows()
+        .find((candidate) => candidate.key === key);
       if (!target) throw new Error(`no row ${key}`);
-      handlers.onDragMoved({ pointerPosition: point }, target);
+      return target;
     }
+
+    function moveOver(fixture: ComponentFixture<FieldsHost>, key: string, point: Point): void {
+      pane(fixture).onDragMoved({ pointerPosition: point }, paneRow(fixture, key));
+    }
+
+    function dropAt(fixture: ComponentFixture<FieldsHost>, key: string, point: Point): void {
+      pane(fixture).onDragEnded({ dropPoint: point }, paneRow(fixture, key));
+    }
+
+    const paneStatus = (): string =>
+      document
+        .querySelector<HTMLElement>('[data-testid=docx-report-fields-pane] [role=status]')!
+        .textContent!.trim();
 
     /** Make `positionAtPoint` give `position`, as the layout hit test does over the pages. */
     function pointerAt(editor: DocxEditorInstance, position: Position | null): void {
@@ -370,7 +384,7 @@ describe('docx-report-designer fields pane', () => {
       await settle(fixture);
       expect(feedback().status.textContent).toBe('Drop the field on the page.');
 
-      pane(fixture).onDragEnded();
+      dropAt(fixture, 'company', { x: 5, y: 5 });
       await settle(fixture);
       expect(feedback().status.style.display).toBe('none');
     });
@@ -391,6 +405,52 @@ describe('docx-report-designer fields pane', () => {
       expect(checks).toBe(1);
       // The badge still follows the pointer.
       expect(feedback().status.style.left).toBe('66px');
+    });
+
+    test('a field dropped in a list band cell goes there, and the focus goes to the document', async () => {
+      const { fixture, editor, state, inVendas } = await salesWithCaretIn('dias', 'dias[]');
+      const focusCalls = countFocus(editor);
+      const caret = editor.getSelectionRange();
+      const before = state.markers().filter((marker) => marker.path === '$.company').length;
+      pointerAt(editor, inVendas);
+      dropAt(fixture, 'company', { x: 50, y: 70 });
+      // Inside a list band, a root field is written as `$.company`.
+      const company = () => state.markers().filter((marker) => marker.path === '$.company');
+      await waitFor(fixture, () => company().length === before + 1);
+      expect(
+        company().some((marker) => marker.selection?.anchor.paragraphId === inVendas.paragraphId)
+      ).toBe(true);
+      // The caret moved from the band of `dias` to the dropped field.
+      expect(editor.getSelectionRange()).not.toEqual(caret);
+      expect(focusCalls()).toBe(1);
+      expect(paneStatus()).toBe('');
+    });
+
+    test('a refused drop shows the reason in the pane status and changes nothing', async () => {
+      const { fixture, editor, state, inVendas } = await salesWithCaretIn('dias', 'dias[]');
+      const focusCalls = countFocus(editor);
+      const markers = state.markers().length;
+      const before = editor.getSelectionRange();
+      pointerAt(editor, inVendas);
+      dropAt(fixture, 'dias[].DTACOMP', { x: 50, y: 70 });
+      await settle(fixture, 4);
+      expect(paneStatus()).toBe('This field is not available here. Move the caret into its list.');
+      expect(state.markers().length).toBe(markers);
+      expect(editor.getSelectionRange()).toEqual(before);
+      expect(focusCalls()).toBe(0);
+    });
+
+    test('a drop with no position says to drop on the page and changes nothing', async () => {
+      const { fixture, host, editor } = await mount();
+      caretInText(editor);
+      await settle(fixture);
+      const before = editor.getSelectionRange();
+      pointerAt(editor, null);
+      dropAt(fixture, 'company', { x: 5, y: 5 });
+      await settle(fixture);
+      expect(paneStatus()).toBe('Drop the field on the page.');
+      expect(host.designer().state.markers()).toEqual([]);
+      expect(editor.getSelectionRange()).toEqual(before);
     });
   });
 

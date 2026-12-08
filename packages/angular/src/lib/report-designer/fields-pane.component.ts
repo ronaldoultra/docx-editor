@@ -14,12 +14,20 @@
 // does not start on an unavailable entry, an aggregate or system row, or a read-only document;
 // in preview the pane is not in the DOM. A row click still activates the row. On each move the
 // pane checks the position under the pointer with the designer drop check, which does not move
-// the caret, and shows the outline and the reason for an invalid target.
+// the caret, and shows the outline and the reason for an invalid target. A field dropped on a
+// valid position goes there, and the focus goes back to the document. A refused drop, or a drop
+// off the pages, changes nothing and shows the reason in the pane status.
 //
 // The tree follows the WAI-ARIA tree pattern: one tab stop, arrow keys move, Right and Left
 // expand and collapse, Home and End go to the ends, and Enter or Space activates.
 
-import { CdkDrag, CdkDragPreview, CdkDropList, type CdkDragMove } from '@angular/cdk/drag-drop';
+import {
+  CdkDrag,
+  CdkDragPreview,
+  CdkDropList,
+  type CdkDragEnd,
+  type CdkDragMove,
+} from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -44,7 +52,12 @@ import { DocxDropFeedbackComponent } from '../drop-overlay/drop-feedback.compone
 import { injectEditorCommand } from '../editor-command';
 import { injectEditorHostDocument, injectEditorState } from '../editor-state';
 import { injectTranslation } from '../i18n';
-import { fieldDropKey, fieldDropTarget, type FieldDropTarget } from './field-drop';
+import {
+  OUTSIDE_PAGE_REFUSAL,
+  fieldDropKey,
+  fieldDropTarget,
+  type FieldDropTarget,
+} from './field-drop';
 import { DocxReportListTableDialogComponent } from './list-table-dialog.component';
 import type { ReportDesignerState } from './report-designer-state';
 import { refusalMessage } from './report-designer-refusals';
@@ -184,7 +197,7 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
             [cdkDragDisabled]="!canDrag() || dragKind(row) === null"
             (cdkDragStarted)="onDragStarted()"
             (cdkDragMoved)="onDragMoved($event, row)"
-            (cdkDragEnded)="onDragEnded()"
+            (cdkDragEnded)="onDragEnded($event, row)"
             (click)="onRowClick(row)"
             (focus)="activeKey.set(row.key)"
           >
@@ -506,13 +519,39 @@ export class DocxReportFieldsPaneComponent {
     this.dragPoint.set(target.valid ? null : { x, y });
   }
 
-  /** @internal */
-  protected onDragEnded(): void {
+  /**
+   * Drop the entry at the release point: insert a field there, or show why it cannot go
+   * there. @internal
+   */
+  protected onDragEnded(event: Pick<CdkDragEnd<FieldRow>, 'dropPoint'>, row: FieldRow): void {
     this.dropKey = null;
     this.dropTarget.set(null);
     this.dragPoint.set(null);
     // Let the click that may follow this release see the flag, then clear it.
     hostWindowOf(this.host.nativeElement).setTimeout(() => (this.dragged = false), 0);
+    this.drop(row, event.dropPoint.x, event.dropPoint.y);
+  }
+
+  /** Drop a row at client pixels `(x, y)`. A refusal changes nothing. */
+  private drop(row: FieldRow, x: number, y: number): void {
+    const kind = dragKindOf(row);
+    const editor = untracked(this.editor);
+    const designer = untracked(this.state().designer);
+    if (kind === null || !row.entry || !editor || !designer) return;
+    const at = editor.positionAtPoint(x, y);
+    if (!at) {
+      this.status.set(refusalMessage(this.t(), OUTSIDE_PAGE_REFUSAL));
+      return;
+    }
+    if (kind === 'field') {
+      // The insert runs the same drop check, and keeps the selection when it refuses.
+      this.status.set(
+        refusalMessage(this.t(), this.state().placeMarker('field', row.entry.key, at))
+      );
+      return;
+    }
+    const check = designer.templateDropCheck({ key: row.entry.key, kind }, at);
+    this.status.set(refusalMessage(this.t(), check));
   }
 
   /** @internal */

@@ -24,6 +24,7 @@ import {
 import {
   createTemplateDesigner,
   type DocxEditorInstance,
+  type EditorPointPosition,
   type SemanticSelection,
   type TemplateDesigner,
   type TemplateDesignerProblem,
@@ -301,20 +302,21 @@ export class ReportDesignerState {
   }
 
   /**
-   * Insert a field or aggregate marker for a catalog key at the caret, or wrap the selection as
-   * a list or an image. On success the keyboard focus goes back to the document. A refusal
-   * changes nothing.
+   * Insert a field or aggregate marker for a catalog key at the caret, or at `at` when given
+   * (a drop), or wrap the selection as a list or an image. On success the keyboard focus goes
+   * back to the document. A refusal changes nothing, and keeps the previous selection.
    */
   placeMarker(
     kind: 'field' | 'list' | 'image' | TemplateLane.TemplateAggregateKind,
-    key: string
+    key: string,
+    at?: EditorPointPosition
   ): TemplateDesignerResult {
     const designer = this.designerSignal();
     if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
     const result = this.zone.runOutsideAngular(() =>
       kind === 'list' || kind === 'image'
         ? designer.wrapTemplateMarker({ kind, path: kind === 'list' ? `${key}[]` : key })
-        : designer.insertTemplateMarker({ kind, path: key })
+        : designer.insertTemplateMarker({ kind, path: key }, at)
     );
     if (result.ok) this.focusDocument();
     return result;
