@@ -38,8 +38,20 @@ function part(edit?: (xml: string) => string): OoxmlPart {
 const cell = (text: string) => `<w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`;
 const row = (...texts: string[]) => `<w:tr>${texts.map(cell).join('')}</w:tr>`;
 
-/** A list table as the report designer writes it: a header row and a one-row `dx:list` band. */
-function listTable(lock = ''): OoxmlPart {
+/** A cell with one inline `dx:field` control, locked as `fieldLock` gives. */
+const fieldCell = (path: string, fieldLock: string) =>
+  `<w:tc><w:p><w:sdt><w:sdtPr><w:tag w:val="dx:field:${path}"/>${fieldLock}<w:text/></w:sdtPr>` +
+  `<w:sdtContent><w:r><w:t>${path}</w:t></w:r></w:sdtContent></w:sdt></w:p></w:tc>`;
+
+/**
+ * A list table as the report designer writes it: a header row and a one-row `dx:list` band. With
+ * `fieldLock`, the band cells hold `dx:field` controls with that lock, as the designer inserts.
+ */
+function listTable(lock = '', fieldLock: string | null = null): OoxmlPart {
+  const band =
+    fieldLock === null
+      ? row('name', 'total')
+      : `<w:tr>${fieldCell('name', fieldLock)}${fieldCell('total', fieldLock)}</w:tr>`;
   return part((xml) =>
     xml.replace(
       /<w:tbl>.*<\/w:tbl>/s,
@@ -47,7 +59,7 @@ function listTable(lock = ''): OoxmlPart {
         '<w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>' +
         row('Name', 'Total') +
         `<w:sdt><w:sdtPr><w:tag w:val="dx:list:items"/><w:id w:val="7"/>${lock}</w:sdtPr>` +
-        `<w:sdtContent>${row('name', 'total')}</w:sdtContent></w:sdt></w:tbl>`
+        `<w:sdtContent>${band}</w:sdtContent></w:sdt></w:tbl>`
     )
   );
 }
@@ -205,6 +217,36 @@ describe('row ops on a row inside a row-level content control', () => {
     expect(validateTreeOp(before, { op: 'deleteTableRow', tableId: view.id, rowId })).toBe(
       'locked'
     );
+  });
+
+  test('a content-locked field in a cell lets the row ops through, as in Word', () => {
+    const before = listTable('', '<w:lock w:val="contentLocked"/>');
+    const view = table(before);
+    const rowId = view.rows[1]!.id;
+    const tableId = view.id;
+    expect(validateTreeOp(before, { op: 'deleteTableRow', tableId, rowId })).toBeNull();
+    expect(
+      validateTreeOp(before, { op: 'insertTableRow', tableId, rowId, where: 'below' })
+    ).toBeNull();
+    const gridColumnId = view.gridColumnIds[1]!;
+    expect(
+      validateTreeOp(before, { op: 'insertTableColumn', tableId, gridColumnId, where: 'right' })
+    ).toBeNull();
+    expect(validateTreeOp(before, { op: 'deleteTableColumn', tableId, gridColumnId })).toBeNull();
+    const after = table(apply(before, { op: 'deleteTableRow', tableId, rowId }));
+    expect(outline(after.node.kind === 'textValue' ? [] : after.node.children)).toEqual(['tr']);
+  });
+
+  test('a field in a cell that refuses removal still refuses the row delete', () => {
+    const before = listTable('', '<w:lock w:val="sdtLocked"/>');
+    const view = table(before);
+    const rowId = view.rows[1]!.id;
+    expect(validateTreeOp(before, { op: 'deleteTableRow', tableId: view.id, rowId })).toBe(
+      'locked'
+    );
+    expect(
+      validateTreeOp(before, { op: 'insertTableRow', tableId: view.id, rowId, where: 'below' })
+    ).toBeNull();
   });
 });
 

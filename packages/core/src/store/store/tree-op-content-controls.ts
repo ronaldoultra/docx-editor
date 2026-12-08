@@ -72,6 +72,7 @@ import {
 import { scopedRevisionRoot } from './tree-op-revision-scope.ts';
 import { promptTextContent } from './content-control-prompt-text.ts';
 import { strikesWholeControl } from './tree-op-control-strike.ts';
+import { cellContentControlIds } from './table-cell-controls.ts';
 import { holdsRevisionContainer } from './revision-container-presence.ts';
 import {
   changesOnlyLockFreeParagraphProperties,
@@ -783,7 +784,11 @@ export function resolveReach(part: OoxmlPart, reach: TreeOpReach): ResolvedReach
       return offsets.spanOf(control);
     };
     let filling = false;
+    // A table restructure edits the controls that wrap its rows or cells, not those in a cell.
+    const inCells =
+      target.structural === true && node.kind === 'table' ? cellContentControlIds(node) : null;
     for (const entry of inside) {
+      if (inCells?.has(entry.node.id) && target.removes !== true) continue;
       const span = spanOf(entry.node);
       const locks = [...inherited, ...locksOf([...entry.ancestors, entry.node])];
       // A tracked deletion that strikes the control WHOLE proposes removing the field, which is
