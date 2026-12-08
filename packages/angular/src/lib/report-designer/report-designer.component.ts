@@ -83,6 +83,7 @@ import {
   DocxWorkspaceEndDirective,
   DocxWorkspaceStartDirective,
 } from '../workspace-slots.directive';
+import type { DocxReportFieldDropMode } from './field-drop';
 import { DocxReportFieldsPaneComponent } from './fields-pane.component';
 import { DocxReportMarkerInspectorComponent } from './marker-inspector.component';
 import { DocxReportProblemsPaneComponent } from './problems-pane.component';
@@ -285,7 +286,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
               data-testid="docx-report-designer-catalog"
               [attr.aria-label]="t()('report.panes.fields')"
             >
-              <docx-report-fields-pane [state]="state" />
+              <docx-report-fields-pane [state]="state" [(dropMode)]="fieldDropMode" />
             </aside>
           }
         </ng-template>
@@ -414,6 +415,14 @@ export class DocxReportDesignerComponent {
    * two ways. The preview never shows the grid. Defaults to `false`.
    */
   readonly showGrid: ModelSignal<boolean> = model<boolean>(false);
+
+  /**
+   * Where a value entry dropped from the **Fields** pane goes: `'text'` puts the field in the
+   * text flow, and `'textbox'` puts it in a new floating text box. The radio group of the pane
+   * sets it, so you can bind it two ways. Defaults to `'text'`.
+   */
+  readonly fieldDropMode: ModelSignal<DocxReportFieldDropMode> =
+    model<DocxReportFieldDropMode>('text');
 
   /** The keywords pane. As `keywords` of `<docx-editor>`. */
   readonly keywords: InputSignal<boolean | string | DocxEditorKeywordsOptions | null | undefined> =

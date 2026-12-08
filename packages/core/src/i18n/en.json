@@ -1564,7 +1564,13 @@
       "outOfList": "Move the caret into the list {list} to use this field.",
       "wrapAsList": "Wrap as list",
       "insert": "Insert",
-      "aggregateOf": "{kind} of {name}"
+      "aggregateOf": "{kind} of {name}",
+      "dropMode": {
+        "label": "Drop fields",
+        "text": "In the text",
+        "textbox": "Text box"
+      },
+      "listNotInBox": "A list cannot go in a text box. Select In the text to drop it."
     },
     "structure": {
       "empty": "The template has no markers.",

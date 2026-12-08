@@ -42,6 +42,7 @@ import {
   type DocxEditorResolvedSnapOptions,
   type DocxEditorSnapOptions,
 } from '../snap/snap-options';
+import { planBoxDrop } from '../snap/box-drop-plan';
 import { injectSnapState } from '../snap/snap-state';
 import { injectFormControlLabel } from '../text-form-field/form-control-label';
 import { DocxChromeIconComponent } from '../toolbar/chrome-icon.component';
@@ -53,13 +54,13 @@ import {
   evaluateTextBlockDropTarget,
   insertDocxTextBlock,
   insertDocxTextBlockAtPoint,
+  textBlockHasContent,
   type DocxTextBlock,
   type DocxTextBlockDropTarget,
   type DocxTextBlockInsertEvent,
   type DocxTextBlockInsertMode,
 } from './text-block-insert';
 import { TEXT_BLOCKS_STYLES } from './text-blocks.styles';
-import { planTextBlockDrop } from './text-block-drop-snap';
 
 /** The default width of the text-blocks panel, in px. @public */
 export const TEXT_BLOCKS_PANE_WIDTH = 300;
@@ -662,11 +663,11 @@ export class DocxEditorTextBlocksComponent {
     // A box goes where its ghost was: the snapped place, anchored to the margin.
     const plan =
       mode === 'textbox'
-        ? planTextBlockDrop(
+        ? planBoxDrop(
             editor,
             this.snapState,
             this.snapOptions(),
-            block,
+            textBlockHasContent(block),
             point.x,
             point.y,
             altKeyOf(event.event)
@@ -722,11 +723,11 @@ export class DocxEditorTextBlocksComponent {
     if (!state) return;
     const plan =
       valid && pending.block && untracked(this.activeInsertMode) === 'textbox'
-        ? planTextBlockDrop(
+        ? planBoxDrop(
             editor,
             state,
             untracked(this.snapOptions),
-            pending.block,
+            textBlockHasContent(pending.block),
             pending.x,
             pending.y,
             pending.alt

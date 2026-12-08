@@ -3,6 +3,10 @@
 //
 // The pane does not compute scope or sites: it resolves the pointer with `positionAtPoint` and
 // asks the designer facade with `templateDropCheck`. Neither call moves the selection.
+//
+// In the `'textbox'` drop mode (`report-designer-textbox-fields` design D5), the text box checks
+// of the text blocks pane run first, then the field check at the position under the pointer,
+// then the snapped plan of the box.
 
 import type {
   EditorPointPosition,
@@ -11,6 +15,19 @@ import type {
   TemplateDropResult,
 } from '@docx-editor.dev/core/editor';
 import type { DocxDropFeedbackRect } from '../drop-overlay/drop-feedback.component';
+import type { BoxDropPlan } from '../snap/box-drop-plan';
+import {
+  evaluateTextBlockDropTarget,
+  type DocxTextBlockDropReason,
+} from '../text-blocks/text-block-insert';
+
+/**
+ * Where a dropped value entry of the **Fields** pane goes: `'text'` puts the field in the text
+ * flow, and `'textbox'` puts it in a new floating text box.
+ *
+ * @public
+ */
+export type DocxReportFieldDropMode = 'text' | 'textbox';
 
 /** The refusal of a pointer that is not over a position of the active story. */
 export const OUTSIDE_PAGE_REFUSAL = {
@@ -19,9 +36,16 @@ export const OUTSIDE_PAGE_REFUSAL = {
   reason: 'the pointer is not over the open story',
 } as const;
 
+/** A place where no text box can go, with the reason of the text blocks pane. */
+export interface FieldBoxRefusal {
+  readonly ok: false;
+  readonly code: 'unsupported';
+  readonly reason: DocxTextBlockDropReason;
+}
+
 /** The refusal of a drop target. */
 export type FieldDropRefusal =
-  Extract<TemplateDropResult, { ok: false }> | typeof OUTSIDE_PAGE_REFUSAL;
+  Extract<TemplateDropResult, { ok: false }> | typeof OUTSIDE_PAGE_REFUSAL | FieldBoxRefusal;
 
 /** Where an entry would drop, and whether the designer accepts it there. */
 export type FieldDropTarget =
@@ -33,6 +57,18 @@ export type FieldDropTarget =
       /** The painted paragraph or table cell under the pointer, or null. */
       readonly rect: DocxDropFeedbackRect | null;
     };
+
+/** The invalid variant of a drop target. */
+export type FieldDropInvalid = Extract<FieldDropTarget, { valid: false }>;
+
+/** Where a field box would drop: the anchor position and the snapped box, or the refusal. */
+export type FieldBoxDropTarget =
+  | {
+      readonly valid: true;
+      readonly position: EditorPointPosition;
+      readonly plan: BoxDropPlan;
+    }
+  | FieldDropInvalid;
 
 /** What the drop target reads from the editor. */
 export interface FieldDropEditor {
@@ -80,4 +116,38 @@ export function fieldDropTarget(
     refusal: result as FieldDropRefusal,
     rect: outlineAt(hostDocument, x, y),
   };
+}
+
+/**
+ * Check a value `entry` as a field box at client pixels `(x, y)`: the text box checks, then the
+ * field check at the position under the pointer, then `plan`, which snaps the box. Nothing moves
+ * the selection.
+ */
+export function fieldBoxDropTarget(
+  editor: Parameters<typeof evaluateTextBlockDropTarget>[0],
+  designer: Pick<TemplateDesigner, 'templateDropCheck'>,
+  entry: TemplateDropEntry,
+  hostDocument: Document | null | undefined,
+  x: number,
+  y: number,
+  plan: () => BoxDropPlan | null
+): FieldBoxDropTarget {
+  const box = evaluateTextBlockDropTarget(editor, x, y, hostDocument, 'textbox');
+  if (!box.valid) {
+    const rect = box.invalidRect ?? outlineAt(hostDocument, x, y);
+    if (box.reason === 'outsidePage') {
+      return { valid: false, position: null, refusal: OUTSIDE_PAGE_REFUSAL, rect };
+    }
+    const refusal: FieldBoxRefusal = { ok: false, code: 'unsupported', reason: box.reason };
+    return { valid: false, position: null, refusal, rect };
+  }
+  const check = fieldDropTarget(designer, entry, box.position, hostDocument, x, y);
+  if (!check.valid) return check;
+  const planned = plan();
+  if (!planned) {
+    // The text box insert refuses this place: it is not a body paragraph outside a table.
+    const refusal: FieldBoxRefusal = { ok: false, code: 'unsupported', reason: 'nonBodyStory' };
+    return { valid: false, position: box.position, refusal, rect: outlineAt(hostDocument, x, y) };
+  }
+  return { valid: true, position: box.position, plan: planned };
 }

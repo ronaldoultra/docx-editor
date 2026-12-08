@@ -30,6 +30,7 @@ import {
   type TemplateDesignerProblem,
   type TemplateDesignerResult,
   type TemplateDesignerValidation,
+  type TemplateFieldBoxAt,
   type TemplateDropResult,
   type TemplateListTableInsert,
   type TemplateMarkerChange,
@@ -393,6 +394,19 @@ export class ReportDesignerState {
         ? designer.wrapTemplateMarker({ kind, path: kind === 'list' ? `${key}[]` : key })
         : designer.insertTemplateMarker({ kind, path: key }, at)
     );
+    if (result.ok) this.focusDocument();
+    return result;
+  }
+
+  /**
+   * Insert a floating text box that holds a field for a catalog key, at a drop point and a
+   * margin-relative place (`TemplateFieldBoxAt`), as one undo step. On success the keyboard focus
+   * goes back to the document. A refusal changes nothing.
+   */
+  placeFieldBox(key: string, at: TemplateFieldBoxAt): TemplateDesignerResult {
+    const designer = this.designerSignal();
+    if (!designer) return { ok: false, code: 'no-document', reason: 'no document is open' };
+    const result = this.zone.runOutsideAngular(() => designer.insertTemplateFieldBox(key, at));
     if (result.ok) this.focusDocument();
     return result;
   }

@@ -371,6 +371,7 @@ The designer has its own inputs for the template and its data:
 | `schema` | None | The template schema, as parsed JSON. |
 | `sampleData` | None | The data of one report, for the fields, the problems, and the preview. |
 | `showGrid` | `false` | Shows the column grid in design view. See [Show the grid](#show-the-grid). |
+| `fieldDropMode` | `'text'` | Where a field that you drop from the **Fields** pane goes. See [Put a field in a text box](#put-a-field-in-a-text-box). |
 
 The other inputs and outputs are the ones of `<docx-editor>`, with the same names, types, and defaults. The designer passes them to its design editor. For example, `fonts` sets the fonts of the template pages, and `author` sets the author of tracked changes. For the list, see the "Packaged component API" section of the `@docx-editor.dev/angular` README.
 
@@ -425,7 +426,7 @@ By default, the grid has 12 columns, a 12 pt gutter, and an 18 pt row pitch. To 
 />
 ```
 
-While the grid shows, what you see is what snaps. A floating box that you move, an image that you drag, and a text block that you drop snap to the column starts, the column ends, and the row lines. A `grid` guide shows the line that it snapped to. While the grid is hidden, snapping uses the `snap` input as you gave it, so a box snaps to a column only when `snap` sets a `columnGrid`.
+While the grid shows, what you see is what snaps. A floating box that you move, an image that you drag, a text block that you drop, and a field box that you drop snap to the column starts, the column ends, and the row lines. A `grid` guide shows the line that it snapped to. While the grid is hidden, snapping uses the `snap` input as you gave it, so a box snaps to a column only when `snap` sets a `columnGrid`.
 
 With `snap` set to `false`, the designer shows no grid, and the **Grid** toggle is disabled. Its tooltip gives the reason.
 
@@ -531,6 +532,32 @@ if (!result.ok) console.warn(result.code, result.reason);
 ```
 
 The box anchors to the body paragraph under the point, fits its text, and holds the field. The caret goes after the field, in the box. One undo removes the box. The designer writes the path in the list scope of the anchor paragraph, so `items[].sku` outside every list is refused with `out-of-scope`. Where a text box cannot go, the command is refused with `unsupported`: a header, a footer, a note, a table cell, a viewing editor, and suggesting mode. A refusal changes neither the document nor the selection.
+
+### Put a field in a text box
+
+A field in a floating text box stays at a fixed place on the page, such as a document number in the top corner. The **Fields** pane can drop a field into a new text box.
+
+1. In the **Fields** pane, under **Drop fields**, select **Text box**.
+2. Drag a field entry onto the page. The designer shows the box that the drop inserts.
+3. Release the pointer where the box goes.
+
+The new box holds the field, fits its text, and anchors to the margin of the page. One undo removes the box and the field. The focus goes back to the document. To drop fields into the text flow again, select **In the text**. A change of the mode changes neither the document nor the selection.
+
+While you drag, the box snaps with the `snap` options of the designer, as a floating box that you move. While the grid shows, the box snaps to the column lines, and a guide shows the line. To drop the box at the place under the pointer with no snap, hold Alt when you release the pointer.
+
+A text box cannot go everywhere. In these places, the designer outlines the region, shows the reason near the pointer, and the drop changes nothing:
+
+- A table cell, such as a cell of a row band.
+- A header, a footer, or a note.
+- A document in suggesting mode.
+
+The field check of a drop in the text also applies, at the paragraph that anchors the box. For example, `items[].sku` is refused outside the `items` band. A list entry does not drag in **Text box** mode, because a list cannot go in a text box. Its tooltip gives the reason. To read or set the mode from your host, bind `fieldDropMode` two ways:
+
+```html
+<docx-report-designer [template]="template()" [(fieldDropMode)]="dropMode" />
+```
+
+The value is `'text'` or `'textbox'`.
 
 ### Set formats
 

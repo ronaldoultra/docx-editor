@@ -15,10 +15,10 @@
 
 ## 3. Angular designer
 
-- [ ] 3.1 Move the text block drop plan to a shared module that the text blocks pane and the Fields pane import, with no change of behavior (D5). Verify that the text blocks specs and `text-block-drop-snap` specs pass unchanged.
-- [ ] 3.2 Add the drop mode radio group to the Fields pane and the two-way `fieldDropMode` input, `'text'` by default, and add the keys of D6 to `en.json` and `pt-BR.json`. Verify with a spec: the default, the host binding after a change in the pane, no document change, and a list entry that does not drag in `'textbox'` mode, with its reason. Add `fieldDropMode` to the parity list of `report-designer-parity.spec.ts` if the parity check needs it.
-- [ ] 3.3 In `'textbox'` mode, show the snapped planned box and the guides while a value entry drags, show the invalid outline and reason where the command refuses, and insert the field box at the snapped place on drop (D5). Verify with specs: a valid drop inserts one box with the field in one undo step, the box lines up with the design grid, a drop on a table changes nothing and shows the reason, and the bypass key inserts the unsnapped box.
-- [ ] 3.4 Add a "Put a field in a text box" section to `docs/guides/report-templates.mdx`: the drop mode, the snap to the grid, and the refusals. Verify with `bunx prettier --check`.
+- [x] 3.1 Move the text block drop plan to a shared module that the text blocks pane and the Fields pane import, with no change of behavior (D5). Verify that the text blocks specs and `text-block-drop-snap` specs pass unchanged.
+- [x] 3.2 Add the drop mode radio group to the Fields pane and the two-way `fieldDropMode` input, `'text'` by default, and add the keys of D6 to `en.json` and `pt-BR.json`. Verify with a spec: the default, the host binding after a change in the pane, no document change, and a list entry that does not drag in `'textbox'` mode, with its reason. Add `fieldDropMode` to the parity list of `report-designer-parity.spec.ts` if the parity check needs it.
+- [x] 3.3 In `'textbox'` mode, show the snapped planned box and the guides while a value entry drags, show the invalid outline and reason where the command refuses, and insert the field box at the snapped place on drop (D5). Verify with specs: a valid drop inserts one box with the field in one undo step, the box lines up with the design grid, a drop on a table changes nothing and shows the reason, and the bypass key inserts the unsnapped box.
+- [x] 3.4 Add a "Put a field in a text box" section to `docs/guides/report-templates.mdx`: the drop mode, the snap to the grid, and the refusals. Verify with `bunx prettier --check`.
 
 ## 4. Integration checks
 

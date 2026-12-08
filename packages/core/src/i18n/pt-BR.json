@@ -1564,7 +1564,13 @@
       "outOfList": "Mova o cursor para dentro da lista {list} para usar este campo.",
       "wrapAsList": "Envolver como lista",
       "insert": "Inserir",
-      "aggregateOf": "{kind} de {name}"
+      "aggregateOf": "{kind} de {name}",
+      "dropMode": {
+        "label": "Soltar campos",
+        "text": "No texto",
+        "textbox": "Caixa de texto"
+      },
+      "listNotInBox": "Uma lista não pode ir em uma caixa de texto. Selecione No texto para soltá-la."
     },
     "structure": {
       "empty": "O modelo não tem marcadores.",

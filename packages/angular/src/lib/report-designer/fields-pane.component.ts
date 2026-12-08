@@ -21,6 +21,12 @@
 // A list dropped on a valid position moves the caret there and opens the **Insert list table**
 // dialog with that list.
 //
+// The drop mode radio group (`report-designer-textbox-fields` design D5) picks where a dropped
+// value entry goes: **In the text**, or **Text box**. In **Text box** mode a value entry drag
+// shows the snapped planned box and the snap guides, as a text block drag does, and the drop
+// inserts a field box at that place as one undo step. Alt bypasses the snap. A list entry does
+// not drag in that mode. A change of the mode changes neither the document nor the selection.
+//
 // The tree follows the WAI-ARIA tree pattern: one tab stop, arrow keys move, Right and Left
 // expand and collapse, Home and End go to the ends, and Enter or Space activates.
 
@@ -39,9 +45,11 @@ import {
   computed,
   inject,
   input,
+  model,
   signal,
   untracked,
   type InputSignal,
+  type ModelSignal,
   type Signal,
 } from '@angular/core';
 import {
@@ -56,15 +64,20 @@ import { DocxDropFeedbackComponent } from '../drop-overlay/drop-feedback.compone
 import { injectEditorCommand } from '../editor-command';
 import { injectEditorHostDocument, injectEditorState } from '../editor-state';
 import { injectTranslation } from '../i18n';
+import { planBoxDrop } from '../snap/box-drop-plan';
+import { injectSnapState } from '../snap/snap-state';
 import {
   OUTSIDE_PAGE_REFUSAL,
+  fieldBoxDropTarget,
   fieldDropKey,
   fieldDropTarget,
+  type DocxReportFieldDropMode,
+  type FieldBoxDropTarget,
   type FieldDropTarget,
 } from './field-drop';
 import { DocxReportListTableDialogComponent } from './list-table-dialog.component';
 import type { ReportDesignerState } from './report-designer-state';
-import { refusalMessage } from './report-designer-refusals';
+import { fieldBoxMessage, refusalMessage } from './report-designer-refusals';
 import { REPORT_FIELDS_PANE_STYLES } from './report-designer-panes.styles';
 
 /** One visible row of the tree. */
@@ -120,13 +133,18 @@ type FieldDragKind = 'field' | 'list';
 
 /**
  * What a row drags as: an available value entry drags as a field, an available list entry as
- * a list. An aggregate row, a system row, and an unavailable entry do not drag.
+ * a list. An aggregate row, a system row, and an unavailable entry do not drag. In `'textbox'`
+ * mode a list entry does not drag either.
  */
-function dragKindOf(row: FieldRow): FieldDragKind | null {
+function dragKindOf(row: FieldRow, mode: DocxReportFieldDropMode): FieldDragKind | null {
   if (row.system !== null || row.aggregate !== null || row.reason !== null) return null;
   const action = actionOf(row.entry);
-  return action === 'field' || action === 'list' ? action : null;
+  if (action === 'list') return mode === 'textbox' ? null : 'list';
+  return action === 'field' ? action : null;
 }
+
+/** The drop modes, in the order of the radio group. */
+const DROP_MODES: readonly DocxReportFieldDropMode[] = ['text', 'textbox'];
 
 /**
  * Whether a marker at `scope` can use an entry: the entry is in the scope, or outside every
@@ -170,6 +188,26 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
       </p>
     }
     <docx-report-list-table-dialog [state]="state()" />
+    <div
+      class="docx-report-fields__mode"
+      role="radiogroup"
+      data-testid="docx-report-field-drop-mode"
+      [attr.aria-label]="t()('report.fields.dropMode.label')"
+    >
+      @for (option of dropModes; track option) {
+        <button
+          type="button"
+          role="radio"
+          class="docx-report-fields__mode-option"
+          [attr.data-docx-field-drop-mode]="option"
+          [attr.aria-checked]="dropMode() === option"
+          (mousedown)="$event.preventDefault()"
+          (click)="dropMode.set(option)"
+        >
+          {{ dropModeLabel(option) }}
+        </button>
+      }
+    </div>
     @if (catalogEmpty()) {
       <p class="docx-report-pane__empty">{{ t()('report.fields.empty') }}</p>
     }
@@ -191,6 +229,7 @@ function blockedScope(entry: TemplateCatalogEntry, scope: string): string | null
             [attr.aria-level]="row.level"
             [attr.aria-expanded]="row.expandable ? row.expanded : null"
             [attr.aria-disabled]="row.reason !== null ? true : null"
+            [attr.title]="dragReason(row)"
             [attr.aria-selected]="row.key === tabKey()"
             [attr.tabindex]="row.key === tabKey() ? 0 : -1"
             [class.docx-report-tree__item--unavailable]="row.reason !== null"
@@ -264,6 +303,12 @@ export class DocxReportFieldsPaneComponent {
   /** The designer state that the pane reads and acts on. */
   readonly state: InputSignal<ReportDesignerState> = input.required<ReportDesignerState>();
 
+  /** Where a dropped value entry goes. The radio group sets it, so bind it two ways. */
+  readonly dropMode: ModelSignal<DocxReportFieldDropMode> = model<DocxReportFieldDropMode>('text');
+
+  /** @internal */
+  protected readonly dropModes = DROP_MODES;
+
   /** @internal */
   protected readonly t = injectTranslation().t;
   /** @internal */
@@ -279,13 +324,13 @@ export class DocxReportFieldsPaneComponent {
   protected readonly canDrag: Signal<boolean> = injectEditorState((snapshot) => snapshot.editable);
 
   /** The latest drop target while an entry drags. @internal */
-  protected readonly dropTarget = signal<FieldDropTarget | null>(null);
+  protected readonly dropTarget = signal<FieldDropTarget | FieldBoxDropTarget | null>(null);
   /** The pointer while the target is invalid: the reason badge follows it. @internal */
   protected readonly dragPoint = signal<Readonly<{ x: number; y: number }> | null>(null);
   /** The translated reason of an invalid target, or `''`. @internal */
   protected readonly dropMessage: Signal<string> = computed(() => {
     const target = this.dropTarget();
-    return target && !target.valid ? refusalMessage(this.t(), target.refusal) : '';
+    return target && !target.valid ? fieldBoxMessage(this.t(), target.refusal) : '';
   });
   /** The region to outline for an invalid target, or null. @internal */
   protected readonly dropRect = computed(() => {
@@ -297,6 +342,7 @@ export class DocxReportFieldsPaneComponent {
   private readonly zone = inject(NgZone);
   private readonly editor = injectDocxEditor();
   private readonly hostDocument = injectEditorHostDocument();
+  private readonly snapState = injectSnapState();
   /** The entry and position of the last drop check, so a move in place skips the check. */
   private dropKey: string | null = null;
   /** True from a drag start until the click that may follow its release. */
@@ -491,7 +537,20 @@ export class DocxReportFieldsPaneComponent {
 
   /** What a row drags as, or null when it does not drag. @internal */
   protected dragKind(row: FieldRow): FieldDragKind | null {
-    return dragKindOf(row);
+    return dragKindOf(row, this.dropMode());
+  }
+
+  /** The name of a drop mode, such as "Text box". @internal */
+  protected dropModeLabel(mode: DocxReportFieldDropMode): string {
+    return this.t()(`report.fields.dropMode.${mode}`);
+  }
+
+  /** Why an available list entry does not drag in `'textbox'` mode, or null. @internal */
+  protected dragReason(row: FieldRow): string | null {
+    if (this.dropMode() !== 'textbox' || row.reason !== null || row.aggregate !== null) {
+      return null;
+    }
+    return actionOf(row.entry) === 'list' ? this.t()('report.fields.listNotInBox') : null;
   }
 
   /** @internal */
@@ -504,10 +563,13 @@ export class DocxReportFieldsPaneComponent {
    * the caret. @internal
    */
   protected onDragMoved(
-    event: Pick<CdkDragMove<FieldRow>, 'pointerPosition'>,
+    event: Pick<CdkDragMove<FieldRow>, 'pointerPosition'> & {
+      readonly event?: MouseEvent | TouchEvent;
+    },
     row: FieldRow
   ): void {
-    const kind = dragKindOf(row);
+    const mode = untracked(this.dropMode);
+    const kind = dragKindOf(row, mode);
     const editor = untracked(this.editor);
     const designer = untracked(this.state().designer);
     if (kind === null || !row.entry || !editor || !designer) return;
@@ -515,6 +577,16 @@ export class DocxReportFieldsPaneComponent {
     // The pages scroll while the pointer stays near their top or bottom edge.
     this.zone.runOutsideAngular(() => editor.dragAutoScroll(x, y));
     const entry = { key: row.entry.key, kind };
+    if (mode === 'textbox') {
+      // The planned box follows the pointer, so each move plans it again.
+      const target = this.boxTarget(row.entry.key, x, y, altKeyOf(event.event));
+      if (target.valid)
+        this.snapState?.show(target.plan.pageIndex, target.plan.guides, target.plan.box);
+      else this.snapState?.clear();
+      this.dropTarget.set(target);
+      this.dragPoint.set(target.valid ? null : { x, y });
+      return;
+    }
     const position = editor.positionAtPoint(x, y);
     const key = fieldDropKey(entry, position);
     let target = untracked(this.dropTarget);
@@ -530,22 +602,57 @@ export class DocxReportFieldsPaneComponent {
    * Drop the entry at the release point: insert a field there, or show why it cannot go
    * there. @internal
    */
-  protected onDragEnded(event: Pick<CdkDragEnd<FieldRow>, 'dropPoint'>, row: FieldRow): void {
+  protected onDragEnded(
+    event: Pick<CdkDragEnd<FieldRow>, 'dropPoint'> & { readonly event?: MouseEvent | TouchEvent },
+    row: FieldRow
+  ): void {
     this.dropKey = null;
     this.dropTarget.set(null);
     this.dragPoint.set(null);
+    this.snapState?.clear();
     untracked(this.editor)?.stopDragAutoScroll();
     // Let the click that may follow this release see the flag, then clear it.
     hostWindowOf(this.host.nativeElement).setTimeout(() => (this.dragged = false), 0);
-    this.drop(row, event.dropPoint.x, event.dropPoint.y);
+    this.drop(row, event.dropPoint.x, event.dropPoint.y, altKeyOf(event.event));
+  }
+
+  /**
+   * The field box target of a value entry at client pixels `(x, y)`, with the box snapped
+   * through the root snap state. `bypass` does not snap.
+   */
+  private boxTarget(key: string, x: number, y: number, bypass: boolean): FieldBoxDropTarget {
+    const editor = untracked(this.editor)!;
+    const designer = untracked(this.state().designer)!;
+    const state = this.snapState;
+    return fieldBoxDropTarget(
+      editor,
+      designer,
+      { key, kind: 'field' },
+      untracked(this.hostDocument),
+      x,
+      y,
+      () => planBoxDrop(editor, state, state ? untracked(state.options) : null, true, x, y, bypass)
+    );
   }
 
   /** Drop a row at client pixels `(x, y)`. A refusal changes nothing. */
-  private drop(row: FieldRow, x: number, y: number): void {
-    const kind = dragKindOf(row);
+  private drop(row: FieldRow, x: number, y: number, bypass: boolean): void {
+    const mode = untracked(this.dropMode);
+    const kind = dragKindOf(row, mode);
     const editor = untracked(this.editor);
     const designer = untracked(this.state().designer);
     if (kind === null || !row.entry || !editor || !designer) return;
+    if (mode === 'textbox' && kind === 'field') {
+      // The box goes where its ghost was: the snapped place, anchored to the margin.
+      const target = this.boxTarget(row.entry.key, x, y, bypass);
+      if (!target.valid) {
+        this.status.set(fieldBoxMessage(this.t(), target.refusal));
+        return;
+      }
+      const at = { clientX: x, clientY: y, ...target.plan.position };
+      this.status.set(fieldBoxMessage(this.t(), this.state().placeFieldBox(row.entry.key, at)));
+      return;
+    }
     const at = editor.positionAtPoint(x, y);
     if (!at) {
       this.status.set(refusalMessage(this.t(), OUTSIDE_PAGE_REFUSAL));
@@ -647,3 +754,8 @@ export class DocxReportFieldsPaneComponent {
 }
 
 let nextPaneId = 0;
+
+/** True when Alt is held during a drag event: the drop does not snap. */
+function altKeyOf(event: MouseEvent | TouchEvent | undefined): boolean {
+  return event?.altKey === true;
+}

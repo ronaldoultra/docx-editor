@@ -57,6 +57,35 @@ const FIELDS_STYLES = `
     font-size: 11px;
     color: var(--doc-text-subtle);
   }
+  .docx-report-fields__mode {
+    display: flex;
+    padding: 2px;
+    border: 1px solid var(--doc-border);
+    border-radius: 6px;
+    background: var(--doc-bg-input);
+  }
+  .docx-report-fields__mode-option {
+    flex: 1;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--doc-text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .docx-report-fields__mode-option:hover {
+    background: var(--doc-bg-hover);
+  }
+  .docx-report-fields__mode-option[aria-checked='true'] {
+    background: var(--doc-primary-light);
+    color: var(--doc-text);
+    font-weight: 600;
+  }
+  .docx-report-fields__mode-option:focus-visible {
+    outline: 2px solid var(--doc-primary);
+  }
   .docx-report-fields__preview {
     display: flex;
     flex-direction: column;

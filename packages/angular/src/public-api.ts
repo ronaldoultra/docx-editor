@@ -25,6 +25,7 @@ export {
   type DocxReportDesignerTemplate,
 } from './lib/report-designer/report-designer.component';
 export type { DocxReportDesignerView } from './lib/report-designer/report-designer-preview';
+export type { DocxReportFieldDropMode } from './lib/report-designer/field-drop';
 export type {
   DocxReportFieldDefinition,
   DocxReportSchemaJson,
