@@ -173,6 +173,9 @@
   --doc-template-image: #8430ce;
   --doc-template-invalid: var(--doc-error);
   --doc-template-on-marker: #ffffff;
+  /* The design view column grid: light lines under the content, on the sheet. Furniture;
+     never printed. */
+  --doc-design-grid: rgba(26, 115, 232, 0.22);
   /* A tracked FORMAT change: the words are unchanged, so it takes neither the insertion nor
      the deletion colour — grey says "the appearance is the decision". The wash plus a faint
      dotted rule make the range findable (it is the hover balloon's target); both are quiet
@@ -438,6 +441,7 @@
   --doc-template-condition: #fdd663;
   --doc-template-image: #d7aefb;
   --doc-template-invalid: #f28b82;
+  --doc-design-grid: rgba(138, 180, 248, 0.28);
   --doc-template-on-marker: #202124;
   --doc-review-change-bar-simple: #f0524a;
   --doc-text: #e8e8e8;
@@ -1151,6 +1155,7 @@ a.docx-hyperlink:focus-visible {
 }
 
 @media print {
+  .docx-column-grid,
   .docx-template-marker-label,
   .docx-template-band-bracket {
     display: none;

@@ -7,6 +7,7 @@
 // designer never loads the template lane.
 
 import type { EditorCommand, EditorPointPosition } from '../contracts/editor.ts';
+import type { DrawingColumnGrid } from '../contracts/drawing-snap.ts';
 import type { ExecErrorCode, ExecResult } from '../contracts/types.ts';
 import type { SemanticSelection } from '../layout/semantic-interaction.ts';
 import {
@@ -290,6 +291,14 @@ export interface TemplateDesigner {
    */
   setDesignView(on: boolean): boolean;
   /**
+   * Show a column grid on the pages of the current surface, or hide it with `null`. The
+   * grid is clamped as the snap column grid is, and its lines are the snap points of that
+   * grid. It is page furniture: it changes no document, no selection, and no undo history,
+   * and it is not saved, copied, or exported. A surface that the editor mounts later starts
+   * with no grid. False when no surface is mounted.
+   */
+  setDesignGrid(grid: DrawingColumnGrid | null): boolean;
+  /**
    * Turn typed fields on or off for the current surface. With typed fields on, a `{{ path }}`
    * keyword that the person closes by typing `}}` becomes an empty `dx:field` control with
    * that path, in its own undo step, so undo gives the keyword text back. A keyword that is
@@ -376,6 +385,13 @@ class SurfaceTemplateDesigner implements TemplateDesigner {
     if (!surface) return false;
     this.designView ??= templateDesignView(this.template, this.options.designLabel);
     surface.setTemplateDesign(on ? this.designView : null);
+    return true;
+  }
+
+  setDesignGrid(grid: DrawingColumnGrid | null): boolean {
+    const surface = this.host.surface;
+    if (!surface) return false;
+    surface.setDesignGrid(grid);
     return true;
   }
 

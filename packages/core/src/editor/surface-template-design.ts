@@ -4,10 +4,18 @@
 // `template` lane and a plain editor must not load it. The template designer hands the
 // surface a `TemplateDesignView`, which turns one control tag into the chrome record the
 // painter draws. With no view, the surface paints no marker chrome.
+//
+// The same state keeps the shown design grid (`report-designer-snap-grid` design D3). The
+// grid is paint-level too: it changes no layout, no tree, and no undo history.
 
-import type { ContentControlBoundaryRecord } from '@docx-editor.dev/core/layout';
+import type { DrawingColumnGrid } from '../contracts/drawing-snap.ts';
+import { clampColumnGrid, type ContentControlBoundaryRecord } from '@docx-editor.dev/core/layout';
 import type { TemplateMarkerChrome, TemplateMarkerChromeMap } from '@docx-editor.dev/core/output';
-import type { SurfaceTypedText, SurfaceTypedTextListener } from './paginated-surface-contract.ts';
+import type {
+  PaginatedSurface,
+  SurfaceTypedText,
+  SurfaceTypedTextListener,
+} from './paginated-surface-contract.ts';
 
 export type { TemplateMarkerChrome, TemplateMarkerChromeMap };
 
@@ -27,6 +35,18 @@ export interface SurfaceTemplateDesign {
   setTypedTextListener(listener: SurfaceTypedTextListener | null): void;
   /** Report typed text that the typing commit landed. */
   typed(typed: SurfaceTypedText): void;
+  /** The shown design grid, clamped, or null when no grid shows. */
+  grid(): DrawingColumnGrid | null;
+  /** The members that the surface gives for this state. */
+  readonly surfaceMembers: Pick<
+    PaginatedSurface,
+    'setTemplateDesign' | 'templateDesign' | 'setTypedTextListener' | 'setDesignGrid' | 'designGrid'
+  >;
+}
+
+function sameGrid(a: DrawingColumnGrid | null, b: DrawingColumnGrid | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.columns === b.columns && a.gutterPt === b.gutterPt && a.rowPitchPt === b.rowPitchPt;
 }
 
 /**
@@ -47,21 +67,39 @@ export function createSurfaceTemplateDesign(
     readonly markers: TemplateMarkerChromeMap;
   } | null = null;
   let typedTextListener: SurfaceTypedTextListener | null = null;
+  let grid: DrawingColumnGrid | null = null;
+  const setTypedTextListener = (listener: SurfaceTypedTextListener | null): void => {
+    typedTextListener = listener;
+  };
+  const set = (next: TemplateDesignView | null): void => {
+    if (next === view) return;
+    beforeChange();
+    view = next;
+    memo = null;
+    repaint();
+  };
+  const setGrid = (next: DrawingColumnGrid | null): void => {
+    const clamped = clampColumnGrid(next);
+    if (sameGrid(clamped, grid)) return;
+    beforeChange();
+    grid = clamped;
+    repaint();
+  };
   return {
     get: () => view,
-    setTypedTextListener(listener) {
-      typedTextListener = listener;
+    grid: () => grid,
+    setTypedTextListener,
+    surfaceMembers: {
+      setTemplateDesign: set,
+      templateDesign: () => view,
+      setTypedTextListener,
+      setDesignGrid: setGrid,
+      designGrid: () => grid,
     },
     typed(typed) {
       typedTextListener?.(typed);
     },
-    set(next) {
-      if (next === view) return;
-      beforeChange();
-      view = next;
-      memo = null;
-      repaint();
-    },
+    set,
     markers(controls) {
       if (view === null) return undefined;
       if (memo?.view === view && memo.controls === controls) return memo.markers;

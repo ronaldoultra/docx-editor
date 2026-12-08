@@ -1,5 +1,6 @@
 import type { UnsupportedElementRule } from '../layout/unsupported-content-types.ts';
 import type { ResolvedRevisionMarkup } from '../contracts/revision-markup.ts';
+import type { DrawingColumnGrid } from '../contracts/drawing-snap.ts';
 // paginated-surface.ts implements and re-exports this public surface contract.
 import type { SurfaceParagraphFormat, ParagraphPropertyEdit } from './paragraph-format-contract.ts';
 import type { TreeApplyResult, TreeDocxSessionView } from '@docx-editor.dev/core/binding';
@@ -557,6 +558,10 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   setTemplateDesign(view: TemplateDesignView | null): void;
   /** The report template design view, or null when it is off. */
   templateDesign(): TemplateDesignView | null;
+  /** Show a column grid on the pages, clamped, or hide it with `null`. Paint-level. */
+  setDesignGrid(grid: DrawingColumnGrid | null): void;
+  /** The shown design grid, clamped, or null when no grid shows. */
+  designGrid(): DrawingColumnGrid | null;
   /**
    * Hear each typed text that lands through {@link type}, or stop with `null`. The listener
    * runs after the commit, inside the typing flush: an edit it makes must wait for a later

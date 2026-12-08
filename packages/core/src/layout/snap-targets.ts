@@ -11,6 +11,7 @@ import type {
   DrawingSnapTargetKind,
 } from '../contracts/drawing-snap.ts';
 import type { DrawingGridSettings } from '../store/package/drawing-grid.ts';
+import { clampColumnGrid, columnGridLines } from './column-grid-lines.ts';
 import type { AnchoredDrawingRecord } from './drawing-layout.ts';
 import type { LayoutBox, PageRecord } from './semantic-records.ts';
 
@@ -41,29 +42,11 @@ export interface PageSnapTargets {
   readonly gridY: readonly SnapGrid[];
 }
 
-const MAX_COLUMNS = 24;
-const MAX_GUTTER_PT = 72;
-const MIN_ROW_PITCH_PT = 1;
-const MAX_ROW_PITCH_PT = 720;
 const MAX_THRESHOLD_PT = 72;
 
 function clampFinite(value: number, min: number, max: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(Math.max(value, min), max);
-}
-
-function clampColumnGrid(grid: DrawingColumnGrid | null | undefined): DrawingColumnGrid | null {
-  if (grid === null || grid === undefined || typeof grid !== 'object') return null;
-  const columns = Math.round(clampFinite(Number(grid.columns), 1, MAX_COLUMNS, 1));
-  const gutterPt = clampFinite(Number(grid.gutterPt), 0, MAX_GUTTER_PT, 0);
-  if (grid.rowPitchPt === undefined) return { columns, gutterPt };
-  const pitch = Number(grid.rowPitchPt);
-  if (!Number.isFinite(pitch)) return { columns, gutterPt };
-  return {
-    columns,
-    gutterPt,
-    rowPitchPt: Math.min(Math.max(pitch, MIN_ROW_PITCH_PT), MAX_ROW_PITCH_PT),
-  };
 }
 
 /**
@@ -182,18 +165,22 @@ function columnGridsOf(
   gridX: SnapGrid[],
   gridY: SnapGrid[]
 ): void {
-  const margin = page.contentBox;
-  const count = columns.columns;
-  const columnWidth = (margin.width - (count - 1) * columns.gutterPt) / count;
-  if (Number.isFinite(columnWidth) && columnWidth > 0) {
-    const spacingPt = columnWidth + columns.gutterPt;
-    const left = dx;
+  // The painted grid reads the same lines (`output/semantic-paint-column-grid.ts`).
+  const lines = columnGridLines({ x: dx, y: dy, width: page.contentBox.width }, columns);
+  if (lines === null) return;
+  if (lines.columns !== null) {
     // Column starts, then column ends: two progressions with the same step.
-    gridX.push({ originPt: left, spacingPt, minIndex: 0, maxIndex: count - 1 });
-    gridX.push({ originPt: left + columnWidth, spacingPt, minIndex: 0, maxIndex: count - 1 });
+    for (const progression of [lines.columns.starts, lines.columns.ends]) {
+      gridX.push({
+        originPt: progression.startPt,
+        spacingPt: progression.stepPt,
+        minIndex: 0,
+        maxIndex: progression.count - 1,
+      });
+    }
   }
-  if (columns.rowPitchPt !== undefined) {
-    gridY.push({ originPt: dy, spacingPt: columns.rowPitchPt, minIndex: 0 });
+  if (lines.rows !== null) {
+    gridY.push({ originPt: lines.rows.startPt, spacingPt: lines.rows.stepPt, minIndex: 0 });
   }
 }
 

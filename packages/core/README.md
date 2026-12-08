@@ -49,7 +49,7 @@ The root exports editor creation, contracts, font helpers, control definitions, 
 
 ## Snap and place floating boxes
 
-The `snapDrawingBox` query moves a floating box to the nearest snap target on its page. Targets are text lines, other floating boxes, the page and margin edges, the page center, and column edges. The query can also snap to the Word drawing grid from `settings.xml` and to a column grid that you set. The engine does not paint the grids or write them to the file.
+The `snapDrawingBox` query moves a floating box to the nearest snap target on its page. Targets are text lines, other floating boxes, the page and margin edges, the page center, and column edges. The query can also snap to the Word drawing grid from `settings.xml` and to a column grid that you set. The engine does not write the grids to the file. It paints a column grid only when the template designer shows it with `setDesignGrid`, and then the painted lines are the snap points of that grid.
 
 All positions are in points from the top-left corner of the page. To snap a box that moves on the first page, pass the box, its drawing id, and the snap options:
 

@@ -2805,6 +2805,7 @@ export function mountPaginatedSurface(
         facingPages: revisionFacingPages(settingsPartOf(session.currentPackage())),
         shadeFormFields: shadeFormFields(),
         showParagraphMarks: paragraphMarks.get(),
+        columnGrid: templateDesign.grid(),
         changeBars: changeBarsMode(),
         changeBarsToggle: !!options.reviewModel,
         ...(paintImageUrlPort ? { imageUrlPort: paintImageUrlPort } : {}),
@@ -5411,9 +5412,7 @@ export function mountPaginatedSurface(
     collaborationSession: () => collaborationSession ?? null,
     remotePresenceColor,
     setShowParagraphMarks: paragraphMarks.set,
-    setTemplateDesign: templateDesign.set,
-    templateDesign: templateDesign.get,
-    setTypedTextListener: templateDesign.setTypedTextListener,
+    ...templateDesign.surfaceMembers,
     setRevisionMarkup: markupSettings.set,
     setUnsupportedElementRules: (rules) => {
       const projection = createUnsupportedElementProjection(validateUnsupportedElementRules(rules));

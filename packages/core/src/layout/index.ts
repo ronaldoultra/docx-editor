@@ -813,3 +813,11 @@ export type {
   DrawingSupport,
   DrawingSupportIssue,
 } from '../store/package/drawing-support.ts';
+
+export type {
+  ColumnGridBox,
+  ColumnGridLines,
+  ColumnGridProgression,
+  ColumnGridRows,
+} from './column-grid-lines.ts';
+export { clampColumnGrid, columnGridLines } from './column-grid-lines.ts';

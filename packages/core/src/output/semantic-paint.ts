@@ -16,6 +16,7 @@ import {
   previousTableElement,
 } from './semantic-paint-table-retention.ts';
 import type { TableRowFragmentRecord } from '../layout/semantic-records.ts';
+import type { DrawingColumnGrid } from '../contracts/drawing-snap.ts';
 import { applyRevisionPresentation } from './semantic-paint-revisions.ts';
 import type { ResolvedRevisionMarkup } from '../contracts/revision-markup.ts';
 import { appendEmptyLineAnchor } from './semantic-paint-empty-line.ts';
@@ -84,6 +85,7 @@ import type {
 } from '@docx-editor.dev/core/layout';
 import { paintPageNoteAreas } from './semantic-paint-notes.ts';
 import { paintContentControlChrome } from './semantic-paint-content-controls.ts';
+import { columnGridPaintKey, paintColumnGridLayer } from './semantic-paint-column-grid.ts';
 import {
   templateMarkerChromeKey,
   type TemplateMarkerChromeMap,
@@ -285,6 +287,8 @@ export interface PaintOptions {
   readonly fieldShading?: FieldShadingMode;
   /** Paint paragraph-end and manual-line-break furniture. Tracked marks also follow Show/Hide. */
   readonly showParagraphMarks?: boolean;
+  /** The design view column grid, painted under the content. Furniture: never saved. */
+  readonly columnGrid?: DrawingColumnGrid | null;
   /** Localized labels for the break furniture paragraph marks show (defaults to English). */
   readonly breakMarkStrings?: BreakMarkStrings;
   /** See {@link PaintContext.shadeFormFields}. */
@@ -1904,6 +1908,7 @@ function paintPage(
     readonly activeHeaderFooterRId?: string;
     readonly activeHeaderFooterPageIndex?: number;
     readonly contentControlChrome?: PaintOptions['contentControlChrome'];
+    readonly columnGrid?: PaintOptions['columnGrid'];
   },
   materialize: boolean,
   /** Filled with the body block elements, so the next pass can repaint one block in place. */
@@ -1956,6 +1961,8 @@ function paintPage(
     : null;
   if (borderLayer && page.pageBorders) borderLayer.dataset.docxZOrder = page.pageBorders.zOrder;
   if (borderLayer && page.pageBorders?.zOrder === 'back') element.append(borderLayer);
+  const gridLayer = paintColumnGridLayer(document, page, options.columnGrid, options.scale);
+  if (gridLayer) element.append(gridLayer);
   const hfHints = paintHeaderFooterLayer(
     document,
     element,
@@ -2347,8 +2354,10 @@ export function paintSemanticLayoutWithAuthorSlots(
       ? { activeHeaderFooterPageIndex: options.activeHeaderFooterPageIndex }
       : {}),
     ...(chrome ? { contentControlChrome: chrome } : {}),
+    ...(options.columnGrid ? { columnGrid: options.columnGrid } : {}),
   } satisfies ResolvedPaintContext & {
     ariaHidden: boolean;
+    columnGrid?: PaintOptions['columnGrid'];
     activeHeaderFooterRId?: string;
     activeHeaderFooterPageIndex?: number;
   };
@@ -2374,7 +2383,7 @@ export function paintSemanticLayoutWithAuthorSlots(
     `markup:${JSON.stringify(options.revisionMarkup)}|facing:${options.facingPages}|rev:${revisionStyleContextKey(revisionStyles)}|cells:${revisionStyleContextKey(revisionCellStyles)}|marks:${options.showParagraphMarks ?? false}|` +
     // A reused page keeps its painted labels, so the labels and the section kinds key reuse.
     `${resolved.breakMarks ? `breaks:${breakMarkStringsCacheToken(breakStrings)}:${resolved.breakMarks.token}|` : ''}` +
-    `bars:${resolved.changeBars}:${resolved.changeBarsToggle}`;
+    `bars:${resolved.changeBars}:${resolved.changeBarsToggle}|${columnGridPaintKey(options.columnGrid)}`;
   const previous = retainedPaints.get(container);
   const parametersUnchanged = previous?.parameters === parameters;
   const reusable = parametersUnchanged
