@@ -9,7 +9,7 @@ import {
   type Type,
 } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
-import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
+import type { DocxEditorInstance, EditorModule } from '@docx-editor.dev/core/editor';
 import { createT, en, type TranslationKey } from '@docx-editor.dev/core/i18n';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docx, headerDocx, paragraph } from '../../testing/docx';
@@ -123,6 +123,18 @@ class Host2Component extends Host {}
     CLOSE,
 })
 class Host3Component extends Host {}
+
+@Component({
+  imports: PARTS,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template:
+    OPEN +
+    `<fieldset docxEditorToolbar [preset]="false">
+        <button docxToolbarButton="review.comments"></button>
+      </fieldset>` +
+    CLOSE,
+})
+class CommentsHostComponent extends Host {}
 
 @Component({
   imports: PARTS,
@@ -342,6 +354,15 @@ describe('default arrangement', () => {
       'separator',
       'history.undo',
     ]);
+  });
+
+  test('a host bar that places review.comments still shows the pane toggle', async () => {
+    const { element } = await mount(CommentsHostComponent);
+    const comments = toolbarOf(element).querySelector<HTMLButtonElement>(
+      '[data-slot="review.comments"]'
+    );
+    expect(comments).not.toBeNull();
+    expect(comments!.getAttribute('aria-label')).toBe(en.formattingBar.commentsAndChanges);
   });
 
   test('a host composes the reviewers menu with its own icon', async () => {
@@ -769,6 +790,26 @@ class PackagedHostComponent {
   readonly chrome = signal(true);
 }
 
+/** A review module with an empty queue, as a host passes before the review pane exists. */
+const REVIEW_MODULE: EditorModule = {
+  id: 'review',
+  review: {
+    displayModes: ['all-markup', 'proposed', 'original'],
+    collectReviewItems: () => [],
+    revisionItemsOfParagraph: () => [],
+  },
+};
+
+@Component({
+  imports: [DocxEditorComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<docx-editor [document]="bytes" [modules]="modules" />`,
+})
+class PackagedReviewHostComponent {
+  readonly bytes = SOURCE;
+  readonly modules = [REVIEW_MODULE];
+}
+
 describe('the packaged editor', () => {
   test('shows the toolbar above the pages, and chrome=false hides it', async () => {
     const fixture = await render(PackagedHostComponent);
@@ -790,5 +831,13 @@ describe('the packaged editor', () => {
     await settle(fixture);
     expect(element.querySelector('[data-testid="docx-toolbar"]')).toBeNull();
     expect(element.querySelector('.docx-page')).not.toBeNull();
+  });
+
+  test('with a review module, the packaged bar hides the comment chrome', async () => {
+    const fixture = await render(PackagedReviewHostComponent);
+    const toolbar = toolbarOf(fixture.nativeElement);
+    expect(toolbar.querySelector('[data-slot="text.bold"]')).not.toBeNull();
+    expect(toolbar.querySelector('[data-slot="review.comments"]')).toBeNull();
+    expect(toolbar.querySelector('[data-slot="review.addComment"]')).toBeNull();
   });
 });

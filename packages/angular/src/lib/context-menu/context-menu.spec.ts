@@ -4,6 +4,7 @@ import {
   listenPaneRequests,
   takePaneRequest,
   type DocxEditorInstance,
+  type EditorModule,
 } from '@docx-editor.dev/core/editor';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { installStubChartRenderer } from '../../testing/chart-renderer';
@@ -38,6 +39,16 @@ const FIELD_SOURCE = docx(
   '<w:p><w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:textInput><w:default w:val="Sample"/></w:textInput></w:ffData></w:fldChar></w:r><w:r><w:instrText> FORMTEXT </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Sample</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
 );
 
+/** A review module with an empty queue: the engine can add comments, but no pane is mounted. */
+const REVIEW_MODULE: EditorModule = {
+  id: 'review',
+  review: {
+    displayModes: ['all-markup', 'proposed', 'original'],
+    collectReviewItems: () => [],
+    revisionItemsOfParagraph: () => [],
+  },
+};
+
 @Directive()
 abstract class Host {
   readonly bytes = signal<Uint8Array>(SOURCE);
@@ -66,6 +77,25 @@ abstract class Host {
   </ng-container>`,
 })
 class MenuHostComponent extends Host {}
+
+@Component({
+  imports: [
+    DocxEditorRootDirective,
+    DocxEditorViewportComponent,
+    DocxEditorContentComponent,
+    DocxEditorContextMenuComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-container docxEditorRoot [document]="bytes()" [modules]="modules">
+    <docx-editor-viewport>
+      <docx-editor-content />
+      <div docxEditorContextMenu [t]="t"></div>
+    </docx-editor-viewport>
+  </ng-container>`,
+})
+class ReviewModuleHostComponent extends Host {
+  readonly modules = [REVIEW_MODULE];
+}
 
 @Component({
   imports: [
@@ -182,6 +212,22 @@ describe('docxEditorContextMenu', () => {
       'edit.selectAll',
       'text.link',
     ]);
+    expect(view.root.querySelector('[data-slot="review.addComment"]')).toBeNull();
+    view.destroy();
+  });
+
+  test('with a review module but no review pane, a selection shows no Add comment row', async () => {
+    const view = await mount(ReviewModuleHostComponent);
+    const editor = view.host.editor();
+    expect(editor.getReviewItems()).toEqual([]);
+    const paragraphId = editor.surface!.session.paragraphIds()[0]!;
+    editor.surface!.setSelection({
+      anchor: { paragraphId, offset: 0 },
+      head: { paragraphId, offset: 5 },
+    });
+    await openMenu(view.root);
+    expect(contextMenuPanel(view.root)).not.toBeNull();
+    expect(contextMenuSlots(view.root)).not.toContain('review.addComment');
     expect(view.root.querySelector('[data-slot="review.addComment"]')).toBeNull();
     view.destroy();
   });
