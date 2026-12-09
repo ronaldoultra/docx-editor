@@ -10,9 +10,9 @@
 
 ## 2. Core review module
 
-- [ ] 2.1 Add `createReviewModule(options?)` in `packages/core/src/editor/review-module.ts`: wrap `collectReviewItems`, build `revisionItemsOfParagraph` from `revisionItemsOf` filtered by paragraph id, and default `displayModes` to `all-markup`, `simple-markup`, `proposed`, and `original`; export it from the `editor` entry with `@public` TSDoc; verify `bun run build:packages` passes
-- [ ] 2.2 Add an Angular spec that creates the editor with `createReviewModule()` and checks the `core-review-module` scenarios: queue order for two comments and three tracked changes, a suggesting-mode insertion in `getReviewItems()`, the four display modes, and Accept all; verify `node local/test-angular-quiet.mjs src/lib/review` passes
-- [ ] 2.3 Replace `examples/angular/src/app/review-module.ts` with `createReviewModule()` in `app.component.ts` and `composed/composed-editor.component.ts`; verify `bun run --cwd examples/angular typecheck` passes and Review > Next change moves to a tracked change in the dev server
+- [x] 2.1 Add `createReviewModule(options?)` in `packages/core/src/editor/review-module.ts`: wrap `collectReviewItems`, build `revisionItemsOfParagraph` from `revisionItemsOf` filtered by paragraph id, and default `displayModes` to `all-markup`, `simple-markup`, `proposed`, and `original`; export it from the `editor` entry with `@public` TSDoc; verify `bun run build:packages` passes
+- [x] 2.2 Add an Angular spec that creates the editor with `createReviewModule()` and checks the `core-review-module` scenarios: queue order for two comments and three tracked changes, a suggesting-mode insertion in `getReviewItems()`, the four display modes, and Accept all; verify `node local/test-angular-quiet.mjs src/lib/review` passes
+- [x] 2.3 Replace `examples/angular/src/app/review-module.ts` with `createReviewModule()` in `app.component.ts` and `composed/composed-editor.component.ts`; verify `bun run --cwd examples/angular typecheck` passes and Next change moves to a tracked change (task 1.2 hides the Review menu row until 7.2, so `review-module.spec.ts` runs `navigateReviewChange` instead)
 
 ## 3. Review pane frame
 

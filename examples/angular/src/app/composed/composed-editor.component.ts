@@ -23,11 +23,10 @@ import {
   type DocxEditorRootMode,
   type DocxTextBlock,
 } from '@docx-editor.dev/angular';
-import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
+import { createReviewModule, type DocxEditorInstance } from '@docx-editor.dev/core/editor';
 import { packagedFonts } from '@docx-editor.dev/core/fonts';
 import { en, ptBR, type Translations } from '@docx-editor.dev/core/i18n';
 import { SAMPLE_KEYWORD_KEYS, SAMPLE_SERVICE_RECORD } from '../keywords/sample-keywords';
-import { EXAMPLE_REVIEW_MODULE } from '../review-module';
 import { EXAMPLE_SNAP } from '../text-blocks/example-snap';
 import { EditorStatusComponent } from './editor-status.component';
 import { FormatBarComponent } from './format-bar.component';
@@ -144,7 +143,7 @@ export class ComposedEditorComponent {
   protected readonly author = signal('Exemplo Angular');
   protected readonly colorMode = signal<DocxEditorColorMode>('system');
   protected readonly fonts = packagedFonts();
-  protected readonly modules = [EXAMPLE_REVIEW_MODULE];
+  protected readonly modules = [createReviewModule()];
   /** The same snap options as the packaged editor: a 12-column grid. */
   protected readonly snap = EXAMPLE_SNAP;
   protected readonly language = signal<Language>('pt-BR');

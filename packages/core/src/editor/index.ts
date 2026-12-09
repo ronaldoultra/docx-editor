@@ -325,6 +325,8 @@ export {
   type ReviewModuleContribution,
   type CollaborationModuleContribution,
 } from '../contracts/modules.ts';
+// The ready review module: the queue derivation over the store, opt-in through `modules`.
+export { createReviewModule, type ReviewModuleOptions } from './review-module.ts';
 export {
   applyThemeShade,
   applyThemeTint,

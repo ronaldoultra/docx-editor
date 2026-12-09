@@ -14,6 +14,7 @@ import {
 } from '@docx-editor.dev/angular';
 import {
   blankDocumentBytes,
+  createReviewModule,
   type ResolvedRevisionMarkup,
   type RevisionMarkupMark,
   type RevisionMarkupOptions,
@@ -25,7 +26,6 @@ import { SAMPLE_KEYWORDS } from './keywords/sample-keywords';
 import { ReportDesignerPageComponent } from './report/report-designer-page.component';
 import { ReportWorkerProbeComponent } from './report/report-worker-probe.component';
 import { SalesReportComponent } from './report/sales-report.component';
-import { EXAMPLE_REVIEW_MODULE } from './review-module';
 import { EXAMPLE_SNAP } from './text-blocks/example-snap';
 import { SAMPLE_TEXT_BLOCKS } from './text-blocks/sample-text-blocks';
 
@@ -177,7 +177,7 @@ export class AppComponent {
   /** Packaged metric-compatible substitutes for Word's default font families. */
   protected readonly fonts = packagedFonts();
   /** Construction-time input: one array for the life of the app, so the engine stays. */
-  protected readonly modules = [EXAMPLE_REVIEW_MODULE];
+  protected readonly modules = [createReviewModule()];
   /** Enables the packaged Angular content-control widgets and invalid form-field dialog. */
   protected readonly popups: DocxEditorPopups = {
     contentControlWidget: DocxEditorContentControlWidgetComponent,
