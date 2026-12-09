@@ -34,9 +34,9 @@
 
 ## 6. Revision card actions and active sync
 
-- [ ] 6.1 Add accept, reject, and reply to the revision card through `acceptReviewItem`, `rejectReviewItem`, and `replyToReviewItem`; verify the Angular build passes
-- [ ] 6.2 Add active-item sync: a card click calls `setActiveReviewItem(key)`, the active card follows `isActive`, and it scrolls into view inside the pane only; verify the Angular build passes
-- [ ] 6.3 Add specs for accept a tracked insertion, reject a tracked deletion, one undo step for each, a card click that activates the range, and a caret in a tracked insertion that activates its card; verify `node local/test-angular-quiet.mjs src/lib/review` passes
+- [x] 6.1 Add accept, reject, and reply to the revision card through `acceptReviewItem`, `rejectReviewItem`, and `replyToReviewItem`; verify the Angular build passes
+- [x] 6.2 Add active-item sync: a card click calls `setActiveReviewItem(key)`, the active card follows `isActive`, and it scrolls into view inside the pane only; verify the Angular build passes
+- [x] 6.3 Add specs for accept a tracked insertion, reject a tracked deletion, one undo step for each, a card click that activates the range, and a caret in a tracked insertion that activates its card; verify `node local/test-angular-quiet.mjs src/lib/review` passes
 
 ## 7. Packaged editor and restore the chrome
 

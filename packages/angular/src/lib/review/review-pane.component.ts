@@ -194,6 +194,10 @@ export class DocxReviewCardMeasureDirective {
  * reserves the review gutter. It shows its cards only while the engine reports the review pane
  * as open. The engine needs a review module, such as `createReviewModule()`.
  *
+ * A click on a card makes its item active on the page. The active card follows the engine:
+ * when the caret enters a commented or revised range, its card becomes active and the pane
+ * scrolls it into view. That scroll moves only the scroll container of the pane.
+ *
  * @example
  * ```html
  * <ng-container docxEditorRoot [document]="bytes" [modules]="modules">
@@ -237,7 +241,9 @@ export class DocxReviewCardMeasureDirective {
               <div
                 class="docx-review__slot"
                 [style.top.px]="card.top"
+                [attr.data-card-key]="card.key"
                 [docxReviewCardMeasure]="card.key"
+                (click)="activate(card)"
               >
                 @if (card.placement === null) {
                   <docx-review-card-draft
@@ -364,6 +370,43 @@ export class DocxEditorReviewPaneComponent {
     return cards;
   });
 
+  /** The key of the active card, or `null`. */
+  private readonly activeKey: Signal<string | null> = computed(
+    () => this.threads().items.find((item) => item.isActive)?.key ?? null
+  );
+
+  /**
+   * Make the item of a card active on the page. A card without a range, and the draft, do
+   * nothing. The card's buttons and composer stop their clicks, so they never get here.
+   *
+   * @internal
+   */
+  protected activate(card: ReviewPaneCard): void {
+    const placement = card.placement;
+    const editor = this.context ? untracked(this.context.editor) : null;
+    if (!editor || placement === null || !placement.activatable || placement.isActive) return;
+    editor.setActiveReviewItem(placement.key);
+  }
+
+  /** Scroll the slot of `key` into view inside the scroll container, by the minimum. */
+  private revealCard(key: string): void {
+    const scroller = this.element.closest<HTMLElement>('.docx-editor__scroll-container');
+    if (!scroller) return;
+    let slot: HTMLElement | null = null;
+    for (const candidate of this.element.querySelectorAll<HTMLElement>('[data-card-key]')) {
+      if (candidate.dataset['cardKey'] === key) slot = candidate;
+    }
+    if (!slot) return;
+    const view = scroller.getBoundingClientRect();
+    const box = slot.getBoundingClientRect();
+    // jsdom and a hidden pane lay nothing out.
+    if (view.height <= 0 || box.height <= 0) return;
+    if (box.top < view.top) scroller.scrollTop -= view.top - box.top;
+    else if (box.bottom > view.bottom) {
+      scroller.scrollTop += Math.min(box.bottom - view.bottom, box.top - view.top);
+    }
+  }
+
   constructor() {
     const rail = injectReviewRailRegistry();
     const release = untracked(rail).register();
@@ -385,6 +428,15 @@ export class DocxEditorReviewPaneComponent {
       if (!content) return;
       const offset = content.getBoundingClientRect().top - this.element.getBoundingClientRect().top;
       if (Number.isFinite(offset) && offset !== untracked(this.origin)) this.origin.set(offset);
+    });
+
+    // The active card scrolls into view once each time the active item changes.
+    let revealed: string | null = null;
+    afterRenderEffect(() => {
+      const key = this.activeKey();
+      if (key === revealed) return;
+      revealed = key;
+      if (key !== null) this.revealCard(key);
     });
 
     const zone = inject(NgZone);
