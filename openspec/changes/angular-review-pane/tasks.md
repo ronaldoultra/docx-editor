@@ -24,8 +24,8 @@
 
 ## 4. Comment draft
 
-- [ ] 4.1 Add the shared `review-composer.component.ts` (text area, Save, Cancel, Escape, localized refusal line) and the draft card: register through `registerCommentDraft`, pin with `retainSelection`, anchor at `getSelectionPlacement()`, save with `addComment`, and release the pin on cancel, Escape, and destroy; verify the Angular build passes
-- [ ] 4.2 Add specs for the draft scenarios: comment on selected text with the configured author, cancel with no document change, viewing-mode reason in the context menu, a refused save that keeps the draft text, and the toolbar and context-menu Add comment rows that show once the pane mounts; verify `node local/test-angular-quiet.mjs src/lib/review src/lib/context-menu src/lib/toolbar` passes
+- [x] 4.1 Add the shared `review-composer.component.ts` (text area, Save, Cancel, Escape, localized refusal line) and the draft card: register through `registerCommentDraft`, pin with `retainSelection`, anchor at `getSelectionPlacement()`, save with `addComment`, and release the pin on cancel, Escape, and destroy; verify the Angular build passes
+- [x] 4.2 Add specs for the draft scenarios: comment on selected text with the configured author, cancel with no document change, viewing-mode reason in the context menu, a refused save that keeps the draft text, and the toolbar and context-menu Add comment rows that show once the pane mounts; verify `node local/test-angular-quiet.mjs src/lib/review src/lib/context-menu src/lib/toolbar` passes
 
 ## 5. Comment card actions
 

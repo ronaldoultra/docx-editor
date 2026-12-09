@@ -28,8 +28,10 @@ import { injectEditorState } from '../editor-state';
 import { injectTranslation } from '../i18n';
 import { injectReviewAuthors } from './review-authors';
 import { DocxReviewCardCommentComponent } from './review-card-comment.component';
+import { DocxReviewCardDraftComponent } from './review-card-draft.component';
 import { layoutReviewCards, type ReviewCardPosition } from './review-card-layout';
 import { DocxReviewCardRevisionComponent } from './review-card-revision.component';
+import { injectReviewPaneDraft, type ReviewPaneDraftState } from './review-pane-draft';
 import { injectReviewRailRegistry } from './review-rail';
 
 /** The space between two cards, in pixels. */
@@ -38,17 +40,64 @@ const CARD_GAP = 8;
 const NO_PLACEMENTS: readonly ReviewItemPlacement[] = [];
 const NO_REPLIES: readonly ReviewCommentPlacement[] = [];
 
-/** One card of the pane: a top-level item, its replies, and where it sits. @internal */
+/** The key of the comment draft card. No engine key has this form. */
+const DRAFT_KEY = 'docx-review-pane:draft';
+
+/** A top-level review item: a comment thread, a tracked change, or a custom item. @internal */
+export type ReviewPaneItem =
+  ReviewCommentPlacement | ReviewRevisionPlacement | ReviewCustomPlacement;
+
+/**
+ * One card of the pane: a top-level item, its replies, and where it sits. The comment draft
+ * has a `null` placement.
+ *
+ * @internal
+ */
 export interface ReviewPaneCard {
   readonly key: string;
   readonly top: number;
-  readonly placement: ReviewCommentPlacement | ReviewRevisionPlacement | ReviewCustomPlacement;
+  readonly placement: ReviewPaneItem | null;
   readonly replies: readonly ReviewCommentPlacement[];
+}
+
+/** What the pane stacks: the items, and the draft in its document place. */
+interface ReviewPaneEntry {
+  readonly key: string;
+  readonly anchorY: number | null;
+  readonly isActive: boolean;
+  readonly placement: ReviewPaneItem | null;
+}
+
+/**
+ * Put the draft among the items: before the first item whose anchor is below the draft's,
+ * or last when the draft has no anchor.
+ *
+ * @internal
+ */
+export function withReviewDraft(
+  items: readonly ReviewPaneItem[],
+  draft: ReviewPaneDraftState | null
+): readonly ReviewPaneEntry[] {
+  const entries: ReviewPaneEntry[] = items.map((item) => ({
+    key: item.key,
+    anchorY: item.anchorY,
+    isActive: item.isActive,
+    placement: item,
+  }));
+  if (!draft) return entries;
+  const anchor = draft.anchorY;
+  const index =
+    anchor === null
+      ? -1
+      : entries.findIndex((entry) => entry.anchorY !== null && entry.anchorY > anchor);
+  const card = { key: DRAFT_KEY, anchorY: anchor, isActive: true, placement: null };
+  entries.splice(index === -1 ? entries.length : index, 0, card);
+  return entries;
 }
 
 /** The top-level items and the replies of each one, by key. */
 interface ReviewPaneThreads {
-  readonly items: readonly ReviewPaneCard['placement'][];
+  readonly items: readonly ReviewPaneItem[];
   readonly replies: ReadonlyMap<string, readonly ReviewCommentPlacement[]>;
 }
 
@@ -63,7 +112,7 @@ export function reviewPaneThreads(placements: readonly ReviewItemPlacement[]): R
   for (const placement of placements) {
     if (placement.kind === 'comment') comments.set(placement.id, placement);
   }
-  const items: ReviewPaneCard['placement'][] = [];
+  const items: ReviewPaneItem[] = [];
   const replies = new Map<string, readonly ReviewCommentPlacement[]>();
   for (const placement of placements) {
     if (
@@ -161,6 +210,7 @@ export class DocxReviewCardMeasureDirective {
   selector: 'docx-editor-review-pane',
   imports: [
     DocxReviewCardCommentComponent,
+    DocxReviewCardDraftComponent,
     DocxReviewCardRevisionComponent,
     DocxReviewCardMeasureDirective,
   ],
@@ -177,7 +227,7 @@ export class DocxReviewCardMeasureDirective {
   template: `
     <div class="docx-review" [attr.data-open]="open() ? '' : null">
       @if (open()) {
-        @if (threads().items.length === 0) {
+        @if (entries().length === 0) {
           <p class="docx-review__empty" data-testid="review-empty">
             {{ translation.t()('review.empty') }}
           </p>
@@ -189,7 +239,13 @@ export class DocxReviewCardMeasureDirective {
                 [style.top.px]="card.top"
                 [docxReviewCardMeasure]="card.key"
               >
-                @if (card.placement.kind === 'comment') {
+                @if (card.placement === null) {
+                  <docx-review-card-draft
+                    [refusal]="draft.state()?.refusal ?? null"
+                    (saved)="draft.save($event)"
+                    (cancelled)="draft.cancel()"
+                  />
+                } @else if (card.placement.kind === 'comment') {
                   <docx-review-card-comment
                     [placement]="card.placement"
                     [replies]="card.replies"
@@ -217,6 +273,8 @@ export class DocxEditorReviewPaneComponent {
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   private readonly heights = inject(DocxReviewCardHeights);
   private readonly authors = injectReviewAuthors();
+  /** The comment draft. Registering it serves the Add comment controls. @internal */
+  protected readonly draft = injectReviewPaneDraft();
 
   /** Whether the engine reports the review pane as open. @internal */
   protected readonly open: Signal<boolean> = injectEditorState(
@@ -249,6 +307,11 @@ export class DocxEditorReviewPaneComponent {
     reviewPaneThreads(this.placements())
   );
 
+  /** The cards to stack, with the draft in its place. @internal */
+  protected readonly entries: Signal<readonly ReviewPaneEntry[]> = computed(() =>
+    withReviewDraft(this.threads().items, this.draft.state())
+  );
+
   /** @internal */
   protected readonly authorColors: Signal<ReadonlyMap<string, string>> = computed(
     () => new Map(this.authors().map((info) => [info.author, info.color] as const))
@@ -262,9 +325,9 @@ export class DocxEditorReviewPaneComponent {
   private readonly positions: Signal<readonly ReviewCardPosition[]> = computed(() => {
     const origin = this.origin();
     const scale = this.scale();
-    const anchors = this.threads().items.map((item) => ({
-      key: item.key,
-      anchorY: item.anchorY === null ? null : origin + item.anchorY * scale,
+    const anchors = this.entries().map((entry) => ({
+      key: entry.key,
+      anchorY: entry.anchorY === null ? null : origin + entry.anchorY * scale,
     }));
     return layoutReviewCards(anchors, this.heights.read(), CARD_GAP);
   });
@@ -276,25 +339,26 @@ export class DocxEditorReviewPaneComponent {
    * @internal
    */
   protected readonly visibleCards: Signal<readonly ReviewPaneCard[]> = computed(() => {
-    const { items, replies } = this.threads();
+    const { replies } = this.threads();
+    const entries = this.entries();
     const positions = this.positions();
     const { top, height } = this.view();
     const low = top - height;
     const high = top + 2 * height;
     const cards: ReviewPaneCard[] = [];
-    for (let index = 0; index < items.length; index += 1) {
-      const placement = items[index]!;
+    for (let index = 0; index < entries.length; index += 1) {
+      const entry = entries[index]!;
       const position = positions[index]!;
       const near =
         height <= 0 ||
         (position.top + position.height >= low && position.top <= high) ||
-        placement.isActive;
+        entry.isActive;
       if (!near) continue;
       cards.push({
-        key: placement.key,
+        key: entry.key,
         top: position.top,
-        placement,
-        replies: replies.get(placement.key) ?? NO_REPLIES,
+        placement: entry.placement,
+        replies: replies.get(entry.key) ?? NO_REPLIES,
       });
     }
     return cards;
@@ -305,6 +369,12 @@ export class DocxEditorReviewPaneComponent {
     const release = untracked(rail).register();
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(release);
+
+    // A pane that closes drops its draft, and the draft's pin with it.
+    effect(() => {
+      if (!this.open() && untracked(this.draft.state) !== null)
+        untracked(() => this.draft.cancel());
+    });
 
     // The cards follow the page stack, so the pane measures where the stack starts. Only the
     // origin of the content element is read, never the painted pages.
