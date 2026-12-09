@@ -31,6 +31,7 @@ import {
 } from '@docx-editor.dev/core/editor';
 import { injectOwnScopeClassName } from '../color-mode';
 import { DOCX_EDITOR_SCOPED, injectDocxEditor } from '../context';
+import { injectReviewRailRegistry } from '../review/review-rail';
 import { injectEditorState } from '../editor-state';
 import { injectChromeDir, type DocxEditorDirection } from '../i18n';
 import { DocxSlotDirective } from '../slot.directive';
@@ -323,6 +324,7 @@ export class DocxEditorToolbarComponent {
   });
 
   private readonly brandState = inject(DocxBrandState, { optional: true });
+  private readonly rail = injectReviewRailRegistry();
 
   private readonly defaultGroups = computed(() => {
     const editor = this.editor();
@@ -330,7 +332,11 @@ export class DocxEditorToolbarComponent {
     return buildDefaultGroups(
       this.image(),
       this.chromeDir() === 'rtl',
-      { chart: chartPaneAvailable(editor), shape: shapePaneAvailable(editor) },
+      {
+        chart: chartPaneAvailable(editor),
+        shape: shapePaneAvailable(editor),
+        review: this.rail().mounted > 0,
+      },
       this.chart(),
       this.brandState?.pickerShown() ?? false
     );

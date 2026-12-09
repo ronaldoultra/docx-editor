@@ -32,6 +32,7 @@ import {
   output,
   viewChild,
   type InputSignal,
+  type InputSignalWithTransform,
   type ModelSignal,
   type OutputEmitterRef,
   type Signal,
@@ -254,6 +255,7 @@ export type DocxReportDesignerTemplate = ArrayBuffer | Uint8Array;
         [imageDecodePort]="imageDecodePort()"
         [revisionMarkup]="revisionMarkup()"
         [reviewDisplayMode]="reviewDisplayMode()"
+        [reviewPane]="reviewPane()"
         (change)="change.emit($event)"
         (ready)="ready.emit($event)"
         (selectionChange)="selectionChange.emit($event)"
@@ -518,6 +520,11 @@ export class DocxReportDesignerComponent {
   readonly reviewDisplayMode: InputSignal<ReviewDisplayMode | undefined> = input<
     ReviewDisplayMode | undefined
   >(undefined);
+
+  /** Mount the review pane when `modules` has a review module. As `reviewPane` of `<docx-editor>`. */
+  readonly reviewPane: InputSignalWithTransform<boolean, unknown> = input(true, {
+    transform: booleanAttribute,
+  });
 
   /** Emits each change that the design engine commits. As `change` of `<docx-editor>`. */
   readonly change: OutputEmitterRef<DocumentChange> = output<DocumentChange>();

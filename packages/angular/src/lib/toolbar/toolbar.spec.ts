@@ -790,7 +790,7 @@ class PackagedHostComponent {
   readonly chrome = signal(true);
 }
 
-/** A review module with an empty queue, as a host passes before the review pane exists. */
+/** A review module with an empty queue. The packaged editor mounts the review pane with it. */
 const REVIEW_MODULE: EditorModule = {
   id: 'review',
   review: {
@@ -833,11 +833,18 @@ describe('the packaged editor', () => {
     expect(element.querySelector('.docx-page')).not.toBeNull();
   });
 
-  test('with a review module, the packaged bar hides the comment chrome', async () => {
+  test('with a review module, the packaged bar shows the Comments toggle', async () => {
     const fixture = await render(PackagedReviewHostComponent);
     const toolbar = toolbarOf(fixture.nativeElement);
     expect(toolbar.querySelector('[data-slot="text.bold"]')).not.toBeNull();
-    expect(toolbar.querySelector('[data-slot="review.comments"]')).toBeNull();
+    expect(toolbar.querySelector('[data-slot="review.comments"]')).not.toBeNull();
+    // Add comment stays out of the default bar: the context menu offers it.
     expect(toolbar.querySelector('[data-slot="review.addComment"]')).toBeNull();
+  });
+
+  test('without a review pane, the packaged bar has no Comments toggle', async () => {
+    const fixture = await render(PackagedHostComponent);
+    const toolbar = toolbarOf(fixture.nativeElement);
+    expect(toolbar.querySelector('[data-slot="review.comments"]')).toBeNull();
   });
 });

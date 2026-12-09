@@ -389,6 +389,7 @@ function partOption<T extends object>(value: boolean | string | T | null | undef
             [navigation]="navigation()"
             [textBlocks]="textBlocks()"
             [keywords]="keywords()"
+            [reviewPane]="mountReviewPane()"
             [textBoxStyle]="paneTextBoxStyle()"
             [contextMenu]="packagedContextMenu()"
             [loading]="report.pending()"
@@ -676,6 +677,15 @@ export class DocxEditorComponent {
   readonly reviewDisplayMode = input<ReviewDisplayMode | undefined>(undefined);
 
   /**
+   * Mount the review pane, with a card for each comment and tracked change. The pane mounts
+   * only when `modules` has a review module, such as `createReviewModule()`. Set it to `false`
+   * to leave the pane out: the comment chrome then stays hidden.
+   */
+  readonly reviewPane: InputSignalWithTransform<boolean, unknown> = input(true, {
+    transform: booleanAttribute,
+  });
+
+  /**
    * Emits for each change that the engine commits: an edit, undo, redo, or a load.
    * This is the engine's `change` event without changes to its payload.
    */
@@ -809,6 +819,10 @@ export class DocxEditorComponent {
     const editor = context.editor();
     return editor ? untracked(() => editor.snapshot().showRulers === true) : false;
   });
+  /** Whether the review pane mounts: the input allows it and a module brings review. @internal */
+  protected readonly mountReviewPane: Signal<boolean> = computed(
+    () => this.reviewPane() && (this.modules()?.some((module) => module.review) ?? false)
+  );
   /** @internal */
   protected readonly dark = computed(() => this.root()?.context.dark() ?? false);
 

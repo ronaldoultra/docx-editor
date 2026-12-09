@@ -949,6 +949,42 @@ The `applyBrand(id)` method applies a brand from the list, or removes the brand 
 
 The keywords pane lists the placeholders in the brand header and footer text, such as `paciente`. The text box style controls of the text-blocks pane suggest the brand colors first. Font bytes in `fonts.sources` of the active brand join the `fonts` input.
 
+## Review comments and tracked changes
+
+The review pane shows one card for each comment thread and each tracked change, beside the text that the card is about. It needs a review module. `createReviewModule()` from `@docx-editor.dev/core/editor` builds one. Pass it in `modules`, and give an `author` for the comments and tracked changes that the reader makes:
+
+```ts
+import { Component } from '@angular/core';
+import { DocxEditorComponent } from '@docx-editor.dev/angular';
+import { createReviewModule, type EditorModule } from '@docx-editor.dev/core/editor';
+
+@Component({
+  selector: 'app-review',
+  imports: [DocxEditorComponent],
+  template: `<docx-editor [document]="bytes" author="Ana" [modules]="modules" />`,
+})
+export class ReviewComponent {
+  bytes: Uint8Array | null = null;
+  // Keep one array for the life of the editor: a new array creates a new engine.
+  readonly modules: readonly EditorModule[] = [createReviewModule()];
+}
+```
+
+With a review module, `<docx-editor>` mounts the pane. The toolbar shows the **Comments** toggle, the context menu shows **Add comment**, and the editing mode menu offers **Suggesting**. On a comment card, the reader can reply, edit, resolve, reopen, and delete the thread. On a tracked change card, the reader can accept, reject, and reply. Each action is one undo step. A click on a card puts the caret at the start of its text, and a caret in a commented or changed range marks its card as active. Set `[reviewPane]="false"` to leave the pane out. The Comments toggle and Add comment then stay hidden.
+
+To compose your own editor, put `<docx-editor-review-pane>` inside `<docx-editor-viewport>`, after `<docx-editor-content>`. The cards scroll with the pages:
+
+```html
+<ng-container docxEditorRoot [document]="bytes" author="Ana" [modules]="modules">
+  <docx-editor-viewport>
+    <docx-editor-content />
+    <docx-editor-review-pane />
+  </docx-editor-viewport>
+</ng-container>
+```
+
+The pane registers with `ReviewRailContext`. While it is mounted, the viewport reserves the review gutter, and the Add comment controls open a comment draft in the pane.
+
 ## Set the revision markup
 
 The revision markup sets how insertions, deletions, moves, format changes, and changed table cells look. These settings belong to the viewer. They never go into the file.
@@ -1130,6 +1166,7 @@ A change to one of these inputs applies to the open document without a reload. T
 | `zoomMode` | A fixed zoom, or a zoom that fits the page or its width to the viewport. |
 | `fonts` | Font sources: a configuration, fragments, or a resolver. A new value replaces the fonts of the same engine. See `injectFonts` and `injectDocxSource`. |
 | `revisionMarkup` | The viewer's revision markup. With a value, the input controls the settings. See [Set the revision markup](#set-the-revision-markup). |
+| `reviewPane` | `true` (default) mounts the review pane when `modules` has a review module. `false` leaves it out, and the Comments toggle and Add comment stay hidden. See [Review comments and tracked changes](#review-comments-and-tracked-changes). |
 
 ### Inputs that create a new engine
 

@@ -71,6 +71,7 @@ import { DocxEditorViewportComponent } from './viewport.component';
         [navigation]="chrome() ? navigation() : null"
         [textBlocks]="textBlocks()"
         [keywords]="keywords()"
+        [reviewPane]="reviewPane()"
         [textBoxStyle]="textBoxStyle()"
         (textBoxStyleChange)="textBoxStyleChange.emit($event)"
         (textBlockInsert)="textBlockInsert.emit($event)"
@@ -125,6 +126,8 @@ export class DocxEditorWorkspaceComponent {
   /** The keywords pane options, or `null` for no pane. */
   readonly keywords: InputSignal<DocxEditorKeywordsOptions | null> =
     input<DocxEditorKeywordsOptions | null>(null);
+  /** Mount the review pane. */
+  readonly reviewPane: InputSignal<boolean> = input(false);
   /** The pane default style of new text boxes. */
   readonly textBoxStyle: InputSignal<DocxTextBlockBoxStyle | undefined> = input<
     DocxTextBlockBoxStyle | undefined

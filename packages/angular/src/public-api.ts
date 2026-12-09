@@ -776,6 +776,7 @@ export {
 export { injectReviewGutter } from './lib/review/review-gutter-live';
 export { injectCommentDraftRequest } from './lib/review/comment-draft-request';
 export { ReviewRailContext, type ReviewRailRegistry } from './lib/review/review-rail';
+export { DocxEditorReviewPaneComponent } from './lib/review/review-pane.component';
 export { DocxEditorRevisionMarkupDirective } from './lib/review/revision-markup.directive';
 export {
   DocxEditorRevisionMarkupDialogComponent,

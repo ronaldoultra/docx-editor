@@ -127,13 +127,9 @@ export const REVIEW_CHROME_GROUP = {
       state: { kind: 'command' },
     },
     {
-      // The review pane toggle. Not in the default bar until an adapter renders the review
-      // pane (openspec change `angular-review-pane`): without the pane the toggle shows
-      // nothing. Hosts that render their own pane may still compose it.
       id: 'comments',
       shape: 'icon',
       labelKey: 'formattingBar.commentsAndChanges',
-      defaultToolbar: false,
       paths: GENERATED_ICON_PATHS['comment'],
       state: { kind: 'command' },
     },

@@ -1,4 +1,4 @@
-// The side panes of `<docx-editor>`: the navigation, text blocks, and keywords panes. They live in
+// The side panes of `<docx-editor>`: the navigation, text blocks, keywords, and review panes. They live in
 // their own component so the packaged editor template stays under its line cap as panes are
 // added. The host has the class `docx-side-panes`, which the core stylesheet sets to
 // `display: contents`: the panes stay flex items of the scroll container, as before.
@@ -16,6 +16,7 @@ import type { DocxEditorNavigationOptions } from './docx-editor.component';
 import { DocxEditorKeywordsComponent } from './keywords/keywords-pane.component';
 import type { DocxEditorKeywordsOptions } from './keywords/keywords-pane-options';
 import { DocxEditorNavigationComponent } from './navigation/navigation.component';
+import { DocxEditorReviewPaneComponent } from './review/review-pane.component';
 import type { DocxTextBlockBoxStyle } from './text-blocks/text-block-box-style';
 import type { DocxTextBlock, DocxTextBlockInsertEvent } from './text-blocks/text-block-insert';
 import {
@@ -35,6 +36,7 @@ import {
     DocxEditorNavigationComponent,
     DocxEditorTextBlocksComponent,
     DocxEditorKeywordsComponent,
+    DocxEditorReviewPaneComponent,
   ],
   host: { class: 'docx-side-panes' },
   template: `
@@ -97,6 +99,11 @@ import {
         (restore)="keywordsPane.onRestore?.($event)"
       />
     }
+    <!-- The review pane sits in the review gutter of the scroll container. The keywords pane is
+         a flex item of the content box, so it opens beside the gutter, not over it. -->
+    @if (reviewPane()) {
+      <docx-editor-review-pane />
+    }
   `,
 })
 export class DocxEditorSidePanesComponent {
@@ -109,6 +116,8 @@ export class DocxEditorSidePanesComponent {
   /** The keywords pane options, or `null` for no pane. */
   readonly keywords: InputSignal<DocxEditorKeywordsOptions | null> =
     input<DocxEditorKeywordsOptions | null>(null);
+  /** Mount the review pane. */
+  readonly reviewPane: InputSignal<boolean> = input(false);
   /** The pane default style of new text boxes. */
   readonly textBoxStyle: InputSignal<DocxTextBlockBoxStyle | undefined> = input<
     DocxTextBlockBoxStyle | undefined

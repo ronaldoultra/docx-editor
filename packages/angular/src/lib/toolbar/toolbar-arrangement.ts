@@ -143,7 +143,7 @@ const entryOf = (slot: ToolbarArrangementKey): DefaultEntry => ({
 export function buildDefaultGroups(
   image: EditorSnapshot['image'],
   direction: boolean,
-  panes: { readonly chart: boolean; readonly shape: boolean },
+  panes: { readonly chart: boolean; readonly shape: boolean; readonly review?: boolean },
   chart: boolean,
   brand = false
 ): readonly DefaultGroup[] {
@@ -160,7 +160,11 @@ export function buildDefaultGroups(
     entries:
       group.id === 'alignment'
         ? [entryOf('alignment')]
-        : group.controls.map((control) => entryOf(chromeSlotId(group, control))),
+        : group.controls
+            .map((control) => entryOf(chromeSlotId(group, control)))
+            // The review pane toggle shows only while a review pane is mounted: without the
+            // pane it shows nothing.
+            .filter((entry) => panes.review === true || entry.slot !== 'review.comments'),
   }));
   // The contextual design group shows only when the host asks for a brand picker.
   if (brand)

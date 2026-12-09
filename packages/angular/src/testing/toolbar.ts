@@ -123,13 +123,18 @@ export function toolbarArrangement(toolbar: Element): string[] {
     });
 }
 
-/** The default arrangement, as `toolbarArrangement` reads it. */
-export function expectedArrangement(alignment: string): string[] {
+/**
+ * The default arrangement, as `toolbarArrangement` reads it. The review pane toggle
+ * (`review.comments`) shows only while a review pane is mounted under the root.
+ */
+export function expectedArrangement(alignment: string, reviewPane = false): string[] {
   return defaultChromeGroups().flatMap((group, index) => [
     ...(index > 0 ? ['separator'] : []),
     ...(group.id === 'alignment'
       ? [alignment]
-      : group.controls.map((control) => chromeSlotId(group, control) as string)),
+      : group.controls
+          .map((control) => chromeSlotId(group, control) as string)
+          .filter((slot) => reviewPane || slot !== 'review.comments')),
   ]);
 }
 
