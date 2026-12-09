@@ -63,6 +63,11 @@
      `--doc-primary-light`: that token is translucent under `.dark`, so mixing it produced a
      card the page showed through. A card is chrome and sits on its own ground. */
   --doc-review-card-active-bg: color-mix(in srgb, #e8f0fe 45%, #fff);
+  /* Review pane cards. The shadows mix from the shared shadow tokens, so each theme
+     deepens them with its own `--doc-shadow-*` values. */
+  --doc-review-card-shadow: 0 1px 3px var(--doc-shadow-subtle);
+  --doc-review-card-active-shadow: 0 4px 14px color-mix(in srgb, var(--doc-shadow-strong) 40%, transparent);
+  --doc-review-card-resolved-opacity: 0.55;
   /* The comment half of the highlight layer described beside the revision tokens below:
      `-bg` and `-border` are the band every comment wears, and the `-active-` pair is the
      one the reader has open. Comments carry no wash on the run itself, so unlike a tracked
@@ -6709,7 +6714,7 @@ a.docx-hyperlink:focus-visible {
   /* The card is CHROME, so it is themed; the document canvas beside it never is. */
   border-radius: 12px;
   background: var(--doc-surface, #fff);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+  box-shadow: var(--doc-review-card-shadow);
   color: var(--doc-text, #1f2328);
   font-size: 13px;
   line-height: 1.5;
@@ -6728,7 +6733,7 @@ a.docx-hyperlink:focus-visible {
    already says which conversation is open, and repeating it here in the author's colour made
    the rail read as eight competing highlights. */
 .docx-review__card[data-active] {
-  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+  box-shadow: var(--doc-review-card-active-shadow);
   /* THREE SIDES, not `border-color`. The leading edge carries the author's colour, and the
      shorthand overwrote it — the open card was the one place a reader could not tell whose
      change they were deciding on. */
@@ -6741,7 +6746,7 @@ a.docx-hyperlink:focus-visible {
 }
 
 .docx-review__card[data-resolved]:not([data-resolved-miniature]) {
-  opacity: 0.55;
+  opacity: var(--doc-review-card-resolved-opacity);
 }
 
 .docx-review__card[data-resolved-miniature]:not([open]) {
@@ -7124,6 +7129,60 @@ p.docx-review__refused {
   padding: 12px;
   color: var(--doc-text-muted, #8a8f98);
   font-size: 12px;
+}
+
+/* The review pane: the Angular column that lists every card. It fills the review gutter at
+   the inline end, and `.docx-review` inside it keeps the rail geometry above. */
+.docx-review-pane {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--docx-review-gutter, 316px);
+  pointer-events: none;
+}
+
+/* Each card slot sits at the top that the pane computes from its anchor. */
+.docx-review-pane .docx-review__slot {
+  position: absolute;
+  inset-inline: 0;
+}
+
+/* The empty state takes the pointer back so its text can be selected and read aloud. */
+.docx-review-pane .docx-review__empty {
+  pointer-events: auto;
+  margin: 0 12px 0 0;
+}
+
+/* The composer: the multi-line field of a comment draft or an edit, with Save and Cancel.
+   A reply keeps the one-line pill above. */
+.docx-review__composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: auto;
+}
+
+.docx-review__composer-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  resize: vertical;
+  unicode-bidi: plaintext;
+  padding: 8px 10px;
+  border: 1px solid var(--doc-border);
+  border-radius: 8px;
+  background: var(--doc-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.docx-review__composer-input:focus-visible {
+  outline: 2px solid var(--doc-focus-ring);
+  outline-offset: -1px;
+}
+
+.docx-review__composer .docx-review__reply-actions {
+  flex: none;
 }
 
 /* Commented text, highlighted the way Word highlights it.

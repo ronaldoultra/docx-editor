@@ -16,11 +16,11 @@
 
 ## 3. Review pane frame
 
-- [ ] 3.1 Add the review pane classes and `--doc-*` tokens (pane, card, active card, resolved card, composer, empty state) to `packages/core/src/styles/editor.css`, with no hex or rgba values; verify `bun run build:packages` passes and `bun run lint` reports no error
-- [ ] 3.2 Add the pure placement function `layoutReviewCards(items, heights, gap)` in `packages/angular/src/lib/review/review-card-layout.ts` and its spec: anchors on one line, `anchorY` null, document order, and linear cost; verify `node local/test-angular-quiet.mjs src/lib/review` passes
-- [ ] 3.3 Add the public `<docx-editor-review-pane>` in `packages/angular/src/lib/review/review-pane.component.ts`: register with `ReviewRailContext`, read `getReviewItems()` on the review revision counter, follow `snapshot.reviewPaneOpen`, place cards with `layoutReviewCards`, render the empty state, and render only cards near the viewport; verify the Angular build passes and the file stays under 1000 lines
-- [ ] 3.4 Add the read-only comment and revision cards (`review-card-comment.component.ts`, `review-card-revision.component.ts`) with author, initials, date, text, replies, and the revision kind label, all through interpolation; verify `bun run lint` reports no `docx/no-html-sinks` error
-- [ ] 3.5 Add `review-pane.spec.ts` for the list, alignment, open-state, and markup-as-text scenarios of `specs/angular-review-pane/spec.md`, with the pane mounted inside a composed `docxEditorRoot`; verify `node local/test-angular-quiet.mjs src/lib/review` passes
+- [x] 3.1 Add the review pane classes and `--doc-*` tokens (pane, card, active card, resolved card, composer, empty state) to `packages/core/src/styles/editor.css`, with no hex or rgba values; verify `bun run build:packages` passes and `bun run lint` reports no error
+- [x] 3.2 Add the pure placement function `layoutReviewCards(items, heights, gap)` in `packages/angular/src/lib/review/review-card-layout.ts` and its spec: anchors on one line, `anchorY` null, document order, and linear cost; verify `node local/test-angular-quiet.mjs src/lib/review` passes
+- [x] 3.3 Add the public `<docx-editor-review-pane>` in `packages/angular/src/lib/review/review-pane.component.ts`: register with `ReviewRailContext`, read `getReviewItems()` on the review revision counter, follow `snapshot.reviewPaneOpen`, place cards with `layoutReviewCards`, render the empty state, and render only cards near the viewport; verify the Angular build passes and the file stays under 1000 lines
+- [x] 3.4 Add the read-only comment and revision cards (`review-card-comment.component.ts`, `review-card-revision.component.ts`) with author, initials, date, text, replies, and the revision kind label, all through interpolation; verify `bun run lint` reports no `docx/no-html-sinks` error
+- [x] 3.5 Add `review-pane.spec.ts` for the list, alignment, open-state, and markup-as-text scenarios of `specs/angular-review-pane/spec.md`, with the pane mounted inside a composed `docxEditorRoot`; verify `node local/test-angular-quiet.mjs src/lib/review` passes
 
 ## 4. Comment draft
 
