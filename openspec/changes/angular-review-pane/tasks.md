@@ -47,8 +47,8 @@
 
 ## 8. Example and integration checks
 
-- [ ] 8.1 Add `examples/angular/e2e/review.e2e.ts`: suggest an edit, see its card, accept it; add a comment, reply, resolve, and delete it; and check the composed variant; verify `bun run test:e2e:angular` passes after an example build
-- [ ] 8.2 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate angular-review-pane --strict`; verify each passes against the baseline of the active change
+- [x] 8.1 Add `examples/angular/e2e/review.e2e.ts`: suggest an edit, see its card, accept it; add a comment, reply, resolve, and delete it; and check the composed variant; verify `bun run test:e2e:angular` passes after an example build
+- [x] 8.2 Run `bun run typecheck`, `bun run lint`, `bun run build:packages`, `bun run test:angular`, and `openspec validate angular-review-pane --strict`; verify each passes against the baseline of the active change
 
 ## Workflow follow-up
 

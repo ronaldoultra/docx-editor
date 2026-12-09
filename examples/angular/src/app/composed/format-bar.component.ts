@@ -126,6 +126,10 @@ const HIGHLIGHTS = ['none', 'yellow', 'green', 'cyan', 'magenta', 'lightGray'];
       <app-command-button slot="format.clear" />
       <app-command-button slot="insert.keywords" [toggle]="true" />
     </div>
+    <div class="group">
+      <app-command-button slot="review.addComment" />
+      <app-command-button slot="review.comments" [toggle]="true" />
+    </div>
   `,
 })
 export class FormatBarComponent {

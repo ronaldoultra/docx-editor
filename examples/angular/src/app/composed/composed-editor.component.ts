@@ -13,6 +13,7 @@ import {
   DocxEditorContentComponent,
   DocxEditorI18nDirective,
   DocxEditorKeywordsComponent,
+  DocxEditorReviewPaneComponent,
   DocxEditorRootDirective,
   DocxEditorTextBlocksComponent,
   DocxEditorViewportComponent,
@@ -49,6 +50,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
     DocxEditorContentComponent,
     DocxEditorTextBlocksComponent,
     DocxEditorKeywordsComponent,
+    DocxEditorReviewPaneComponent,
     DocxEditorWindowComponent,
     FormatBarComponent,
     EditorStatusComponent,
@@ -121,6 +123,7 @@ const LOCALES: Record<Language, string> = { en: 'en-US', 'pt-BR': 'pt-BR' };
                 creatable
               />
               <docx-editor-keywords [keys]="keywordKeys" [values]="keywordValues" />
+              <docx-editor-review-pane />
             </docx-editor-viewport>
           </ng-template>
         </docx-editor-window>
