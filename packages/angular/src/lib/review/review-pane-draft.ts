@@ -4,7 +4,11 @@
 import { DestroyRef, NgZone, inject, signal, untracked, type Signal } from '@angular/core';
 import type { SelectionPin } from '@docx-editor.dev/core/contracts/editor';
 import type { DocxEditorInstance } from '@docx-editor.dev/core/editor';
-import { localizeDisabledReason, type TFunction } from '@docx-editor.dev/core/i18n';
+import {
+  localizeDisabledReason,
+  type TFunction,
+  type TranslationKey,
+} from '@docx-editor.dev/core/i18n';
 import { injectDocxEditorContext } from '../context';
 import { injectTranslation } from '../i18n';
 import { injectReviewRailRegistry } from './review-rail';
@@ -90,8 +94,16 @@ export function injectReviewPaneDraft(): ReviewPaneDraft {
   return { state: state.asReadonly(), save, cancel };
 }
 
-/** The localized reason of a refused comment, or the generic refusal line. @internal */
-export function commentRefusal(reason: string | undefined, t: TFunction): string {
+/**
+ * The localized reason of a refused review write, or the generic refusal line `fallback`.
+ *
+ * @internal
+ */
+export function commentRefusal(
+  reason: string | undefined,
+  t: TFunction,
+  fallback: TranslationKey = 'review.commentRefused'
+): string {
   const localized = localizeDisabledReason(reason ?? null, t);
-  return localized !== null && localized !== reason ? localized : t('review.commentRefused');
+  return localized !== null && localized !== reason ? localized : t(fallback);
 }

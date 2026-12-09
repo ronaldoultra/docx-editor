@@ -438,7 +438,8 @@
     "recoveredDraft": "Rascunho de comentário não salvo",
     "actions": "Ações do comentário",
     "replyActions": "Ações da resposta",
-    "delete": "Excluir"
+    "delete": "Excluir",
+    "deleteConfirm": "Excluir este comentário e as respostas?"
   },
   "contextMenu": {
     "ariaLabel": "Menu de ações de IA",

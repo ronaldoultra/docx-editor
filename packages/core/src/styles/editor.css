@@ -7185,6 +7185,45 @@ p.docx-review__refused {
   flex: none;
 }
 
+/* The actions of a comment card: Reply, Edit, Resolve or Reopen, and Delete. */
+.docx-review__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.docx-review__card-actions .docx-review__text-button {
+  min-height: 28px;
+  padding: 4px 8px;
+  color: var(--doc-text-muted);
+}
+
+.docx-review__text-button[data-destructive] {
+  color: var(--doc-danger);
+}
+
+/* Delete asks first: a thread and its replies leave in one step. */
+.docx-review__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.docx-review__confirm-text {
+  margin: 0;
+}
+
+.docx-review__confirm .docx-review__reply-actions {
+  flex: none;
+}
+
+.docx-review__submit[data-destructive] {
+  background: var(--doc-danger);
+  color: var(--doc-on-primary);
+}
+
 /* Commented text, highlighted the way Word highlights it.
  *
  * The layer sits OVER the pages and MULTIPLIES: under them the band would be hidden by the

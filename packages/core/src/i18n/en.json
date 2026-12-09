@@ -522,7 +522,8 @@
     "editEmpty": "Enter comment text before saving.",
     "actions": "Comment actions",
     "replyActions": "Reply actions",
-    "delete": "Delete"
+    "delete": "Delete",
+    "deleteConfirm": "Delete this comment and its replies?"
   },
   "revisions": {
     "paragraphMarkInserted": "Inserted paragraph break",

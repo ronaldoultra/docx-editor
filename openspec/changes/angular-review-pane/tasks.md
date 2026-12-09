@@ -29,8 +29,8 @@
 
 ## 5. Comment card actions
 
-- [ ] 5.1 Add reply, edit, resolve, reopen, and delete to the comment card through `replyToReviewItem`, `setCommentText`, `setCommentResolved`, and `deleteReviewItem`, with a confirm step before delete and the `comments.*` strings; add any new key to both `en.json` and `pt-BR.json`; verify the Angular build passes
-- [ ] 5.2 Add specs for reply with undo, edit, resolve and reopen, delete a thread with replies, a read-only card with no actions, and a refusal that keeps the user's text; verify `node local/test-angular-quiet.mjs src/lib/review` passes
+- [x] 5.1 Add reply, edit, resolve, reopen, and delete to the comment card through `replyToReviewItem`, `setCommentText`, `setCommentResolved`, and `deleteReviewItem`, with a confirm step before delete and the `comments.*` strings; add any new key to both `en.json` and `pt-BR.json`; verify the Angular build passes
+- [x] 5.2 Add specs for reply with undo, edit, resolve and reopen, delete a thread with replies, a read-only card with no actions, and a refusal that keeps the user's text; verify `node local/test-angular-quiet.mjs src/lib/review` passes
 
 ## 6. Revision card actions and active sync
 
