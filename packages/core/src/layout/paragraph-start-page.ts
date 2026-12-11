@@ -3,8 +3,7 @@
 //
 // The break lays out as its own fragment at the end of the previous page, and the text starts
 // in the next fragment. Every consumer that names "the page of a heading" reads it here: table
-// of contents rows, PAGEREF results, link and bookmark jumps, PDF destinations, and Markdown
-// pages. One rule keeps them on the same page.
+// of contents rows, PAGEREF results, link and bookmark jumps, and PDF destinations. One rule keeps them on the same page.
 
 import { PAGE_BREAK_CHAR } from '@docx-editor.dev/core/store';
 import type { PageRecord, ParagraphFragmentRecord } from './semantic-records.ts';

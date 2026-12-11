@@ -1,4 +1,4 @@
-// Whole-table insertion — the tree op behind Insert › Table.
+// Whole-table insertion — the tree op behind Insert > Table.
 //
 // Every other table op RESTRUCTURES a table the document already holds, so it copies the
 // property skeleton it finds. This one authors a table from two numbers, which makes it
@@ -17,16 +17,6 @@ import {
   type EditOptions,
 } from '../package/ooxml-edit.ts';
 import {
-  mintedParagraphIdentityAttributes,
-  mintParaId,
-  usedParaIds,
-  w14PrefixInScopeAt,
-} from '../package/para-id.ts';
-import {
-  wmlFreshNamespaceContextAt,
-  type WmlFreshNamespaceContext,
-} from '../package/wml-namespace.ts';
-import {
   WML_NAMESPACE_URI,
   type OoxmlAttribute,
   type OoxmlElement,
@@ -39,6 +29,16 @@ import {
   type OoxmlTableRowNode,
 } from '../package/ooxml-tree.ts';
 import {
+  mintedParagraphIdentityAttributes,
+  mintParaId,
+  usedParaIds,
+  w14PrefixInScopeAt,
+} from '../package/para-id.ts';
+import {
+  wmlFreshNamespaceContextAt,
+  type WmlFreshNamespaceContext,
+} from '../package/wml-namespace.ts';
+import {
   MAX_INSERT_TABLE_CELLS,
   MAX_INSERT_TABLE_COLUMNS,
   MAX_INSERT_TABLE_ROWS,
@@ -46,6 +46,7 @@ import {
   MAX_TABLE_WIDTH_TWIPS,
   MIN_TABLE_COLUMN_WIDTH_TWIPS,
 } from './table-constraints.ts';
+import type { InsertTableOp } from './table-placement-op-types.ts';
 import {
   effectiveContentLockAt,
   fromEdit,
@@ -53,14 +54,13 @@ import {
   parentOf,
   TEXT_DEPS,
 } from './tree-op-nodes.ts';
-import type { InsertTableOp } from './table-placement-op-types.ts';
-import type { TreeOpEffect, TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
 import {
   invalidRevisionAttribution,
   type RevisionAttributionInput,
 } from './tree-op-revision-attribution.ts';
 import { nextRevisionId } from './tree-op-revision-ids.ts';
 import { trackedRevisionAttributes } from './tree-op-tables.ts';
+import type { TreeOpEffect, TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
 
 /**
  * Story containers a block-level table may be inserted into.

@@ -7,7 +7,7 @@
  * text.
  */
 import type { PerformanceDiagnostic, TimingSummary } from '../contracts/diagnostics.ts';
-import { countBucket, type DiagnosticPayload } from '@docx-editor.dev/core/automation';
+import { countBucket, type DiagnosticPayload } from './diagnostics/diagnostics.ts';
 
 /** Upper bounds of the summary bands, in milliseconds. A last band counts everything above. */
 export const TIMING_BANDS_MS: readonly number[] = Object.freeze([16, 33, 50, 100, 200, 500, 1000]);

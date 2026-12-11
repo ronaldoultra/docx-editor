@@ -72,7 +72,7 @@ None.
 - A new optional server package and runnable Bun/Node examples add WebSocket,
   persistence, authorization, checkpoint, and export integration.
 - Every typed and generic tree operation, package serializer, history path, automation
-  client, React adapter, and future adapter must use the same canonical transaction
+  client, and framework adapter must use the same canonical transaction
   and collaboration capability gates.
 - Conformance fixtures, large-document benchmarks, API snapshots, package graphs,
   security limits, docs, examples, and consumer changesets are affected.

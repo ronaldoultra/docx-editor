@@ -84,7 +84,7 @@ export function surfacePointAt(
     host.isReadOnlyParagraph?.(hit.position.paragraphId)
   )
     return null;
-  return { hit, x: origin.x + hit.caret.x, y: origin.y + hit.caret.y };
+  return { hit, x: origin.x + hit.caret.x, y: origin.y + hit.caret.y, pointer: sheet };
 }
 
 /**

@@ -22,25 +22,20 @@ Write all replies in ASD-STE100 Simplified Technical English.
 
 Keep technical items exact. File paths, function names, flags, and numbers do not change. For example, write `packages/core/src/layout/semantic-layout.ts` and `w:contextualSpacing` in full.
 
-In user-facing text, always use the name `EigenPal Pro License`. Do not rename the legal license files or `LicenseRef-EigenPal-Pro-Evaluation-1.0` metadata.
-
 ## Packages
 
 One engine. Thin chrome on top.
 
 | Package | What | Status |
 | --- | --- | --- |
-| `angular` | The Angular adapter: one standalone `<docx-editor>` component (load, pages, text editing, save). Built with `ng-packagr`. | publishable |
-| `core` | **The engine.** `store/` (canonical tree, ops, OPC read/write), `layout/` (DOM-free), `output/` (paint), `editor/` (facade, surface, chrome registry), `contracts/`, `binding/`, `automation/` | published |
-| `i18n` | Shared strings | published |
-| `fonts` | Metric-compatible substitutes for Word's defaults | published |
-| `vue` | The upstream Vue 3 adapter. Reference for the Angular port only; it leaves in a later step. | reference |
+| `angular` | The Angular adapter: one standalone `<docx-editor>` component (load, pages, text editing, save). Built with `ng-packagr`. | internal |
+| `core` | **The engine.** `store/` (canonical tree, ops, OPC read/write), `layout/` (DOM-free), `output/` (paint), `editor/` (facade, surface, chrome registry), `contracts/`, `binding/`, `i18n/` (shared strings, `@docx-editor.dev/core/i18n`), `fonts/` (metric-compatible substitutes for Word's defaults, `@docx-editor.dev/core/fonts`) | internal |
 
-This fork removed the upstream `pro`, `editor-api`, `docx-to-pdf`, and `telemetry` packages (EigenPal Pro License), and `react`, `nuxt`, `docx-to-markdown`, and `fonts-cjk`. Never copy code from those upstream packages into this repository.
+The `i18n` and `fonts` lanes of `core` hold the shared strings and the font substitutes.
 
 **The engine must resolve to ONE copy.** It holds module-level state — the HarfBuzz shaper and its cache budget, the grapheme boundary strategy, layout caches keyed by object identity. Two copies in a tree do not crash; they load the shaper twice and miss every identity-keyed cache, quietly. So `core` is a **peer** of every adapter. Never move `core` to a regular `dependency` of an adapter.
 
-Inside `core`, each directory is a guarded lane with a declared dependency edge and environment (`store` and `layout` are DOM-free, `binding` is the only PM-aware one). The DAG is machine-readable in `packages/core/src/__tests__/core-lane-graph.ts` and documented in `docs/architecture/production-engine-packages.md`. A lane taking a new dependency edits that DAG.
+Inside `core`, each directory is a guarded lane with a declared dependency edge and environment (`store` and `layout` are DOM-free, `binding` is the only PM-aware one). The DAG is documented in `docs/architecture/production-engine-packages.md`. A lane taking a new dependency edits that DAG.
 
 Active production authority: `openspec/changes/typed-ooxml-paragraph-editor/`. Superseded proposals are not requirements.
 
@@ -53,7 +48,7 @@ bytes → readOoxmlPackage (bounded OPC/XML) → canonical OoxmlNode tree per pa
 
 **The tree store is the only source of truth.** Painted pages ARE the editable surface — contenteditable, but the DOM is a picture: browser mutations are prevented and re-expressed as tree ops.
 
-**ProseMirror is only a projection** of one tree revision. The reverse direction never reconstructs the tree from it: it diffs the edited doc against the tree it came from, emits the smallest `TreeDocOp`s that explain the difference, or refuses outright (`TreeBindingRejection`). A silently-dropped edit is worse than a refused one, because only the refusal can be reconciled. PM exists only in `core/src/binding/`; `store`, `layout`, `output` and `contracts` are PM-free, enforced by `store/__tests__/prosemirror-isolation.test.ts`.
+**ProseMirror is only a projection** of one tree revision. The reverse direction never reconstructs the tree from it: it diffs the edited doc against the tree it came from, emits the smallest `TreeDocOp`s that explain the difference, or refuses outright (`TreeBindingRejection`). A silently-dropped edit is worse than a refused one, because only the refusal can be reconciled. PM exists only in `core/src/binding/`; `store`, `layout`, `output` and `contracts` are PM-free. No automated check enforces this, so review imports by hand.
 
 - **Canonical tree** — typed kinds where layout needs them (paragraph/run/table); everything else is a lossless `generic` node. Invalid or misplaced known elements demote to generic. Unknown content never locks editing.
 - **Fidelity** — structural, gated by two D9 oracles: `canonicalOoxmlFingerprint` and a save/reopen `semanticDigest`. Modeled XML parts re-emit normalized; byte identity applies to non-XML parts only.
@@ -77,17 +72,17 @@ The package compiles with its own TypeScript 5.9, because Angular 20 does not su
 ```bash
 bun run typecheck
 bun run lint
-bun run test
-bun run api:check
-bun run i18n:validate
+bun run build:packages
+bun run test:core
+bun run test:angular
 openspec validate typed-ooxml-paragraph-editor --strict
 ```
 
-- `bun run lint` runs oxlint with `.oxlintrc.json`. Its errors are the `max-lines` caps (1000 lines for most files, per-file caps up to 3500 for the handful already past it) and the repository rules in `scripts/oxlint/docx-rules.mjs` (HTML-from-strings sinks in `packages/*/src` non-test code, global `@keyframes` names, varargs array spread in `core/src/{store,layout}`, raw Word compatibility-mode comparisons outside `core/src/layout/compatibility/`) plus the framework-isolation `no-restricted-imports`. Nothing else catches the caps, so adding to a large file passes typecheck and the whole suite. Extract; do not raise the cap — `scripts/check-max-lines-caps.mjs` also fails a cap that drifts more than 150 lines above its file. `scripts/__tests__/oxlint-rules.test.ts` keeps the repository rules firing; extend it when you add one. Lint covers `examples/*/src` as well as `packages/*/src` — the examples hit the same line caps.
-- `bun run test` shards the suite one process per file across a worker pool (`scripts/test/run-parallel.mjs`, `--jobs N` to pin the width). `bun test` still works and is the one to reach for when you want a single file, `-t`, or `--watch`; `bun run test:serial` is the whole suite the old way.
-- `bun run test:changed` runs only the test files that import a changed file, directly or through other imports, compared with the merge base with `main`. `--list` prints the selection. It runs the whole suite when a change is outside what the import graph can follow, such as `bun.lock`, a `package.json`, a `tsconfig`, or the test runner. A change in `core` still selects most of the suite, because most tests import the `core` entry point.
-- The pool is machine-aware, and must stay that way: the heavy OOXML-oracle files peak at multiple GiB each and slowest-first starts them together, which once froze a 48 GiB machine (fourteen workers, ~94 GiB footprint, WindowServer watchdog death). The runner caps width by installed memory, splits width and budget between concurrent runs on the machine (tmpdir registry), and gates dispatch on each file's measured peak footprint plus live memory pressure. `--jobs` pins the width but never lifts the gate. A single test file that needs more than a few GiB is a bug to file, not a budget to raise.
-- A file that leaves state on `document` can only be caught by the serial run — per-file processes hide it. Scope DOM queries to the container you mounted.
+- `core` has no `typecheck` script. `bun run typecheck` covers only the packages that declare one. `bun run build:packages` is the type check for `core`: its declaration build fails on a type error.
+- `bun run test:core` runs the few `core` conformance tests (`packages/core/src/**/__tests__/*.test.ts`) with `bun test`. Keep them DOM-free; there is no DOM preload. Their fixtures live in `__tests__/fixtures/`; `node scripts/create-hf-fixtures.mjs` regenerates the `hf-*.docx` ones byte for byte.
+- `bun run test:angular` runs the Angular specs (`packages/angular/src/**/*.spec.ts`) with Vitest through the Angular unit-test builder, in jsdom. The specs read `@docx-editor.dev/core` from its `dist`, so run `bun run build:packages` first after a core change.
+
+- `bun run lint` runs oxlint with `.oxlintrc.json`. Its errors are the `max-lines` caps (1000 lines for most files, per-file caps up to 3500 for the handful already past it) and the repository rules in `scripts/oxlint/docx-rules.mjs` (HTML-from-strings sinks in `packages/*/src` non-test code, global `@keyframes` names, varargs array spread in `core/src/{store,layout}`, raw Word compatibility-mode comparisons outside `core/src/layout/compatibility/`) plus the host-window `no-restricted-globals`. Nothing else catches the caps, so adding to a large file passes the build. Extract; do not raise the cap — `scripts/check-max-lines-caps.mjs` also fails a cap that drifts more than 150 lines above its file, or names a file that no longer exists. Lint covers `examples/*/src` as well as `packages/*/src` — the examples hit the same line caps.
 - No Git hook or CI runs for you. Run `bun run format` and `bun run lint` before each commit, plus the relevant scoped checks.
 - Compare the run against the non-clean baseline in the active change.
 - `bun run format` before pushing.
@@ -95,12 +90,6 @@ openspec validate typed-ooxml-paragraph-editor --strict
 ## Styling
 
 All editor chrome CSS and color tokens live in the core stylesheet; adapters only `@import` it. Never hardcode hex/rgba — use `--doc-*` tokens. The document canvas is not themed; it stays Word-faithful.
-
-## Public API
-
-API Extractor snapshots live in `docs/api/<pkg-slug>/<entry>.api.md`; check them with `bun run api:check`. On drift: `bun run api:extract`, commit. Changing a `@public` symbol: tag it in TSDoc, rebuild, re-extract, commit.
-
-Vue composables must declare a named `Use<Name>Return` interface and annotate the return type, or core's internal types leak into the snapshot.
 
 ## Security — untrusted input
 
@@ -120,16 +109,16 @@ Audit these whenever you touch parsing, serialization, `output/semantic-paint*`,
 - **Field codes / OLE** — never execute or auto-resolve field instructions (DDE, `INCLUDE*`) or embedded OLE/macro content. Render inert.
 
 ```bash
-grep -rnE "innerHTML|outerHTML|insertAdjacentHTML|v-html|document\\.write|window\\.open\\(|\\.href\\s*=|font-family:.*\\$\\{" packages --include="*.ts" --include="*.tsx" --include="*.vue" | grep -viE "test|\\.spec\\."
+grep -rnE "innerHTML|outerHTML|insertAdjacentHTML|document\\.write|window\\.open\\(|\\.href\\s*=|font-family:.*\\$\\{" packages --include="*.ts" --include="*.tsx" | grep -viE "test|\\.spec\\."
 ```
 
-Fix sibling sinks when you fix one. The HTML sinks in that grep are also lint errors (`docx/no-html-sinks` in `scripts/oxlint/docx-rules.mjs`), so a new one fails `bun run lint`; the grep still covers what the AST selectors cannot (`v-html`, raw `href` assignment, CSS interpolation).
+Fix sibling sinks when you fix one. The HTML sinks in that grep are also lint errors (`docx/no-html-sinks` in `scripts/oxlint/docx-rules.mjs`), so a new one fails `bun run lint`; the grep still covers what the AST selectors cannot (raw `href` assignment, CSS interpolation).
 
 ## i18n
 
-`packages/i18n/en.json` is source of truth; other locales mirror its shape with `null` = fall back to English. A missing key fails `bun run i18n:validate`.
+`packages/core/src/i18n/en.json` is source of truth. `pt-BR.json` mirrors its shape, and `null` falls back to English. No script checks the catalogs, so add each key to both files by hand.
 
-The published catalogs cover only UI shipped by the library packages. Files under `examples/` must not add translation keys to `packages/i18n`. Keep example-only text in the example or `examples/shared/example-text.ts`. Examples may reuse existing keys for shipped editor controls. Examples use English unless the task explicitly requires local translations.
+The published catalogs cover only UI shipped by the library packages. Files under `examples/` must not add translation keys to `packages/core/src/i18n`. Keep example-only text in the example or `examples/shared/example-text.ts`. Examples may reuse existing keys for shipped editor controls. Examples use English unless the task explicitly requires local translations.
 
 ```ts
 const { t } = useTranslation();
@@ -137,7 +126,7 @@ t('formattingBar.bold');
 t('navigation.find.counter', { current: 3, total: 15 });
 ```
 
-New library UI string: add to `en.json`, use `t('key')`, `bun run i18n:fix`. New language: `bun run i18n:new <code>`, fill nulls, `bun run i18n:status`. Never hardcode user-facing English in shipped library components. This restriction does not apply to example-only text.
+New library UI string: add it to `en.json` and `pt-BR.json`, then use `t('key')`. Never hardcode user-facing English in shipped library components. This restriction does not apply to example-only text.
 
 ## Documentation style
 
@@ -147,10 +136,10 @@ OOXML reference: `reference/quick-ref/wordprocessingml.md`, `themes-colors.md`; 
 
 ## Conventions
 
-- **PRs** — short factual title (conventional-commit prefix); body is the minimum the diff doesn't show, often one sentence. A PR that resolves an issue MUST end its BODY with `Fixes #N` — GitHub links and auto-closes only from closing keywords in the body or in commits, never from the title, so a title-only `(fixes #N)` leaves the issue open after merge. No `@`-mentions, unrelated issue numbers, file lists, tooling footers or emojis. Write the body in the [Google developer documentation style](https://developers.google.com/style), the same guide the docs site follows: second person, active voice, present tense, sentence-case headings, American spelling, short sentences, one idea each. Code font for identifiers and filenames; bold for UI elements only.
-- **Bugs** — `gh issue view <N> --repo eigenpal/docx-editor`. Dev server `bun run dev` → `http://localhost:5173/`. Live demo `http://docx-editor.dev/editor`. Commit `fix: ... (fixes #N)`. Screenshots → `screenshots/`.
+- **PRs** — short factual title (conventional-commit prefix); body is the minimum the diff doesn't show, often one sentence. A PR that resolves an issue MUST end its BODY with `Fixes #N` — GitHub links and auto-closes only from closing keywords in the body or in commits, never from the title, so a title-only `(fixes #N)` leaves the issue open after merge. No `@`-mentions, unrelated issue numbers, file lists, tooling footers or emojis. Write the body in the [Google developer documentation style](https://developers.google.com/style), the same guide the docs follow: second person, active voice, present tense, sentence-case headings, American spelling, short sentences, one idea each. Code font for identifiers and filenames; bold for UI elements only.
+- **Bugs** — `gh issue view <N>`. Dev server `bun run dev` → `http://localhost:5173/`. Commit `fix: ... (fixes #N)`. Screenshots → `screenshots/`.
 - **ESM only** — no `require()`.
-- **TypeScript** — `typecheck` scripts run `bun check` (Bun 1.4.3 or later), which reports the same errors as TypeScript 7 and writes no files. Declaration builds run TypeScript 7, installed as `typescript7` (`npm:typescript@^7`). The `typescript` dependency stays on 6, because tsup, rollup-plugin-dts, Next.js, and other tools load it as a library, and TypeScript 7 has no library API. A package's own `tsc` is TypeScript 7. Where both are installed (the root, `examples/write-agent`), `tsc` is TypeScript 6, so scripts that need `tsc` there call `node node_modules/typescript7/bin/tsc`; never use bare `bunx tsc` at the root. Examples whose framework loads TypeScript as a library (Next.js, Astro, Nuxt, and the Vue example) install only TypeScript 6. Declarations come from `scripts/build-declarations.mjs` through `withDeclarations` in each tsup config; do not turn tsup's `dts` back on.
+- **TypeScript** — `typecheck` scripts run `bun check` (Bun 1.4.3 or later), which reports the same errors as TypeScript 7 and writes no files. Declaration builds run TypeScript 7, installed as `typescript7` (`npm:typescript@^7`). The `typescript` dependency stays on 6, because tsup, rollup-plugin-dts, and other tools load it as a library, and TypeScript 7 has no library API. A package's own `tsc` is TypeScript 7. Where both are installed (the root), `tsc` is TypeScript 6, so scripts that need `tsc` there call `node node_modules/typescript7/bin/tsc`; never use bare `bunx tsc` at the root. Declarations come from `scripts/build-declarations.mjs` through `withDeclarations` in each tsup config; do not turn tsup's `dts` back on.
 - **Tailwind** — scoped to `.docx-editor`; the scoping is baked into `dist/editor.css` at core build time (`scripts/build-core-styles.mjs` + `packages/core/tailwind.dist.config.cjs`), so the shipped file carries no raw `@tailwind` directive. Rendered output isn't always protected, so use inline styles on painted elements. Never put Tailwind utilities on the element that carries `docx-editor` itself — scoped utilities only match descendants.
 - **Focus stealing** — painted pages are the editable surface, so any mousedown reaching them moves the caret.
 - **Icons** — inline SVG (Material Symbol paths), not a font. A missing name renders raw text.

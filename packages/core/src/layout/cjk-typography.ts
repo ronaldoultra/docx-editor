@@ -2,11 +2,11 @@
 // producer fingerprint invalidates all stories when document typography changes.
 // References: ECMA-376 §17.3.1.16, §17.3.1.21, §17.15.1.18, §17.15.1.58–59, §17.15.1.82.
 import type { OoxmlElement, OoxmlProperty } from '@docx-editor.dev/core/store';
-import { isDefaultEastAsianFace } from '../store/package/default-font-faces.ts';
 import { omittedDocDefaults } from '../store/package/application-doc-defaults.ts';
+import { isDefaultEastAsianFace } from '../store/package/default-font-faces.ts';
 import { WML_NAMESPACE_URI } from '../store/package/ooxml-tree.ts';
-import { resolveRunStyle, type ThemeFonts } from './run-style.ts';
 import { opensWithWidenedSpaces } from './balanced-line-start.ts';
+import { resolveRunStyle, type ThemeFonts } from './run-style.ts';
 import type { StyleSpanRecord, TextMeasurer } from './semantic-records.ts';
 
 /** Document-wide East Asian line-break and whitespace policy. @public */

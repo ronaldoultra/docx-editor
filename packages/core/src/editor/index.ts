@@ -57,6 +57,8 @@ export {
 } from './font-resolver.ts';
 export { deferFonts } from '../layout/defer-fonts.ts';
 export { blankDocumentBytes, type BlankDocumentOptions } from './blank-document.ts';
+export { brandDocumentBytes } from './docx-editor-brand.ts';
+export type { BrandChromeOptions } from './brand-chrome.ts';
 export { keepScrollAtInlineEnd } from './scroll-inline-end.ts';
 export {
   placeContextMenu,
@@ -297,38 +299,12 @@ export type { FieldResultsMode } from '../store/package/field-result-mode.ts';
 export type { ContentLockPolicy } from '../store/package/ooxml-edit.ts';
 // `DocxEditorConfig.lockedControlNavigation` takes it.
 export type { LockedControlNavigation } from './paginated-surface-options.ts';
-// Automation over an editor that is already open. The protocol itself lives in the neutral
-// automation subpath — only the adapter that needs a live editor ships from here, and only as
-// a factory: there is no composition hook a consumer could point at a second document model.
-export {
-  BROWSER_AUTOMATION_CAPABILITIES,
-  createBrowserAutomationHost,
-  type BrowserAutomationHost,
-  type HistoryGroupRun,
-} from './automation-host.ts';
-// `BrowserAutomationHost.highlightRangeOf` takes a span, which these types spell out.
 export type {
-  AutomationEndpoint,
-  AutomationHandle,
-  AutomationHandleRef,
-  AutomationObjectKind,
-  AutomationSpan,
-} from '../automation/index.ts';
-// The fork a browser automation preview paints from. Internal to the editor-api runtime.
-export {
-  beginEditorPreview,
-  editorPreviewActive,
-  type EditorPreviewFork,
-  type EditorPreviewRefusal,
-} from './editor-preview.ts';
-export {
-  reportAutomationException,
-  reportAutomationRefusal,
-  reportAutomationReviewSkip,
-} from './editor-diagnostics.ts';
-export type { ReviewDiagnosticCode, ReviewOperation } from '../automation/diagnostic-vocabulary.ts';
+  ReviewDiagnosticCode,
+  ReviewOperation,
+} from '../contracts/diagnostics/diagnostic-vocabulary.ts';
 // The capability seam: what `createDocxEditor({ modules })` accepts and what a
-// capability package (the pro review module) implements.
+// capability module (such as a review module) implements.
 export {
   resolveEditorModules,
   type CollectReviewItems,
@@ -349,6 +325,8 @@ export {
   type ReviewModuleContribution,
   type CollaborationModuleContribution,
 } from '../contracts/modules.ts';
+// The ready review module: the queue derivation over the store, opt-in through `modules`.
+export { createReviewModule, type ReviewModuleOptions } from './review-module.ts';
 export {
   applyThemeShade,
   applyThemeTint,
@@ -690,6 +668,8 @@ export type {
 } from '../contracts/editor.ts';
 
 export { runChromeExport, ChromeExportError } from './chrome-export.ts';
+// The report template designer: its facade, its chrome slots, and its design view.
+export * from './template-designer-exports.ts';
 export type {
   ChromeExportView,
   ChromePrintSettings,
@@ -774,7 +754,7 @@ export {
   type WatermarkSize,
 } from './watermark-geometry.ts';
 
-/** The Bookmark dialog's list order and name rules, shared by the React and Vue dialogs. */
+/** The Bookmark dialog's list order and name rules, shared by every Bookmark dialog. */
 export {
   bookmarkDialogInitialName,
   bookmarkDialogNameState,
@@ -811,6 +791,7 @@ export {
   takePaneRequestFor,
   openChartPaneFor,
   chartPaneAvailable,
+  chartsRenderable,
   openChartPaneAt,
   paneAvailable,
   type EditorPaneId,
@@ -982,6 +963,7 @@ export type {
   EditorPointPosition,
   EditorDropEvent,
   EditorHostDragEvent,
+  EditorPointerDrag,
 } from '../contracts/editor-drop.ts';
 export { canMoveInlineImage, beginInlineImageDrag } from './inline-image-drag.ts';
 export {

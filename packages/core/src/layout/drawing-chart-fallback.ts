@@ -1,8 +1,8 @@
 // The picture saved in a chart's `mc:Fallback`, as a resource on the chart's drawing record.
 //
 // A chart record shows one state: the drawn chart, its fallback, or a placeholder. An output
-// that cannot use a drawn chart (Markdown) exports the saved picture instead, so the record
-// carries that picture's resource. It resolves through the same resource path and cache as
+// that cannot use a drawn chart exports the saved picture instead, so the record carries that
+// picture's resource. It resolves through the same resource path and cache as
 // the record's own picture, keyed by its relationship, so a record that shows the fallback
 // resolves it once.
 //

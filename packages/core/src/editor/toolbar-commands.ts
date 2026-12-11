@@ -5,8 +5,8 @@ import {
 } from './toolbar-values.ts';
 // Toolbar command wiring (interactive-paginated-editing M4.0 / M5.1).
 //
-// Shared by both adapters: the can-before-exec rule is one implementation, so
-// React and Vue toolbars cannot drift on when a control is enabled.
+// Shared by the adapters: the can-before-exec rule is one implementation, so
+// toolbars cannot drift on when a control is enabled.
 //
 // The toolbar never calls `Editor.exec` blind. Every formatting and history
 // control asks `Editor.can(command)` first: that single answer decides both
@@ -32,7 +32,6 @@ import type {
 import type { ChromeSlotId } from './chrome-controls.ts';
 import { NOTHING_TO_COPY_FORMATTING } from './surface-format-painter-contract.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
-import { tableCommandState } from './docx-editor-derive.ts';
 import {
   applyTableChromePick,
   DEFAULT_TABLE_CHROME_DRAFT,
@@ -53,6 +52,8 @@ import {
 import { LINK_PROBE, NO_LINK_VIEW, linkControlState, linkRequestsOf } from './link-chrome.ts';
 import { chartChromeState, chartInsertCommand, runChartControl } from './chart-chrome.ts';
 import { runShapeControl, shapeChromeState } from './shape-chrome.ts';
+import { brandControlState, runBrandControl } from './brand-chrome.ts';
+import { isReportChromeSlot, reportControlState, runReportControl } from './report-chrome.ts';
 import {
   chartSlotIsToggle,
   commandForObjectSlotValue,
@@ -84,6 +85,8 @@ const SLOT_COMMANDS: Partial<Record<ChromeSlotId, EditorCommand>> = {
   'review.comments': { type: 'toggleReviewPane' },
   'review.paragraphMarks': { type: 'toggleParagraphMarks' },
   'review.bookmarks': { type: 'toggleBookmarks' },
+  'review.rulers': { type: 'toggleRulers' },
+  'insert.keywords': { type: 'toggleKeywordsPane' },
   // Opens the host's Bookmark dialog, the `bookmark` popup; disabled while none is registered.
   'insert.bookmark': { type: 'openBookmarkDialog' },
   // Opens the host's Go To UI, the Go to tab of the navigation pane; disabled without one.
@@ -463,6 +466,9 @@ export function toolbarCommandState(editor: Editor | null, id: ChromeSlotId): To
   }
   if (id === 'review.addComment') return addCommentState(editor);
   if (id === 'text.link') return linkControlState(editor);
+  if (id === 'design.brand') return brandControlState(editor);
+  const report = reportControlState(editor, id);
+  if (report) return report;
   if (id === 'review.authors') {
     const capability = editor.can({ type: 'toggleReviewPane' });
     if (!capability.ok) {
@@ -598,7 +604,7 @@ export function toolbarCommandState(editor: Editor | null, id: ChromeSlotId): To
     // command" told a host the capability is missing when what is actually missing is a
     // COMMAND for it: the control runs `runSave`, and both adapters reach it by branching
     // on the registry's `kind: 'save'`. Say which of the two it is.
-    if (id === 'file.exportMarkdown' || id === 'file.exportPdf') {
+    if (id === 'file.exportPdf') {
       return {
         id,
         enabled: false,
@@ -664,6 +670,8 @@ export function chromeSlotIsToggle(slotId: ChromeSlotId): boolean {
     command?.type === 'toggleMark' ||
     command?.type === 'toggleParagraphMarks' ||
     command?.type === 'toggleBookmarks' ||
+    command?.type === 'toggleRulers' ||
+    command?.type === 'toggleKeywordsPane' ||
     command?.type === 'toggleDocumentProtection' ||
     command?.type === 'setReviewDisplayMode' ||
     command?.type === 'setAlignment' ||
@@ -802,19 +810,24 @@ export function runToolbarCommand(
   }
   // These slots run on the surface and never reach `exec`, so the option cannot be honored
   // there; refused rather than dropped, so a caller is never told a group it did not get.
-  if (options?.historyGroup !== undefined && SURFACE_RUN_SLOTS.has(id)) {
+  if (
+    options?.historyGroup !== undefined &&
+    (SURFACE_RUN_SLOTS.has(id) || isReportChromeSlot(id))
+  ) {
     return { ok: false, code: 'unsupported', reason: `${id} does not take a history group` };
   }
   const chartRun =
     runChartControl(editor, id, value) ??
     runShapeControl(editor, id) ??
+    runBrandControl(editor, id, value) ??
+    runReportControl(editor, id) ??
     runObjectControl(editor, id, value, options);
   if (chartRun) return chartRun;
   if (id === 'format.painter') {
     const surface = surfaceOf(editor);
     if (!surface) return { ok: false, code: 'unsupported', reason: 'editor is not ready' };
     // CAN BEFORE EXEC, the same probe the enabled state above uses. A caller that dispatches
-    // by slot id without reading that state — a host's own keybinding, an automation — would
+    // by slot id without reading that state — a host's own keybinding, for example — would
     // otherwise arm a painter on a document that refuses the write: the cursor changes, and
     // every following release builds ops the session then rejects.
     //
@@ -913,7 +926,7 @@ export function runToolbarCommand(
     if (value !== undefined) {
       return { ok: false, code: 'unsupported', reason: 'invalid value for toolbar command' };
     }
-    if (id === 'file.exportMarkdown' || id === 'file.exportPdf') {
+    if (id === 'file.exportPdf') {
       return {
         ok: false,
         code: 'unsupported',
@@ -960,38 +973,4 @@ export function runSave(editor: Editor | null): Promise<ArrayBuffer> {
   return editor.save();
 }
 
-/**
- * Enabled state for a table command when the caller holds the paginated surface.
- *
- * Uses the same planner-backed `tableCommandState` as `Editor.can`/`gateTableCommand`.
- * Chrome slot mapping for table controls is Task 9 — this helper is the shared
- * can-before-exec seam for arbitrary table commands.
- *
- * @public
- */
-export function tableCommandToolbarState(
-  surface: PaginatedSurface | null,
-  command: EditorCommand
-): Pick<ToolbarCommandState, 'enabled' | 'disabledReason'> {
-  if (!surface) return { enabled: false, disabledReason: 'editor is not ready' };
-  const state = tableCommandState(command, surface);
-  return state.can.ok
-    ? { enabled: true, disabledReason: null }
-    : { enabled: false, disabledReason: state.can.reason };
-}
-
-/**
- * Run a table command: planner-backed `can` first, then `exec` only when allowed.
- *
- * @public
- */
-export function runTableCommand(
-  editor: Editor | null,
-  command: EditorCommand,
-  options?: EditorExecOptions
-): ExecResult {
-  if (!editor) return { ok: false, code: 'unsupported', reason: 'editor is not ready' };
-  const allowed = editor.can(command, options);
-  if (!allowed.ok) return { ok: false, code: allowed.code, reason: allowed.reason };
-  return editor.exec(command, options);
-}
+export { runTableCommand, tableCommandToolbarState } from './table-command-toolbar.ts';

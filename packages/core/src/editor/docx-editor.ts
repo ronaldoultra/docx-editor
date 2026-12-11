@@ -9,7 +9,6 @@ import * as replacing from './replace-document-command.ts';
 import { queryEditorDocument, watermarkOf } from './docx-editor-query.ts';
 import { refreshWriteBlocked, writeBlockRefusal } from './refresh-write-guard.ts';
 import type { PaginatedSurfaceRuntimeOptions } from './surface-runtime-options.ts';
-import { endEditorPreview, registerEditorPreviewHost } from './editor-preview.ts';
 import { registerRefreshHost, type RefreshHost } from './document-refresh-host.ts';
 import { reviewChangesLocked } from './command-protection.ts';
 import { createPlacementKeeper, createReviewRanker } from './review-ranking.ts';
@@ -164,7 +163,6 @@ import {
 import { commentTargetRangeOf } from './docx-editor-comment-resolution.ts';
 import { createReviewWrites, type ReviewWriteDeps } from './docx-editor-review-writes.ts';
 import { createDocumentReviewCommands } from './docx-editor-document-review.ts';
-import { registerEditorAutomation } from './editor-automation-registry.ts';
 import {
   canContentControlCommand,
   runContentControlCommand,
@@ -435,6 +433,7 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
     destroyed: () => destroyed,
     changed: () => (bump(), emitSelectionChange()),
     emitError: (error) => emitError(error),
+    translate: () => hostConfig.translate(),
     capability: (command) =>
       canEditorViewCommand(command, destroyed, reviewEnabled, editingModeRefusal),
   });
@@ -645,10 +644,7 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
     emitSelectionChange();
   }
 
-  /** Ends an open preview: it covers the surface this replaces, parks, or destroys. */
-  let endPreview = (): void => {};
   function teardownSurface(): void {
-    endPreview();
     reviewDialogs.destroyDialogs();
     unsubscribeSession?.();
     unsubscribeSession = null;
@@ -1895,7 +1891,7 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
       if (refusal) return emitError(editorError('invalidTarget', refusal));
       if (container !== el) refreshHost?.invalidate();
       if (destroyed) {
-        // Terminal by design: React StrictMode double-invokes effects, and a component
+        // Terminal by design: a framework can run a mount effect twice, and a component
         // that destroyed its instance must create a new one rather than resurrect this.
         emitError(
           editorError('destroyed', 'this editor was destroyed; create a new instance to remount')
@@ -1914,7 +1910,6 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
       container = el;
       localFontProbe = null; // a probe answers for one document's font set
       if (surface) {
-        endPreview();
         surface.moveTo(el, options);
         mountGeneration += 1;
         followHost(el.ownerDocument);
@@ -1942,7 +1937,6 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
       } else if (surface) {
         // Its settings draft belongs to chrome in the element being left.
         reviewDialogs.destroyDialogs();
-        endPreview();
         surface.park();
         mountGeneration += 1;
       }
@@ -1980,7 +1974,7 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
 
     exec(command, options) {
       // Before every command path: a history group a command cannot join is refused, not ignored.
-      const refusal = writeBlockRefusal(container, command) ?? historyGroups.gate(command, options);
+      const refusal = writeBlockRefusal(container) ?? historyGroups.gate(command, options);
       if (refusal) return replacing.withOutcome(command, withCompareOutcome(command, refusal));
       // A command inside the yield window addresses the just-loaded document: mount now.
       // (`can` does NOT flush — chrome polls it per render; a read must not defeat the yield.)
@@ -2054,7 +2048,9 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
       if (reviewResult) return reviewResult;
       if (isContentControlEditorCommand(command)) {
         // The LIVE mode, not the constructed one — see `gateModeOf`.
-        return runContentControlCommand(command, surface, gateModeOf(editingMode), options);
+        const run = () =>
+          runContentControlCommand(command, surface, gateModeOf(editingMode), options);
+        return surface ? historyGroups.run(surface, command, options, run) : run();
       }
       // Viewing refuses every EDIT, reversibly — the reader chose it and can choose again.
       // Checked HERE as well as in `can`, because a host that calls `exec` directly is not
@@ -2093,7 +2089,7 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
     },
 
     can(command, options): CanResult {
-      const blocked = writeBlockRefusal(container, command);
+      const blocked = writeBlockRefusal(container);
       if (blocked) return blocked;
       const reviewDialog = reviewDialogs.can(command);
       if (reviewDialog) return reviewDialog;
@@ -2580,16 +2576,6 @@ export function createDocxEditor(config: DocxEditorConfig): DocxEditorInstance {
   // Host calls read and write saved field results in this editor's mode.
   const instance = fieldScope.methods(editor);
   registerEditorHost(instance, () => container);
-  registerEditorAutomation(instance, historyGroups, modules.review?.compareDocuments);
   bindPopupChromeRequests(instance, views.popupChrome);
-  endPreview = () => endEditorPreview(instance);
-  registerEditorPreviewHost(instance, {
-    deferEvents: events.defer,
-    displayOptions: displaySurfaceOptions,
-    changed: () => {
-      bump();
-      emitSelectionChange();
-    },
-  });
   return instance;
 }

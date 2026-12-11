@@ -74,24 +74,51 @@ function applyCssEdge(
   element.style[`border${side}Style` as 'borderTopStyle'] = cssBorderStyle(edge.style);
 }
 
+/**
+ * One device pixel in CSS pixels, from the window that holds `document`.
+ *
+ * A stroke thinner than this can rasterize to nothing: a `w:sz="4"` hairline is 0.5pt, which
+ * is 0.83 device pixels at 100% zoom on a 125% display, and the GPU rasterizer snaps some of
+ * those to zero width depending on their fractional position. Word never draws a rule
+ * thinner than one device pixel.
+ */
+function devicePixelCss(document: Document): number {
+  const ratio = document.defaultView?.devicePixelRatio;
+  return typeof ratio === 'number' && Number.isFinite(ratio) && ratio > 0 ? 1 / ratio : 1;
+}
+
 function appendStroke(
   document: Document,
   host: HTMLElement,
   stroke: TableBorderStrokeRecord,
   scale: number,
-  className: string
+  className: string,
+  minThicknessPx: number
 ): HTMLElement {
   const seg = document.createElement('div');
   seg.className = className;
   seg.dataset.edge = stroke.side;
   seg.dataset.stroke = stroke.role;
   seg.style.position = 'absolute';
-  seg.style.left = `${stroke.x * scale}px`;
-  seg.style.top = `${stroke.y * scale}px`;
-  seg.style.width = `${stroke.width * scale}px`;
-  seg.style.height = `${stroke.height * scale}px`;
-  seg.style.pointerEvents = 'none';
   const vertical = stroke.side === 'left' || stroke.side === 'right';
+  let left = stroke.x * scale;
+  let top = stroke.y * scale;
+  let width = stroke.width * scale;
+  let height = stroke.height * scale;
+  // Grow a sub-pixel stroke to one device pixel about its own centre, so it stays on the
+  // grid line that layout placed it on.
+  if (vertical && width > 0 && width < minThicknessPx) {
+    left -= (minThicknessPx - width) / 2;
+    width = minThicknessPx;
+  } else if (!vertical && height > 0 && height < minThicknessPx) {
+    top -= (minThicknessPx - height) / 2;
+    height = minThicknessPx;
+  }
+  seg.style.left = `${left}px`;
+  seg.style.top = `${top}px`;
+  seg.style.width = `${width}px`;
+  seg.style.height = `${height}px`;
+  seg.style.pointerEvents = 'none';
   if (stroke.hatch) applyHatchBackground(seg, hexColor(stroke.color), scale);
   else if (stroke.dashPt)
     applyDashBackground(seg, hexColor(stroke.color), stroke.dashPt, vertical, scale);
@@ -100,7 +127,7 @@ function appendStroke(
     const horizontal = stroke.side === 'top' || stroke.side === 'bottom';
     seg.style.boxSizing = 'border-box';
     seg.style[horizontal ? 'borderTop' : 'borderLeft'] =
-      `${(horizontal ? stroke.height : stroke.width) * scale}px ${stroke.cssStyle} #${hexColor(stroke.color)}`;
+      `${horizontal ? height : width}px ${stroke.cssStyle} #${hexColor(stroke.color)}`;
   }
   host.append(seg);
   return seg;
@@ -122,6 +149,7 @@ function paintPublishedStrokes(
   scale: number
 ): HTMLElement[] {
   const roles = strokeRoleIndex(strokes);
+  const minThicknessPx = devicePixelCss(document);
   const hasMiddleOnSide = (side: TableBorderStrokeRecord['side']): boolean =>
     roles.has(`${side}\0middle`);
 
@@ -141,21 +169,42 @@ function paintPublishedStrokes(
     if (stroke.role === 'edge') {
       hasEdge = true;
       painted.push(
-        appendStroke(document, edgeHost, stroke, scale, 'docx-table-border-edge-stroke')
+        appendStroke(
+          document,
+          edgeHost,
+          stroke,
+          scale,
+          'docx-table-border-edge-stroke',
+          minThicknessPx
+        )
       );
       continue;
     }
     if (hasMiddleOnSide(stroke.side)) {
       hasTriple = true;
       painted.push(
-        appendStroke(document, tripleHost, stroke, scale, 'docx-table-border-triple-stroke')
+        appendStroke(
+          document,
+          tripleHost,
+          stroke,
+          scale,
+          'docx-table-border-triple-stroke',
+          minThicknessPx
+        )
       );
       continue;
     }
     if (stroke.role === 'outer' || stroke.role === 'inner') {
       hasDouble = true;
       painted.push(
-        appendStroke(document, doubleHost, stroke, scale, 'docx-table-border-double-stroke')
+        appendStroke(
+          document,
+          doubleHost,
+          stroke,
+          scale,
+          'docx-table-border-double-stroke',
+          minThicknessPx
+        )
       );
     }
   }

@@ -1,5 +1,6 @@
 import type { UnsupportedElementRule } from '../layout/unsupported-content-types.ts';
 import type { ResolvedRevisionMarkup } from '../contracts/revision-markup.ts';
+import type { DrawingColumnGrid } from '../contracts/drawing-snap.ts';
 // paginated-surface.ts implements and re-exports this public surface contract.
 import type { SurfaceParagraphFormat, ParagraphPropertyEdit } from './paragraph-format-contract.ts';
 import type { TreeApplyResult, TreeDocxSessionView } from '@docx-editor.dev/core/binding';
@@ -19,6 +20,7 @@ import type { HyperlinkOps } from './surface-hyperlinks.ts';
 import type { EquationOps } from './surface-equations.ts';
 import type { TocRemovalRefusal } from './surface-toc-commands.ts';
 import type { SurfaceNavigation } from './surface-navigation.ts';
+import type { TemplateDesignView } from './surface-template-design.ts';
 import type {
   CellSelection,
   NavigationCommand,
@@ -101,6 +103,15 @@ export type SectionBreakInsertType = 'nextPage' | 'continuous';
  * Every write goes through the guarded mutation path on this object. Reaching past it into
  * `session` to apply ops directly bypasses the layout invalidation and the caret bookkeeping.
  */
+/** Typed text that landed: its paragraph, and the caret offset after it. */
+export interface SurfaceTypedText {
+  readonly paragraphId: string;
+  readonly offset: number;
+  readonly text: string;
+}
+
+export type SurfaceTypedTextListener = (typed: SurfaceTypedText) => void;
+
 export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartOps {
   readonly session: TreeDocxSessionView;
   /** The collaboration replica a `collaborationModule` attached, or null. */
@@ -543,6 +554,21 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   setUnsupportedElementRules(rules: readonly UnsupportedElementRule[]): void;
   /** Toggle paragraph-end furniture without layout or document changes. */
   setShowParagraphMarks(show: boolean): void;
+  /** Turn the report template design view on with a view, or off with `null`. Paint-level. */
+  setTemplateDesign(view: TemplateDesignView | null): void;
+  /** The report template design view, or null when it is off. */
+  templateDesign(): TemplateDesignView | null;
+  /** Show a column grid on the pages, clamped, or hide it with `null`. Paint-level. */
+  setDesignGrid(grid: DrawingColumnGrid | null): void;
+  /** The shown design grid, clamped, or null when no grid shows. */
+  designGrid(): DrawingColumnGrid | null;
+  /**
+   * Hear each typed text that lands through {@link type}, or stop with `null`. The listener
+   * runs after the commit, inside the typing flush: an edit it makes must wait for a later
+   * task, or it joins the typing undo step. A paste, a composition and a refused commit do not
+   * call it.
+   */
+  setTypedTextListener(listener: SurfaceTypedTextListener | null): void;
   /**
    * Hand remote-caret label content to the host, or take it back with `null`.
    *
@@ -562,13 +588,14 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   /** Call the installed highlight painter against the current frame. */
   repaintHighlights(): void;
   /**
-   * Commit ops that came from automation, through the gate a keystroke goes through.
+   * Commit ops that a command built, through the gate a keystroke goes through.
    *
-   * The narrow entry an automation host writes with, and the reason it needs one: reaching
-   * `session.applyTreeOps` past this skips the editing-mode gate entirely — a document open for
-   * viewing accepts a scripted edit, and a suggesting document records one as a permanent
-   * change with no proposal and no author. Here, viewing refuses, suggesting attributes, the
-   * refusal reason is reported like any other, and the pages repaint from the commit.
+   * The narrow entry a command that builds its own ops writes with, and the reason it needs
+   * one: reaching `session.applyTreeOps` past this skips the editing-mode gate entirely — a
+   * document open for viewing accepts the edit, and a suggesting document records it as a
+   * permanent change with no proposal and no author. Here, viewing refuses, suggesting
+   * attributes, the refusal reason is reported like any other, and the pages repaint from the
+   * commit.
    *
    * The ops address the story the CALLER named, whatever story the reader is in: the caller
    * identified its target before calling, so following the caret into a header would write
@@ -580,7 +607,7 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
    * planned left its target in a read-only document's `.rels`. A builder answering null means the
    * target is one this engine will not author, and the write is refused having changed nothing.
    */
-  applyAutomationOps(
+  applyCommandOps(
     staged: (relate: (url: string) => string | null) => readonly TreeDocOp[] | null,
     scope?: StoryScope,
     packageEdits?: readonly ((
@@ -596,10 +623,9 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
   /**
    * Which revision halves this surface is SHOWING.
    *
-   * Read by the automation adapter so the object model's formatting reaches the same runs the
-   * toolbar does. A range's offsets cover every revision half whatever the view does with
-   * them, so with markup on, a selection over a struck word means one thing to a reader and
-   * would mean another to a script that assumed the resolved result.
+   * A range's offsets cover every revision half whatever the view does with them, so with
+   * markup on, a selection over a struck word means one thing to a reader and would mean
+   * another to a caller that assumed the resolved result.
    */
   revisionDisplayMode(): ReviewDisplayMode;
   /** Change the review display without accepting, rejecting, or changing author filters. */
@@ -610,8 +636,8 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
    *
    * Non-null exactly when suggesting: the struck words stay, so the replacement goes past
    * them, minus whatever of the range was this author's own pending insertion, which leaves.
-   * The SAME rule every replacing lane of the keyboard reads, exposed so the automation object
-   * model aims a scripted `Replace` where typing does and can answer the span it wrote.
+   * The SAME rule every replacing lane of the keyboard reads, exposed so a command that
+   * replaces text aims where typing does and can answer the span it wrote.
    */
   replacementLanding(paragraphId: string, start: number, end: number): number | null;
   /**
@@ -866,8 +892,11 @@ export interface PaginatedSurface extends SurfaceIndentAndListOps, SurfaceChartO
       | 'unlinkFromPrevious'
       | 'setSectionFurnitureOptions'
       | 'setDocumentProtection'
-      | 'setWatermark';
+      | 'setWatermark'
+      | 'applyDocumentBrand';
     readonly sectionIndex?: number;
+    /** `applyDocumentBrand` only: the checked brand, or null to remove it. */
+    readonly brand?: import('../store/package/brand-validate.ts').PackageBrandWrite | null;
     /** `setWatermark` only: the new watermark, or null to remove it. */
     readonly watermark?:
       import('../store/package/watermark-package.ts').PackageWatermarkWrite | null;
@@ -944,11 +973,11 @@ export type {
 export type ScaleMutableSurface = PaginatedSurface & {
   setScale(nextScale: number): boolean;
   /**
-   * Why the mode rules would refuse these automation ops now, or null: the check
-   * `applyAutomationOps` makes, without writing. A preview fork asks it so it refuses what a
-   * commit would.
+   * Why the mode rules would refuse these command ops now, or null: the check
+   * `applyCommandOps` makes, without writing. Replace-all asks it for each match, so one
+   * refused match does not refuse its neighbors.
    */
-  automationWriteRefusal(ops: readonly TreeDocOp[], packageEdits: boolean): string | null;
+  commandWriteRefusal(ops: readonly TreeDocOp[], packageEdits: boolean): string | null;
   /**
    * The gated, attributed session write for command lanes that live OUTSIDE this file —
    * today the content-control commands. Same collaboration gate and actor attribution as

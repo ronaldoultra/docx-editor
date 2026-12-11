@@ -16,10 +16,10 @@
  *
  * THIS ENTRY IS THE 80% PATH. Everything needed to stand up an editor over DOCX bytes,
  * measure it with real fonts, and drive it from chrome is here, so the common case is one
- * import. The subpaths (`./store`, `./layout`, `./output`, `./automation`, and the
+ * import. The subpaths (`./store`, `./layout`, `./output`, and the
  * `./contracts/*` declarations) stay available for the deeper work — walking the canonical
  * tree, running layout by hand, painting — and nothing here hides them.
- * If you want the editor already wired to a UI, use `@docx-editor.dev/react`.
+ * If you want the editor already wired to a UI, use `@docx-editor.dev/angular`.
  *
  * @packageDocumentation
  * @public
@@ -194,7 +194,7 @@ export type {
   ReplaceDocumentRequest,
 } from './contracts/replace-document.ts';
 
-// ─── Capability modules (what `@docx-editor.dev/pro` implements) ─────────────
+// ─── Capability modules ──────────────────────────────────────────────────────
 export type {
   CollectReviewItems,
   CompareDocumentsBackgroundEngine,
@@ -215,8 +215,8 @@ export type {
 
 // ─── Anonymous diagnostics: stable codes, fixed hints, no document content ───
 export { DIAGNOSTIC_SCHEMA_VERSION } from './contracts/diagnostics.ts';
-export { diagnosticCodes, explainDiagnostic } from './automation/diagnostic-hints.ts';
-export { diagnosticCauses } from './automation/diagnostic-context.ts';
+export { diagnosticCodes, explainDiagnostic } from './contracts/diagnostics/diagnostic-hints.ts';
+export { diagnosticCauses } from './editor/diagnostics/diagnostic-context.ts';
 export { diagnosticCommands } from './editor/diagnostic-commands.ts';
 export {
   diagnosticCodeOfRefusal,

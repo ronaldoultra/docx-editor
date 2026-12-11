@@ -4,10 +4,10 @@
 
 `image.insert` and `image.properties` already exist in the chrome registry and are absent from the slot→command table, so they render disabled with "not wired to an editor command". Both SHALL be wired, and the registry SHALL gain `image.wrap` and `image.altText`. `ChromeSlotId` is public API forever, so the new ids SHALL NOT be renamed after they ship.
 
-#### Scenario: Both adapters light up from one row
+#### Scenario: The adapter lights up from one row
 
 - **WHEN** `image.insert` is added to the slot→command table
-- **THEN** the React and Vue default toolbars derive the control from `CHROME_GROUPS` with no hand-listing in either adapter
+- **THEN** the framework adapter default toolbar derives the control from `CHROME_GROUPS` with no hand-listing in the adapter
 
 #### Scenario: Properties is contextual
 
@@ -77,10 +77,10 @@ Dragging an anchored drawing SHALL commit a new position through the store, expr
 
 The third extension is shared: `review.displayMode` and `review.editingMode` need the same current-value reporting. Whichever change lands first SHALL widen `ToolbarCommandState` once rather than adding a parallel mechanism.
 
-#### Scenario: One registry entry lights up both adapters
+#### Scenario: One registry entry lights up the adapter
 
 - **WHEN** `image.wrap` is added to `CHROME_GROUPS` and wired
-- **THEN** the React and Vue default toolbars derive the control from the registry, with no hand-listing in either adapter
+- **THEN** the framework adapter default toolbar derives the control from the registry, with no hand-listing in the adapter
 
 #### Scenario: The menu renders its current selection
 

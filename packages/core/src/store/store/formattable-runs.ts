@@ -1,15 +1,14 @@
 // WHICH RUNS A FORMATTING LANE MAY REACH — one walk, for every lane that formats.
 //
-// Two lanes plan formatting edits: the store lane (`direct-properties.ts`, which the
-// automation object model writes through) and the surface lane (`surface-formatting.ts`,
-// which the toolbar writes through). They must reach the SAME runs for the same range, or a
+// Two lanes plan formatting edits: the store lane (`direct-properties.ts`) and the surface
+// lane (`surface-formatting.ts`, which the toolbar writes through). They must reach the SAME runs for the same range, or a
 // press applies through one and plans zero edits through the other — silently, because an op
 // list that is empty is not an error anywhere.
 //
 // They drifted per container kind twice. `w:fldSimple`: the store descended and the surface
-// did not, so automation formatted a simple field's result while the toolbar did nothing to
-// the same selection. Inline `w:sdt`: the surface descended and the store did not, so
-// automation `setFont` inside a form field planned no run edits at all. This module is the
+// did not, so a store plan formatted a simple field's result while the toolbar did nothing to
+// the same selection. Inline `w:sdt`: the surface descended and the store did not, so a
+// store font change inside a form field planned no run edits at all. This module is the
 // one answer, and both lanes call it.
 //
 // THE CONTAINERS ARE THE ONES `segmentsOf` DESCENDS. That is not a coincidence and not a
@@ -44,7 +43,7 @@ import type { OoxmlNode, OoxmlParagraphNode } from '../package/ooxml-tree.ts';
  * `packages/core/src/layout/__tests__/revision-display-mode-parity.test.ts`. Redeclared
  * rather than imported because the `store` lane may import no other lane (see
  * `packages/core/src/__tests__/core-lane-graph.ts`), and the formatting walks live here so
- * that the automation lane — which has no layout at all — reaches them.
+ * that the store lane's own plans, which have no layout at all, reach them.
  */
 export type FormattingDisplayMode = 'all-markup' | 'proposed' | 'original';
 
@@ -60,7 +59,7 @@ export interface FormattingRevisionAuthorFilter {
  * What the formatting lanes assume when nobody names a view.
  *
  * The RESOLVED result — Word's "No Markup" — because a caller with no view is a caller with
- * no reader: a headless automation host answers for the text that survives. It is not what a
+ * no reader: it answers for the text that survives. It is not what a
  * mounted surface uses; that one names its own mode, and with the review module registered
  * the layout default is `all-markup`.
  */

@@ -1,4 +1,4 @@
-import { insertsBeforePrompt } from './tree-op-prompt-bias.ts';
+import { insertsBesidePrompt } from './tree-op-prompt-bias.ts';
 import { withDisplayedHyphens } from '../package/hyphen-text.ts';
 import { withTailStyle } from './tree-op-paragraph-tail.ts';
 import { withInsertionHints } from './tree-op-text-splice-hints.ts';
@@ -161,10 +161,10 @@ import {
   applyContentControlValueOp,
   trackedTextAtControlEdge,
 } from './tracked-content-control-value.ts';
-import { applyInsertContentControl as applyAutomationInsertContentControl } from './tree-op-content-control-insert.ts';
+import { applyInsertContentControl as applyInsertContentControlOp } from './tree-op-content-control-insert.ts';
 import {
-  applyRemoveContentControl as applyAutomationRemoveContentControl,
-  applySetContentControlProperties as applyAutomationSetContentControlProperties,
+  applyRemoveContentControl as applyRemoveContentControlOp,
+  applySetContentControlProperties as applySetContentControlPropertiesOp,
   clearPlaceholder,
   placeholderControlForInsertion,
 } from './tree-op-content-controls.ts';
@@ -215,6 +215,17 @@ import { isDrawingTreeDocOp } from './tree-op-drawings.ts';
 import { applyInsertFragment } from './tree-op-fragment.ts';
 import { applyDrawingContentEdit } from './drawing-content-edit.ts';
 import { applyInsertBuildingBlock } from './building-block-insert.ts';
+import {
+  applyAddRepeatingSectionItem,
+  applyExpandRepeatingSection,
+  applyRemoveRepeatingSectionItem,
+} from './repeating-section-ops.ts';
+import { applyFillContentControlText } from './fill-control-text-op.ts';
+import {
+  applyWrapBlocksInContentControl,
+  applyWrapRowsInContentControl,
+  rowWrapRefusal,
+} from './tree-op-content-control-wrap.ts';
 import { applyBookmarkOp, isBookmarkTreeOp, withBookmarkEditRules } from './tree-op-bookmarks.ts';
 import { healedTableProperties, tableIdOf } from './tree-op-table-heal.ts';
 import { closesAnOpenRange, opensARange, zeroLengthGoesToHead } from './tree-op-split-markers.ts';
@@ -258,6 +269,7 @@ export function applyTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOption
 
 function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOptions): TreeOpResult {
   const rejection = validateTreeOp(part, op, options);
+  if (rejection && op.op === 'wrapRowsInContentControl') return rowWrapRefusal(part, op, rejection);
   if (rejection) return { ok: false, reason: rejection };
 
   if (op.op === 'replaceStoryBlocks') {
@@ -266,18 +278,18 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
   if (op.op === 'setContentControlValue')
     return applyContentControlValueOp(part, op, options, applySetContentControlValue);
   if (op.op === 'setContentControlProperties') {
-    return applyAutomationSetContentControlProperties(part, op, options);
+    return applySetContentControlPropertiesOp(part, op, options);
   }
   if (op.op === 'removeContentControl' && op.keepContent !== undefined) {
-    return applyAutomationRemoveContentControl(part, op, options);
+    return applyRemoveContentControlOp(part, op, options);
   }
   if (op.op === 'insertContentControl') {
     return op.revision
       ? applyTrackedContentControl(part, op, options)
-      : applyAutomationInsertContentControl(part, op, options);
+      : applyInsertContentControlOp(part, op, options);
   }
   // Typing into a prompt REPLACES it. The transition belongs here rather than beside the
-  // caret: an automation call and a paste insert text too, and a prompt that survived them
+  // caret: a command and a paste insert text too, and a prompt that survived them
   // would leave the typed characters appended to "Click here to enter text.".
   if (op.op === 'insertText' && !op.revision) {
     const prompt = placeholderControlForInsertion(part, op.paragraphId, op.offset);
@@ -286,7 +298,7 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
       prompt &&
       paragraph?.kind === 'paragraph' &&
       op.inside === undefined &&
-      insertsBeforePrompt(paragraph, op.offset, prompt.control, op.bias);
+      insertsBesidePrompt(paragraph, op.offset, prompt.control, op.bias);
     if (prompt && !before) {
       // The caret's paragraph is the one the prompt is emptied into, so the insert below
       // still finds it. A prompt whose content cannot be emptied in place is refused, not
@@ -336,6 +348,12 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
   if (isDrawingTreeDocOp(op)) return applyDrawingContentEdit(part, op, options);
   if (op.op === 'insertFragment') return applyInsertFragment(part, op, options);
   if (op.op === 'insertBuildingBlock') return applyInsertBuildingBlock(part, op, options);
+  if (op.op === 'expandRepeatingSection') return applyExpandRepeatingSection(part, op, options);
+  if (op.op === 'wrapBlocksInContentControl') {
+    return applyWrapBlocksInContentControl(part, op, options);
+  }
+  if (op.op === 'wrapRowsInContentControl') return applyWrapRowsInContentControl(part, op, options);
+  if (op.op === 'fillContentControlText') return applyFillContentControlText(part, op, options);
   if (isBookmarkTreeOp(op)) return applyBookmarkOp(part, op, options);
   if (op.op === 'insertTable') return applyInsertTable(part, op, options);
   if (op.op === 'moveTable') return applyMoveTable(part, op, options);
@@ -430,6 +448,7 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
     op.op === 'setSectionFurnitureOptions' ||
     op.op === 'setDocumentProtection' ||
     op.op === 'setWatermark' ||
+    op.op === 'applyDocumentBrand' ||
     op.op === 'insertNote' ||
     op.op === 'deleteNote' ||
     op.op === 'convertNote' ||
@@ -438,8 +457,9 @@ function applyValidatedTreeOp(part: OoxmlPart, op: TreeDocOp, options?: EditOpti
   ) {
     return { ok: false, reason: 'invalidArgs', detail: 'package-lifecycle-op' };
   }
-  if (op.op === 'addRepeatingSectionItem' || op.op === 'removeRepeatingSectionItem') {
-    return { ok: false, reason: 'unsupported' };
+  if (op.op === 'addRepeatingSectionItem') return applyAddRepeatingSectionItem(part, op, options);
+  if (op.op === 'removeRepeatingSectionItem') {
+    return applyRemoveRepeatingSectionItem(part, op, options);
   }
 
   const paragraph = findNode(part, op.paragraphId) as OoxmlParagraphNode;

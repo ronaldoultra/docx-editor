@@ -13,10 +13,10 @@ The review surface SHALL present what ECMA-376 Part 1 markup states — who prop
 
 `review.comments` and `review.editingMode` already exist in the chrome registry and are absent from the slot→command table, so they render disabled with "not wired to an editor command". Both SHALL be wired. The registry SHALL additionally gain `review.accept`, `review.reject`, `review.acceptAll`, `review.rejectAll`, and `review.displayMode`. `ChromeSlotId` is public API forever, so these ids SHALL NOT be renamed after they ship.
 
-#### Scenario: Both adapters light up from one row
+#### Scenario: The adapter lights up from one row
 
 - **WHEN** `review.comments` is added to the slot→command table
-- **THEN** the React and Vue default toolbars derive the control from `CHROME_GROUPS` with no hand-listing in either adapter
+- **THEN** the framework adapter default toolbar derives the control from `CHROME_GROUPS` with no hand-listing in the adapter
 
 #### Scenario: Disabled reasons come from the engine
 

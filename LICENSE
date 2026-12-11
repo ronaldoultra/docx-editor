@@ -3,10 +3,6 @@ LICENSE SCOPE NOTICE
 Except where a file or directory expressly states different license terms, this
 repository is licensed under the Apache License, Version 2.0, reproduced below.
 
-This fork does not contain the upstream packages that were governed by the
-EigenPal Pro Evaluation License 1.0 (packages/editor-api/, packages/pro/,
-packages/docx-to-pdf/, and packages/telemetry/). They were removed in full.
-
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -195,7 +191,7 @@ packages/docx-to-pdf/, and packages/telemetry/). They were removed in full.
       same "printed page" as the copyright notice for easier
       identification within third-party archives.
 
-   Copyright 2026 Eigenpal, Inc.
+   Copyright [yyyy] [name of copyright owner]
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.

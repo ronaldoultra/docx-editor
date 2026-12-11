@@ -38,6 +38,8 @@ export const IMPORTS_REVISION_IDS: ReadonlySet<string> = new Set(['insertDrawing
  */
 const KEEPS_REVISION_COUNTER: ReadonlySet<string> = new Set([
   'insertContentControl',
+  'wrapBlocksInContentControl',
+  'wrapRowsInContentControl',
   'insertInlineContentControl',
   'setContentControlProperties',
   'removeContentControl',

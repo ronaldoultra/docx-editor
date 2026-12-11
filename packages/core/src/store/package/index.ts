@@ -528,6 +528,7 @@ export {
   lockForbidsRemoval,
   orderedContentControlProperties,
   parseContentControlId,
+  repeatingSectionItemsOf,
   resolveContentControlLock,
   type ContentControlCheckbox,
   type ContentControlCheckboxState,

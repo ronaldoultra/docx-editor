@@ -459,7 +459,7 @@ export class TreeDocumentStore {
      * PER WRAPPER NAME because the grouping is, and the CARD is not. `w:rPrChange` and
      * `w:pPrChange` are both `format` revisions, so two cards built from one address carry the
      * same key — one of them unreachable in the rail, both matched by `setActiveReviewItem`,
-     * and React handed two children under one key. Worse, `resolveRevisions` matches on the
+     * and a keyed list handed two children under one key. Worse, `resolveRevisions` matches on the
      * address alone unless the op names an element, and the chrome path never does: answering
      * the run's card silently answered a paragraph-property change the reviewer never saw.
      *
@@ -663,9 +663,9 @@ export class TreeDocumentStore {
           // in a document protected read-only.
           // `documentProtectionRefusal`, NOT the lifecycle one: forms protection is not
           // document-scoped here. A story transaction carries a package edit whenever it
-          // touches resources, and the collaboration and automation lanes append one
-          // unconditionally — judging those document-scoped refused every collaborative and
-          // scripted fill of the very fields forms protection exists to permit.
+          // touches resources, and the collaboration lane appends one
+          // unconditionally — judging those document-scoped refused every collaborative
+          // fill of the very fields forms protection exists to permit.
           const settings = this.settingsPartOverride?.() ?? settingsPartOf(working);
           const packageProtection = isCommentPackageEdit(edit)
             ? lifecycleProtectionRefusal(settings, { op: 'comment' })

@@ -71,7 +71,9 @@ export function restoreEmptiedPlaceholder(
   // replaces a prompt the decision emptied.
   const decision = prompt !== undefined;
   if (summary.showingPlaceholder && !decision) return result;
-  if (!PROMPT_KINDS.has(summary.type) && !(decision && summary.type === 'untyped')) return result;
+  if (!PROMPT_KINDS.has(summary.type) && !(decision && readsAsRichText(summary.type))) {
+    return result;
+  }
   const content = contentControlContentOf(control);
   if (!content || holdsContent(content, 0)) return result;
   const nextId = createNodeIdAllocator(result.part);
@@ -216,4 +218,9 @@ export function promptInsertionOffset(
   const paragraph = findNode(part, paragraphId);
   if (!paragraph || paragraph.kind !== 'paragraph') return planned;
   return Math.min(planned, paragraphLength(paragraph));
+}
+
+/** A control with no ECMA-376 type: Word treats it, and a repeating section item, as rich text. */
+function readsAsRichText(type: ContentControlKind): boolean {
+  return type === 'untyped' || type === 'repeatingSection' || type === 'repeatingSectionItem';
 }

@@ -151,7 +151,7 @@
 - [ ] 12.6 Disable stale geometry actions until complete latest-revision publication.
 - [ ] 12.7 Preserve one accessible text copy, editor focus, control availability, and assistive-technology selection barriers.
 - [ ] 12.8 Preserve reference-stable complete page snapshots while model-only selectors observe committed state.
-- [ ] 12.9 Verify React, Vue, Pro review, and editor API packages use the core state machine without adapter-owned fast paths.
+- [ ] 12.9 Verify the framework adapter and automation use the core state machine without adapter-owned fast paths.
 - [ ] 12.10 Add browser tests for pointer, arrows, tables, objects, review cards, automation, print, screenshot, export, zoom, resize, save, composition, accessibility, and teardown races.
 
 ## 13. Correctness, performance, and memory acceptance

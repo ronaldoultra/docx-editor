@@ -19,7 +19,7 @@ import type {
 } from '@docx-editor.dev/core/contracts/editor';
 import type { ContentControlFilter, ContentControlType } from '../contracts/types.ts';
 import type { ContentControlSummary } from '../contracts/document.ts';
-import type { DocAnchor, DocLocation, DocRange } from '../contracts/types.ts';
+import type { ContentControlRef, DocAnchor, DocLocation, DocRange } from '../contracts/types.ts';
 import {
   WML_NAMESPACE_URI,
   contentControlContentChildren,
@@ -38,8 +38,11 @@ import {
   type StoryScope,
   type TreeDocOp,
 } from '@docx-editor.dev/core/store';
-import { isInlineRunContainer, MAX_INLINE_CONTAINER_DEPTH } from '../store/package/ooxml-shared.ts';
-import { paragraphInlineLengthOf } from '../store/store/tree-op-segments.ts';
+import {
+  contentControlPropertiesOf,
+  repeatingSectionItemsOf,
+} from '../store/package/content-control-nodes.ts';
+import { inlineControlRangesOf } from './inline-control-ranges.ts';
 import type { TreeApplyResult, TreeDocxSessionView } from '../binding/tree-session.ts';
 import type { ParagraphAnchorIndex } from '../binding/paragraph-anchors.ts';
 import { isDocAnchor, resolveDocAnchor } from './anchor-resolution.ts';
@@ -56,6 +59,18 @@ import {
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import { partOfNodeId, storyScopeOfNodeId } from './surface-scope.ts';
 import { selectionMarkOf } from './surface-selection-ops.ts';
+import {
+  isWrapContentControlCommand,
+  resolveContentControlWrap,
+  type WrapContentControlCommand,
+} from './content-control-wrap.ts';
+import {
+  docTargetOf,
+  isContentControlRef,
+  resolveContentControlRef,
+  targetedContentControlOps,
+  type TargetedContentControlCommand,
+} from './content-control-target-ops.ts';
 
 const W14_NAMESPACE_URI = 'http://schemas.microsoft.com/office/word/2010/wordml';
 const W15_NAMESPACE_URI = 'http://schemas.microsoft.com/office/word/2012/wordml';
@@ -170,12 +185,16 @@ function summaryOf(control: OoxmlElement, part?: OoxmlPart): ContentControlSumma
   const tag = childVal(properties, 'tag');
   const alias = childVal(properties, 'alias');
   const locked = part ? effectiveContentLocked(part, control) : contentEditingLocked(properties);
+  const controlType = controlTypeOf(properties);
   return {
     id: control.id,
-    controlType: controlTypeOf(properties),
+    controlType,
     ...(tag !== undefined ? { tag } : {}),
     ...(alias !== undefined ? { alias } : {}),
     ...(locked ? { locked: true } : {}),
+    ...(controlType === 'repeatingSection'
+      ? { itemCount: repeatingSectionItemsOf(control).length }
+      : {}),
   };
 }
 
@@ -183,10 +202,20 @@ const summaryByControlNode = new WeakMap<
   OoxmlElement,
   {
     readonly properties: OoxmlElement | undefined;
+    /** The `w:sdtContent`: a repeating section's item count is read from it. */
+    readonly content: OoxmlNode | undefined;
     readonly lockAncestors: string;
     readonly summary: ContentControlSummary;
   }
 >();
+
+function contentNodeOf(control: OoxmlElement): OoxmlNode | undefined {
+  return control.children.find(
+    (child) =>
+      child.kind === 'contentControlContent' ||
+      (child.kind !== 'textValue' && child.localName === 'sdtContent')
+  );
+}
 
 function contentLockAncestorKey(part: OoxmlPart, control: OoxmlElement): string {
   const parts: string[] = [];
@@ -218,13 +247,19 @@ function freezeContentControlSummaries(
 function summaryForEntry(entry: ContentControlEntry, part: OoxmlPart): ContentControlSummary {
   const control = entry.node;
   const properties = propertiesOf(control);
+  const content = contentNodeOf(control);
   const lockAncestors = contentLockAncestorKey(part, control);
   const cached = summaryByControlNode.get(control);
-  if (cached && cached.properties === properties && cached.lockAncestors === lockAncestors) {
+  if (
+    cached &&
+    cached.properties === properties &&
+    cached.content === content &&
+    cached.lockAncestors === lockAncestors
+  ) {
     return cached.summary;
   }
   const summary = freezeContentControlSummary(summaryOf(control, part));
-  summaryByControlNode.set(control, { properties, lockAncestors, summary });
+  summaryByControlNode.set(control, { properties, content, lockAncestors, summary });
   return summary;
 }
 
@@ -255,64 +290,6 @@ function matchesFilter(summary: ContentControlSummary, filter?: ContentControlFi
   if (filter.alias !== undefined && summary.alias !== filter.alias) return false;
   if (filter.controlType !== undefined && summary.controlType !== filter.controlType) return false;
   return true;
-}
-
-type InlineControlRange = {
-  readonly control: OoxmlElement;
-  readonly start: number;
-  readonly end: number;
-  readonly depth: number;
-};
-
-/**
- * Every inline control's UTF-16 span inside one paragraph.
- *
- * Affinity at boundaries is half-open: a caret at `start` is inside, at `end` is outside. When
- * nested controls share an edge, the inner control yields at its exclusive end so the outer
- * control owns that offset.
- */
-function inlineControlRangesOf(paragraph: OoxmlElement): InlineControlRange[] {
-  const ranges: InlineControlRange[] = [];
-  if (paragraph.kind !== 'paragraph') return ranges;
-
-  const walk = (
-    children: readonly OoxmlNode[],
-    offset: number,
-    depth: number,
-    containerDepth: number
-  ): number => {
-    if (containerDepth >= MAX_INLINE_CONTAINER_DEPTH) return offset;
-    let position = offset;
-    for (const child of children) {
-      if (child.kind === 'paragraphProperties') continue;
-      if (child.kind === 'run') {
-        position += paragraphInlineLengthOf(paragraph, child);
-        continue;
-      }
-      if (isInlineRunContainer(child)) {
-        position = walk(child.children, position, depth, containerDepth + 1);
-        continue;
-      }
-      if (isContentControlNode(child)) {
-        // A control reached at the shared container cap is opaque and contributes zero length.
-        const start = position;
-        const nextDepth = depth + 1;
-        position = walk(
-          contentControlContentChildren(child),
-          position,
-          nextDepth,
-          containerDepth + 1
-        );
-        ranges.push({ control: child, start, end: position, depth: nextDepth });
-        continue;
-      }
-      position += paragraphInlineLengthOf(paragraph, child);
-    }
-    return position;
-  };
-
-  walk(paragraph.children, 0, -1, 0);
-  return ranges;
 }
 
 function inlineControlsContaining(
@@ -412,16 +389,16 @@ export function inlineContentControlsAt(
 // ─── Command dispatch ────────────────────────────────────────────────────────
 
 export type ContentControlEditorCommand =
-  | InsertContentControlCommand
-  | { type: 'setContentControlValue'; target?: DocTarget; value: string }
-  | { type: 'removeContentControl'; target?: DocTarget };
+  InsertContentControlCommand | WrapContentControlCommand | TargetedContentControlCommand;
 
 export function isContentControlEditorCommand(command: {
   type: string;
 }): command is ContentControlEditorCommand {
   return (
     command.type === 'insertContentControl' ||
+    isWrapContentControlCommand(command) ||
     command.type === 'setContentControlValue' ||
+    command.type === 'setContentControlProperties' ||
     command.type === 'removeContentControl'
   );
 }
@@ -591,8 +568,9 @@ function resolveDocAnchorControl(
 /** Resolve a public `DocTarget` (or the caret) to canonical control node identity. */
 export function resolveContentControlTarget(
   surface: PaginatedSurface,
-  target?: DocTarget
+  target?: DocTarget | ContentControlRef
 ): TargetResolution {
+  if (isContentControlRef(target)) return resolveContentControlRef(surface, target);
   if (target === undefined) {
     const at = contentControlAtOf(surface);
     if (!at) {
@@ -679,7 +657,14 @@ function gateContentControlCommand(
   //
   // What a non-body scope still cannot have is an EXPLICIT `DocLocation` or `DocAnchor` target:
   // both resolve against `session.part()`, the body's. The refusal narrows to that, and says so.
-  if (options?.scope && options.scope.kind !== 'body' && command.target !== undefined) {
+  // A `ContentControlRef` names its own part, so it passes in any scope.
+  const target = command.target;
+  if (
+    options?.scope &&
+    options.scope.kind !== 'body' &&
+    target !== undefined &&
+    !isContentControlRef(target)
+  ) {
     return {
       ok: false,
       refusal: {
@@ -747,17 +732,25 @@ export function canContentControlCommand(
   if (command.type === 'insertContentControl') {
     const insertion = resolveContentControlInsertion(surface!, command);
     if (!insertion.ok) return { ok: false, code: insertion.code, reason: insertion.reason };
-    return storeVerdict(surface!, insertion.op, insertion.span.paragraphId);
+    // A replacement's deletion is checked first: the insertion lands where the text began.
+    for (const op of insertion.ops) {
+      const verdict = storeVerdict(surface!, op, insertion.span.paragraphId);
+      if (!verdict.ok) return verdict;
+    }
+    return { ok: true };
+  }
+  if (isWrapContentControlCommand(command)) {
+    const wrap = resolveContentControlWrap(surface!, command);
+    if (!wrap.ok) return { ok: false, code: wrap.code, reason: wrap.reason };
+    return storeVerdict(surface!, wrap.op, wrap.paragraphId);
   }
   const resolved = resolveContentControlTarget(surface!, command.target);
   if (!resolved.ok) {
     return { ok: false, code: resolved.code, reason: resolved.reason };
   }
-  const op: TreeDocOp =
-    command.type === 'setContentControlValue'
-      ? { op: 'setContentControlValue', controlId: resolved.controlId, value: command.value }
-      : { op: 'removeContentControl', controlId: resolved.controlId };
-  return storeVerdict(surface!, op, resolved.controlId);
+  // The first op decides: the item removals of a repeating section, and a lock put back, follow.
+  const [op] = targetedContentControlOps(surface!, command, resolved.controlId);
+  return storeVerdict(surface!, op!, resolved.controlId);
 }
 
 /** What the store itself would say about this op, in the vocabulary `can` answers. */
@@ -838,9 +831,10 @@ export function execContentControlCommand(
   command: ContentControlEditorCommand
 ): ExecResult {
   if (command.type === 'insertContentControl') return execInsertContentControl(surface, command);
+  if (isWrapContentControlCommand(command)) return execWrapContentControl(surface, command);
   const resolved = resolveContentControlTarget(surface, command.target);
   if (!resolved.ok) {
-    const target = resolved.target ?? command.target;
+    const target = resolved.target ?? docTargetOf(command.target);
     return {
       ok: false,
       code: resolved.code,
@@ -853,10 +847,7 @@ export function execContentControlCommand(
   // control edit that shrinks the caret paragraph makes the later flush refuse.
   surface.flushPendingInput();
   const mark = selectionMarkOf(surface.state().selection);
-  const op: TreeDocOp =
-    command.type === 'setContentControlValue'
-      ? { op: 'setContentControlValue', controlId: resolved.controlId, value: command.value }
-      : { op: 'removeContentControl', controlId: resolved.controlId };
+  const ops = targetedContentControlOps(surface, command, resolved.controlId);
 
   // The STORY the control is in, from its own id. Left to default, this wrote against the body
   // store, which has never heard of a control in a header — so the facade refused a verb the
@@ -866,13 +857,13 @@ export function execContentControlCommand(
   // must ask the collaboration gate and carry the actor, like every other lane.
   const result = applyGatedSurfaceTreeOps(
     surface,
-    [op],
+    ops,
     mark,
     mark,
     storyScopeOfNodeId(surface.session, resolved.controlId, { kind: 'body' })
   );
   if (result.rejected) {
-    return treeOpRejectionToExecResult(result.reason ?? 'unsupported', command.target);
+    return treeOpRejectionToExecResult(result.reason ?? 'unsupported', docTargetOf(command.target));
   }
 
   surface.layout();
@@ -916,7 +907,7 @@ function execInsertContentControl(
   // The gated apply, for the reason the value/remove path states above.
   const result = applyGatedSurfaceTreeOps(
     surface,
-    [insertion.op],
+    insertion.ops,
     before,
     after,
     storyScopeOfNodeId(surface.session, paragraphId, { kind: 'body' })
@@ -925,6 +916,52 @@ function execInsertContentControl(
     return treeOpRejectionToExecResult(result.reason ?? 'unsupported', command.target);
   }
 
+  surface.layout();
+  if (command.caret === 'after' && start === end && result.committed) {
+    caretAfterInsertedControl(surface, paragraphId, start, command.tag);
+  }
+  return { ok: true, changed: result.committed };
+}
+
+/**
+ * Collapse the caret at the end of the empty control that now starts at `start`. Ranges are
+ * half-open, so the end is outside the control, and typing there lands beside it.
+ */
+function caretAfterInsertedControl(
+  surface: PaginatedSurface,
+  paragraphId: string,
+  start: number,
+  tag: string | undefined
+): void {
+  const part = partOfNodeId(surface.session, paragraphId);
+  const paragraph = part ? findNode(part, paragraphId) : null;
+  if (!paragraph || paragraph.kind === 'textValue') return;
+  const ranges = inlineControlRangesOf(paragraph).filter((range) => range.start === start);
+  const range =
+    ranges.find((candidate) => contentControlPropertiesOf(candidate.control).tag === tag) ??
+    ranges[0];
+  if (!range) return;
+  const position = { paragraphId, offset: range.end };
+  surface.setSelection({ anchor: position, head: position });
+}
+
+/** Commit a block or row wrap. The wrapped nodes keep their ids, so the selection stays. */
+function execWrapContentControl(
+  surface: PaginatedSurface,
+  command: WrapContentControlCommand
+): ExecResult {
+  surface.flushPendingInput();
+  const wrap = resolveContentControlWrap(surface, command);
+  if (!wrap.ok) {
+    const target = wrap.target ?? command.target;
+    return { ok: false, code: wrap.code, reason: wrap.reason, ...(target ? { target } : {}) };
+  }
+  const mark = selectionMarkOf(surface.state().selection);
+  const scope = storyScopeOfNodeId(surface.session, wrap.paragraphId, { kind: 'body' });
+  const result = applyGatedSurfaceTreeOps(surface, [wrap.op], mark, mark, scope);
+  if (result.rejected) {
+    return treeOpRejectionToExecResult(result.reason ?? 'unsupported', command.target);
+  }
   surface.layout();
   return { ok: true, changed: result.committed };
 }

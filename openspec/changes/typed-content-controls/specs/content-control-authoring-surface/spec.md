@@ -1,13 +1,13 @@
 ## ADDED Requirements
 
-### Requirement: The React adapter owns the full authoring surface
+### Requirement: The framework adapter owns the full authoring surface
 
-The interactive control surface — widgets, form-fill navigation, boundary chrome, inspector, and remove-control — SHALL land in the React adapter. Vue is explicitly deferred; no paired production support claim follows from this change alone.
+The interactive control surface — widgets, form-fill navigation, boundary chrome, inspector, and remove-control — SHALL land in the framework adapter. No production support claim follows from this change alone.
 
-#### Scenario: Vue does not claim parity
+#### Scenario: No support claim before adapter acceptance
 
-- **WHEN** this change merges without a Vue follow-up
-- **THEN** no documentation or gate describes content-control authoring as adapter-paired
+- **WHEN** this change merges without adapter acceptance
+- **THEN** no documentation or gate describes content-control authoring as supported
 
 ### Requirement: Chrome slots wire the authoring surface
 

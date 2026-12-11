@@ -5,7 +5,7 @@
 // word rather than like a script that ran.
 //
 // The trust boundary stays where it was. A URL arriving here is HOST-supplied (a popover
-// input, an agent call) and is written to the package only through
+// input or a host call) and is written to the package only through
 // `session.ensureHyperlinkRelationship`, which refuses anything `sanitizeHref` refuses. What
 // comes BACK — for the popover to show, for a click to open — is always the sanitized
 // projection layout already resolved, never the authored string.

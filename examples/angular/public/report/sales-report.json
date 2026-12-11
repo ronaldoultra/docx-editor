@@ -1,0 +1,984 @@
+{
+  "empresa": "Comercial Exemplo Materiais de Construção Ltda.",
+  "titulo": "Relatório de Vendas",
+  "emissao": "2026-12-04",
+  "filtros": {
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-12-31"
+    },
+    "filial": "COMERCIAL EXEMPLO - MATRIZ",
+    "parceiro": "TODOS",
+    "grupoEconomico": "TODOS",
+    "obra": "TODAS",
+    "tipoParceiro": "TODOS",
+    "tipoPessoa": "TODOS",
+    "estado": "TODOS",
+    "cidade": "TODAS",
+    "regiao": "TODAS",
+    "vendedor": "TODOS",
+    "vendedorParceiro": "TODOS",
+    "categoria": "TODAS",
+    "lote": "TODOS",
+    "indPresenca": "TODOS",
+    "produto": "TODOS",
+    "classificacao": "TODAS",
+    "agrupamento": "TODOS",
+    "marca": "TODAS",
+    "tipoProduto": "TODOS",
+    "atividade": "TODAS",
+    "grupoNegocio": "TODOS",
+    "afinidade": "TODAS",
+    "pisCofins": "TODOS",
+    "operacao": "TODAS",
+    "formaPagamento": "TODAS",
+    "condRecebimento": "TODOS",
+    "contrato": "TODOS",
+    "transportadora": "TODAS",
+    "motorista": "TODOS"
+  },
+  "opcoes": {
+    "incluirNotasFiscais": true,
+    "apenasNotasFiscais": false,
+    "listarProdutos": true,
+    "unidadeAuxiliar": true,
+    "totalizarFormaPagamento": true,
+    "totalizarFormaCondicao": true,
+    "calcularFlex": true,
+    "somenteOferta": false,
+    "filtrarDesconto": false,
+    "descontoCondicao": "maior que",
+    "descontoPercentual": 0,
+    "ordem": "Data"
+  },
+  "formas": [
+    {
+      "FORMA": "Boleto",
+      "VENDAS": 5,
+      "TOTAL": 19543.75
+    },
+    {
+      "FORMA": "PIX",
+      "VENDAS": 3,
+      "TOTAL": 987.6
+    },
+    {
+      "FORMA": "Cartão de crédito",
+      "VENDAS": 2,
+      "TOTAL": 3889.41
+    },
+    {
+      "FORMA": "Dinheiro",
+      "VENDAS": 1,
+      "TOTAL": 87.5
+    },
+    {
+      "FORMA": "Cartão de débito",
+      "VENDAS": 1,
+      "TOTAL": 1096.8
+    }
+  ],
+  "formaCondicao": [
+    {
+      "FORMA": "Boleto",
+      "CONDICAO": "30/60 dias",
+      "VENDAS": 3,
+      "TOTAL": 9257.74
+    },
+    {
+      "FORMA": "PIX",
+      "CONDICAO": "À vista",
+      "VENDAS": 3,
+      "TOTAL": 987.6
+    },
+    {
+      "FORMA": "Cartão de crédito",
+      "CONDICAO": "3x sem juros",
+      "VENDAS": 2,
+      "TOTAL": 3889.41
+    },
+    {
+      "FORMA": "Dinheiro",
+      "CONDICAO": "À vista",
+      "VENDAS": 1,
+      "TOTAL": 87.5
+    },
+    {
+      "FORMA": "Cartão de débito",
+      "CONDICAO": "À vista",
+      "VENDAS": 1,
+      "TOTAL": 1096.8
+    },
+    {
+      "FORMA": "Boleto",
+      "CONDICAO": "30/60/90 dias",
+      "VENDAS": 1,
+      "TOTAL": 8001.28
+    },
+    {
+      "FORMA": "Boleto",
+      "CONDICAO": "28 dias",
+      "VENDAS": 1,
+      "TOTAL": 2284.73
+    }
+  ],
+  "dias": [
+    {
+      "VENDA_ID": 5001,
+      "NUMERO": "005001",
+      "DTACOMP": "2026-11-03",
+      "COD_PARCEIRO": "00120",
+      "PARCEIRO": "Construtora Alicerce Firme Ltda.",
+      "CIDADE": "Campinas",
+      "UF": "SP",
+      "VENDEDOR": "Carlos Lima",
+      "OPERACAO": "Venda",
+      "FORMA": "Boleto",
+      "CONDICAO": "30/60 dias",
+      "NF": true,
+      "QTD": 65,
+      "BRUTO": 2243.5,
+      "DESCONTO_PERC": 2.08,
+      "TOTAL": 2196.82,
+      "FLEX": 12.4,
+      "produtos": [
+        {
+          "VENDA_ID": 5001,
+          "CODIGO": "1001",
+          "DESCRICAO": "Cimento CP II 50 kg",
+          "MARCA": "Fortecim",
+          "UN": "SC",
+          "QTD": 40,
+          "QTD_AUX": 2000,
+          "UN_AUX": "KG",
+          "UNITARIO": 38.9,
+          "DESCONTO_PERC": 3,
+          "TOTAL": 1509.32
+        },
+        {
+          "VENDA_ID": 5001,
+          "CODIGO": "1002",
+          "DESCRICAO": "Argamassa AC-II 20 kg",
+          "MARCA": "Colafix",
+          "UN": "SC",
+          "QTD": 25,
+          "QTD_AUX": 500,
+          "UN_AUX": "KG",
+          "UNITARIO": 27.5,
+          "DESCONTO_PERC": 0,
+          "TOTAL": 687.5
+        }
+      ],
+      "key": "2026-11-03",
+      "vendas": [
+        {
+          "VENDA_ID": 5001,
+          "NUMERO": "005001",
+          "DTACOMP": "2026-11-03",
+          "COD_PARCEIRO": "00120",
+          "PARCEIRO": "Construtora Alicerce Firme Ltda.",
+          "CIDADE": "Campinas",
+          "UF": "SP",
+          "VENDEDOR": "Carlos Lima",
+          "OPERACAO": "Venda",
+          "FORMA": "Boleto",
+          "CONDICAO": "30/60 dias",
+          "NF": true,
+          "QTD": 65,
+          "BRUTO": 2243.5,
+          "DESCONTO_PERC": 2.08,
+          "TOTAL": 2196.82,
+          "FLEX": 12.4,
+          "produtos": [
+            {
+              "VENDA_ID": 5001,
+              "CODIGO": "1001",
+              "DESCRICAO": "Cimento CP II 50 kg",
+              "MARCA": "Fortecim",
+              "UN": "SC",
+              "QTD": 40,
+              "QTD_AUX": 2000,
+              "UN_AUX": "KG",
+              "UNITARIO": 38.9,
+              "DESCONTO_PERC": 3,
+              "TOTAL": 1509.32
+            },
+            {
+              "VENDA_ID": 5001,
+              "CODIGO": "1002",
+              "DESCRICAO": "Argamassa AC-II 20 kg",
+              "MARCA": "Colafix",
+              "UN": "SC",
+              "QTD": 25,
+              "QTD_AUX": 500,
+              "UN_AUX": "KG",
+              "UNITARIO": 27.5,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 687.5
+            }
+          ]
+        },
+        {
+          "VENDA_ID": 5002,
+          "NUMERO": "005002",
+          "DTACOMP": "2026-11-03",
+          "COD_PARCEIRO": "00087",
+          "PARCEIRO": "Marina Costa Alves",
+          "CIDADE": "Valinhos",
+          "UF": "SP",
+          "VENDEDOR": "Beatriz Nunes",
+          "OPERACAO": "Venda",
+          "FORMA": "PIX",
+          "CONDICAO": "À vista",
+          "NF": true,
+          "QTD": 5,
+          "BRUTO": 852.7,
+          "DESCONTO_PERC": 0,
+          "TOTAL": 852.7,
+          "FLEX": 0,
+          "produtos": [
+            {
+              "VENDA_ID": 5002,
+              "CODIGO": "2010",
+              "DESCRICAO": "Tinta acrílica fosca 18 L",
+              "MARCA": "Corbela",
+              "UN": "LT",
+              "QTD": 2,
+              "QTD_AUX": 36,
+              "UN_AUX": "L",
+              "UNITARIO": 389,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 778
+            },
+            {
+              "VENDA_ID": 5002,
+              "CODIGO": "2011",
+              "DESCRICAO": "Rolo de lã 23 cm",
+              "MARCA": "Pintafácil",
+              "UN": "UN",
+              "QTD": 3,
+              "QTD_AUX": 3,
+              "UN_AUX": "UN",
+              "UNITARIO": 24.9,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 74.7
+            }
+          ]
+        },
+        {
+          "VENDA_ID": 5003,
+          "NUMERO": "005003",
+          "DTACOMP": "2026-11-03",
+          "COD_PARCEIRO": "00301",
+          "PARCEIRO": "Reformas Casa Nova ME",
+          "CIDADE": "Campinas",
+          "UF": "SP",
+          "VENDEDOR": "Carlos Lima",
+          "OPERACAO": "Venda",
+          "FORMA": "Cartão de crédito",
+          "CONDICAO": "3x sem juros",
+          "NF": false,
+          "QTD": 24,
+          "BRUTO": 1692.6,
+          "DESCONTO_PERC": 5,
+          "TOTAL": 1607.97,
+          "FLEX": -4.1,
+          "produtos": [
+            {
+              "VENDA_ID": 5003,
+              "CODIGO": "5100",
+              "DESCRICAO": "Piso cerâmico 60x60 cx 2,16 m²",
+              "MARCA": "Ceramare",
+              "UN": "CX",
+              "QTD": 18,
+              "QTD_AUX": 38.88,
+              "UN_AUX": "M2",
+              "UNITARIO": 89.9,
+              "DESCONTO_PERC": 5,
+              "TOTAL": 1537.29
+            },
+            {
+              "VENDA_ID": 5003,
+              "CODIGO": "5101",
+              "DESCRICAO": "Rejunte flexível 1 kg",
+              "MARCA": "Colafix",
+              "UN": "UN",
+              "QTD": 6,
+              "QTD_AUX": 6,
+              "UN_AUX": "KG",
+              "UNITARIO": 12.4,
+              "DESCONTO_PERC": 5,
+              "TOTAL": 70.68
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "count": 3,
+        "TOTAL": 4657.49,
+        "FLEX": 8.3
+      }
+    },
+    {
+      "VENDA_ID": 5004,
+      "NUMERO": "005004",
+      "DTACOMP": "2026-11-12",
+      "COD_PARCEIRO": "00045",
+      "PARCEIRO": "João Pedro Martins",
+      "CIDADE": "Sumaré",
+      "UF": "SP",
+      "VENDEDOR": "Diego Ramos",
+      "OPERACAO": "Venda",
+      "FORMA": "Dinheiro",
+      "CONDICAO": "À vista",
+      "NF": true,
+      "QTD": 10,
+      "BRUTO": 87.5,
+      "DESCONTO_PERC": 0,
+      "TOTAL": 87.5,
+      "FLEX": 1.8,
+      "produtos": [
+        {
+          "VENDA_ID": 5004,
+          "CODIGO": "3006",
+          "DESCRICAO": "Joelho PVC 100 mm 90°",
+          "MARCA": "Hidroplast",
+          "UN": "UN",
+          "QTD": 10,
+          "QTD_AUX": 10,
+          "UN_AUX": "UN",
+          "UNITARIO": 8.75,
+          "DESCONTO_PERC": 0,
+          "TOTAL": 87.5
+        }
+      ],
+      "key": "2026-11-12",
+      "vendas": [
+        {
+          "VENDA_ID": 5004,
+          "NUMERO": "005004",
+          "DTACOMP": "2026-11-12",
+          "COD_PARCEIRO": "00045",
+          "PARCEIRO": "João Pedro Martins",
+          "CIDADE": "Sumaré",
+          "UF": "SP",
+          "VENDEDOR": "Diego Ramos",
+          "OPERACAO": "Venda",
+          "FORMA": "Dinheiro",
+          "CONDICAO": "À vista",
+          "NF": true,
+          "QTD": 10,
+          "BRUTO": 87.5,
+          "DESCONTO_PERC": 0,
+          "TOTAL": 87.5,
+          "FLEX": 1.8,
+          "produtos": [
+            {
+              "VENDA_ID": 5004,
+              "CODIGO": "3006",
+              "DESCRICAO": "Joelho PVC 100 mm 90°",
+              "MARCA": "Hidroplast",
+              "UN": "UN",
+              "QTD": 10,
+              "QTD_AUX": 10,
+              "UN_AUX": "UN",
+              "UNITARIO": 8.75,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 87.5
+            }
+          ]
+        },
+        {
+          "VENDA_ID": 5005,
+          "NUMERO": "005005",
+          "DTACOMP": "2026-11-12",
+          "COD_PARCEIRO": "00120",
+          "PARCEIRO": "Construtora Alicerce Firme Ltda.",
+          "CIDADE": "Campinas",
+          "UF": "SP",
+          "VENDEDOR": "Carlos Lima",
+          "OPERACAO": "Venda",
+          "FORMA": "Boleto",
+          "CONDICAO": "30/60 dias",
+          "NF": true,
+          "QTD": 95,
+          "BRUTO": 4512,
+          "DESCONTO_PERC": 3.51,
+          "TOTAL": 4353.42,
+          "FLEX": 25,
+          "produtos": [
+            {
+              "VENDA_ID": 5005,
+              "CODIGO": "3005",
+              "DESCRICAO": "Tubo PVC 100 mm 6 m",
+              "MARCA": "Hidroplast",
+              "UN": "BR",
+              "QTD": 30,
+              "QTD_AUX": 180,
+              "UN_AUX": "M",
+              "UNITARIO": 96.4,
+              "DESCONTO_PERC": 4,
+              "TOTAL": 2776.32
+            },
+            {
+              "VENDA_ID": 5005,
+              "CODIGO": "3006",
+              "DESCRICAO": "Joelho PVC 100 mm 90°",
+              "MARCA": "Hidroplast",
+              "UN": "UN",
+              "QTD": 60,
+              "QTD_AUX": 60,
+              "UN_AUX": "UN",
+              "UNITARIO": 8.75,
+              "DESCONTO_PERC": 4,
+              "TOTAL": 504
+            },
+            {
+              "VENDA_ID": 5005,
+              "CODIGO": "4020",
+              "DESCRICAO": "Fio flexível 2,5 mm rolo 100 m",
+              "MARCA": "Condumax",
+              "UN": "RL",
+              "QTD": 5,
+              "QTD_AUX": 500,
+              "UN_AUX": "M",
+              "UNITARIO": 219,
+              "DESCONTO_PERC": 2,
+              "TOTAL": 1073.1
+            }
+          ]
+        },
+        {
+          "VENDA_ID": 5006,
+          "NUMERO": "005006",
+          "DTACOMP": "2026-11-12",
+          "COD_PARCEIRO": "00512",
+          "PARCEIRO": "Elétrica Ponto Certo",
+          "CIDADE": "Hortolândia",
+          "UF": "SP",
+          "VENDEDOR": "Beatriz Nunes",
+          "OPERACAO": "Venda",
+          "FORMA": "Cartão de débito",
+          "CONDICAO": "À vista",
+          "NF": true,
+          "QTD": 14,
+          "BRUTO": 1096.8,
+          "DESCONTO_PERC": 0,
+          "TOTAL": 1096.8,
+          "FLEX": 3.3,
+          "produtos": [
+            {
+              "VENDA_ID": 5006,
+              "CODIGO": "4021",
+              "DESCRICAO": "Disjuntor bipolar 32 A",
+              "MARCA": "Voltare",
+              "UN": "UN",
+              "QTD": 12,
+              "QTD_AUX": 12,
+              "UN_AUX": "UN",
+              "UNITARIO": 54.9,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 658.8
+            },
+            {
+              "VENDA_ID": 5006,
+              "CODIGO": "4020",
+              "DESCRICAO": "Fio flexível 2,5 mm rolo 100 m",
+              "MARCA": "Condumax",
+              "UN": "RL",
+              "QTD": 2,
+              "QTD_AUX": 200,
+              "UN_AUX": "M",
+              "UNITARIO": 219,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 438
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "count": 3,
+        "TOTAL": 5537.72,
+        "FLEX": 30.1
+      }
+    },
+    {
+      "VENDA_ID": 5007,
+      "NUMERO": "005007",
+      "DTACOMP": "2026-11-25",
+      "COD_PARCEIRO": "00077",
+      "PARCEIRO": "Distribuidora de Materiais de Construção e Acabamentos Horizonte Azul Ltda. – Filial Centro",
+      "CIDADE": "Indaiatuba",
+      "UF": "MG",
+      "VENDEDOR": "Diego Ramos",
+      "OPERACAO": "Venda",
+      "FORMA": "Boleto",
+      "CONDICAO": "30/60/90 dias",
+      "NF": true,
+      "QTD": 180,
+      "BRUTO": 8512,
+      "DESCONTO_PERC": 6,
+      "TOTAL": 8001.28,
+      "FLEX": 41.7,
+      "produtos": [
+        {
+          "VENDA_ID": 5007,
+          "CODIGO": "1001",
+          "DESCRICAO": "Cimento CP II 50 kg",
+          "MARCA": "Fortecim",
+          "UN": "SC",
+          "QTD": 120,
+          "QTD_AUX": 6000,
+          "UN_AUX": "KG",
+          "UNITARIO": 38.9,
+          "DESCONTO_PERC": 6,
+          "TOTAL": 4387.92
+        },
+        {
+          "VENDA_ID": 5007,
+          "CODIGO": "5100",
+          "DESCRICAO": "Piso cerâmico 60x60 cx 2,16 m²",
+          "MARCA": "Ceramare",
+          "UN": "CX",
+          "QTD": 40,
+          "QTD_AUX": 86.4,
+          "UN_AUX": "M2",
+          "UNITARIO": 89.9,
+          "DESCONTO_PERC": 6,
+          "TOTAL": 3380.24
+        },
+        {
+          "VENDA_ID": 5007,
+          "CODIGO": "5101",
+          "DESCRICAO": "Rejunte flexível 1 kg",
+          "MARCA": "Colafix",
+          "UN": "UN",
+          "QTD": 20,
+          "QTD_AUX": 20,
+          "UN_AUX": "KG",
+          "UNITARIO": 12.4,
+          "DESCONTO_PERC": 6,
+          "TOTAL": 233.12
+        }
+      ],
+      "key": "2026-11-25",
+      "vendas": [
+        {
+          "VENDA_ID": 5007,
+          "NUMERO": "005007",
+          "DTACOMP": "2026-11-25",
+          "COD_PARCEIRO": "00077",
+          "PARCEIRO": "Distribuidora de Materiais de Construção e Acabamentos Horizonte Azul Ltda. – Filial Centro",
+          "CIDADE": "Indaiatuba",
+          "UF": "MG",
+          "VENDEDOR": "Diego Ramos",
+          "OPERACAO": "Venda",
+          "FORMA": "Boleto",
+          "CONDICAO": "30/60/90 dias",
+          "NF": true,
+          "QTD": 180,
+          "BRUTO": 8512,
+          "DESCONTO_PERC": 6,
+          "TOTAL": 8001.28,
+          "FLEX": 41.7,
+          "produtos": [
+            {
+              "VENDA_ID": 5007,
+              "CODIGO": "1001",
+              "DESCRICAO": "Cimento CP II 50 kg",
+              "MARCA": "Fortecim",
+              "UN": "SC",
+              "QTD": 120,
+              "QTD_AUX": 6000,
+              "UN_AUX": "KG",
+              "UNITARIO": 38.9,
+              "DESCONTO_PERC": 6,
+              "TOTAL": 4387.92
+            },
+            {
+              "VENDA_ID": 5007,
+              "CODIGO": "5100",
+              "DESCRICAO": "Piso cerâmico 60x60 cx 2,16 m²",
+              "MARCA": "Ceramare",
+              "UN": "CX",
+              "QTD": 40,
+              "QTD_AUX": 86.4,
+              "UN_AUX": "M2",
+              "UNITARIO": 89.9,
+              "DESCONTO_PERC": 6,
+              "TOTAL": 3380.24
+            },
+            {
+              "VENDA_ID": 5007,
+              "CODIGO": "5101",
+              "DESCRICAO": "Rejunte flexível 1 kg",
+              "MARCA": "Colafix",
+              "UN": "UN",
+              "QTD": 20,
+              "QTD_AUX": 20,
+              "UN_AUX": "KG",
+              "UNITARIO": 12.4,
+              "DESCONTO_PERC": 6,
+              "TOTAL": 233.12
+            }
+          ]
+        },
+        {
+          "VENDA_ID": 5008,
+          "NUMERO": "005008",
+          "DTACOMP": "2026-11-25",
+          "COD_PARCEIRO": "00087",
+          "PARCEIRO": "Marina Costa Alves",
+          "CIDADE": "Valinhos",
+          "UF": "SP",
+          "VENDEDOR": "Beatriz Nunes",
+          "OPERACAO": "Devolução",
+          "FORMA": "PIX",
+          "CONDICAO": "À vista",
+          "NF": false,
+          "QTD": 1,
+          "BRUTO": 24.9,
+          "DESCONTO_PERC": 0,
+          "TOTAL": 24.9,
+          "FLEX": -2,
+          "produtos": [
+            {
+              "VENDA_ID": 5008,
+              "CODIGO": "2011",
+              "DESCRICAO": "Rolo de lã 23 cm",
+              "MARCA": "Pintafácil",
+              "UN": "UN",
+              "QTD": 1,
+              "QTD_AUX": 1,
+              "UN_AUX": "UN",
+              "UNITARIO": 24.9,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 24.9
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "count": 2,
+        "TOTAL": 8026.18,
+        "FLEX": 39.7
+      }
+    },
+    {
+      "VENDA_ID": 5009,
+      "NUMERO": "005009",
+      "DTACOMP": "2026-12-02",
+      "COD_PARCEIRO": "00610",
+      "PARCEIRO": "Condomínio Jardim das Flores",
+      "CIDADE": "Campinas",
+      "UF": "SP",
+      "VENDEDOR": "Carlos Lima",
+      "OPERACAO": "Venda",
+      "FORMA": "Boleto",
+      "CONDICAO": "28 dias",
+      "NF": true,
+      "QTD": 12,
+      "BRUTO": 2483.4,
+      "DESCONTO_PERC": 8,
+      "TOTAL": 2284.73,
+      "FLEX": 8.9,
+      "produtos": [
+        {
+          "VENDA_ID": 5009,
+          "CODIGO": "2010",
+          "DESCRICAO": "Tinta acrílica fosca 18 L",
+          "MARCA": "Corbela",
+          "UN": "LT",
+          "QTD": 6,
+          "QTD_AUX": 108,
+          "UN_AUX": "L",
+          "UNITARIO": 389,
+          "DESCONTO_PERC": 8,
+          "TOTAL": 2147.28
+        },
+        {
+          "VENDA_ID": 5009,
+          "CODIGO": "2011",
+          "DESCRICAO": "Rolo de lã 23 cm",
+          "MARCA": "Pintafácil",
+          "UN": "UN",
+          "QTD": 6,
+          "QTD_AUX": 6,
+          "UN_AUX": "UN",
+          "UNITARIO": 24.9,
+          "DESCONTO_PERC": 8,
+          "TOTAL": 137.45
+        }
+      ],
+      "key": "2026-12-02",
+      "vendas": [
+        {
+          "VENDA_ID": 5009,
+          "NUMERO": "005009",
+          "DTACOMP": "2026-12-02",
+          "COD_PARCEIRO": "00610",
+          "PARCEIRO": "Condomínio Jardim das Flores",
+          "CIDADE": "Campinas",
+          "UF": "SP",
+          "VENDEDOR": "Carlos Lima",
+          "OPERACAO": "Venda",
+          "FORMA": "Boleto",
+          "CONDICAO": "28 dias",
+          "NF": true,
+          "QTD": 12,
+          "BRUTO": 2483.4,
+          "DESCONTO_PERC": 8,
+          "TOTAL": 2284.73,
+          "FLEX": 8.9,
+          "produtos": [
+            {
+              "VENDA_ID": 5009,
+              "CODIGO": "2010",
+              "DESCRICAO": "Tinta acrílica fosca 18 L",
+              "MARCA": "Corbela",
+              "UN": "LT",
+              "QTD": 6,
+              "QTD_AUX": 108,
+              "UN_AUX": "L",
+              "UNITARIO": 389,
+              "DESCONTO_PERC": 8,
+              "TOTAL": 2147.28
+            },
+            {
+              "VENDA_ID": 5009,
+              "CODIGO": "2011",
+              "DESCRICAO": "Rolo de lã 23 cm",
+              "MARCA": "Pintafácil",
+              "UN": "UN",
+              "QTD": 6,
+              "QTD_AUX": 6,
+              "UN_AUX": "UN",
+              "UNITARIO": 24.9,
+              "DESCONTO_PERC": 8,
+              "TOTAL": 137.45
+            }
+          ]
+        },
+        {
+          "VENDA_ID": 5010,
+          "NUMERO": "005010",
+          "DTACOMP": "2026-12-02",
+          "COD_PARCEIRO": "00045",
+          "PARCEIRO": "João Pedro Martins",
+          "CIDADE": "Sumaré",
+          "UF": "SP",
+          "VENDEDOR": "Diego Ramos",
+          "OPERACAO": "Venda",
+          "FORMA": "PIX",
+          "CONDICAO": "À vista",
+          "NF": true,
+          "QTD": 4,
+          "BRUTO": 110,
+          "DESCONTO_PERC": 0,
+          "TOTAL": 110,
+          "FLEX": 0.5,
+          "produtos": [
+            {
+              "VENDA_ID": 5010,
+              "CODIGO": "1002",
+              "DESCRICAO": "Argamassa AC-II 20 kg",
+              "MARCA": "Colafix",
+              "UN": "SC",
+              "QTD": 4,
+              "QTD_AUX": 80,
+              "UN_AUX": "KG",
+              "UNITARIO": 27.5,
+              "DESCONTO_PERC": 0,
+              "TOTAL": 110
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "count": 2,
+        "TOTAL": 2394.73,
+        "FLEX": 9.4
+      }
+    },
+    {
+      "VENDA_ID": 5011,
+      "NUMERO": "005011",
+      "DTACOMP": "2026-12-15",
+      "COD_PARCEIRO": "00301",
+      "PARCEIRO": "Reformas Casa Nova ME",
+      "CIDADE": "Campinas",
+      "UF": "SP",
+      "VENDEDOR": "Carlos Lima",
+      "OPERACAO": "Venda",
+      "FORMA": "Cartão de crédito",
+      "CONDICAO": "3x sem juros",
+      "NF": true,
+      "QTD": 40,
+      "BRUTO": 2352,
+      "DESCONTO_PERC": 3,
+      "TOTAL": 2281.44,
+      "FLEX": 6.2,
+      "produtos": [
+        {
+          "VENDA_ID": 5011,
+          "CODIGO": "5100",
+          "DESCRICAO": "Piso cerâmico 60x60 cx 2,16 m²",
+          "MARCA": "Ceramare",
+          "UN": "CX",
+          "QTD": 22,
+          "QTD_AUX": 47.52,
+          "UN_AUX": "M2",
+          "UNITARIO": 89.9,
+          "DESCONTO_PERC": 3,
+          "TOTAL": 1918.47
+        },
+        {
+          "VENDA_ID": 5011,
+          "CODIGO": "5101",
+          "DESCRICAO": "Rejunte flexível 1 kg",
+          "MARCA": "Colafix",
+          "UN": "UN",
+          "QTD": 8,
+          "QTD_AUX": 8,
+          "UN_AUX": "KG",
+          "UNITARIO": 12.4,
+          "DESCONTO_PERC": 3,
+          "TOTAL": 96.22
+        },
+        {
+          "VENDA_ID": 5011,
+          "CODIGO": "1002",
+          "DESCRICAO": "Argamassa AC-II 20 kg",
+          "MARCA": "Colafix",
+          "UN": "SC",
+          "QTD": 10,
+          "QTD_AUX": 200,
+          "UN_AUX": "KG",
+          "UNITARIO": 27.5,
+          "DESCONTO_PERC": 3,
+          "TOTAL": 266.75
+        }
+      ],
+      "key": "2026-12-15",
+      "vendas": [
+        {
+          "VENDA_ID": 5011,
+          "NUMERO": "005011",
+          "DTACOMP": "2026-12-15",
+          "COD_PARCEIRO": "00301",
+          "PARCEIRO": "Reformas Casa Nova ME",
+          "CIDADE": "Campinas",
+          "UF": "SP",
+          "VENDEDOR": "Carlos Lima",
+          "OPERACAO": "Venda",
+          "FORMA": "Cartão de crédito",
+          "CONDICAO": "3x sem juros",
+          "NF": true,
+          "QTD": 40,
+          "BRUTO": 2352,
+          "DESCONTO_PERC": 3,
+          "TOTAL": 2281.44,
+          "FLEX": 6.2,
+          "produtos": [
+            {
+              "VENDA_ID": 5011,
+              "CODIGO": "5100",
+              "DESCRICAO": "Piso cerâmico 60x60 cx 2,16 m²",
+              "MARCA": "Ceramare",
+              "UN": "CX",
+              "QTD": 22,
+              "QTD_AUX": 47.52,
+              "UN_AUX": "M2",
+              "UNITARIO": 89.9,
+              "DESCONTO_PERC": 3,
+              "TOTAL": 1918.47
+            },
+            {
+              "VENDA_ID": 5011,
+              "CODIGO": "5101",
+              "DESCRICAO": "Rejunte flexível 1 kg",
+              "MARCA": "Colafix",
+              "UN": "UN",
+              "QTD": 8,
+              "QTD_AUX": 8,
+              "UN_AUX": "KG",
+              "UNITARIO": 12.4,
+              "DESCONTO_PERC": 3,
+              "TOTAL": 96.22
+            },
+            {
+              "VENDA_ID": 5011,
+              "CODIGO": "1002",
+              "DESCRICAO": "Argamassa AC-II 20 kg",
+              "MARCA": "Colafix",
+              "UN": "SC",
+              "QTD": 10,
+              "QTD_AUX": 200,
+              "UN_AUX": "KG",
+              "UNITARIO": 27.5,
+              "DESCONTO_PERC": 3,
+              "TOTAL": 266.75
+            }
+          ]
+        },
+        {
+          "VENDA_ID": 5012,
+          "NUMERO": "005012",
+          "DTACOMP": "2026-12-15",
+          "COD_PARCEIRO": "00512",
+          "PARCEIRO": "Elétrica Ponto Certo",
+          "CIDADE": "Hortolândia",
+          "UF": "SP",
+          "VENDEDOR": "Beatriz Nunes",
+          "OPERACAO": "Venda",
+          "FORMA": "Boleto",
+          "CONDICAO": "30/60 dias",
+          "NF": true,
+          "QTD": 28,
+          "BRUTO": 2850,
+          "DESCONTO_PERC": 5,
+          "TOTAL": 2707.5,
+          "FLEX": 14,
+          "produtos": [
+            {
+              "VENDA_ID": 5012,
+              "CODIGO": "4020",
+              "DESCRICAO": "Fio flexível 2,5 mm rolo 100 m",
+              "MARCA": "Condumax",
+              "UN": "RL",
+              "QTD": 8,
+              "QTD_AUX": 800,
+              "UN_AUX": "M",
+              "UNITARIO": 219,
+              "DESCONTO_PERC": 5,
+              "TOTAL": 1664.4
+            },
+            {
+              "VENDA_ID": 5012,
+              "CODIGO": "4021",
+              "DESCRICAO": "Disjuntor bipolar 32 A",
+              "MARCA": "Voltare",
+              "UN": "UN",
+              "QTD": 20,
+              "QTD_AUX": 20,
+              "UN_AUX": "UN",
+              "UNITARIO": 54.9,
+              "DESCONTO_PERC": 5,
+              "TOTAL": 1043.1
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "count": 2,
+        "TOTAL": 4988.94,
+        "FLEX": 20.2
+      }
+    }
+  ],
+  "totals": {
+    "count": 12,
+    "TOTAL": 25605.06,
+    "FLEX": 107.7
+  }
+}

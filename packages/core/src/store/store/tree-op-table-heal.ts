@@ -80,7 +80,7 @@ function repeatWrites(cell: OoxmlElement, writes: Write[]): void {
 
 /** The table an op names, or null for an op that names none. */
 export function tableIdOf(op: TreeDocOp): string | null {
-  // Automation names the table it edits inside its action.
+  // `authorTable` names the table it edits inside its action.
   const owner: object =
     op.op === 'authorTable' && typeof op.action === 'object' && op.action !== null ? op.action : op;
   if (!Object.hasOwn(owner, 'tableId')) return null;
@@ -192,7 +192,7 @@ function healedChildren(parent: OoxmlElement): readonly OoxmlNode[] {
 /**
  * `table` as a table edit's heal leaves it, or `table` itself when no row or cell repeats a
  * property container. Built as plain objects, with every row and cell keeping its id, it
- * records nothing, so a reader outside an edit (a command plan, automation, a resize drag)
+ * records nothing, so a reader outside an edit (a command plan, a resize drag)
  * sees the table the edit will act on, and layout shows what a save writes. A repeat the
  * heal cannot merge stays, for the reader's own refusal.
  *

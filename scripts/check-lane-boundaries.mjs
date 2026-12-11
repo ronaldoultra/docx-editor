@@ -17,22 +17,32 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const CORE = join(dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'core');
+const TSC = join(CORE, 'node_modules', 'typescript7', 'bin', 'tsc');
 
 /** Lanes whose RUNTIME must not assume a DOM. Kept in step with the lane DAG. */
-const NEUTRAL_LANES = ['store', 'layout', 'export', 'automation', 'collaboration'];
+const NEUTRAL_LANES = ['store', 'layout', 'export', 'collaboration', 'template'];
 
 let failed = 0;
 for (const lane of NEUTRAL_LANES) {
   const project = join('src', lane, 'tsconfig.json');
   if (!existsSync(join(CORE, project))) {
-    console.error(`FAIL ${lane}: no ${project}. A neutral lane without its own project has no boundary.`);
+    console.error(
+      `FAIL ${lane}: no ${project}. A neutral lane without its own project has no boundary.`
+    );
     failed += 1;
     continue;
   }
-  const result = spawnSync('bunx', ['tsc', '--noEmit', '-p', project], {
+  // The package's own TypeScript 7, through the running Node. `bunx tsc` does not start on
+  // Windows from `spawnSync` without a shell, and at the root it would find TypeScript 6.
+  const result = spawnSync(process.execPath, [TSC, '--noEmit', '-p', project], {
     cwd: CORE,
     encoding: 'utf8',
   });
+  if (result.error) {
+    failed += 1;
+    console.error(`FAIL ${lane}: could not start the compiler (${result.error.message})`);
+    continue;
+  }
   if (result.status === 0) {
     console.log(`ok   ${lane} (DOM-free)`);
     continue;

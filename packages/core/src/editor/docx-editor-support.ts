@@ -6,6 +6,7 @@
 // sub-object references stable across re-derivations.
 
 import { watermarkRefusal } from './docx-editor-watermark.ts';
+import { brandRefusal } from './docx-editor-brand.ts';
 import type { EditorCommand, EditorError } from '@docx-editor.dev/core/contracts/editor';
 import type { SemanticSelection as SurfaceSelection } from '@docx-editor.dev/core/layout';
 // Direct, not through the layout barrel: this is an internal bound the write shares with
@@ -833,6 +834,7 @@ export function classifyCommand(command: EditorCommand): CommandSupport {
           };
     }
     case 'insertTextBox':
+    case 'fitTextBoxToText':
       return { supported: true, mutating: true };
     case 'insertChart':
     case 'setChartData':
@@ -899,6 +901,8 @@ export function classifyCommand(command: EditorCommand): CommandSupport {
         : { supported: false, code: 'invalidArgs', reason: `${command.type} needs a name` };
     case 'setWatermark':
       return mutatingUnlessRefused(watermarkRefusal(command.watermark));
+    case 'applyBrand':
+      return mutatingUnlessRefused(brandRefusal(command.brand));
     default:
       return { supported: false, reason: unknownCommandReason(command.type) };
   }
@@ -915,7 +919,7 @@ export function unknownCommandReason(type: string): string {
 // The cached snapshot re-derives once per state tick, and reuses the PREVIOUS `formatting`
 // and `page` sub-objects when they are value-equal — so a selector like
 // `snapshot().formatting` stays reference-stable across ticks that did not change it, and
-// a React store comparing by reference does not re-render every subscriber on every tick.
+// an external store comparing by reference does not re-render every subscriber on every tick.
 // ---------------------------------------------------------------------------------------
 
 export {

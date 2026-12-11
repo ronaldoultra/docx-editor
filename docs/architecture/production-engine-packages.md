@@ -26,8 +26,11 @@ The DAG was kept identical to the package graph it replaced. A lane quietly gain
 | `layout` | `src/layout` | `./layout` | contracts, store | — | neutral |
 | `output` | `src/output` | `./output` | contracts, store, layout | — | browser |
 | `export` | `src/export` | `./export` | contracts, store, layout | — | neutral |
-| `automation` | `src/automation` | `./automation` | contracts, store, collaboration, layout, export | — | neutral |
-| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, automation | — | browser |
+| `i18n` | `src/i18n` | `./i18n` | — | — | browser |
+| `fonts` | `src/fonts` | `./fonts` | — | — | browser |
+| `pdf` | `src/pdf` | `./pdf` | contracts, layout, export, fonts | — | neutral |
+| `template` | `src/template` | `./template` | store | contracts | neutral |
+| `editor` | `src/editor` | `./editor` | contracts, store, collaboration, binding, layout, output, i18n, pdf (lazy `import()` only), template (lazy `import()` only) | template | browser |
 
 Responsibilities:
 
@@ -37,22 +40,25 @@ Responsibilities:
 - **`binding`** — the ONLY ProseMirror-aware lane: projects a tree revision into a PM doc, and maps an edited doc back into tree ops or refuses.
 - **`layout`** — resolved caches, shaping, convergent pagination, positioned semantic layout records. Emits geometry, never paints.
 - **`output`** — the painter over those records. Never rederives geometry or interprets CSS.
-- **`automation`** — the transport-neutral host port an automation object model programs against (`@docx-editor.dev/editor-api`). It reaches the store, collaboration, layout and export lanes, and contracts only for DOM-free public types such as the editor's `HistoryGroup` handle. A server has to be able to run it, so reaching into binding, output or editor would put a DOM in a headless host.
-- **`editor`** — the browser composition root. Composes the tree session, pagination and the paginated surface into the `Editor`/`EditorHost` contract.
+- **`i18n`** — the UI strings, locale types, and translation helpers. It reads `navigator` for the platform shortcut labels, so it is a browser lane.
+- **`fonts`** — metric-compatible substitutes for Word's default faces. No lane imports it. An app opts in when it passes its resolvers to the `fonts` option. The core build copies its faces from `src/fonts/assets/` to `dist/assets/`.
+- **`pdf`** — DOCX to PDF with `pdfkit`, over the `export` session, in browsers and in Node.js. It measures the layout with the faces that it embeds, so line breaks and painted glyphs agree. The core build inlines pdfkit's self-contained build. The editor reaches this lane only through `import()` in `runChromeExport`, so pdfkit loads on the first export and never with the editor.
+- **`template`** — report templates: the `dx:` tag grammar on content controls, template validation, data helpers, and the fill that writes a data object into a template through tree ops. It imports no `layout`, `output`, `binding`, `editor`, or `pdf` code. A host that wants a PDF calls `exportPdf` on the filled bytes itself, so pdfkit stays out of this lane.
+- **`editor`** — the browser composition root. Composes the tree session, pagination and the paginated surface into the `Editor`/`EditorHost` contract. The report template designer (`editor/template-designer.ts`) reaches the `template` lane only through `import()` in `createTemplateDesigner`, so a host that never opens the designer never loads the lane. It names `template` types with `import type`.
 
 Layout, output, and export share revision markup settings through the runtime-neutral contracts lane. This keeps settings validation and defaults consistent.
 
 Edges point downward only. A lane that acquires a new dependency declares it in `core-lane-graph.ts`, in a diff a reviewer sees.
 
-**Type-only edges.** The "May import types" column lists lanes whose types a lane may name with `import type` or `export type ... from`, beyond its value imports. These imports are erased at build, so they never carry code or an environment across lanes. Only `contracts` has such edges: the public contract describes the shapes that the store, layout, and collaboration lanes produce, such as review items, revision results, and session status, and no lane that both sides may import exists to hold them. A value import from these lanes still fails `core-lane-imports.test.ts`. The cycle check and the browser reachability walk follow value edges only, because a type-level loop cannot become a runtime cycle. Other cross-lane type edges stay pinned one by one in that test.
+**Type-only edges.** The "May import types" column lists lanes whose types a lane may name with `import type` or `export type ... from`, beyond its value imports. These imports are erased at build, so they never carry code or an environment across lanes. `contracts`, `template`, and `editor` have such edges. For `contracts`, the public contract describes the shapes that the store, layout, and collaboration lanes produce, such as review items, revision results, and session status, and no lane that both sides may import exists to hold them. The `template` lane names `contracts` types in its public API, but it imports no `contracts` code. A value import from these lanes still fails `core-lane-imports.test.ts`. The cycle check and the browser reachability walk follow value edges only, because a type-level loop cannot become a runtime cycle. Other cross-lane type edges stay pinned one by one in that test.
 
 ## Guarantees
 
 **ProseMirror is contained to `binding`.** `contracts`, `store`, `collaboration`, `layout` and `output` may not name a PM type or reach a PM view. An identifier scan enforces this rule. A structural type can leak without an import. Nothing on a headless or server path pulls in ProseMirror.
 
-**Runtime-neutral lanes are DOM-free.** `store`, `collaboration`, `layout`, and `automation` each have a `tsconfig.json` with a DOM-free `lib`. A `document` or `window` reference fails type checking. The shared core configuration includes DOM types for browser lanes. The per-lane projects stop DOM references in runtime-neutral lanes. `contracts` includes runtime-neutral code and public types. Its public host accessors use the `HTMLElement` type.
+**Runtime-neutral lanes are DOM-free.** `store`, `collaboration`, `layout`, `export`, and `template` each have a `tsconfig.json` with a DOM-free `lib`. A `document` or `window` reference fails type checking. The shared core configuration includes DOM types for browser lanes. The per-lane projects stop DOM references in runtime-neutral lanes. `contracts` includes runtime-neutral code and public types. Its public host accessors use the `HTMLElement` type.
 
-**A browser bundle stays a browser bundle.** `yjs`, `y-protocols`, `pdfkit`, `node:fs`, `node:net` and `node:http` must not reach a default browser import. The bundle-graph test follows real `import` statements through re-export barrels to prove it, because one `export *` is enough to put a transport stack in every consumer's bundle while every manifest still looks correct.
+**A browser bundle stays a browser bundle.** `yjs`, `y-protocols`, `node:fs`, `node:net` and `node:http` must not reach a default browser import. `pdfkit` may reach a browser only through the lazy `import()` of the `pdf` lane. The bundle-graph test follows real `import` statements through re-export barrels to prove it, because one `export *` is enough to put a transport stack in every consumer's bundle while every manifest still looks correct.
 
 **Every authorable op and accepted variant is collaboration-expressible.** Collaboration replays a canonical primitive journal onto peers, so an authorable action that does not capture into that journal replicates to nobody. Every `TreeDocOp` kind, and every member of the open-ended allow-list vocabularies (`ACCEPTED_PARAGRAPH_PROPERTIES`, `ACCEPTED_RUN_PROPERTIES`, `IMAGE_WRAP_TARGETS`, `INSERTABLE_CONTENT_CONTROL_TYPES`), MUST have a replay-convergence fixture: `canonical-primitive-journal-coverage.test.ts` captures the action's journal, proves it is author-deterministic, replays it onto a fresh replica, and compares the two by fingerprint and save/reopen digest. A property fixture also asserts its element is present in the author tree, so a variant that converges to an empty change cannot pass. Adding an op kind or a vocabulary member with no fixture fails that gate.
 

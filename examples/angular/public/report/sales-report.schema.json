@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "locale": "pt-BR",
+  "fields": {
+    "empresa": {
+      "type": "text"
+    },
+    "titulo": {
+      "type": "text"
+    },
+    "emissao": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy"
+    },
+    "filtros.periodo.inicio": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy"
+    },
+    "filtros.periodo.fim": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy"
+    },
+    "filtros.filial": {
+      "type": "text"
+    },
+    "filtros.produto": {
+      "type": "text"
+    },
+    "filtros.parceiro": {
+      "type": "text"
+    },
+    "filtros.classificacao": {
+      "type": "text"
+    },
+    "filtros.grupoEconomico": {
+      "type": "text"
+    },
+    "filtros.agrupamento": {
+      "type": "text"
+    },
+    "filtros.obra": {
+      "type": "text"
+    },
+    "filtros.marca": {
+      "type": "text"
+    },
+    "filtros.tipoParceiro": {
+      "type": "text"
+    },
+    "filtros.tipoProduto": {
+      "type": "text"
+    },
+    "filtros.tipoPessoa": {
+      "type": "text"
+    },
+    "filtros.atividade": {
+      "type": "text"
+    },
+    "filtros.estado": {
+      "type": "text"
+    },
+    "filtros.grupoNegocio": {
+      "type": "text"
+    },
+    "filtros.cidade": {
+      "type": "text"
+    },
+    "filtros.afinidade": {
+      "type": "text"
+    },
+    "filtros.regiao": {
+      "type": "text"
+    },
+    "filtros.pisCofins": {
+      "type": "text"
+    },
+    "filtros.vendedor": {
+      "type": "text"
+    },
+    "filtros.operacao": {
+      "type": "text"
+    },
+    "filtros.vendedorParceiro": {
+      "type": "text"
+    },
+    "filtros.formaPagamento": {
+      "type": "text"
+    },
+    "filtros.categoria": {
+      "type": "text"
+    },
+    "filtros.condRecebimento": {
+      "type": "text"
+    },
+    "filtros.lote": {
+      "type": "text"
+    },
+    "filtros.contrato": {
+      "type": "text"
+    },
+    "filtros.indPresenca": {
+      "type": "text"
+    },
+    "filtros.transportadora": {
+      "type": "text"
+    },
+    "filtros.motorista": {
+      "type": "text"
+    },
+    "opcoes.incluirNotasFiscais": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.apenasNotasFiscais": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.listarProdutos": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.unidadeAuxiliar": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.totalizarFormaPagamento": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.totalizarFormaCondicao": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.calcularFlex": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.somenteOferta": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "opcoes.descontoCondicao": {
+      "type": "text"
+    },
+    "opcoes.descontoPercentual": {
+      "type": "number",
+      "decimals": 2
+    },
+    "opcoes.ordem": {
+      "type": "text"
+    },
+    "dias[].DTACOMP": {
+      "type": "date",
+      "pattern": "dd/MM/yyyy"
+    },
+    "dias[].vendas[].NUMERO": {
+      "type": "text"
+    },
+    "dias[].vendas[].NF": {
+      "type": "boolean",
+      "trueLabel": "Sim",
+      "falseLabel": "Não"
+    },
+    "dias[].vendas[].COD_PARCEIRO": {
+      "type": "text"
+    },
+    "dias[].vendas[].PARCEIRO": {
+      "type": "text"
+    },
+    "dias[].vendas[].CIDADE": {
+      "type": "text"
+    },
+    "dias[].vendas[].UF": {
+      "type": "text"
+    },
+    "dias[].vendas[].VENDEDOR": {
+      "type": "text"
+    },
+    "dias[].vendas[].OPERACAO": {
+      "type": "text"
+    },
+    "dias[].vendas[].FORMA": {
+      "type": "text"
+    },
+    "dias[].vendas[].CONDICAO": {
+      "type": "text"
+    },
+    "dias[].vendas[].DESCONTO_PERC": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].vendas[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "dias[].vendas[].produtos[].CODIGO": {
+      "type": "text"
+    },
+    "dias[].vendas[].produtos[].DESCRICAO": {
+      "type": "text"
+    },
+    "dias[].vendas[].produtos[].MARCA": {
+      "type": "text"
+    },
+    "dias[].vendas[].produtos[].QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].vendas[].produtos[].UN": {
+      "type": "text"
+    },
+    "dias[].vendas[].produtos[].QTD_AUX": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].vendas[].produtos[].UN_AUX": {
+      "type": "text"
+    },
+    "dias[].vendas[].produtos[].UNITARIO": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "dias[].vendas[].produtos[].DESCONTO_PERC": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].vendas[].produtos[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "dias[].totals.count": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].totals.TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "dias[].totals.FLEX": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "totals.count": {
+      "type": "number",
+      "decimals": 0
+    },
+    "totals.TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "totals.FLEX": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "formas[].FORMA": {
+      "type": "text"
+    },
+    "formas[].VENDAS": {
+      "type": "number",
+      "decimals": 0
+    },
+    "formas[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    },
+    "formaCondicao[].FORMA": {
+      "type": "text"
+    },
+    "formaCondicao[].CONDICAO": {
+      "type": "text"
+    },
+    "formaCondicao[].VENDAS": {
+      "type": "number",
+      "decimals": 0
+    },
+    "formaCondicao[].TOTAL": {
+      "type": "currency",
+      "currency": "BRL"
+    }
+  }
+}

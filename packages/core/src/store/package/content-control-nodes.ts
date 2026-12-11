@@ -84,7 +84,12 @@ export type ContentControlKind =
   | 'citation'
   | 'bibliography'
   | 'equation'
+  | 'repeatingSection'
+  | 'repeatingSectionItem'
   | 'untyped';
+
+/** `w15` wordml-2012, which holds `w15:repeatingSection` and `w15:repeatingSectionItem`. */
+export const W15_NAMESPACE_URI = 'http://schemas.microsoft.com/office/word/2012/wordml';
 
 /** The ECMA-376 `CT_SdtPr` type choice, mapped to this vocabulary. */
 const TYPE_ELEMENTS: Readonly<Record<string, ContentControlKind>> = {
@@ -434,6 +439,20 @@ function dateOf(typeElement: OoxmlElement): ContentControlDateFormat {
  */
 export function contentControlPropertiesOf(control: OoxmlNode): ContentControlProperties {
   const sdtPr = contentControlPropertiesContainerOf(control);
+  if (!sdtPr) return readContentControlProperties(undefined);
+  // The properties come from the `w:sdtPr` subtree only, and a tree node never changes, so
+  // one read serves every later call. Lock checks read each enclosing control on every op.
+  let properties = propertiesCache.get(sdtPr);
+  if (!properties) {
+    properties = Object.freeze(readContentControlProperties(sdtPr));
+    propertiesCache.set(sdtPr, properties);
+  }
+  return properties;
+}
+
+const propertiesCache = new WeakMap<OoxmlElement, ContentControlProperties>();
+
+function readContentControlProperties(sdtPr: OoxmlElement | undefined): ContentControlProperties {
   const alias = wmlAttribute(namedChild(sdtPr, WML_NAMESPACE_URI, 'alias') ?? EMPTY, 'val');
   const tag = wmlAttribute(namedChild(sdtPr, WML_NAMESPACE_URI, 'tag') ?? EMPTY, 'val');
   const id = parseContentControlId(
@@ -489,6 +508,14 @@ export function contentControlPropertiesOf(control: OoxmlNode): ContentControlPr
     };
     if (type === 'untyped') type = 'checkbox';
   }
+  // The Word 2013 repeating section extension sits outside the type choice too. Word writes it
+  // on a control with no ECMA-376 type, so an explicit type still wins.
+  if (type === 'untyped') {
+    if (namedChild(sdtPr, W15_NAMESPACE_URI, 'repeatingSection')) type = 'repeatingSection';
+    else if (namedChild(sdtPr, W15_NAMESPACE_URI, 'repeatingSectionItem')) {
+      type = 'repeatingSectionItem';
+    }
+  }
 
   const listItems =
     typeElement && (type === 'dropDownList' || type === 'comboBox') ? listItemsOf(typeElement) : [];
@@ -543,6 +570,27 @@ function onOffAttribute(element: OoxmlElement, localName: string): boolean | und
   const raw = wmlAttribute(element, localName);
   if (raw === undefined) return undefined;
   return !(raw === '0' || raw === 'false' || raw === 'off');
+}
+
+/**
+ * The items of a repeating section: the direct child controls of its `w:sdtContent` that
+ * declare `w15:repeatingSectionItem`, in document order.
+ *
+ * Only direct children count, so an item of a nested section never counts for the outer one.
+ * Any other child (a stray paragraph, a control without the item marker) is not an item. A
+ * control that is not a repeating section has no items.
+ */
+export function repeatingSectionItemsOf(control: OoxmlNode): readonly OoxmlContentControlNode[] {
+  if (!isContentControlNode(control)) return [];
+  if (contentControlPropertiesOf(control).type !== 'repeatingSection') return [];
+  const content = contentControlContentNodeOf(control);
+  if (!content) return [];
+  const items: OoxmlContentControlNode[] = [];
+  for (const child of content.children) {
+    if (!isContentControlNode(child)) continue;
+    if (contentControlPropertiesOf(child).type === 'repeatingSectionItem') items.push(child);
+  }
+  return items;
 }
 
 /** Where a control sits, read off what its content holds. */

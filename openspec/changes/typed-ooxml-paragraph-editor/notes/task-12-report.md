@@ -38,7 +38,7 @@ Merged-table spec: column insert refusal reason via real hover (no context fallb
 | `bun run api:check` | **GREEN** | 0 errors |
 | `bun run i18n:validate` | **GREEN** | all locales in sync |
 | `openspec validate typed-ooxml-paragraph-editor --strict` | **GREEN** | change valid |
-| `bun run check:export-parity` | **GREEN** | 238 names match; 14 React table exports in `intentional-export-divergence.md` |
+| `bun run check:export-parity` | **GREEN** | 238 names match; 14 adapter table exports in `intentional-export-divergence.md` |
 | `bun run check:parity` | **RED** | fails on `check:public-docs-surface` — **pre-existing** drift (legacy plugin symbols: `PluginHost`, `EditorPlugin`, `templatePlugin`, etc.; not introduced by table-editing exports) |
 
 ## Remaining HIGH concerns (after round 2)

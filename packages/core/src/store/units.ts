@@ -6,7 +6,7 @@
 // declared `Twips` parameter refuses a raw or points-valued number at compile time.
 //
 // This lives in the store lane deliberately: it is the one lane every consumer of the
-// conversion may import (`layout`, `automation` and `editor` all reach `store` in the lane
+// conversion may import (`layout`, `export` and `editor` all reach `store` in the lane
 // DAG; none of them may reach `contracts`). See
 // `packages/core/src/__tests__/core-lane-graph.ts`.
 

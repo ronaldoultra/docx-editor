@@ -1,3 +1,7 @@
+<!--
+Withdrawn by `remove-automation-lane`: This project supports interactive editing only. Each requirement, scenario, and clause in this file that names an agent, an agent command, an automation host, or automation reads or transactions is withdrawn. Edits enter the engine only through the interactive editor, its commands, undo and redo, and collaboration replicas. The owner of this change removes the withdrawn text when it next changes this file.
+-->
+
 ## ADDED Requirements
 
 ### Requirement: Server runtime is optional and deployable
@@ -212,7 +216,7 @@ connection. Hosts MAY configure lower finite limits.
 
 The server SHALL be able to materialize the supported room schema into the canonical
 package for validation, quarantine decisions, checkpoints, and DOCX export without
-layout, paint, React, Vue, or ProseMirror.
+layout, paint, a framework adapter, or ProseMirror.
 
 #### Scenario: Valid export
 

@@ -6,7 +6,7 @@
 // the sibling sources again multiplied the memory of every declaration build.
 //
 // The siblings are exactly the ones scripts/check-built-siblings.mjs checks for a current
-// build. Every other path stays: local aliases such as react's `@/*`, the package's own
+// build. Every other path stays: local aliases such as `@/*`, the package's own
 // name, and packages it uses only in tests.
 
 import { dirname, join } from 'node:path';

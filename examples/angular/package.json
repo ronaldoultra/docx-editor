@@ -3,18 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "ng serve --port 4200",
+    "dev": "ng serve --port 4201",
     "build": "ng build",
-    "typecheck": "ngc -p tsconfig.app.json --noEmit"
+    "typecheck": "ngc -p tsconfig.app.json --noEmit",
+    "validate:report": "node scripts/validate-template.mjs public/report/template-sales-by-date.docx public/report/sales-by-date.schema.json"
   },
   "dependencies": {
+    "@angular/cdk": "~20.2.0",
     "@angular/common": "~20.3.0",
     "@angular/compiler": "~20.3.0",
     "@angular/core": "~20.3.0",
     "@angular/platform-browser": "~20.3.0",
     "@docx-editor.dev/angular": "workspace:*",
     "@docx-editor.dev/core": "workspace:*",
-    "@docx-editor.dev/i18n": "workspace:*",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1",
     "zone.js": "~0.15.1"

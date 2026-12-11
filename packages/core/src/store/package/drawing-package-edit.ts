@@ -128,6 +128,11 @@ function parseValidDocPrId(raw: string | undefined): number | null {
   return value;
 }
 
+/** The valid `wp:docPr/@id` of a node, or null when it is not a `wp:docPr` or has none. */
+export function drawingPropertyIdOf(node: OoxmlNode): number | null {
+  return isDocPrNode(node) ? parseValidDocPrId(docPrIdAttributeValue(node)) : null;
+}
+
 function walkNodes(node: OoxmlNode, visit: (node: OoxmlNode) => void): void {
   visit(node);
   if (node.kind === 'textValue') return;
@@ -137,8 +142,8 @@ function walkNodes(node: OoxmlNode, visit: (node: OoxmlNode) => void): void {
 /**
  * Every valid `wp:docPr/@id` the package holds, and the highest of them.
  *
- * Legacy VML shape numbers are marked used too, without raising `highest`. Shape automation
- * names a VML shape by that number, so a minted drawing id must not take it.
+ * Legacy VML shape numbers are marked used too, without raising `highest`, so a minted drawing
+ * id never takes a number that a VML shape already uses.
  *
  * `0` is seeded as used. It is a legal `xsd:unsignedInt` but names no drawing here —
  * {@link parseValidDocPrId} refuses it, so an id nothing can read back must never be minted.

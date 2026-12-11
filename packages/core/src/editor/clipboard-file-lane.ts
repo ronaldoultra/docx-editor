@@ -1,4 +1,4 @@
-// The image-FILE stand-down policy for host paste and drop lanes (React/Vue Content).
+// The image-FILE stand-down policy for host paste and drop lanes.
 //
 // The engine's own clipboard listeners run on the pages layer regardless of what a host
 // handler does afterwards, so a host file lane can only ever ADD an insertion — the

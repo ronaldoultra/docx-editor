@@ -406,6 +406,7 @@ export type SurfaceLifecycleOp = Extract<
   | { op: 'setSectionFurnitureOptions' }
   | { op: 'setDocumentProtection' }
   | { op: 'setWatermark' }
+  | { op: 'applyDocumentBrand' }
 >;
 
 function resolveFurnitureByRId(

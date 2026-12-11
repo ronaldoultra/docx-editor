@@ -48,7 +48,7 @@ const REFRESH_FAILURE_MESSAGES: Readonly<Record<RefreshFailureCode, string>> = {
 let nextController = 0;
 
 /**
- * Get the engine-owned controller for updated DOCX files. React and Vue use the same controller.
+ * Get the engine-owned controller for updated DOCX files. Every host uses the same controller.
  * Transport and processor jobs belong to your application. This is a host API, not an Office.js document member.
  * @public
  */

@@ -83,8 +83,8 @@ export type ViewScope = Exclude<EditorScope, { kind: 'all' }>;
 /**
  * Options for a review write that can join an explicit history group.
  *
- * Every write that names one open handle becomes part of one undo step, across commands,
- * review methods, and browser automation runs. A closed handle, or a handle from another
+ * Every write that names one open handle becomes part of one undo step, across commands and
+ * review methods. A closed handle, or a handle from another
  * editor, refuses the write with `code: 'unsupported'` and changes nothing.
  *
  * @example
@@ -118,7 +118,8 @@ export interface EditorExecOptions extends HistoryGroupOptions {
   /**
    * An open handle from this editor. Supported for synchronous formatting commands, tracked
    * proposals (`proposeInsertion`, `proposeDeletion`, `proposeReplacement`), `replaceMatch`,
-   * `resolveAllReviewChanges`, and `setReviewChangesAuthor`. Other commands refuse a handle
+   * `resolveAllReviewChanges`, `setReviewChangesAuthor`, `insertTextBox`, and
+   * `insertContentControl`. Other commands refuse a handle
    * with `code: 'unsupported'`.
    * Intervening writes and undo/redo can split a gesture; inspect `ExecResult.history`.
    * Read-only commands do not close a gesture. Ungrouped collaboration uses timed capture.

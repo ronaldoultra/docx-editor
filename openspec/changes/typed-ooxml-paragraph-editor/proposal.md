@@ -11,9 +11,9 @@ The repository has accumulated overlapping engine and renderer proposals whose a
 - Carry `ModelChange` evidence into resumable incremental pagination, preserve unchanged page/display identity, virtualize page content, and publish cancellable global layout atomically.
 - Serialize normalized OOXML from the canonical tree, preserving unsupported ordered content represented by generic nodes.
 - Physically consolidate production `packages/engine-*` lanes into one guarded `packages/core` source tree and publish one `@docx-editor.dev/core` engine package with intentional environment-specific subpath exports.
-- Make the first implementation checkpoint a browser-visible React paragraph editor: the existing `DocxEditor` hosts visible ProseMirror `contenteditable`, browser-native selection, native keymaps, writing, deletion, paragraph split/join, and save/reopen through `EditorBinding → DocOp → DocumentStore`.
+- Make the first implementation checkpoint a browser-visible paragraph editor: the existing `DocxEditor` hosts visible ProseMirror `contenteditable`, browser-native selection, native keymaps, writing, deletion, paragraph split/join, and save/reopen through `EditorBinding → DocOp → DocumentStore`.
 - Stop at that checkpoint for hands-on user feedback before investing in comprehensive conformance matrices or replacing the visible ProseMirror surface with paginated semantic spans.
-- After the feedback checkpoint, prove paginated behavior through the private React acceptance harness, then require React/Vue production parity before exposing it as supported behavior.
+- After the feedback checkpoint, prove paginated behavior through the private acceptance harness, then require framework adapter production acceptance before exposing it as supported behavior.
 - Inventory tables, drawings, headers/footers, notes, fields, collaboration, deterministic export, and other non-paragraph features as deferred rather than implying support.
 
 ## Capabilities
@@ -24,7 +24,7 @@ The repository has accumulated overlapping engine and renderer proposals whose a
 - `paragraph-editor-binding`: Paragraph ProseMirror projection, transaction-to-`DocOp` mapping, canonical reconciliation, and explicit rejection of PM-owned save/history/layout authority.
 - `semantic-paragraph-layout`: Native page/paragraph-fragment/line/style-span layout output with semantic interaction authority.
 - `single-core-package`: One physical production core source tree and one published engine package while preserving internal dependency and environment lanes.
-- `paragraph-adapter-acceptance`: Private React proof, React/Vue production parity gates, baseline evidence, and explicit deferred-feature inventory.
+- `paragraph-adapter-acceptance`: Private proof, framework adapter production gates, baseline evidence, and explicit deferred-feature inventory.
 
 ### Modified Capabilities
 
@@ -32,4 +32,4 @@ None.
 
 ## Impact
 
-The change governs the migration of all `packages/engine-*` source into `packages/core`, the resulting `@docx-editor.dev/core` subpath exports, and the React/Vue adapters. It resets OpenSpec authority and documentation references without restoring archived proposals or changing public support claims until the parity gates pass.
+The change governs the migration of all `packages/engine-*` source into `packages/core`, the resulting `@docx-editor.dev/core` subpath exports, and the framework adapter. It resets OpenSpec authority and documentation references without restoring archived proposals or changing public support claims until the parity gates pass.

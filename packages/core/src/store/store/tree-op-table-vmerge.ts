@@ -13,6 +13,7 @@ import {
 import { MAX_TABLE_COLUMNS } from './table-constraints.ts';
 import { isWmlElement, wmlAttributeValue, wmlChildNamed } from './tree-op-table-shared.ts';
 import { type EditableTableTopology } from './tree-op-table-topology.ts';
+import { tableRowLevelNodes } from './tree-op-table-wrapped-rows.ts';
 
 export type VerticalMergeKind = 'none' | 'restart' | 'continue';
 
@@ -167,23 +168,24 @@ export function rowHasVerticalMerge(
 }
 
 /**
- * True when a wrapper hiding a `w:tr` sits between the two rows an insertion reads as
- * adjacent.
+ * True when a node hiding a `w:tr` sits between the two rows an insertion reads as adjacent.
  *
- * `EditableTableTopology` lists direct `w:tr` children only, but the new row is spliced by
- * sibling index. A `w:sdt` wrapping a row between them makes the boundary look tighter than
- * it is, so `w:vMerge` would be written against a chain the new row does not actually touch.
+ * `EditableTableTopology` lists the rows that row-level content controls wrap, so the walk
+ * unwraps them the same way. Any other element holding a row, such as `w:customXml` or a
+ * control past the nesting bound, makes the boundary look tighter than it is, so `w:vMerge`
+ * would be written against a chain the new row does not actually touch.
  */
 export function tableHidesRowBetween(
   table: OoxmlElement,
   upperRowId: string,
   lowerRowId: string
 ): boolean {
-  const upper = table.children.findIndex((child) => child.id === upperRowId);
-  const lower = table.children.findIndex((child) => child.id === lowerRowId);
-  if (upper === -1 || lower === -1 || lower <= upper + 1) return false;
+  const nodes = tableRowLevelNodes(table);
+  const upper = nodes.findIndex((child) => child.id === upperRowId);
+  const lower = nodes.findIndex((child) => child.id === lowerRowId);
+  if (upper === -1 || lower === -1) return true;
   for (let index = upper + 1; index < lower; index += 1) {
-    if (subtreeHolds(table.children[index]!, 'row')) return true;
+    if (subtreeHolds(nodes[index]!, 'row')) return true;
   }
   return false;
 }

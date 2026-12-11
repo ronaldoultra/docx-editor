@@ -16,7 +16,7 @@ import {
   replaceDocumentGate,
   staleDocument,
 } from './replace-document-edit.ts';
-import { PREVIEW_WRITE_REFUSAL, REFRESH_WRITE_REFUSAL } from './refresh-write-guard.ts';
+import { REFRESH_WRITE_REFUSAL } from './refresh-write-guard.ts';
 
 type ReplaceDocumentCommand = Extract<EditorCommand, { type: 'replaceDocument' }>;
 
@@ -109,10 +109,9 @@ export function canReplaceDocument(
  */
 export function withReplaceDocumentOutcome(command: EditorCommand, result: ExecResult): ExecResult {
   if (command.type !== 'replaceDocument' || result.ok || result.replaceDocument) return result;
-  // The facade refuses before the command for two reasons: a write block (a document refresh
-  // or a preview), and a history group the command cannot join.
-  const blocked =
-    result.reason === REFRESH_WRITE_REFUSAL || result.reason === PREVIEW_WRITE_REFUSAL;
+  // The facade refuses before the command for two reasons: a document refresh that blocks
+  // writes, and a history group the command cannot join.
+  const blocked = result.reason === REFRESH_WRITE_REFUSAL;
   return {
     ...result,
     replaceDocument: {

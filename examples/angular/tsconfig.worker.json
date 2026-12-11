@@ -1,0 +1,10 @@
+/* The Web Worker modules of the example, such as `src/app/report/report.worker.ts`. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/worker",
+    "lib": ["ES2022", "WebWorker"],
+    "types": []
+  },
+  "include": ["src/**/*.worker.ts"]
+}

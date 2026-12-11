@@ -1,15 +1,16 @@
 /**
  * Shared Tailwind theme preset — SINGLE SOURCE OF TRUTH for the editor's
- * Tailwind color/theme config. The root, React, and Vue Tailwind configs all
- * extend this preset so the palette can never drift between adapters.
+ * Tailwind color/theme config. The shipped stylesheet's config
+ * (`tailwind.dist.config.cjs`) extends this preset, and so can any other
+ * Tailwind config, so the palette can never drift between them.
  *
  * Every color here maps to a CSS variable defined in
  * packages/core/src/styles/editor.css. The shadcn tokens use the
  * `hsl(var(--x) / <alpha-value>)` form so opacity modifiers (e.g. bg-primary/90)
  * work; the --doc-* chrome tokens are plain var() (used mostly in raw CSS).
  *
- * CommonJS so the ESM adapter configs can `require()` it (Tailwind loads configs
- * via jiti, which supports require). Each adapter config still owns its own
+ * CommonJS so ESM Tailwind configs can `require()` it (Tailwind loads configs
+ * via jiti, which supports require). Each config that extends it owns its own
  * `content` globs and `important: '.docx-editor'` scoping.
  */
 module.exports = {

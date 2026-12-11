@@ -187,7 +187,7 @@ function normalizedLayoutFailure(error: unknown): ExportResourceError {
 }
 
 /**
- * A single semantic-layout substrate reusable by Markdown and later exporters. Pagination
+ * A single semantic-layout substrate reusable by PDF and later exporters. Pagination
  * fidelity is determined by the session's measurer; core's default is deterministic, not
  * font-accurate.
  * @public

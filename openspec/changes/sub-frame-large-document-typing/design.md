@@ -22,7 +22,7 @@ This design must preserve these constraints:
 - DOM and ProseMirror remain projections.
 - Semantic selection and stable text positions remain authoritative.
 - Changed attacker-controlled content receives the same validation and escaping rules.
-- React, Vue, Pro review, and automation use one engine implementation.
+- The framework adapter and automation use one engine implementation.
 
 The active `typed-ooxml-paragraph-editor` authority previously used absolute complete-only wording for layout, output, and interaction publication. This change modifies `typed-ooxml-canonical-tree`, `semantic-paragraph-layout`, and `paragraph-editor-binding` to distinguish complete publication from private provisional presentation. Complete `SemanticLayout`, cross-paragraph interaction geometry, review anchors, save authority, and semantic history remain unchanged in authority.
 

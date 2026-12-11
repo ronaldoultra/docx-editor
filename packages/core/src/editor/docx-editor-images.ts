@@ -11,6 +11,7 @@ import { commandProtectionRefusal } from './command-protection.ts';
 import * as member from './group-member-selection.ts';
 import { inlineToFloatingPosition } from './inline-wrap-placement.ts';
 import { reanchorMovedDrawing } from './drawing-reanchor.ts';
+import { pinMovedDrawingInDesign } from './design-pinned-drawing.ts';
 import { preserveWrapExtentOps, type WrapExtentOverrides } from './image-wrap-extent.ts';
 import { reportCommandResult } from './command-reporting.ts';
 import {
@@ -879,6 +880,7 @@ export function execImageCommand(
       if ('ok' in resolved) return resolved;
       const selected = selectedImageStateOf(surface);
       const position = positionInputFromCommand(command, selected);
+      if (pinMovedDrawingInDesign(surface, resolved.id, position)) return null;
       if (reanchorMovedDrawing(surface, resolved.id, position)) return null;
       return applyDrawingOps(surface, [
         { op: 'positionDrawing', drawingNodeId: resolved.id, position },

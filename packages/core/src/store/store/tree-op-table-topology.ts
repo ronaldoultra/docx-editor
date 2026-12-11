@@ -2,8 +2,12 @@ import { createTableReadCache } from './table-read-cache.ts';
 // Bounded direct-child table topology for store validation (table-editing task 2).
 //
 // Walks only `w:tbl -> w:tr -> w:tc`, counting visited nodes before allocating result
-// arrays. Merge topology is recorded for operation-specific validation rather than refused
-// universally — row insertion may proceed beside unrelated vertical merges.
+// arrays. A row inside a row-level content control (`CT_SdtRow`) is a row of the table, in
+// document order, as it is for layout; the ops that write rows reach it through
+// `tree-op-table-wrapped-rows.ts`. A cell inside a cell-level control is not listed, so the
+// ops that need every cell refuse that row. Merge topology is recorded for operation-specific
+// validation rather than refused universally — row insertion may proceed beside unrelated
+// vertical merges.
 
 import {
   type OoxmlElement,
@@ -27,6 +31,7 @@ import {
 } from './tree-op-table-shared.ts';
 import { cachedUniqueNode } from '../package/ooxml-edit.ts';
 import { healedTableView } from './tree-op-table-heal.ts';
+import { tableRowLevelNodes } from './tree-op-table-wrapped-rows.ts';
 
 export interface EditableTableTopology {
   readonly table: OoxmlTableNode;
@@ -106,9 +111,9 @@ function hasDuplicateWmlGridColumnIds(grid: OoxmlTableGridNode): boolean {
   return false;
 }
 
-function countDirectRows(table: OoxmlTableNode): number {
+function countRows(rowLevel: readonly OoxmlNode[]): number {
   let count = 0;
-  for (const child of table.children) {
+  for (const child of rowLevel) {
     if (child.kind === 'tableRow') count += 1;
   }
   return count;
@@ -174,7 +179,8 @@ const cachedTopology = createTableReadCache<OoxmlNode, EditableTableTopologyResu
 /**
  * Read the bounded direct-child topology of one typed table node.
  *
- * Only `w:tr` and direct `w:tc` descendants participate. Nested tables inside cells remain
+ * Only `w:tr`, also inside row-level content controls, and direct `w:tc` descendants
+ * participate. Nested tables inside cells remain
  * independent. Hostile row/column counts are bounded before any result arrays are allocated.
  */
 export function readEditableTableTopology(
@@ -229,11 +235,12 @@ function readTableTopology(
     return reject('duplicate-node-id', 'gridCol');
   }
 
-  const rowCount = countDirectRows(table);
+  const rowLevel = tableRowLevelNodes(table);
+  const rowCount = countRows(rowLevel);
   if (rowCount > resolved.maxRows) return reject('resource-limit', 'maxRows');
 
   let maxCellsInRow = 0;
-  for (const child of table.children) {
+  for (const child of rowLevel) {
     if (child.kind !== 'tableRow') continue;
     if (hasDuplicateWmlProperty(child, 'trPr')) {
       return reject('duplicate-property-container', 'trPr');
@@ -258,7 +265,7 @@ function readTableTopology(
   const rows: { row: OoxmlTableRowNode; cells: OoxmlTableCellNode[] }[] = [];
   let hasMerge = false;
 
-  for (const child of table.children) {
+  for (const child of rowLevel) {
     if (child.kind !== 'tableRow') continue;
     const cells: OoxmlTableCellNode[] = [];
     for (const cellChild of child.children) {

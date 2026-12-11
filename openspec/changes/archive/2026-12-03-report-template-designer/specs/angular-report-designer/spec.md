@@ -1,0 +1,103 @@
+# Spec Delta
+
+## Purpose
+
+Gives Angular hosts a `<docx-report-designer>` component that authors, checks, previews, and saves report templates and their schemas with the template designer of the engine.
+
+## ADDED Requirements
+
+### Requirement: Designer inputs
+
+`<docx-report-designer>` SHALL take the inputs `template` (DOCX bytes, optional), `schema` (template schema JSON, optional), and `sampleData` (a plain object, optional). With no `template`, it SHALL open a blank document. A new `template` reference SHALL open the new template and SHALL drop the undo history. A new `schema` or `sampleData` reference SHALL update the catalog and the problems, and SHALL NOT change the document.
+
+#### Scenario: Blank template
+
+- **WHEN** the host sets no `template`
+- **THEN** the designer opens a blank document in design view
+
+#### Scenario: New sample data
+
+- **WHEN** the host sets a new `sampleData` reference while the person edits
+- **THEN** the **Fields** pane updates, and the document, the caret, and the undo history stay the same
+
+### Requirement: Save the template and the schema
+
+The component SHALL give `save()`, which returns the template DOCX bytes and the schema JSON object, and SHALL emit `templateChange` with both after each `save()`. The schema SHALL hold the formats that the person set in the inspector, and the inferred types of every used path that has no format. The saved template SHALL hold no design view label or bracket.
+
+#### Scenario: Save after a format change
+
+- **WHEN** the person sets `dias[].vendas[].TOTAL` to `currency` `BRL` and the host calls `save()`
+- **THEN** the returned schema declares that path as `currency` with `BRL`, and `templateChange` emits the same bytes and schema
+
+#### Scenario: Save with errors
+
+- **WHEN** the template holds an `error` problem and the host calls `save()`
+- **THEN** `save()` still returns the bytes, and the result lists the `error` problems
+
+### Requirement: Fields pane
+
+The **Fields** pane SHALL show the field catalog as a tree. It SHALL mark the paths that are out of scope at the caret as unavailable, with the reason. Activating an available path SHALL insert a field marker at the caret. A list entry SHALL offer "wrap as list". The pane SHALL be operable with the keyboard.
+
+#### Scenario: Insert from the pane
+
+- **WHEN** the caret is in the root scope and the person activates `company`
+- **THEN** a `dx:field:company` control sits at the caret, and focus returns to the document
+
+#### Scenario: Out of scope entry
+
+- **WHEN** the caret is in the `vendas` band
+- **THEN** `dias[].DTACOMP` shows as unavailable
+
+### Requirement: Structure pane
+
+The **Structure** pane SHALL show the marker outline as a tree. Activating an entry SHALL select the marker in the document. Each entry SHALL give rename and remove actions.
+
+#### Scenario: Remove from the pane
+
+- **WHEN** the person removes the `produtos` entry
+- **THEN** the marker is removed, its rows stay, and the pane no longer shows the entry
+
+### Requirement: Marker inspector
+
+The inspector SHALL show the marker at the caret: its kind, its path, and the schema format of the path. It SHALL edit the path and the kind of the marker, and the type, decimals, currency, date pattern, and boolean labels of the format. An invalid date pattern SHALL show the schema error and SHALL NOT change the schema.
+
+#### Scenario: Bad date pattern
+
+- **WHEN** the person types the pattern `dd/QQ/yyyy`
+- **THEN** the inspector shows the schema error, and the schema keeps the previous pattern
+
+### Requirement: Problems pane
+
+The **Problems** pane SHALL list the live validation problems with a translated message, the severity, and the path. Activating a problem SHALL move to its position. The pane SHALL show the count of `error` problems in its title.
+
+#### Scenario: Move to a problem
+
+- **WHEN** the person activates an `invalid-path` problem
+- **THEN** the editor selects the control that holds the path
+
+### Requirement: Design and preview switch
+
+The component SHALL give a **Design** / **Preview** switch. Preview SHALL use the `DocxReportFiller` that the host provides through `provideDocxReportFiller()`, or the default filler. Preview SHALL be read-only. Fill warnings SHALL show in the **Problems** pane as preview warnings.
+
+#### Scenario: Preview in a worker
+
+- **WHEN** the host provides a Web Worker filler and the person opens the preview
+- **THEN** the fill runs through that filler and the filled report shows read-only
+
+### Requirement: Report chrome slots
+
+The chrome registry SHALL hold a `report` group with the slots `report.insertField`, `report.wrapList`, `report.wrapCondition`, `report.wrapImage`, and `report.preview`. Their enabled state SHALL come from `toolbarCommandState`, with a reason when disabled. The slots SHALL be disabled outside a designer.
+
+#### Scenario: Wrap list disabled for a text selection
+
+- **WHEN** the selection is inside one paragraph
+- **THEN** `report.wrapList` is disabled with the reason that a list needs blocks or rows
+
+### Requirement: Adapter rules
+
+The component SHALL run the engine outside the Angular zone and SHALL work with and without zone.js. It SHALL import no ProseMirror code and no private engine lane. It SHALL load `@docx-editor.dev/core/template` only when it is created. All user-facing text SHALL come from the i18n catalogs.
+
+#### Scenario: Zoneless host
+
+- **WHEN** a zoneless host renders the designer and the person inserts a field
+- **THEN** the **Structure** pane shows the new marker

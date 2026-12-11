@@ -49,7 +49,7 @@ OUTPUT + INTERACTION
 complete semantic Page/ParagraphFragment/Line/StyleSpan/DisplayItem records
   -> retain fixed page shells and complete scroll geometry
   -> materialize viewport + bounded overscan + caret/selection pages
-  -> safe native DOM paint in React/Vue
+  -> safe native DOM paint in the framework adapter
   -> pointer coordinates -> semantic hit-test records
   -> stable text positions -> caret/selection geometry
   -> interaction intent -> ProseMirror command or typed DocOp
@@ -74,7 +74,7 @@ Performance conformance uses full-vs-incremental differential output, stable-ref
 - Deliver a complete paragraph load/edit/layout/interact/save/reopen vertical slice.
 - Keep ProseMirror, semantic indexes, layout, DOM, and adapter state as projections.
 - Define semantic layout and interaction contracts over the canonical tree.
-- Gate production support on private React acceptance followed by React/Vue parity.
+- Gate production support on private acceptance followed by framework adapter acceptance.
 
 **Non-Goals:**
 
@@ -83,6 +83,7 @@ Performance conformance uses full-vs-incremental differential output, stable-ref
 - Restoring any archived proposal as active authority.
 - Making ProseMirror save/history or DOM-derived geometry authoritative.
 - Claiming tables, drawings, page furniture, notes, fields, collaboration, deterministic PDF/print, or server rendering complete — except the bounded Word-like table-editing slice recorded in D14.
+- AI editing, agent editing, script-driven automation, an editor API, plugins, and MCP. These are out of scope, not deferred: the `remove-automation-lane` change removed the `automation` lane, and edits enter the engine only through the interactive editor, its commands, undo and redo, and collaboration replicas.
 
 ## Decisions
 
@@ -120,11 +121,11 @@ Caret stops, hit-test regions, selection ranges, keyboard navigation, and compos
 
 Alternative rejected: native DOM selection as the model. Virtualization, repaints, bidi text, and cross-fragment paragraphs make DOM identity transient.
 
-### D6: Acceptance proceeds from private React proof to paired adapters
+### D6: Acceptance proceeds from private proof to the framework adapter
 
-The first end-to-end harness is private to the React development path and proves load, paragraph editing, formatting, pagination, semantic interaction, normalized save, and reopen. It does not add a public support claim. Production completion then requires the same engine-owned behavior through thin React and Vue hosts, paired tests, public contract checks, and adapter CSS constraints.
+The first end-to-end harness is private to the development path and proves load, paragraph editing, formatting, pagination, semantic interaction, normalized save, and reopen. It does not add a public support claim. Production completion then requires the same engine-owned behavior through a thin framework adapter host, adapter tests, public contract checks, and adapter CSS constraints.
 
-Alternative rejected: implementing React and Vue simultaneously before the engine slice stabilizes. It multiplies integration churn; the private harness is disposable acceptance infrastructure, not a framework-specific engine.
+Alternative rejected: implementing several framework adapters simultaneously before the engine slice stabilizes. It multiplies integration churn; the private harness is disposable acceptance infrastructure, not a framework-specific engine.
 
 ### D7: Deferred features are explicit inventory
 
@@ -132,17 +133,17 @@ Every unsupported WordprocessingML lane is recorded in tasks with its current pa
 
 ### D8: The first paragraph property boundary is fixed
 
-The private React fixture and paired production acceptance cover:
+The private fixture and production adapter acceptance cover:
 
 - run font family, half-point size, color, bold, italic, underline variant and color, strike and double-strike, highlight, vertical alignment/baseline, caps and small-caps, character spacing, horizontal scaling, and kerning;
 - paragraph style, alignment, spacing (including `w:spacing` before/after with collapsed adjacent spacing and Word-2013 top-of-page suppression), `w:contextualSpacing` in body flow, line spacing and rule (`auto`, `exact`, `atLeast`), left/right/first-line/hanging indents, tabs, numbering identity and level, keep-next, keep-lines, widow control, page-break-before, shading, and all six `w:pBdr` edges (`top`, `left`, `bottom`, `right`, `between`, `bar`) resolved from both the direct properties and the style cascade;
 - inline text, authored whitespace, tab, line hard break, and typed `w:br w:type="page"` page-break content with layout and normalized save/reopen;
 - section-aware pagination for load/layout: per-section page size and margins, default/`nextPage` and `continuous` section breaks, `titlePage` and per-section read-only header/footer inheritance.
 
-Still deferred within and around this slice: paragraph-border authoring, since `w:pBdr` is not an accepted paragraph property and no operation writes one; `w:between` in table-cell and header/footer flow; border `w:shadow` and `themeColor`; `w:beforeAutospacing`/`w:afterAutospacing` and the character-unit indent spellings; `w:contextualSpacing` inside table cells; `evenPage`/`oddPage`/`nextColumn` section semantics, which parse but paginate like `nextPage` without the blank page Word inserts to reach the requested parity; column and break-type authoring when a section mark is inserted; and paired adapter acceptance where those gates apply. Core engine support for the accepted items above does not by itself upgrade public support claims, and `continuous` sections, multi-column flow, and the five non-bottom border edges are the current live cases of that rule: they are implemented and tested in the engine, and none has paired React/Vue acceptance.
+Still deferred within and around this slice: paragraph-border authoring, since `w:pBdr` is not an accepted paragraph property and no operation writes one; `w:between` in table-cell and header/footer flow; border `w:shadow` and `themeColor`; `w:beforeAutospacing`/`w:afterAutospacing` and the character-unit indent spellings; `w:contextualSpacing` inside table cells; `evenPage`/`oddPage`/`nextColumn` section semantics, which parse but paginate like `nextPage` without the blank page Word inserts to reach the requested parity; column and break-type authoring when a section mark is inserted; and paired adapter acceptance where those gates apply. Core engine support for the accepted items above does not by itself upgrade public support claims, and `continuous` sections, multi-column flow, and the five non-bottom border edges are the current live cases of that rule: they are implemented and tested in the engine, and none has framework adapter acceptance.
 
 Hyperlinks, fields, comments, tracked changes, images, content controls, headers/footers editing, and footnotes/endnotes remain deferred for paragraph acceptance. Generic preservation of those elements does not make them part of paragraph acceptance. Bounded Word-like table editing is separately specified in D14 and is not part of the D8 paragraph property boundary.
-Hyperlinks, fields, comments, tracked changes, tables, content controls, headers/footers editing, and footnotes/endnotes remain deferred. **Drawings/images** are deferred here but are the named future gate `typed-drawings-and-images`, which types `w:drawing`/DrawingML pictures, embedded-media validation, inline/floating layout and wrap, image operations, and React authoring; Vue authoring and VML watermarks are explicitly owned by follow-up changes. Generic preservation of deferred elements does not make them part of paragraph acceptance.
+Hyperlinks, fields, comments, tracked changes, tables, content controls, headers/footers editing, and footnotes/endnotes remain deferred. **Drawings/images** are deferred here but are the named future gate `typed-drawings-and-images`, which types `w:drawing`/DrawingML pictures, embedded-media validation, inline/floating layout and wrap, image operations, and adapter authoring; VML watermarks are explicitly owned by a follow-up change. Generic preservation of deferred elements does not make them part of paragraph acceptance.
 
 Alternative rejected: an open-ended “common formatting” boundary. It cannot produce deterministic fixtures, typed-node coverage, or reviewable support claims.
 
@@ -169,7 +170,7 @@ Alternative rejected: importing ProseMirror's timing and adjacency grouping. It 
 
 ### D11: Browser interaction and human feedback come first
 
-The first runnable milestone is the existing React `DocxEditor` hosting a visible ProseMirror `contenteditable` paragraph surface. It proves browser-native click, drag, arrow, Shift-arrow, and select-all selection; text insertion and selected-text replacement; backward and forward deletion across run boundaries; paragraph split and join; and normalized save/reopen through `EditorBinding → DocOp → DocumentStore`.
+The first runnable milestone is the existing `DocxEditor` host carrying a visible ProseMirror `contenteditable` paragraph surface. It proves browser-native click, drag, arrow, Shift-arrow, and select-all selection; text insertion and selected-text replacement; backward and forward deletion across run boundaries; paragraph split and join; and normalized save/reopen through `EditorBinding → DocOp → DocumentStore`.
 
 The checkpoint defines Word-like ProseMirror behavior for Enter, Backspace, Delete, Mod-B/I/U, select-all, list boundaries, and stored marks. Repository-owned behavioral tests specify these commands, and every accepted command commits through the new binding and semantic operations.
 
@@ -187,19 +188,19 @@ Each committed `ModelChange` carries dirty, created, deleted, moved, split/join,
 
 Paragraph shaping and line layout are cached by stable paragraph identity, canonical content fingerprint, resolved property/dependency fingerprint, available width, resource fingerprints, shaping configuration, and producer version. Layout retains its previous complete result and captures revision-tagged flow checkpoints at page boundaries and configurable sparse block intervals. It resumes at the latest safe checkpoint before the first affected block and reuses an unchanged suffix only after the complete flow state converges exactly. Any missing dependency, unsupported position-sensitive feature, stale revision, or unproven state match falls back to clean full layout.
 
-Unchanged `Page` and `DisplayItem` records retain identity across revisions. Output keeps fixed page shells for complete scroll geometry while materializing detailed content only for the viewport, bounded overscan, and any page containing the logical caret or selection. React and Vue consume the same engine-owned visible-page range and do not derive geometry.
+Unchanged `Page` and `DisplayItem` records retain identity across revisions. Output keeps fixed page shells for complete scroll geometry while materializing detailed content only for the viewport, bounded overscan, and any page containing the logical caret or selection. The framework adapter consumes the same engine-owned visible-page range and does not derive geometry.
 
 Unavoidable global layout runs as cancellable, revision-tagged cooperative work and publishes only one complete matching revision. Worker execution is deferred until font and resource transfer semantics are specified. Conformance compares every incremental result with a clean full layout and asserts bounded layout, publication, and mounted-page work without relying on flaky wall-clock thresholds.
 
 Checkpoint, virtualization, and scheduling contracts are implemented against this repository's canonical store and semantic layout boundaries without adding another runtime or build dependency.
 
-Alternative rejected: treating requestAnimationFrame deferral, post-layout bridge caching, or React memoization as incremental layout. Those can reduce scheduling or paint overhead but still perform full-document layout after every edit.
+Alternative rejected: treating requestAnimationFrame deferral, post-layout bridge caching, or adapter memoization as incremental layout. Those can reduce scheduling or paint overhead but still perform full-document layout after every edit.
 
 ### D13: Production engine source and publication converge on one core package
 
-All production `packages/engine-*` source moves physically into `packages/core/src/` under enforced internal lanes: `contracts`, `store`, `binding`, `layout`, `output`, `editor`, `sync`, `server`, and `clients`. The repository publishes one engine package, `@docx-editor.dev/core`; React, Vue, Nuxt, the `@docx-editor.dev/editor-api` product package, and i18n remain separate adapter/product packages.
+All production `packages/engine-*` source moves physically into `packages/core/src/` under enforced internal lanes: `contracts`, `store`, `binding`, `layout`, `output`, `editor`, `sync`, `server`, and `clients`. The repository publishes one engine package, `@docx-editor.dev/core`, and the framework adapter as a separate package. The `@docx-editor.dev/editor-api` product package is not part of this project, and the `remove-automation-lane` change removed the `automation` lane that served it.
 
-The physical merge does not create one unrestricted barrel. Intentional subpath exports expose environment-specific entry points such as `.`, `/editor`, `/layout`, `/sync`, and `/server`. The default semantic-core graph remains DOM-free, ProseMirror-free, Yjs-free, transport-neutral, and PDF-free. Lane-specific TypeScript projects, import-graph tests, conditional exports, and bundle-graph checks prevent browser entry points from pulling server code or optional runtime dependencies. React and Vue import the PM-free `/editor` composition boundary.
+The physical merge does not create one unrestricted barrel. Intentional subpath exports expose environment-specific entry points such as `.`, `/editor`, `/layout`, `/sync`, and `/server`. The default semantic-core graph remains DOM-free, ProseMirror-free, Yjs-free, transport-neutral, and PDF-free. Lane-specific TypeScript projects, import-graph tests, conditional exports, and bundle-graph checks prevent browser entry points from pulling server code or optional runtime dependencies. The framework adapter imports the PM-free `/editor` composition boundary.
 
 Migration proceeds lane by lane with temporary compatibility aliases, then removes each `engine-*` workspace package only after its imports, tests, API surface, and runtime graph resolve through `packages/core`. Public API snapshots are updated only for intentional `@docx-editor.dev/core` exports.
 
@@ -215,7 +216,7 @@ The public editor contract exposes allowlisted border targets and styles (`Table
 
 Tables with horizontal or vertical merges disable column insertion, column deletion, and column resizing with a specific refusal reason. A row inserted at a boundary inside an active vertical-merge chain repeats `w:vMerge` for the covered cells, so the covering cell grows by one row; a row whose grid mapping the walk cannot read is refused with a specific reason. Each operation validates its complete target before mutation, publishes one `flow-structural` or property impact, and creates one undo step. Edited XML parts serialize in normalized form; canonical fingerprints and save/reopen semantic digests prove structural preservation.
 
-React and Vue render thin controls over the same core commands, enabled state, and refusal text. Shared core CSS owns table chrome layout and tokens. Production acceptance requires paired adapter tests, browser coverage on a nested-table fixture, and D9 save/reopen gates before public support claims upgrade.
+The framework adapter renders thin controls over the same core commands, enabled state, and refusal text. Shared core CSS owns table chrome layout and tokens. Production acceptance requires paired adapter tests, browser coverage on a nested-table fixture, and D9 save/reopen gates before public support claims upgrade.
 
 Alternative rejected: reviving the retired ProseMirror resize contract (`readColumnWidths`, `commitColumnResize`, adapter-owned gesture FSMs). That path made adapters geometry authorities and could not target canonical tree identities across pagination and nested tables.
 
@@ -272,13 +273,13 @@ would drift.
 ## Migration Plan
 
 1. Freeze this change as the only active OpenSpec authority and update stale documentation references.
-2. Implement only the tree, text `DocOp`, binding, and React portions required for the browser-first checkpoint.
+2. Implement only the tree, text `DocOp`, binding, and adapter portions required for the browser-first checkpoint.
 3. Run the visible ProseMirror paragraph demo, ask for hands-on feedback, and resolve its blocking writing, deletion, selection, and Word-like keymap findings.
 4. Repair the test and gate infrastructure so the recorded baseline is a comparison later work can read rather than re-derive.
 5. Continue typed-tree loading, edit primitives, properties, semantic layout, and interaction in vertical order, retiring the byte-range preservation model as the tree becomes authoritative.
-6. Pass paginated private React acceptance against a correct layout, then add change-scoped incremental layout and output virtualization differentially against it.
+6. Pass paginated private acceptance against a correct layout, then add change-scoped incremental layout and output virtualization differentially against it.
 7. Consolidate production `engine-*` lanes physically under `packages/core`, preserving dependency and environment guards, and retire each workspace package as its replacement becomes authoritative.
-8. Pass paired React/Vue production gates.
+8. Pass framework adapter production gates.
 9. Land the bounded Word-like table-editing slice in vertical order (contract, store ops, editor dispatch, semantic furniture, shared chrome, paired adapters, browser/D9 gates) while keeping merge/split and row-height resize deferred.
 10. Keep other unsupported lanes deferred until their own reviewed changes.
 

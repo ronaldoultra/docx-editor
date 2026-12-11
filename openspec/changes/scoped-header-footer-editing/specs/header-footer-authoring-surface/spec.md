@@ -4,9 +4,10 @@
 
 Inside an open scope, editing SHALL be the body editor's behaviour applied to the header or footer story. Every editing capability the body has SHALL work identically, with the story boundary as the **only** difference. There SHALL NOT be a reduced or special-cased editing path for page furniture.
 
-This covers, without exception: text entry and replacement; IME composition; backward and forward deletion across run boundaries; paragraph split and join; click, drag, double-click-word, triple-click-paragraph, Shift-click, and select-all; arrow, word-wise, line-wise, Home/End, and page navigation; every mark and paragraph command the toolbar exposes; styles; lists and indentation; tables; find and replace; copy, cut, and paste; the context menu; and undo and redo.
+#### Scenario: Every body capability works in scope
 
-Scope-boundary rules that follow from it: select-all selects the story, not the document; Home/End and line navigation resolve within the story; arrow navigation off the story's last position does not walk into the body; and paste of block content lands in the story.
+- **WHEN** a header or footer scope is open
+- **THEN** each of these works as it does in the body: text entry and replacement; IME composition; backward and forward deletion across run boundaries; paragraph split and join; click, drag, double-click-word, triple-click-paragraph, Shift-click, and select-all; arrow, word-wise, line-wise, Home/End, and page navigation; every mark and paragraph command the toolbar exposes; styles; lists and indentation; tables; find and replace; copy, cut, and paste; the context menu; and undo and redo
 
 #### Scenario: Every toolbar command applies in scope
 
@@ -24,16 +25,6 @@ Scope-boundary rules that follow from it: select-all selects the story, not the 
 - **WHEN** the user composes text with an IME in an open scope
 - **THEN** the composition commits as one semantic history entry, exactly as in the body
 
-#### Scenario: Select-all is scoped
-
-- **WHEN** the user presses select-all in an open header scope
-- **THEN** the header story is selected and no body content is selected
-
-#### Scenario: Navigation stops at the story boundary
-
-- **WHEN** the caret is at the last position of an open header scope and the user presses the right arrow
-- **THEN** the caret stays within the story rather than continuing into the body
-
 #### Scenario: Undo is scoped to the edit, not to the surface
 
 - **WHEN** the user edits a header, leaves the scope, and presses undo
@@ -48,6 +39,20 @@ Scope-boundary rules that follow from it: select-all selects the story, not the 
 
 - **WHEN** find is invoked with a header scope open
 - **THEN** matches within that story are found and selectable
+
+### Requirement: Editing stays inside the open story
+
+Editing in an open scope SHALL stay inside that story: select-all selects the story, not the document; Home/End and line navigation resolve within the story; arrow navigation off the story's last position does not walk into the body; and paste of block content lands in the story.
+
+#### Scenario: Select-all is scoped
+
+- **WHEN** the user presses select-all in an open header scope
+- **THEN** the header story is selected and no body content is selected
+
+#### Scenario: Navigation stops at the story boundary
+
+- **WHEN** the caret is at the last position of an open header scope and the user presses the right arrow
+- **THEN** the caret stays within the story rather than continuing into the body
 
 ### Requirement: Header and footer stories become an editable scope
 

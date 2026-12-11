@@ -1,4 +1,5 @@
 import { textboxInsertionRefusal } from './textbox-commands.ts';
+import { textboxFitRefusal } from './textbox-fit.ts';
 import { tocAtPosition } from './surface-toc-ranges.ts';
 import { replacesSelection, surfaceCrossNoteRefusal } from './surface-note-story.ts';
 import { formsProtectionRefusal } from '../store/store/tree-op-content-controls.ts';
@@ -145,7 +146,7 @@ export function pageSetupOf(surface: PaginatedSurface | null): PageSetup | null 
  * Paragraph-granular by design: endpoints are bare `DocAnchor`s (`{ paraId }`), so a
  * caret and any selection inside one paragraph both read as
  * `{from: {paraId: X}, to: {paraId: X}}`. Offsets are deliberately not representable —
- * `DocAnchor` carries none (an agent cannot compute an offset it has not seen), and
+ * `DocAnchor` carries none (a caller cannot compute an offset it has not seen), and
  * emitting offsetful positional endpoints would reintroduce the addressing the contract
  * forbids. `from`/`to` are document-ordered regardless of drag direction. The result
  * round-trips: feeding it back to `setSelection` selects the same paragraphs.
@@ -369,7 +370,11 @@ export function gateCommand(
   );
   if (paragraphLocked) return { ok: false, refusal: paragraphLocked };
   if (command.type === 'insertTextBox') {
-    const refusal = textboxInsertionRefusal(surface);
+    const refusal = textboxInsertionRefusal(surface, command.at, command.position);
+    return refusal ? { ok: false, refusal } : { ok: true };
+  }
+  if (command.type === 'fitTextBoxToText') {
+    const refusal = textboxFitRefusal(surface, command.drawingNodeId);
     return refusal ? { ok: false, refusal } : { ok: true };
   }
   // History commands are gated on the HISTORY, not just the mode: `can` drives the

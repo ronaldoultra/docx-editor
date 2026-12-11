@@ -117,13 +117,13 @@ The API Extractor surface in `packages/core/src/index.ts` and `packages/core/src
 - **`ContentControlSummary.locked`** means content-edit locked per the nested lock union (S3). It does not encode removal-only `sdtLocked`.
 - **`DocEdits.setContentControlValue: { value: string }`** stays `string` at the public layer. The engine maps the string internally by control type: list-item `value` for dropdown/combo, ISO 8601 date for date, `"true"` / `"false"` for checkbox, plain string for text/richText. Per-type validation lives in `TreeDocOp`, not in the public edit shape.
 - **`ContentControlType`** is not extended. Controls with no ECMA-376 type element and preserved types without a shipped member (`group`, `docPartObj`, `citation`, `bibliography`, `equation`) report as `richText` in summaries and queries. Widgets are offered only for types this change implements.
-- **`addRepeatingSectionItem` / `removeRepeatingSectionItem`** remain in the shipped `DocEdits` vocabulary but are **unsupported** in this change — they refuse with `unsupported` until a dedicated repeating-section change lands. `ContentControlType` may still report `repeatingSection` for read surfaces; no add/remove behaviour is claimed here.
+- **`addRepeatingSectionItem` / `removeRepeatingSectionItem`** remain in the shipped `DocEdits` vocabulary but are **unsupported** in this change. `ContentControlType` may still report `repeatingSection` for read surfaces; no add/remove behaviour is claimed here. The dedicated change is `template-report-generation`: its `content-control-repeating-sections` capability types the sections and implements both ops in the store. The `DocEdits` commands are not wired to the store ops yet.
 
 `Editor.contentControlAt` / `query({ type: 'contentControlAt' })` is the honest-empty stub this change fills.
 
-### S13: React authoring surface is in scope; Vue is explicitly deferred
+### S13: The adapter authoring surface is in scope
 
-The full interactive authoring surface — widgets, form-fill navigation, boundary chrome, inspector, remove-control, and the chrome slots that wire them — lands in the React adapter only. Vue is not paired in this change and no production support claim follows from it alone (`paragraph-adapter-acceptance` still requires paired adapters). A follow-up change owns Vue parity.
+The full interactive authoring surface — widgets, form-fill navigation, boundary chrome, inspector, remove-control, and the chrome slots that wire them — lands in the framework adapter. No production support claim follows from it alone (`paragraph-adapter-acceptance` still requires adapter acceptance).
 
 ### S14: Chrome slots
 
@@ -146,8 +146,6 @@ Insert-authoring controls (Developer-tab parity) are deferred to a follow-up; th
 
 4. **Interaction with tracked changes.** Setting a control's value in suggesting mode should produce a tracked replacement of its content. Owned by `typed-revisions-and-comments`; whichever lands second reconciles.
 
-5. **Vue parity.** Deferred by decision S13; React only in this change.
+5. **`w:customXml` and `w:smartTag`.** Same UTF-16 offset correctness argument as inline SDTs; not owned here. Task 9.7.
 
-6. **`w:customXml` and `w:smartTag`.** Same UTF-16 offset correctness argument as inline SDTs; not owned here. Task 9.7.
-
-7. **`mc:AlternateContent` and `w14:checkbox`.** Checkbox detection may require MC preprocessing owned by `typed-drawings-and-images`. Task 9.9.
+6. **`mc:AlternateContent` and `w14:checkbox`.** Checkbox detection may require MC preprocessing owned by `typed-drawings-and-images`. Task 9.9.

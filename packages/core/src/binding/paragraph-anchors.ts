@@ -10,7 +10,7 @@
 // parts. It was the main part alone, and the comment here pointed at `DocLocation` as the way
 // to reach the rest; `resolveAnchorSelection` refuses `DocLocation` endpoints outright, so no
 // addressing form reached a header paragraph at all. `snapshot().selection` was therefore null
-// for the whole time the caret was in one, which is an agent unable to see where the user is.
+// for the whole time the caret was in one, which left a host unable to see where the user is.
 
 import type { OoxmlNode, OoxmlPart } from '@docx-editor.dev/core/store';
 import { isValidParaId, paraIdOf } from '@docx-editor.dev/core/store';

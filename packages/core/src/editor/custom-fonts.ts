@@ -43,7 +43,6 @@ const faceKey = (face: FontFaceRequest): string =>
  * const fonts = useFonts(
  *   customFonts({ sources: companyFontFiles, onFailure: reportFontFailure }),
  *   packagedFonts(),
- *   googleFonts(),
  * );
  * ```
  *

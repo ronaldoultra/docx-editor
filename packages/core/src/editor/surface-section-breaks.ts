@@ -215,7 +215,7 @@ export function sectionBreakGate(input: SectionBreakGateInput): string | null {
   if (input.caretParagraphId !== null) {
     // A CARET is its own landing, so it settles every question with no ordering, no flush and
     // one walk — and a caret is what a toolbar derives against nearly always. `orderedRange()`
-    // flushes pending input, which is a write, and this is a read React runs during render.
+    // flushes pending input, which is a write, and this is a read a framework runs during render.
     return landedBreakRefusal(input.part(), input.caretParagraphId, breakType, suggesting);
   }
   // A RANGE has three questions left, and each needs a reason to exist: the suggesting one

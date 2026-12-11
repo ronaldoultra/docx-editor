@@ -1,7 +1,7 @@
 // The colour picker, headless: the grid of theme colours with their tints and shades, the
 // standard colours, the name and the paint of each pick, and the keyboard model of an opened
 // grid. Every colour control uses it: shape fill and outline, chart colours, and table borders
-// and shading. React and Vue render `ColorPicker` compounds from these, so both adapters show
+// and shading. Adapters render `ColorPicker` compounds from these, so each adapter shows
 // the same grid, name each swatch the same way, and move the focus with the same keys.
 //
 // A pick is a string: `auto` (the automatic colour), a theme colour (`accent1`), a theme tint

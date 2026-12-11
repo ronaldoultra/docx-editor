@@ -26,7 +26,7 @@ ID allocation SHALL be monotonic and SHALL NOT reuse values released during an e
 
 #### Scenario: Monotonic ids survive deletions
 
-- **WHEN** a comment or tracked change is added, then deleted, then another is added in the Vue editor
+- **WHEN** a comment or tracked change is added, then deleted, then another is added in the editor
 - **THEN** the new id does not collide with a previously used id (the allocator does not reuse the freed value)
 
 #### Scenario: Comment and revision id spaces consistent

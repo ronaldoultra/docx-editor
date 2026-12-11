@@ -295,7 +295,7 @@ function appendStoryChildParagraphs(child: OoxmlNode, into: OoxmlNode[]): void {
 export function allParagraphs(part: OoxmlPart): OoxmlNode[] {
   const cached = paragraphsByPart.get(part);
   if (cached) return cached;
-  // The walk itself lives in the store lane (`story-blocks.ts`) because the automation lane
+  // The walk itself lives in the store lane (`story-blocks.ts`) because the paginated surface
   // asks the same question and the two must not answer it differently — a paragraph inside a
   // nested table or a content control has to be in the story for both, or an offset computed
   // through one and applied through the other lands in a different paragraph.

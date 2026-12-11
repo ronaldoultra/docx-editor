@@ -245,7 +245,7 @@ export function execReplaceAcceptedText(
       ? selection
       : mapSelectionAcrossText(selection, blockId, before, after);
   };
-  const outcome = surface.applyAutomationOps(() => plan.ops, story, undefined, false, carry);
+  const outcome = surface.applyCommandOps(() => plan.ops, story, undefined, false, carry);
   if (!outcome.rejected) return null;
   const raw = String(outcome.reason ?? 'replaceAcceptedText was refused');
   return writeRefusal(surface, raw, surface.state().lastRejection ?? undefined);

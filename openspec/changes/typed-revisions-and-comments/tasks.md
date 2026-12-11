@@ -61,7 +61,7 @@
 - [ ] 5.9b edit, delete, resolve/reopen still to do; add-comment refused with `locked` inside a locked content control still to do
 - [ ] 5.10 Diagnostics for a dangling reference and for unmatched range markers
 
-## 6. React adapter
+## 6. Framework adapter
 
 - [x] 6.1a `review.editingMode` is wired: Editing / Suggesting / Viewing, with the current mode in the snapshot and in `ToolbarCommandState.value`
 - [~] 6.1 `review.comments` is wired: it runs `toggleReviewPane`, a view command, so the button's pressed state comes from `isActive` like every other button and the pane state rides the snapshot. `review.editingMode` is still unwired (it needs the current-VALUE reporting that 6.2a describes)
@@ -74,7 +74,7 @@
 - [ ] 6.5 **Settle the delete-parent-with-replies policy against a Word comparison** before implementing reply deletion
 - [ ] 6.6 **Cross-change check**: confirm with `typed-notes-footnotes-endnotes`, `typed-content-controls`, `scoped-header-footer-editing`, and `typed-drawings-and-images` that none of them introduced a second revision model. Each defers to this change; verify rather than assume
 - [ ] 6.7 Confirmation before accept-all / reject-all
-- [x] 6.8 Every comment-derived string is rendered as React text content; the rail builds no markup from file data
+- [x] 6.8 Every comment-derived string is rendered as text content; the rail builds no markup from file data
 - [ ] 6.9 Localized dates; i18n keys; `bun run i18n:fix`, `bun run i18n:validate`
 - [x] 6.10 Rail mousedown calls `preventDefault()` except on INPUT/SELECT/TEXTAREA; cards are focusable and take Enter/Space, and the card's own key handler ignores events from its children so the reply box keeps its spaces
 - [ ] 6.11 `bun run api:extract`, `bun run check:parity`
@@ -130,7 +130,7 @@ Counts are measured per part; see the fixture-evidence tables in `proposal.md`. 
 
 - [x] 6.32 Replacement pairing requires the same editing MOMENT and the same paragraph. Adjacency alone folded two edits an hour apart into one card; the cross-paragraph rule never checked that the deletion sat at the END of its paragraph, so "deleted mid-paragraph, then inserted at the start of the next" — routine in a reviewed document — merged two unrelated revisions into one Accept
 - [x] 6.33 `asChild` on the review rail clones the consumer's element ONCE, keeping its own children and appending the rail's. The first shape rendered nothing; the second rendered the consumer's element once per card
-- [x] 6.34 The React-only review exports are recorded in `intentional-export-divergence.md`, with the reason a faithful Vue twin is blocked: the compose box pins the selection through `editor.surface.retainSelection()`, and `surface` is the escape hatch rather than the contract
+- [x] 6.34 The adapter-only review exports are recorded in `intentional-export-divergence.md`, with the reason a faithful twin in another adapter was blocked: the compose box pins the selection through `editor.surface.retainSelection()`, and `surface` is the escape hatch rather than the contract
 
 - [x] 6.44 A multi-paragraph delete in suggesting mode strikes the text AND proposes the mark between the paragraphs, instead of joining them outright — reject now restores the original exactly
 - [x] 6.35 Accepting a deleted paragraph mark on the LAST paragraph of a container keeps the paragraph and drops the mark. It spilled the runs into `w:body`/`w:tc`, which the invariants reject, so the whole transaction refused and Accept All failed for the entire document with an opaque reason — on the file Word writes for "deleted a trailing paragraph with tracking on"
@@ -141,7 +141,7 @@ Counts are measured per part; see the fixture-evidence tables in `proposal.md`. 
 - [x] 6.40 Band keys split on NUL rather than `#`, which an author name can contain; a band whose range spans off-screen pages is kept; the rect cache compares page sets by value; a dismissed item no longer hides the ones beneath it; and band measurement falls back to a caret-page window when the scroller is unknown, instead of measuring every page (30ms per keystroke)
 - [x] 6.41 `lastRejection` reaches `EditorSnapshot`. The engine always knew why an edit was refused and never published it, so a keystroke refused for viewing — or for suggesting with no author — looked like the editor had stopped responding
 - [x] 6.42 Revision and comment dates are written to the second, like Word's; comments carry `CommentText` and `CommentReference`
-- [x] 6.43 React: root-level part overrides are consumed (six parts advertised the rung and did nothing); the card is a named `button` that takes focus from the mouse and leaves its text selectable; each marker names its own item; closing a compose box returns focus to the document; the mode menu follows the ARIA menu keyboard model and reads its enabled state from `toolbarCommandState`; `useReview` returns a memoized result
+- [x] 6.43 Adapter: root-level part overrides are consumed (six parts advertised the rung and did nothing); the card is a named `button` that takes focus from the mouse and leaves its text selectable; each marker names its own item; closing a compose box returns focus to the document; the mode menu follows the ARIA menu keyboard model and reads its enabled state from `toolbarCommandState`; `useReview` returns a memoized result
 
 - [x] 6.45 Undo and redo are gated by the mode. They reached the session directly — past `applyOps`, `applyPmDoc` and `commitReviewOps` alike — so Ctrl+Z silently rewound a document the toolbar called read-only
 - [x] 6.46 Suggesting with no author refuses EVERY edit, not only the destructive ones. Insertions were landing untracked while the pill said Suggesting and the pane stayed empty — half the keyboard proposing and half editing outright
@@ -155,7 +155,7 @@ Counts are measured per part; see the fixture-evidence tables in `proposal.md`. 
 
 ## 9. Verification and honest scope
 
-- [ ] 9.1 **Vue is not done.** The rail is React-only; the Vue twin over the same `Editor` members is the follow-up. `paragraph-adapter-acceptance` gates production support on paired adapters; React only by request. Open the follow-up before merge; do not describe either lane as supported
+- [ ] 9.1 **Adapter acceptance is not done.** `paragraph-adapter-acceptance` gates production support on adapter acceptance. Do not describe either lane as supported
 - [ ] 9.2 Rewrite both the tracked-changes and comments entries in `deferred-features.md`; keep both entries
 - [ ] 9.3 D9: canonical fingerprint on unedited round trips of every new fixture; save/reopen semantic digest after accept, after reject, and after reply
 - [ ] 9.4 Full-vs-incremental differential test over an accept that re-flows a page

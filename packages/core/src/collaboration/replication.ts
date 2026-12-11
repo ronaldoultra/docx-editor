@@ -9,7 +9,7 @@
  * `@docx-editor.dev/core/collaboration` should not offer `putXmlPart` and `spliceChildren` to
  * somebody wiring up an avatar stack.
  *
- * Reach for this when you are writing a provider. `@docx-editor.dev/pro` is one.
+ * Reach for this when you are writing a provider.
  *
  * @packageDocumentation
  * @public
@@ -51,7 +51,7 @@ export type CollaborationApplyResult =
  * Narrow canonical document capability handed to a collaboration implementation.
  *
  * It deliberately exposes no mutable package or tree store. Every write returns through the
- * same validated transaction path as browser and automation edits.
+ * same validated transaction path as browser edits.
  *
  * @public
  */

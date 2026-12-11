@@ -25,7 +25,7 @@ The engine already has the pieces. `getOutline()` is a real per-revision derivat
 
 - `TextMatch` gains optional `contextBefore` / `contextAfter`. A result row shows the match in its sentence, and nothing else in the contract can reach paragraph text — without these a caller would have to re-read the document to render one row.
 
-**Navigation pane (React)**
+**Navigation pane (framework adapter)**
 
 - `DocxEditor.Navigation`: a compound over the left gutter with Headings and Find tabs, parts as statics (`.Header`, `.Close`, `.Title`, `.Tabs`, `.Tab`, `.Headings`, `.Find`, `.Toggle`), and three hooks underneath — `useNavigationPane`, `useDocumentOutline`, `useDocumentSearch`.
 - Mounted by default in `<DocxEditor>`; `navigation={false}` removes it. The existing `DocxEditor.DocumentOutline` part is unchanged, so hosts using it keep what they have.
@@ -39,10 +39,9 @@ The engine already has the pieces. `getOutline()` is a real per-revision derivat
 ## Impact
 
 - `packages/core`: new `binding/document-search.ts`; `binding/tree-session.ts` gains `findText`; `editor/docx-editor.ts` unstubs two members; `contracts/editor.ts` gains two optional fields; `styles/editor.css` gains the pane's chrome.
-- `packages/react`: new `editor/navigation/`; `DocxEditorRoot` publishes a layout store; `DocxEditorViewport` registers itself and applies the shift; `DocxEditorRulers` follows it; `DocxEditor` gains the `navigation` prop and the `Navigation` static.
+- The framework adapter: a new navigation lane; the editor root publishes a layout store; the viewport registers itself and applies the shift; the rulers follow it; the editor gains a `navigation` option and the pane component.
 - `packages/i18n`: `navigation.*` keys. `documentOutline.*` stays.
 - `examples/vite`: composes `DocxEditor.Navigation`; its outline overlay and shift CSS are removed.
-- React-first, like the rest of the provider/hooks layer. The Vue twin lands with the composable layer.
 
 ## Not in this change
 

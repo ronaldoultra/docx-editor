@@ -1,4 +1,4 @@
-import { insertsBeforePrompt } from './tree-op-prompt-bias.ts';
+import { insertsAfterPrompt, insertsBeforePrompt } from './tree-op-prompt-bias.ts';
 import {
   isInsertableText,
   LINE_BREAK_TEXT,
@@ -16,6 +16,7 @@ import {
   enclosingContentControls,
   INSERTABLE_CONTENT_CONTROL_TYPES,
   isWritableContentControlMetadata,
+  isWritableContentControlPrompt,
 } from './tree-op-content-controls.ts';
 import { strikesWholeControl } from './tree-op-control-strike.ts';
 import { invalidRevisionAttribution, type TreeDocOp } from './tree-op-types.ts';
@@ -66,6 +67,7 @@ import {
   segmentsOf,
   fieldInsertionEndAt,
 } from './tree-op-segments.ts';
+import { pictureRangeRefusal } from './tree-op-content-control-picture.ts';
 import type { TreeOpRejection } from './tree-op-types.ts';
 
 /**
@@ -110,7 +112,15 @@ export function contentControlAtCaret(
     }
     return afterControl;
   }
-  if (beforeControl && isShowingPlaceholder(beforeControl)) return beforeControl;
+  if (beforeControl && isShowingPlaceholder(beforeControl)) {
+    if (insertsAfterPrompt(paragraph, start, beforeControl, bias)) {
+      return innermostContentControlAround(
+        part,
+        insertionDestination(paragraph, start, null, bias).landingNodeId
+      );
+    }
+    return beforeControl;
+  }
   // A `w:temporary` control at either side of the caret is claimed EAGERLY, like a
   // placeholder: its contract is unwrap-on-first-edit, and a keystroke at its boundary is
   // that edit (pinned by the temporary-unwrap tests).
@@ -455,6 +465,9 @@ export function validateInsertContentControl(
   }
   if (op.lock !== undefined && !CONTENT_CONTROL_LOCKS.has(op.lock)) return 'invalidArgs';
   if (!Number.isInteger(op.start) || !Number.isInteger(op.end)) return 'invalid-range';
+  if (op.placeholder !== undefined && !isWritableContentControlPrompt(op.placeholder)) {
+    return 'invalid-property-value';
+  }
   const paragraph = findNode(part, op.paragraphId);
   if (!paragraph) return 'unknown-paragraph';
   if (!isParagraph(paragraph)) return 'not-a-paragraph';
@@ -477,5 +490,9 @@ export function validateInsertContentControl(
   // class this verb is for.
   if (op.revision && !canTrackContentControl(part, op.paragraphId, op.start, op.end))
     return 'indivisible-content';
+  if (op.type === 'picture') {
+    const pictureRefusal = pictureRangeRefusal(paragraph, op.start, op.end);
+    if (pictureRefusal) return pictureRefusal;
+  }
   return rejectContentEdit(part, paragraph, op.start, op.end);
 }

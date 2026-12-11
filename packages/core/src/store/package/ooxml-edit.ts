@@ -27,6 +27,7 @@ import {
   type OoxmlPart,
 } from './ooxml-tree.ts';
 import { isCanonicalPrimitiveCaptureActive } from './canonical-primitive-capture.ts';
+import { recordOwnIdentities, scanPartIdentities, type PartIdentities } from './part-identities.ts';
 import {
   captureInsertChildren,
   captureMoveChild,
@@ -175,6 +176,11 @@ interface PartIndex {
    * the frontier with every root in the same edit lineage.
    */
   readonly mintState: { frontier: number };
+  /**
+   * The identities in use (`part-identities.ts`), or null until the first request. Read
+   * once, then each patch adds the identities of the nodes it introduces.
+   */
+  identities: PartIdentities | null;
 }
 
 const partIndexes = new WeakMap<OoxmlElement, PartIndex>();
@@ -299,7 +305,7 @@ function nodeIndexBuilder(root: OoxmlElement): (stop: () => boolean) => boolean 
     nodeIndexCompleteBuilds += 1;
     const mintState = mintStates.get(root) ?? { frontier: 0 };
     mintStates.set(root, mintState);
-    partIndexes.set(root, { nodes, parents, mintState, uniqueIds });
+    partIndexes.set(root, { nodes, parents, mintState, uniqueIds, identities: null });
     return true;
   };
 }
@@ -387,6 +393,18 @@ function pathToNode(root: OoxmlNode, nodeId: string): OoxmlNode[] | null {
 /** Whether a node id exists in the part. */
 export function hasNode(part: OoxmlPart, nodeId: string): boolean {
   return indexedNode(nodeIndexFor(part.root), nodeId) !== undefined;
+}
+
+/**
+ * The identities in use in a part (`part-identities.ts`): a superset of the `w14:paraId` and
+ * content control `w:id` values its tree holds. The first request reads the part; later
+ * requests on the same edit lineage cost nothing, because each edit adds the identities of
+ * the nodes it introduces. A caller that mints an identity adds it to the sets.
+ */
+export function partIdentities(part: OoxmlPart): PartIdentities {
+  const index = nodeIndexFor(part.root);
+  index.identities ??= scanPartIdentities([part.root]);
+  return index.identities;
 }
 
 /** Read a node back out of a part by id. */
@@ -489,6 +507,7 @@ function removeIndexedSubtree(
 }
 
 function addIndexedSubtree(index: PartIndex, node: OoxmlNode, parentId: string): void {
+  if (index.identities) recordOwnIdentities(index.identities, node);
   if (index.nodes.has(node.id)) index.uniqueIds = false;
   index.nodes.set(node.id, node);
   setParentId(index, node.id, parentId);
@@ -512,11 +531,15 @@ function diffPatch(
     return;
   }
   if (oldNode.id !== newNode.id) {
+    // A new root adds no entries here, so its identities are read again on request.
+    if (newParentId === null) index.identities = null;
     removeIndexedSubtree(index, oldNode, newParentId ?? undefined);
     if (newParentId !== null) addIndexedSubtree(index, newNode, newParentId);
     return;
   }
   index.nodes.set(newNode.id, newNode);
+  // The same node with new attributes, such as a fresh `w14:paraId` or control `w:id`.
+  if (index.identities) recordOwnIdentities(index.identities, newNode);
   if (newParentId !== null && parentIdOf(index, newNode.id) !== newParentId) {
     setParentId(index, newNode.id, newParentId);
   }

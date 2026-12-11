@@ -29,7 +29,7 @@ import {
   countBucket,
   createDiagnosticEmitter,
   type DiagnosticEmitter,
-} from '@docx-editor.dev/core/automation';
+} from './diagnostics/diagnostics.ts';
 import { HarfBuzzShapingError } from '@docx-editor.dev/core/layout';
 import {
   diagnosticCause,
@@ -38,12 +38,11 @@ import {
   exceptionCause,
   formattingChangeKind,
   reviewChangeKind,
-} from '../automation/diagnostic-context.ts';
+} from './diagnostics/diagnostic-context.ts';
 import type {
   FailureStage,
-  ReviewDiagnosticCode,
   ReviewOperation,
-} from '../automation/diagnostic-vocabulary.ts';
+} from '../contracts/diagnostics/diagnostic-vocabulary.ts';
 import type { ReviewRevisionItem } from '../store/store/index.ts';
 import { READ_ONLY_REVISION_REASON } from './opening-editing-mode.ts';
 
@@ -100,8 +99,10 @@ const FACADE_COMMANDS: ReadonlySet<string> = new Set<EditorCommand['type']>([
   'setEditingMode',
   'setReviewDisplayMode',
   'toggleDocumentProtection',
+  'toggleKeywordsPane',
   'toggleParagraphMarks',
   'toggleReviewPane',
+  'toggleRulers',
 ]);
 
 /**
@@ -129,70 +130,6 @@ function reviewOperationOf(command: EditorCommand): ReviewOperation | undefined 
   if (type === 'rejectRevision' || type === 'rejectAllRevisions') return 'reject';
   const action = (command as { action?: unknown }).action;
   return action === 'accept' || action === 'reject' ? action : undefined;
-}
-
-/** Each editor's automation scope: input refusals inside it belong to an automation batch. */
-const AUTOMATION_SCOPES = new WeakMap<object, <T>(run: () => T) => T>();
-
-/**
- * Run an editing API batch on this editor. Refusals the surface raises inside it are the
- * batch's, which its runtime reports with `origin: 'automation'`, so they are not also input.
- */
-export function runAsAutomation<T>(editor: object, run: () => T): T {
-  const scope = AUTOMATION_SCOPES.get(editor);
-  return scope ? scope(run) : run();
-}
-
-/** Each editor's automation reporter, for a runtime that borrows the editor. */
-const AUTOMATION_REPORTERS = new WeakMap<
-  object,
-  (code: EditDiagnosticCode, tracked: boolean, cause?: string, error?: { thrown: unknown }) => void
->();
-
-/**
- * Report a refused editing API batch into the diagnostics of the editor it ran on. A runtime
- * from `DocxEditor.createBrowser` calls this, so its refusals reach the editor's telemetry.
- * Does nothing for an object that is not an editor. `cause` is the engine reason behind the
- * refusal; a value the engine does not know is left out of the diagnostic.
- */
-export function reportAutomationRefusal(
-  editor: object,
-  code: EditDiagnosticCode,
-  tracked: boolean,
-  cause?: string
-): void {
-  AUTOMATION_REPORTERS.get(editor)?.(code, tracked, cause);
-}
-
-/** Each editor's reporter for a refused tracked-change decision from a runtime. */
-const AUTOMATION_REVIEW_REPORTERS = new WeakMap<
-  object,
-  (code: ReviewDiagnosticCode, operation?: ReviewOperation, cause?: string) => void
->();
-
-/**
- * Report a tracked-change decision an editing API batch refused into the diagnostics of the
- * editor it ran on, as one `review.skipped` event. `cause` is the structure behind the skip; a
- * value the engine does not know is left out. Does nothing for an object that is not an editor.
- */
-export function reportAutomationReviewSkip(
-  editor: object,
-  code: ReviewDiagnosticCode,
-  operation?: ReviewOperation,
-  cause?: string
-): void {
-  AUTOMATION_REVIEW_REPORTERS.get(editor)?.(code, operation, cause);
-}
-
-/**
- * Report an editing API batch that threw an engine error, not a refusal, into the diagnostics of
- * the editor it ran on: `edit.internal-invariant` with the error's class, never its message.
- * Does nothing for an object that is not an editor.
- */
-export function reportAutomationException(editor: object, error: unknown, tracked: boolean): void {
-  AUTOMATION_REPORTERS.get(editor)?.('edit.internal-invariant', tracked, 'exception', {
-    thrown: error,
-  });
 }
 
 /** What the facade tells the reporter about the opening document. */
@@ -255,11 +192,9 @@ export function createEditorDiagnostics(options: EditorDiagnosticsOptions) {
   let opening: Opening | null = null;
   /** Depth of `exec` calls, so a surface refusal inside one is reported once, as a command. */
   let execDepth = 0;
-  /** Depth of editing API batches on this editor; their refusals are reported as automation. */
-  let automationDepth = 0;
   /** Surface refusals reported so far, so a wrapper can tell whether the surface reported one. */
   let inputRejections = 0;
-  /** Whether the outermost command or batch running now has counted its edit: one per call. */
+  /** Whether the outermost command running now has counted its edit: one per call. */
   let callEditCounted = false;
   // History and custom-node diagnostics keep their own channels and join this one by code only:
   // the history reason and the node's name and payload issues stay out of it.
@@ -360,17 +295,17 @@ export function createEditorDiagnostics(options: EditorDiagnosticsOptions) {
   };
 
   /**
-   * One edit for each outermost command or editing API batch, and one for each input commit.
-   * Buffered typing is input, also when a command's commit flushes it.
+   * One edit for each outermost command, and one for each input commit. Buffered typing is
+   * input, also when a command's commit flushes it.
    */
   const edited = (typing: boolean): void => {
-    if (typing || (execDepth === 0 && automationDepth === 0)) {
+    if (typing || execDepth === 0) {
       session.edit('input');
       return;
     }
     if (callEditCounted) return;
     callEditCounted = true;
-    session.edit(automationDepth > 0 ? 'automation' : 'command');
+    session.edit('command');
   };
 
   return {
@@ -562,7 +497,7 @@ export function createEditorDiagnostics(options: EditorDiagnosticsOptions) {
       run: () => ExecResult,
       changed?: () => boolean
     ): ExecResult {
-      if (execDepth === 0 && automationDepth === 0) callEditCounted = false;
+      if (execDepth === 0) callEditCounted = false;
       execDepth += 1;
       let result: ExecResult;
       try {
@@ -585,7 +520,7 @@ export function createEditorDiagnostics(options: EditorDiagnosticsOptions) {
       if (execDepth > 0) return result;
       if (result.ok && !callEditCounted && changed?.()) {
         callEditCounted = true;
-        session.edit(automationDepth > 0 ? 'automation' : 'command');
+        session.edit('command');
       }
       if (!result.ok) {
         const type = builtInCommand(command);
@@ -604,7 +539,7 @@ export function createEditorDiagnostics(options: EditorDiagnosticsOptions) {
     },
     /** A refusal from typing, the clipboard, a drag or the pointer. Inside `exec` it is not new. */
     inputRejected(reason: string, tracked: boolean): void {
-      if (execDepth > 0 || automationDepth > 0) return;
+      if (execDepth > 0) return;
       inputRejections += 1;
       const code = diagnosticCodeOfRefusal(reason);
       const cause = diagnosticCause(reason);
@@ -622,8 +557,8 @@ export function createEditorDiagnostics(options: EditorDiagnosticsOptions) {
     },
 
     /**
-     * Report `exec` refusals and automation refusals for this editor instance: wraps `exec`, and
-     * lets a runtime borrowing the editor report its refused batches into the same stream.
+     * Report `exec` refusals for this editor instance: wraps `exec` and `save`, and reports the
+     * asynchronous image commands that run outside `exec`.
      */
     attach(
       editor: Pick<DocxEditorInstance, 'exec' | 'save' | 'getDocumentHandle'>,
@@ -642,44 +577,11 @@ export function createEditorDiagnostics(options: EditorDiagnosticsOptions) {
       };
       const saveNow = editor.save;
       editor.save = () => this.save(() => saveNow.call(editor));
-      AUTOMATION_SCOPES.set(editor, (run) => {
-        if (execDepth === 0 && automationDepth === 0) callEditCounted = false;
-        automationDepth += 1;
-        try {
-          return run();
-        } finally {
-          automationDepth -= 1;
-        }
-      });
       // Image inserts and replaces are asynchronous and run outside `exec`.
       setCommandReporter(
         editor,
         (command, result) => void this.exec(command, tracked(), () => result)
       );
-      AUTOMATION_REVIEW_REPORTERS.set(editor, (code, operation, reason) => {
-        const cause = diagnosticCause(reason);
-        deliver({
-          kind: 'review.skipped',
-          code,
-          count: 1,
-          ...(operation ? { operation } : {}),
-          ...(cause ? { cause } : {}),
-        });
-      });
-      AUTOMATION_REPORTERS.set(editor, (code, automationTracked, reason, exception) => {
-        // Checked again here: a cause must be one the engine knows, whoever passes it.
-        const cause = diagnosticCause(reason);
-        deliver({
-          kind: 'edit.rejected',
-          code,
-          origin: 'automation',
-          tracked: automationTracked,
-          ...(cause ? { cause } : {}),
-          ...(exception
-            ? { errorName: diagnosticErrorName(exception.thrown), stage: 'automation' as const }
-            : {}),
-        });
-      });
     },
 
     /** Wraps `save`, so each call reports its outcome, size bucket, and duration once. */

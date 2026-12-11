@@ -16,6 +16,7 @@ import {
   previousTableElement,
 } from './semantic-paint-table-retention.ts';
 import type { TableRowFragmentRecord } from '../layout/semantic-records.ts';
+import type { DrawingColumnGrid } from '../contracts/drawing-snap.ts';
 import { applyRevisionPresentation } from './semantic-paint-revisions.ts';
 import type { ResolvedRevisionMarkup } from '../contracts/revision-markup.ts';
 import { appendEmptyLineAnchor } from './semantic-paint-empty-line.ts';
@@ -84,6 +85,11 @@ import type {
 } from '@docx-editor.dev/core/layout';
 import { paintPageNoteAreas } from './semantic-paint-notes.ts';
 import { paintContentControlChrome } from './semantic-paint-content-controls.ts';
+import { columnGridPaintKey, paintColumnGridLayer } from './semantic-paint-column-grid.ts';
+import {
+  templateMarkerChromeKey,
+  type TemplateMarkerChromeMap,
+} from './semantic-paint-template-markers.ts';
 import {
   paintPageChangeBars,
   reconcilePageChangeBars,
@@ -281,6 +287,8 @@ export interface PaintOptions {
   readonly fieldShading?: FieldShadingMode;
   /** Paint paragraph-end and manual-line-break furniture. Tracked marks also follow Show/Hide. */
   readonly showParagraphMarks?: boolean;
+  /** The design view column grid, painted under the content. Furniture: never saved. */
+  readonly columnGrid?: DrawingColumnGrid | null;
   /** Localized labels for the break furniture paragraph marks show (defaults to English). */
   readonly breakMarkStrings?: BreakMarkStrings;
   /** See {@link PaintContext.shadeFormFields}. */
@@ -371,6 +379,11 @@ export interface PaintOptions {
      * widget carrying `data-disabled-reason`.
      */
     readonly readOnly?: boolean;
+    /**
+     * Design view marker chrome by control id: a label on each `dx:` control and a bracket
+     * beside each row-level band. Folded into the paint-reuse key.
+     */
+    readonly templateMarkers?: TemplateMarkerChromeMap;
   };
   readonly drawingStrings?: DrawingPaintStrings;
   readonly imageUrlPort?: PaintImageUrlPort;
@@ -1048,8 +1061,8 @@ function paintHyperlinkAnchor(
   // A plain `display: inline` anchor measures ZERO HIGH here: the line is a `font-size: 0`
   // flow, so the inline box's own height is nothing and its rect never grows to cover the
   // inline-block runs within it. A person could still click the link (the run takes the
-  // click and it bubbles), but nothing that MEASURES could: automation refused it as
-  // invisible, and accessibility and hit-testing saw a link with no extent.
+  // click and it bubbles), but nothing that MEASURES could: browser test automation refused
+  // it as invisible, and accessibility and hit-testing saw a link with no extent.
   //
   // `inline-block` gives it a box that shrink-wraps its children; `vertical-align: baseline`
   // keeps that box on the same baseline they were already on, because an inline-block's
@@ -1895,6 +1908,7 @@ function paintPage(
     readonly activeHeaderFooterRId?: string;
     readonly activeHeaderFooterPageIndex?: number;
     readonly contentControlChrome?: PaintOptions['contentControlChrome'];
+    readonly columnGrid?: PaintOptions['columnGrid'];
   },
   materialize: boolean,
   /** Filled with the body block elements, so the next pass can repaint one block in place. */
@@ -1947,6 +1961,8 @@ function paintPage(
     : null;
   if (borderLayer && page.pageBorders) borderLayer.dataset.docxZOrder = page.pageBorders.zOrder;
   if (borderLayer && page.pageBorders?.zOrder === 'back') element.append(borderLayer);
+  const gridLayer = paintColumnGridLayer(document, page, options.columnGrid, options.scale);
+  if (gridLayer) element.append(gridLayer);
   const hfHints = paintHeaderFooterLayer(
     document,
     element,
@@ -2265,7 +2281,7 @@ export function paintSemanticLayoutWithAuthorSlots(
   // `hoverIds` is absent ON PURPOSE — see its doc comment. Including it made a pointer
   // entering a TOC rebuild every page, which detached the node the gesture started on.
   const chromeKey = chrome
-    ? `${chrome.showAll === true ? '1' : '0'}:${chrome.activeIds ? [...chrome.activeIds].sort().join(',') : ''}:${chrome.checkedIds ? [...chrome.checkedIds].sort().join(',') : ''}:${chrome.tocControlIds ? [...chrome.tocControlIds].sort().join(',') : ''}:${chrome.suppressedIds ? [...chrome.suppressedIds].sort().join(',') : ''}:${chrome.readOnly === true ? 'ro' : ''}`
+    ? `${chrome.showAll === true ? '1' : '0'}:${chrome.activeIds ? [...chrome.activeIds].sort().join(',') : ''}:${chrome.checkedIds ? [...chrome.checkedIds].sort().join(',') : ''}:${chrome.tocControlIds ? [...chrome.tocControlIds].sort().join(',') : ''}:${chrome.suppressedIds ? [...chrome.suppressedIds].sort().join(',') : ''}:${chrome.readOnly === true ? 'ro' : ''}:${templateMarkerChromeKey(chrome.templateMarkers)}`
     : '';
   const drawingStrings = options.drawingStrings ?? DEFAULT_DRAWING_PAINT_STRINGS;
   const breakStrings = options.breakMarkStrings ?? DEFAULT_BREAK_MARK_STRINGS;
@@ -2338,8 +2354,10 @@ export function paintSemanticLayoutWithAuthorSlots(
       ? { activeHeaderFooterPageIndex: options.activeHeaderFooterPageIndex }
       : {}),
     ...(chrome ? { contentControlChrome: chrome } : {}),
+    ...(options.columnGrid ? { columnGrid: options.columnGrid } : {}),
   } satisfies ResolvedPaintContext & {
     ariaHidden: boolean;
+    columnGrid?: PaintOptions['columnGrid'];
     activeHeaderFooterRId?: string;
     activeHeaderFooterPageIndex?: number;
   };
@@ -2365,7 +2383,7 @@ export function paintSemanticLayoutWithAuthorSlots(
     `markup:${JSON.stringify(options.revisionMarkup)}|facing:${options.facingPages}|rev:${revisionStyleContextKey(revisionStyles)}|cells:${revisionStyleContextKey(revisionCellStyles)}|marks:${options.showParagraphMarks ?? false}|` +
     // A reused page keeps its painted labels, so the labels and the section kinds key reuse.
     `${resolved.breakMarks ? `breaks:${breakMarkStringsCacheToken(breakStrings)}:${resolved.breakMarks.token}|` : ''}` +
-    `bars:${resolved.changeBars}:${resolved.changeBarsToggle}`;
+    `bars:${resolved.changeBars}:${resolved.changeBarsToggle}|${columnGridPaintKey(options.columnGrid)}`;
   const previous = retainedPaints.get(container);
   const parametersUnchanged = previous?.parameters === parameters;
   const reusable = parametersUnchanged

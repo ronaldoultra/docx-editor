@@ -13,8 +13,9 @@
 // - A range that takes part of a prompt takes only the text around it, and the prompt stays.
 // - A range that covers a whole inline control and more removes the control with the rest, as
 //   far as its lock allows: the store refuses to remove an `sdtLocked` one.
-// - A press never removes a locked control (any `w:lock`) from its prompt, and a range that
-//   takes part of a locked prompt does nothing.
+// - A press removes a control whose lock is `contentLocked` from its prompt, as Word deletes
+//   such a control whole. A press never removes an `sdtLocked` or `sdtContentLocked` one.
+// - A range that takes part of a locked prompt (any `w:lock`) does nothing.
 // - Copy and cut take the whole prompt when the selection holds part of it, so the clipboard
 //   holds what a cut removes.
 
@@ -28,6 +29,7 @@ import type { SemanticPosition, SemanticSelection } from '@docx-editor.dev/core/
 import {
   contentControlPropertiesOf,
   contentControlsIn,
+  lockForbidsRemoval,
 } from '../store/package/content-control-nodes.ts';
 import type { OoxmlNode } from '../store/package/ooxml-tree.ts';
 import { enclosingContentControls } from '../store/store/tree-op-content-controls.ts';
@@ -47,8 +49,10 @@ export interface Prompt {
   readonly end: number;
   /** A block control: the prompt is the whole paragraph. */
   readonly block: boolean;
-  /** Any `w:lock`. A press never removes or splits a locked control's prompt. */
+  /** Any `w:lock`. A press never splits a locked control's prompt. */
   readonly locked: boolean;
+  /** `sdtLocked` or `sdtContentLocked`. A press never removes the control. */
+  readonly removalLocked: boolean;
   /** Already inside a proposed deletion. */
   readonly struck: boolean;
 }
@@ -86,6 +90,7 @@ export function promptsIn(
     end,
     block,
     locked: contentControlPropertiesOf(control).lock !== 'unlocked',
+    removalLocked: lockForbidsRemoval(contentControlPropertiesOf(control).lock),
     struck: struckAt(part, block ? paragraph.id : control.id),
   });
   const enclosing = enclosingContentControls(part, paragraphId).find(showing);
@@ -124,17 +129,18 @@ function holdsSeveralParagraphs(control: OoxmlNode): boolean {
 }
 
 /**
- * The ops that remove a prompt's control, or null when a press must leave it: it is locked,
- * already proposed for deletion, or a block control of several paragraphs. A tracked removal is
- * a deletion of the control's text, which the store proposes as one revision holding the
- * control. A block control has no such revision, so suggesting mode only selects its prompt.
+ * The ops that remove a prompt's control, or null when a press must leave it: its lock forbids
+ * removal, it is already proposed for deletion, or it is a block control of several paragraphs.
+ * A tracked removal is a deletion of the control's text, which the store proposes as one
+ * revision holding the control. A block control has no such revision, so suggesting mode only
+ * selects its prompt.
  */
 export function promptRemoval(
   prompt: Prompt,
   tracked: boolean,
   direction: 'backward' | 'forward'
 ): PlannedDeletion | null {
-  if (prompt.locked || prompt.struck) return null;
+  if (prompt.removalLocked || prompt.struck) return null;
   if (prompt.block && (tracked || holdsSeveralParagraphs(prompt.control))) return null;
   const { paragraphId, start, end } = prompt;
   const text: TreeDocOp = { op: 'deleteText', paragraphId, start, end };

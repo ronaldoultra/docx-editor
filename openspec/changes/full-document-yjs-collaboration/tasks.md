@@ -142,7 +142,7 @@ Quarantine and repair origins remain deferred.
 
 ## 8. Build the optional Bun and Node server module
 
-- [ ] 8.1 Scaffold the optional server package with no import from default core, React, Vue, layout, paint, or ProseMirror entries.
+- [ ] 8.1 Scaffold the optional server package with no import from default core, framework adapter, layout, paint, or ProseMirror entries.
 - [ ] 8.2 Define portable server room, HTTP-upgrade authentication, authorization, storage-facet, blob, checkpoint, audit, and export contracts.
 - [ ] 8.3 Implement room-level `read`, `edit`, and `admin` authorization with consumer callbacks.
 - [ ] 8.4 Implement documented `y-websocket` sync and awareness framing plus versioned extension messages.
@@ -172,7 +172,7 @@ Quarantine and repair origins remain deferred.
 - [ ] 9.4 Keep Yjs and server dependencies optional and enforce one engine copy through package dependency tests.
 - [ ] 9.5 Add public TSDoc, API snapshots, package exports, notices, and consumer install/build tests.
 - [ ] 9.6 Add framework-neutral status, capability, quarantine, audit, and server contracts without exposing mutable Yjs types from core.
-- [ ] 9.7 Add React glue and equivalent future-adapter seams without adapter-owned editing state.
+- [ ] 9.7 Add framework adapter glue and equivalent future-adapter seams without adapter-owned editing state.
 - [ ] 9.8 Update feature support, architecture, server deployment, room lifecycle, migration, security, offline, and external-DOCX documentation.
 - [ ] 9.9 Add a new consumer-facing minor changeset for client replication support.
 - [ ] 9.10 Add a separate changeset and fixed-group package entry if the server package becomes publishable.

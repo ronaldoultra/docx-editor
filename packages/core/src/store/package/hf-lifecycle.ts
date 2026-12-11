@@ -35,6 +35,8 @@ import {
   type HeaderFooterVariant,
 } from './hf-references.ts';
 import { applyPackageWatermark, type PackageWatermarkWrite } from './watermark-package.ts';
+import { applyPackageBrand } from './brand-package.ts';
+import type { PackageBrandWrite } from './brand-validate.ts';
 import {
   applyDocumentProtection,
   sectionElement,
@@ -121,6 +123,15 @@ export type HeaderFooterLifecycleOp =
        */
       readonly op: 'setWatermark';
       readonly watermark: PackageWatermarkWrite | null;
+    }
+  | {
+      /**
+       * Apply a client brand (theme, styles, and the brand block of each default header and
+       * footer); null removes the brand blocks. It may create a section's default header or
+       * footer, so it rides this lane's package undo unit.
+       */
+      readonly op: 'applyDocumentBrand';
+      readonly brand: PackageBrandWrite | null;
     };
 
 /** Why a header/footer lifecycle op was refused. */
@@ -149,6 +160,7 @@ const LIFECYCLE_OPS = new Set([
   'setSectionFurnitureOptions',
   'setDocumentProtection',
   'setWatermark',
+  'applyDocumentBrand',
 ]);
 
 /** Whether an op is a header/footer lifecycle op rather than a story-level one. */
@@ -226,6 +238,18 @@ export function applyHeaderFooterLifecycleOp(
           variant,
         });
         return created.ok ? created.package : null;
+      });
+    case 'applyDocumentBrand':
+      return applyPackageBrand(pkg, op.brand, (next, sectionIndex, kind) => {
+        const created = applyCreate(next, {
+          op: 'createHeaderFooter',
+          sectionIndex,
+          kind,
+          variant: 'default',
+        });
+        return created.ok && created.createdPartName
+          ? { pkg: created.package, partName: created.createdPartName }
+          : null;
       });
   }
 }

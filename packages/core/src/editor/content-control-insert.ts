@@ -23,13 +23,28 @@ export interface InsertContentControlCommand {
   subtype: InsertableContentControlType;
   tag?: string;
   title?: string;
+  /** The prompt an empty control shows, in place of its type's Word prompt. */
+  placeholder?: string;
+  /** Delete the text of the span and insert the empty control at its start, in one step. */
+  replace?: boolean;
+  /** Word's `w:lock` of the new control. Omitted, the control has no lock. */
+  lock?: 'sdtLocked' | 'contentLocked' | 'sdtContentLocked';
+  /** `'after'` collapses the caret after an inserted empty control, not at its prompt. */
+  caret?: 'inside' | 'after';
 }
 
 /** A paragraph-local span, from the caller's target or from the live selection. */
 export type Span = { paragraphId: string; start: number; end: number };
 
 export type InsertResolution =
-  | { ok: true; op: TreeDocOp; span: Span }
+  | {
+      ok: true;
+      /** The insertion op, the one the store verdict checks. */
+      op: TreeDocOp;
+      /** The ops to commit: a `deleteText` before the insertion when it replaces the span. */
+      ops: readonly TreeDocOp[];
+      span: Span;
+    }
   | { ok: false; code: ExecErrorCode; reason: string; target?: DocTarget };
 
 /**
@@ -47,7 +62,7 @@ export type InsertResolution =
  */
 const OOXML_SUBTYPE: ReadonlyMap<
   string,
-  'richText' | 'plainText' | 'dropDownList' | 'comboBox' | 'date'
+  'richText' | 'plainText' | 'dropDownList' | 'comboBox' | 'date' | 'picture'
 > = new Map([
   ['richText', 'richText'],
   ['plainText', 'plainText'],
@@ -55,6 +70,7 @@ const OOXML_SUBTYPE: ReadonlyMap<
   ['dropDownList', 'dropDownList'],
   ['comboBox', 'comboBox'],
   ['date', 'date'],
+  ['picture', 'picture'],
 ]);
 
 /** `DocRange` by shape, whatever its endpoints are addressed with. */
@@ -163,17 +179,22 @@ export function resolveContentControlInsertion(
     span = resolved.span;
   }
 
-  return {
-    ok: true,
-    span,
-    op: {
-      op: 'insertContentControl',
-      paragraphId: span.paragraphId,
-      start: span.start,
-      end: span.end,
-      type,
-      ...(command.tag === undefined ? {} : { tag: command.tag }),
-      ...(command.title === undefined ? {} : { alias: command.title }),
-    },
+  // A replacement deletes the span first, so the control arrives empty at the span start.
+  const replace = command.replace === true && span.start < span.end;
+  const end = replace ? span.start : span.end;
+  const op: TreeDocOp = {
+    op: 'insertContentControl',
+    paragraphId: span.paragraphId,
+    start: span.start,
+    end,
+    type,
+    ...(command.tag === undefined ? {} : { tag: command.tag }),
+    ...(command.title === undefined ? {} : { alias: command.title }),
+    ...(command.placeholder === undefined ? {} : { placeholder: command.placeholder }),
+    ...(command.lock === undefined ? {} : { lock: command.lock }),
   };
+  const ops: TreeDocOp[] = replace
+    ? [{ op: 'deleteText', paragraphId: span.paragraphId, start: span.start, end: span.end }, op]
+    : [op];
+  return { ok: true, op, ops, span: { ...span, end } };
 }

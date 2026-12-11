@@ -1,6 +1,8 @@
 import { insertTextbox } from './textbox-commands.ts';
+import { fitTextBoxToText } from './textbox-fit.ts';
 import { execChartCommand } from './chart-commands.ts';
 import { execSetWatermark } from './docx-editor-watermark.ts';
+import { execApplyBrand } from './docx-editor-brand.ts';
 import { execBookmarkCommand } from './docx-editor-bookmarks.ts';
 import { CHART_CLIPBOARD_REASON, fragmentRefusalOf } from './clipboard-object-selection.ts';
 import { fragmentFromHtml } from './clipboard-fragment-codec.ts';
@@ -373,7 +375,9 @@ export function execEditorCommand(
       }
       break;
     case 'insertTextBox':
-      return insertTextbox(mounted);
+      return insertTextbox(mounted, command.at, command.fit, command.position);
+    case 'fitTextBoxToText':
+      return fitTextBoxToText(mounted, command.drawingNodeId);
     case 'insertChart':
     case 'setChartData':
     case 'setChartType':
@@ -504,6 +508,8 @@ export function execEditorCommand(
       return execSetHeaderFooterOptions(mounted, command);
     case 'setWatermark':
       return execSetWatermark(mounted, command.watermark);
+    case 'applyBrand':
+      return execApplyBrand(mounted, command.brand);
     case 'insertBookmark':
     case 'deleteBookmark':
     case 'keepFirstBookmark':
@@ -602,7 +608,7 @@ export function execEditorCommand(
       mounted.insertPlainText(command.text);
       break;
     case 'setSelection': {
-      // Every successful branch REVEALS its head. This command is host/automation-facing
+      // Every successful branch REVEALS its head. This command is host-facing
       // — "select this paragraph" means "show it to me" — and the caret-follow scroll
       // inside `setSelection` cannot serve it: it sits out for range selections and for
       // callers whose focus is outside the pages layer, which is the normal state for a

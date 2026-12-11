@@ -17,6 +17,8 @@ const ROOT = 'dev.docx-editor.core';
  */
 export const ORIGIN_IDS = {
   mutationHuman: `${ROOT}.origin.mutation.human`,
+  // Reserved. Nothing emits it since `remove-automation-lane`. It stays because the ids are
+  // frozen: saved fixtures and the uniqueness gate in `ALL_FROZEN_IDS` still name it.
   mutationAgent: `${ROOT}.origin.mutation.agent`,
   mutationRemote: `${ROOT}.origin.mutation.remote`,
   mutationUndo: `${ROOT}.origin.mutation.undo`,

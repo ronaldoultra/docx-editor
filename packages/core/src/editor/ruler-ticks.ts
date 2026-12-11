@@ -1,7 +1,7 @@
 // Display-only ruler geometry (interactive-paginated-editing M4.4 / M5.1).
 //
-// Shared by both adapters: platform-agnostic logic belongs in the engine and is
-// called by React and Vue, never duplicated per framework.
+// Shared by the adapters: platform-agnostic logic belongs in the engine and is
+// called by each adapter, never duplicated per framework.
 //
 // The rulers read `Editor.getPageGeometry()` — page boxes in content pixels —
 // and nothing else. The legacy rulers worked in twips from `SectionProperties`

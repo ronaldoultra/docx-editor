@@ -27,7 +27,7 @@ import type {
   CollaborationStatusSnapshot,
 } from './failure.ts';
 
-/** Human or automation identity attached to authored collaboration transactions. @public */
+/** The identity of the person who authors collaboration transactions. @public */
 export interface CollaborationIdentity {
   /** Stable author id, 1 to 256 characters after trimming. Recorded on authored changes. */
   readonly actorId: string;
@@ -35,8 +35,6 @@ export interface CollaborationIdentity {
   readonly name: string;
   /** Presence color, at most 64 characters. An unsafe CSS color falls back to the accent. */
   readonly color?: string;
-  /** `agent` for automation. Defaults to `human`. */
-  readonly role?: 'human' | 'agent';
 }
 
 /** One validated identity visible through ephemeral collaboration presence. @public */
@@ -158,7 +156,7 @@ export interface CollaborationEditorPosition {
 }
 
 /**
- * Optional replication session attached to an editor or headless automation host.
+ * Optional replication session attached to an editor.
  *
  * Implementations own replication state only. The attached document port remains the authored
  * authority for reads, layout, paint, and save.

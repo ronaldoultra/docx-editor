@@ -151,5 +151,3 @@ Author names, initials, and body text come from a file. `.docx` is a zip of XML 
 4. **`w:rsid` values.** Preserved and not interpreted. They are session-tracking noise that Word writes and that no reader needs, and generating them would add churn to every save.
 
 5. **Collaboration stays deferred.** `deferred-features.md` keeps replication in its own lane. Durable anchors are a prerequisite for it, so this change moves toward it; it must not start it.
-
-6. **Vue parity.** Out of scope by request; no production support claim follows from this change alone.

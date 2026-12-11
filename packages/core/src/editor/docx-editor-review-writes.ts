@@ -29,7 +29,7 @@ import { reviewWriteRefusal } from './review-write-refusal.ts';
 import { commentBodyText } from '../store/store/review-text.ts';
 import { commentPartNameOf } from '../store/store/comment-writes.ts';
 import { commentTextEditRefusal } from '../store/store/comment-text-support.ts';
-import { revisionDateNow } from '../automation/revision-date.ts';
+import { revisionDateNow } from '../store/store/revision-date.ts';
 
 export interface ReviewWriteDeps {
   readonly reviewEnabled: boolean;

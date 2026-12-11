@@ -139,6 +139,7 @@ export function commandProtectionRefusal(
     case 'setPageSetup':
     case 'setHeaderFooterOptions':
     case 'setWatermark':
+    case 'applyBrand':
     case 'convertAllNotes':
     case 'insertToc':
     case 'refreshToc':

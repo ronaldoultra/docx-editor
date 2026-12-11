@@ -395,7 +395,7 @@ function applyInsertNote(
     );
     if (!tracked.ok || !tracked.part) {
       // Keep the core's typed reason in the detail — an offset refusal reported as a bare
-      // tree-invariant hides the actionable cause from the surface and automation hosts.
+      // tree-invariant hides the actionable cause from the surface.
       return fail('tree-invariant', (!tracked.ok && tracked.reason) || 'reference-insert');
     }
     next = withPart(next, tracked.part);

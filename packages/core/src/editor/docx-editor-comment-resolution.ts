@@ -38,7 +38,7 @@ export interface CommentRangeDeps {
  *
  * A READ, and deliberately flush-free. `useReview` polls it through `getReviewRevision` /
  * `getSelectionPlacement` as a `useSyncExternalStore` snapshot, so flushing here committed
- * queued typing and layout during React render: Chrome updated while the rail was rendering,
+ * queued typing and layout during a framework render: Chrome updated while the rail was rendering,
  * and consecutive snapshot reads returned different ticks. A caller that WRITES the range
  * flushes before it reads.
  */

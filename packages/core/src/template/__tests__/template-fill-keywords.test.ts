@@ -1,0 +1,75 @@
+// Keyword fill (`template-report-generation` task 3.3): one test per scenario of the
+// requirement "Text keyword values", plus split runs, line breaks, and a keyword beside a
+// field control.
+
+import { describe, expect, test } from 'bun:test';
+import { fillTemplate } from '../template-fill.ts';
+import { filled, partXml, textOf } from './template-fill-output.ts';
+import { p, run, sdt, templateDocxBytes } from './template-docx.ts';
+
+const boldRun = (text: string) =>
+  `<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`;
+
+const fill = (body: string, data: unknown, options = {}) =>
+  fillTemplate(templateDocxBytes({ body }), data, options);
+
+describe('fillTemplate: text keywords', () => {
+  test('keyword keeps its formatting', async () => {
+    const body = p(run('Name: ') + boldRun('{{ customer.name }}') + run('.'));
+    const result = filled(await fill(body, { customer: { name: 'Ana Souza' } }));
+    const xml = partXml(result.bytes);
+    expect(textOf(xml)).toBe('Name: Ana Souza.');
+    expect(xml).toMatch(/<w:b\/><\/w:rPr><w:t>Ana Souza<\/w:t>/);
+    expect(result.warnings).toEqual([]);
+  });
+
+  test('a keyword split across runs takes the formatting of its first character', async () => {
+    const body = p(boldRun('{{ cust') + run('omer.name }}'));
+    const xml = partXml(filled(await fill(body, { customer: { name: 'Ana' } })).bytes);
+    expect(textOf(xml)).toBe('Ana');
+    expect(xml).toMatch(/<w:b\/><\/w:rPr><w:t>Ana<\/w:t>/);
+  });
+
+  test('single pass', async () => {
+    const body = p(run('{{ a }} and {{ b }}'));
+    const result = filled(await fill(body, { a: '{{ b }}', b: 'x' }));
+    expect(textOf(partXml(result.bytes))).toBe('{{ b }} and x');
+  });
+
+  test('missing keyword value', async () => {
+    const body = p(run('Phone: {{ customer.phone }}'));
+    const result = filled(await fill(body, { customer: {} }));
+    expect(textOf(partXml(result.bytes))).toBe('Phone: ');
+    expect(result.warnings).toEqual([
+      { code: 'missing-value', path: 'customer.phone', partName: '/word/document.xml' },
+    ]);
+  });
+
+  test('missing keyword value in strict mode', async () => {
+    const result = await fill(p(run('{{ customer.phone }}')), { customer: {} }, { strict: true });
+    expect(result).toMatchObject({ ok: false, code: 'missing-value', path: 'customer.phone' });
+  });
+
+  test('keywords turned off', async () => {
+    const body = p(run('{{ customer.name }}'));
+    const result = filled(await fill(body, { customer: { name: 'Ana' } }, { keywords: false }));
+    expect(textOf(partXml(result.bytes))).toBe('{{ customer.name }}');
+  });
+
+  test('a line break and a tab in a value', async () => {
+    const result = filled(await fill(p(run('[{{ a }}]')), { a: 'x\ty\nz' }));
+    expect(textOf(partXml(result.bytes))).toBe('[x\ty\nz]');
+  });
+
+  test('a keyword and a field control in one paragraph', async () => {
+    const body = p(run('{{ a }} / ') + sdt('dx:field:b', run('b')) + run(' / {{ c }}'));
+    const result = filled(await fill(body, { a: 'A', b: '{{ c }}', c: 'C' }));
+    expect(textOf(partXml(result.bytes))).toBe('A / {{ c }} / C');
+  });
+
+  test('text between braces that is not a path stays', async () => {
+    const body = p(run('{{ total + tax }} {{a}}'));
+    const result = filled(await fill(body, { a: 1 }));
+    expect(textOf(partXml(result.bytes))).toBe('{{ total + tax }} 1');
+  });
+});

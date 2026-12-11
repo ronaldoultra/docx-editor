@@ -1,8 +1,8 @@
 import { behindDrawingAt, repeatedPressOnObject, surfacePointAt } from './surface-point.ts';
 // Pointer gestures over the painted pages.
 //
-// The surface owns this rather than each host, so React, Vue and a plain page get identical
-// behaviour instead of three hand-written pointer handlers that drift.
+// The surface owns this rather than each host, so an adapter and a plain page get identical
+// behaviour instead of hand-written pointer handlers that drift.
 //
 // WHY THE ENGINE CLAIMS THE GESTURE. Left to itself the browser can only place a caret where
 // it finds an inline box, and the painted pages are a stack of shrink-to-fit line boxes: the
@@ -63,7 +63,7 @@ import {
 } from './surface-scope.ts';
 import { autoScrollDelta } from './surface-drag-autoscroll.ts';
 import { hitNoteStoryAtSheetPoint, sameNoteStory } from './surface-note-story.ts';
-import { isApplePlatform } from '@docx-editor.dev/i18n';
+import { isApplePlatform } from '@docx-editor.dev/core/i18n';
 
 /** Active header/footer scope as seen by the pointer layer. */
 export interface ActiveHeaderFooterPointerState {
@@ -82,6 +82,8 @@ export interface EnterHeaderFooterPointerRequest extends ActiveHeaderFooterPoint
 /** What the controller needs from the surface it drives. */
 export interface PointerHost {
   readonly pagesLayer: HTMLElement;
+  /** A press put the caret on a control's trailing edge: inside it, or after it. */
+  leaveControlAt?(position: SemanticPosition, hitControlId: string | null): void;
   /** The element the pages are mounted in. Read per use: the surface can move to another one. */
   readonly container: HTMLElement;
   /** Window-level listeners that follow the pages to another window. */
@@ -188,6 +190,8 @@ export interface SurfacePointHit {
   /** Caret origin in unscaled sheet coordinates. */
   readonly x: number;
   readonly y: number;
+  /** The pointer itself in unscaled sheet coordinates, before the caret snaps it to text. */
+  readonly pointer?: { readonly x: number; readonly y: number };
 }
 
 export interface PointerController {
@@ -715,7 +719,7 @@ export function createPointerController(
     let pressClickCount: number | null = null;
     const clicks = (): number => (pressClickCount ??= countClick(event));
 
-    // Body citation → note; note mark → body (DOM attrs from paint, not React-only).
+    // Body citation → note; note mark → body (DOM attrs from paint, not adapter-only).
     if (noteRefEl?.dataset.docxNoteScope) {
       event.preventDefault();
       host.focus();
@@ -982,7 +986,7 @@ export function createPointerController(
         clientX: event.clientX,
         clientY: event.clientY,
       };
-      publish(() =>
+      publish(() => {
         host.setSelection(
           absorbAtomicControls(
             layout,
@@ -990,8 +994,9 @@ export function createPointerController(
             { atomic: atomicInlineControls }
           ),
           hit.caret
-        )
-      );
+        );
+        if (granularity === 'character') host.leaveControlAt?.(hit.position, hit.contentControlId);
+      });
     }
   };
 

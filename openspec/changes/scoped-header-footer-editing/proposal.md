@@ -39,11 +39,11 @@ Header and footer distances already ship on `SectionProperties.margins`. Still m
 - `TreeDocOp` gains create-header-footer, delete-header-footer, link-to-previous, unlink-from-previous, and set-section-furniture-options. Unlink clones the inherited part; link garbage-collects an orphaned part, its relationship, and its content-type override.
 - Story-content edits publish `global` impact (flow height changes on every page showing that part).
 
-**React adapter (Vue deferred)**
+**Framework adapter**
 
 - Chrome slots `insert.pageNumber` and `insert.pageXofY`, wired in the slot→command table.
 - Header/footer chrome as UI-only overlay: region, section, variant, inherited warning, options menu.
-- Vue stays out of scope; `paragraph-adapter-acceptance` gates production support on paired adapters.
+- `paragraph-adapter-acceptance` gates production support on adapter acceptance.
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ Header and footer distances already ship on `SectionProperties.margins`. Still m
 
 ### Modified Capabilities
 
-- `header-footer-editing`: the archived hidden-ProseMirror + off-screen `EditorView` model is **explicitly replaced** by scoped semantic editing on the painted surface. See `specs/header-footer-editing/spec.md` `## MODIFIED Requirements`.
+- `header-footer-editing`: the archived hidden-ProseMirror + off-screen `EditorView` model is **explicitly replaced** by scoped semantic editing on the painted surface. `specs/header-footer-editing/spec.md` modifies the single-renderer requirement, adds the scoped-editing requirements, and removes the nine hidden-ProseMirror requirements. List counters per story stay unchanged.
 
 ## Fixture evidence
 
@@ -109,8 +109,7 @@ Also non-Word: all seven `w:fldSimple` carry `w:instr="[object Object]"`; every 
 - `packages/core/src/output/semantic-paint.ts`, `layout/semantic-interaction.ts`, `editor/surface-input.ts` — scoped selectability.
 - `packages/core/src/contracts/editor.ts`, `editor/docx-editor.ts` — widen `getHeaderFooterState`, wire `editHeaderFooter`/`exitHeaderFooter`, `setActiveScope` (**minor** public API expansion; see design §Contracts).
 - `packages/core/src/editor/chrome-controls.ts`, `toolbar-commands.ts` — two new slots.
-- `packages/react/src` — chrome overlay, options menu, i18n.
-- **Vue**: out of scope; follow-up required before support claim.
+- Framework adapter — chrome overlay, options menu, i18n.
 - **Watermarks**: owned by `typed-drawings-and-images` (VML/`w:pict`); this change does not type or edit them. `Editor.getWatermark()` remains a stub until that lane lands.
 - **Not included**: `w:sectPr/@w:type` values other than `nextPage` for section-start page indexing (see design §Ownership); `CT_FldChar/w:ffData` legacy form fields.
 

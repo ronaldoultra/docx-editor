@@ -6,7 +6,7 @@ ECMA-376 "Office Open XML File Formats", Part 1, published by Ecma
 International:
 https://ecma-international.org/publications-and-standards/standards/ecma-376/
 
-They are not Eigenpal, Inc. code, and the Apache License of this repository
+They are not code of this repository, and the Apache License of this repository
 does not apply to them. They are used under the Ecma copyright notice below.
 
 Tables in packages/core that are derived from ECMA-376 are listed in

@@ -46,14 +46,21 @@ export interface CollaborationCoverageContract {
 }
 
 const REPEATING_SECTION_REASON =
-  'Repeating-section items are refused at apply time (reason "unsupported"): the op reaches ' +
-  'no store mutation, so there is no journal to replicate. Promote by implementing the op, ' +
-  'then add a coverage fixture.';
+  'Repeating-section item ops mutate the store, but no editor command issues them yet and no ' +
+  'replay-convergence fixture covers the cloned identities. Promote by wiring the editor ' +
+  'command, then add a coverage fixture.';
+
+const EXPAND_REPEATING_SECTION_REASON =
+  'Internal report fill op: fill runs on a private store before any session opens the ' +
+  'document, so no session issues it and no peer receives it. Promote by exposing it to the ' +
+  'editor, then add a coverage fixture.';
 
 export const COLLABORATION_UNCOVERED: CollaborationCoverageContract = Object.freeze({
   opKinds: new Map<TreeDocOpKind, string>([
     ['addRepeatingSectionItem', REPEATING_SECTION_REASON],
     ['removeRepeatingSectionItem', REPEATING_SECTION_REASON],
+    ['expandRepeatingSection', EXPAND_REPEATING_SECTION_REASON],
+    ['fillContentControlText', EXPAND_REPEATING_SECTION_REASON],
   ]),
   // Every accepted property, wrap target, and control type replicates today; none is excused.
   paragraphProperties: new Map<AcceptedParagraphProperty, string>(),

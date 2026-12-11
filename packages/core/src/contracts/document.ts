@@ -1,8 +1,8 @@
 /**
  * `@docx-editor.dev/core/contracts/document` — the document-level edit and query vocabulary.
  *
- * The subset that means something without a live editor: what an automation host or an LLM tool
- * can ask for and change.
+ * The subset that means something without a live editor: what a caller can ask for and change
+ * in the document itself.
  *
  * A CONTRACT module, not a barrel. `contracts/editor` builds the `Editor` command and query
  * surfaces on top of these, so they cannot live in the package root: the root re-exports
@@ -28,6 +28,7 @@ import type {
   ExecResult,
   Extent,
   RunFormatting,
+  ContentControlRef,
 } from './types';
 // Declared in the store lane; `types.ts` re-exports them for the contract.
 export type {
@@ -45,8 +46,8 @@ export type {
 } from './types';
 
 // Re-exported because the signatures below hand every one of them to a caller. This entry
-// point is meant to be usable on its own — an automation host or a tool layer names it
-// without touching the editor contract — so a name it returns and does not export is a
+// point is meant to be usable on its own — a caller names it without touching the editor
+// contract — so a name it returns and does not export is a
 // result the caller cannot type.
 export type {
   Block,
@@ -60,6 +61,7 @@ export type {
   ContainerRef,
   ContentControl,
   ContentControlFilter,
+  ContentControlRef,
   ContentControlType,
   DocAnchor,
   DocAnchorRange,
@@ -183,8 +185,6 @@ export interface DocEdits {
    * and history group support; `author` overrides the configured author for one call. The
    * editor does not take a `target`: a command with one is refused with `unsupported`.
    * Requires the review module, as every comment and revision command does.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/pro/tracked-changes#comment-and-decide-by-id | Comment and decide by id}
    */
   addComment: { target: DocTarget; text: string; author: string };
   /**
@@ -192,16 +192,12 @@ export interface DocEdits {
    * `ReviewCommentItem.comment`. In the editor this runs `Editor.replyToReviewItem` on that
    * comment's card. An unknown id, or a comment that a reviewer filter hides, is refused
    * with `notFound`.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/pro/tracked-changes#comment-and-decide-by-id | Comment and decide by id}
    */
   replyComment: { commentId: string; text: string; author: string };
   /**
    * Resolve the comment thread whose `w:id` is `commentId`. In the editor this runs
    * `Editor.setCommentResolved` on that comment's card, with the same rules as
    * `replyComment`. Resolving a resolved thread succeeds with `changed: false`.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/pro/tracked-changes#comment-and-decide-by-id | Comment and decide by id}
    */
   resolveComment: { commentId: string };
 
@@ -215,15 +211,11 @@ export interface DocEdits {
    * Refused with `notFound` when no listed change has the id there (a reviewer filter hides
    * changes), with `invalidArgs` when the id names more than one change (decide each with
    * `acceptReviewItem`), and with `locked` under tracked-changes protection.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/pro/tracked-changes#comment-and-decide-by-id | Comment and decide by id}
    */
   acceptRevision: { id: number; part?: 'body' | 'footnote' | 'endnote'; noteId?: number };
   /**
    * Reject the tracked change whose `w:id` is `id`. Addressing, gates, and refusals are the
    * same as for `acceptRevision`; the editor runs `Editor.rejectReviewItem`.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/pro/tracked-changes#comment-and-decide-by-id | Comment and decide by id}
    */
   rejectRevision: { id: number; part?: 'body' | 'footnote' | 'endnote'; noteId?: number };
   /**
@@ -233,20 +225,16 @@ export interface DocEdits {
    * `revisions` result. A change that cannot be accepted, such as one in locked content, is
    * left pending and listed in `revisions.skipped`.
    *
-   * Requires the review module from `@docx-editor.dev/pro`; without it the command is refused
+   * Requires the review module; without it the command is refused
    * with `unsupported`. Also refused with `locked` while viewing or under read-only, comments,
    * or tracked-changes protection, with `notFound` when the document has no tracked
    * changes, and, when no change can be accepted, with `locked`, `bound`, or `unsupported`
    * for the cause. A refusal writes nothing.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/pro/tracked-changes#accept-or-reject-every-change | Accept or reject every change}
    */
   acceptAllRevisions: Record<never, never>;
   /**
    * Reject every tracked change in the document in one undo step. The scope, gates, and
    * result are the same as for `acceptAllRevisions`.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/pro/tracked-changes#accept-or-reject-every-change | Accept or reject every change}
    */
   rejectAllRevisions: Record<never, never>;
 
@@ -259,8 +247,7 @@ export interface DocEdits {
    * whole, so nothing has to detect and undo text the caller never asked for.
    *
    * `title` is Word's `w:alias` — the label a user sees — and `tag` is `w:tag`, the
-   * machine-readable identity a host looks the control back up by. Named as the automation
-   * protocol names them, so a caller who reaches for both surfaces writes one vocabulary.
+   * machine-readable identity a host looks the control back up by.
    *
    * One paragraph only. A control that starts in one paragraph and ends in another is a BLOCK
    * wrapper over both, a different element than the inline one this authors — refused rather
@@ -271,9 +258,55 @@ export interface DocEdits {
     subtype: InsertableContentControlType;
     tag?: string;
     title?: string;
+    /** The prompt of an empty control, in place of its type's Word prompt. One line. */
+    placeholder?: string;
+    /** Delete the text of the range and insert the empty control at its start. One undo step. */
+    replace?: boolean;
+    /** Word's `w:lock` of the new control. Omitted, the control has no lock. */
+    lock?: 'sdtLocked' | 'contentLocked' | 'sdtContentLocked';
+    /**
+     * Where a caret insertion leaves the caret: `'inside'` (the default) at the prompt, so
+     * typing replaces it, or `'after'` the control, so typing continues beside it.
+     */
+    caret?: 'inside' | 'after';
   };
-  setContentControlValue: { target: DocTarget; value: string };
-  removeContentControl: { target: DocTarget };
+  /**
+   * Wrap the blocks a range covers in a NEW block-level rich text control.
+   *
+   * Each end of the range climbs to the block that holds it, under the deepest container both
+   * ends share: a body, a cell, a header or footer, or a block control. So a range from a body
+   * paragraph into a table cell wraps the paragraph and the whole table. The blocks keep their
+   * content and their ids. `title` is Word's `w:alias`, and `tag` is `w:tag`. One undo step.
+   */
+  wrapBlocksInContentControl: { target: DocTarget; tag?: string; title?: string };
+  /**
+   * Wrap the table rows a range covers in a NEW row-level rich text control.
+   *
+   * Each end of the range climbs to its row in the nearest table that holds both ends. The range
+   * may hold a row control only whole: one that cuts a row control in two is refused with
+   * `invalidArgs`. A vertical merge across the first or the last row is refused with
+   * `unsupported`. One undo step.
+   */
+  wrapRowsInContentControl: { target: DocTarget; tag?: string; title?: string };
+  setContentControlValue: { target: DocTarget | ContentControlRef; value: string };
+  /**
+   * Set the tag (`w:tag`) and the title (`w:alias`) of a control. `null` removes the property,
+   * and an omitted one stays. The type, the lock, a data binding, and every other property
+   * stay, so a Word repeating section keeps its form. The control's own lock does not refuse
+   * the change, as in Word; a lock of an enclosing control does. One undo step.
+   */
+  setContentControlProperties: {
+    target: DocTarget | ContentControlRef;
+    tag?: string | null;
+    title?: string | null;
+    /** The new text of the prompt, for a control that shows its prompt. One line. */
+    placeholder?: string;
+  };
+  /**
+   * Remove a control and keep its content. A repeating section takes its items with it, so
+   * the content of each item stays and no item is left without its section. One undo step.
+   */
+  removeContentControl: { target: DocTarget | ContentControlRef };
   addRepeatingSectionItem: { target: DocTarget; index?: number };
   removeRepeatingSectionItem: { target: DocTarget; index: number };
 }
@@ -349,4 +382,9 @@ export interface ContentControlSummary {
   readonly alias?: string;
   readonly controlType: ContentControlType;
   readonly locked?: boolean;
+  /**
+   * The number of `w15:repeatingSectionItem` controls directly inside a repeating section.
+   * Present only when `controlType` is `repeatingSection`.
+   */
+  readonly itemCount?: number;
 }

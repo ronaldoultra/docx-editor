@@ -1,4 +1,4 @@
-// Shared by both adapters: the toolbar's collapse POLICY, so React and Vue cannot drift on
+// Shared by the adapters: the toolbar's collapse POLICY, so toolbars cannot drift on
 // what collapses first.
 //
 // THE BAR IS ONE ROW. Wrapping to a second and third row was the old answer, and on a
@@ -73,9 +73,12 @@ export function orderToolbarOverflowSections<T extends { readonly id: string }>(
  * reached through that toggle and nothing else, and a narrow window is exactly where a
  * reader needs it, so burying it one menu deep is the wrong trade.
  *
+ * `insert` holds only the keywords toggle on the default bar. It opens a side pane, like
+ * the comments toggle, so it stays on the bar for the same reason.
+ *
  * @internal
  */
-export const TOOLBAR_PINNED_GROUPS: ReadonlySet<string> = new Set(['review']);
+export const TOOLBAR_PINNED_GROUPS: ReadonlySet<string> = new Set(['review', 'insert']);
 
 /**
  * Px of surplus, beyond what a control costs (its width and gap, plus its group's separator

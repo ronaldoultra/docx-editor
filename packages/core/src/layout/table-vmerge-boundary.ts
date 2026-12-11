@@ -29,7 +29,7 @@
 // (`publishCarriedMergedText`): the head cell's copy there holds the text and spans the row
 // beside it, as any merge whose head continues onto a later page does, and the continuation
 // cell stays an inert continuation (`table-carried-head-row.ts`). Every reader of
-// cell records (selection, table commands, hit testing, Markdown, paint) then finds the text
+// cell records (selection, table commands, hit testing, paint) then finds the text
 // under the head cell and the head row, in document order.
 
 import {

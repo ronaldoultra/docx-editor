@@ -73,7 +73,7 @@ Reconcile against shipped `@public` members before implementation (`word-fidelit
 | `setActiveScope` / `getActiveScope` | **Wire** for furniture scope transitions. **Patch.** |
 | `Editor.getWatermark()` | **Unchanged stub until watermark owners land** — DrawingML image watermarks: `typed-drawings-and-images`; VML watermarks: `typed-vml-watermarks`. |
 
-`bun run api:extract` + commit snapshot after contract changes. Vue `UseDocxEditorReturn` must declare a named return interface if new reads leak into the Vue API Extractor snapshot.
+`bun run api:extract` + commit snapshot after contract changes.
 
 ## Ownership and deferrals
 
@@ -82,13 +82,12 @@ Reconcile against shipped `@public` members before implementation (`word-fidelit
 | **Watermarks** (`w:pict`/VML shape or floating drawing in a header) | **VML owner: `typed-vml-watermarks`.** DrawingML image watermarks: `typed-drawings-and-images`. This change defers typing, layout, and editing of VML watermarks. `watermark-confidential.docx` exists but is not in this lane's acceptance. |
 | **`CT_FldChar/w:ffData` legacy form fields** | **Deferred by this change.** Round-trip as generic; never execute macros; no `w:formProt` editing surface. Revisit only with an explicit security review. |
 | **`w:sectPr/@w:type` ≠ `nextPage` for section-start page index** | **Deferred for `titlePg` on `continuous` sections.** `SectionBreakType` is read (`section-properties.ts`) but continuous section-start page numbering is not modelled for furniture variant pick or `titlePg` "first page of section" when the section shares a sheet. Do not claim mid-document `titlePg` correctness on `continuous` breaks until section-start indexing lands; the new `hf-variants.docx` fixture uses `nextPage` breaks only. |
+| **Section property sweep (task 11.6)** | Laid out: `w:pgBorders`, `w:vAlign`, `w:docGrid`, `w:bidi`, `w:rtlGutter`. Editing lock only: `w:formProt`. **Deferred, round-trip only:** `w:lnNumType` (no line numbers drawn), `w:textDirection` (horizontal text only), `w:noEndnote` (endnotes are not suppressed). `w:mirrorMargins` and `w:gutterAtTop` in settings.xml also move the gutter and are not modelled. |
 | **`ST_NumberFormat` shared with notes** | Coordinate with `typed-notes-footnotes-endnotes` before implementing `w:pgNumType/@w:fmt` display (finding 3). |
 | **Scope precedence** (comment in note in header) | Coordinate with `typed-notes-footnotes-endnotes` and `typed-revisions-and-comments`; `setActiveScope` is the shared mechanism — this change defines furniture scope only. |
 
 ## Open questions
 
-1. **Vue follow-up.** React-only by request. Open a tracked follow-up before merge; do not describe the lane as adapter-supported.
+1. **Notes referenced from a header.** `typed-notes-footnotes-endnotes` round-trips such a reference and does not lay it out. Whichever change lands second confirms agreement.
 
-2. **Notes referenced from a header.** `typed-notes-footnotes-endnotes` round-trips such a reference and does not lay it out. Whichever change lands second confirms agreement.
-
-3. **Continuous-section `titlePg`.** Deferred until section-start page indexing exists (see Ownership). The mid-document `titlePg` fixture uses `nextPage` section breaks.
+2. **Continuous-section `titlePg`.** Deferred until section-start page indexing exists (see Ownership). The mid-document `titlePg` fixture uses `nextPage` section breaks.

@@ -7,6 +7,12 @@ import type { InsertTextOp, DeleteTextOp } from './text-edit-op-types.ts';
 import type { SetTextFormFieldDefaultOp, CommitTextFormFieldOp } from './text-form-fields.ts';
 import type { SetLegacyCheckboxOp } from './legacy-checkbox-fields.ts';
 import type { InsertBuildingBlockOp } from './building-block-insert.ts';
+import type { ExpandRepeatingSectionOp } from './repeating-section-ops.ts';
+import type {
+  WrapBlocksInContentControlOp,
+  WrapRowsInContentControlOp,
+} from './tree-op-content-control-wrap.ts';
+import type { FillContentControlTextOp } from './fill-control-text-op.ts';
 import type { InsertBookmarkOp, DeleteBookmarkOp } from './tree-op-bookmarks.ts';
 import type {
   InsertParagraphBesideTableOp,
@@ -629,13 +635,16 @@ export type TreeDocOp =
       readonly revision?: RevisionAttributionInput;
     }
   | {
-      /** Repeating-section item insert — unsupported at this layer (out of scope). */
+      /**
+       * Insert a copy of a repeating section item at `index`, or after the last item. The copy
+       * comes from the item before `index`, or from the first item when `index` is 0.
+       */
       readonly op: 'addRepeatingSectionItem';
       readonly controlId: string;
       readonly index?: number;
     }
   | {
-      /** Repeating-section item remove — unsupported at this layer (out of scope). */
+      /** Remove the repeating section item at `index`. The last item is never removed. */
       readonly op: 'removeRepeatingSectionItem';
       readonly controlId: string;
       readonly index: number;
@@ -744,7 +753,7 @@ export type TreeDocOp =
         | {
             readonly kind: 'existing';
             readonly tableId: string;
-            readonly mutation: import('./table-authoring-plan.ts').AutomationTableMutation;
+            readonly mutation: import('./table-authoring-plan.ts').TableMutation;
           }
         | {
             readonly kind: 'insert';
@@ -860,6 +869,11 @@ export type TreeDocOp =
       readonly watermark: import('../package/watermark-package.ts').PackageWatermarkWrite | null;
     }
   | {
+      /** Apply a client brand, or remove the brand blocks with null. Package-level. */
+      readonly op: 'applyDocumentBrand';
+      readonly brand: import('../package/brand-validate.ts').PackageBrandWrite | null;
+    }
+  | {
       /**
        * Insert a footnote or endnote: body reference + notes-part body (+ create the
        * notes part/rel/content-type when missing). Package-level; one ModelChange.
@@ -910,7 +924,7 @@ export type TreeDocOp =
        */
       readonly op: 'setContentControlValue';
       readonly controlId: string;
-      /** String is the editor-facing v2 form; structured input is the automation form. */
+      /** String is the editor-facing v2 form; structured input is the typed form. */
       readonly value: string | ContentControlValueInput;
       /**
        * Propose the value instead of writing it: the shown value is struck (`w:del`) and the
@@ -931,6 +945,8 @@ export type TreeDocOp =
       readonly tag?: string | null;
       readonly alias?: string | null;
       readonly lock?: ContentControlLock;
+      /** The new text of the prompt. Only a control that shows its prompt changes it. One line. */
+      readonly placeholder?: string;
     }
   | {
       /**
@@ -960,7 +976,11 @@ export type TreeDocOp =
       readonly tag?: string;
       readonly alias?: string;
       readonly lock?: ContentControlLock;
+      /** One-line prompt of an EMPTY control, in place of Word's. A wrapper ignores it. */
+      readonly placeholder?: string;
     }
+  | WrapBlocksInContentControlOp
+  | WrapRowsInContentControlOp
   | {
       /**
        * Author `w:footnotePr` / `w:endnotePr` at document (settings) or section scope.
@@ -1122,6 +1142,8 @@ export type TreeDocOp =
   | SetLegacyCheckboxOp
   | SetLegacyDropdownOp
   | InsertBuildingBlockOp
+  | ExpandRepeatingSectionOp
+  | FillContentControlTextOp
   | InsertBookmarkOp
   | DeleteBookmarkOp
   | {

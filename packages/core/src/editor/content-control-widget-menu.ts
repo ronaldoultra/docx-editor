@@ -3,25 +3,25 @@
 // calendar model, styled by the `docx-content-control-menu` / `-calendar` rules in the core
 // stylesheet, which is also what the adapter defaults reuse so one theme covers both.
 
-import type { TranslationKey } from '@docx-editor.dev/i18n';
+import type { TranslationKey } from '@docx-editor.dev/core/i18n';
 import {
-  calendarMonth,
   calendarDateForKey,
-  calendarDateText,
   calendarDateFromText,
+  calendarDateText,
+  calendarMonth,
   calendarMonthNames,
   isoDateOf,
   parseIsoDate,
   shiftMonth,
   type CalendarDay,
 } from './content-control-calendar.ts';
+import { createContentControlListNavigation } from './content-control-list-navigation.ts';
 import {
   contentControlPopupKeyDown,
   observeContentControlPopup,
 } from './content-control-popup-behavior.ts';
-import { createContentControlListNavigation } from './content-control-list-navigation.ts';
-import { textFormTranslate } from './text-form-field-translations.ts';
 import { hostWindowOf } from './host-realm.ts';
+import { textFormTranslate } from './text-form-field-translations.ts';
 
 let listSequence = 0;
 

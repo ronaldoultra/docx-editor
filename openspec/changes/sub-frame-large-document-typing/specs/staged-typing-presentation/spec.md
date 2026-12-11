@@ -1,3 +1,7 @@
+<!--
+Withdrawn by `remove-automation-lane`: This project supports interactive editing only. Each requirement, scenario, and clause in this file that names an agent, an agent command, an automation host, or automation reads or transactions is withdrawn. Edits enter the engine only through the interactive editor, its commands, undo and redo, and collaboration replicas. The owner of this change removes the withdrawn text when it next changes this file.
+-->
+
 ## ADDED Requirements
 
 ### Requirement: Canonical-first provisional presentation
@@ -219,9 +223,9 @@ Provisional replacement SHALL expose one accessible text copy, preserve editor f
 
 ### Requirement: Adapters cannot implement independent fast paths
 
-Provisional eligibility, local shaping, settle barriers, and authoritative replacement SHALL live in the core engine. React, Vue, Pro review, and other hosts SHALL consume shared engine state and SHALL NOT patch document DOM or maintain adapter-owned typing state.
+Provisional eligibility, local shaping, settle barriers, and authoritative replacement SHALL live in the core engine. The framework adapter and other hosts SHALL consume shared engine state and SHALL NOT patch document DOM or maintain adapter-owned typing state.
 
-#### Scenario: React and Vue host the same document
+#### Scenario: The adapter and automation host the same document
 
-- **WHEN** both adapters exercise an eligible insertion
+- **WHEN** the framework adapter and an automation host exercise an eligible insertion
 - **THEN** they receive equivalent canonical edits, provisional state transitions, authoritative layout, and saved bytes from the same engine implementation

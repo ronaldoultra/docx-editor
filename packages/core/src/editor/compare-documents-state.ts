@@ -23,22 +23,17 @@ import { readDocumentProtection } from '../store/package/document-protection.ts'
 import { settingsPartOf } from '../store/package/note-properties.ts';
 import { commandProtectionRefusal } from './command-protection.ts';
 import { createEditorAnnouncer } from './editor-announcer.ts';
-import { createT, en } from '@docx-editor.dev/i18n';
+import { createT, en } from '@docx-editor.dev/core/i18n';
 import { hostTimers } from './host-realm.ts';
 import { PRO_REVIEW_REASON } from './opening-editing-mode.ts';
 import type { PaginatedSurface } from './paginated-surface-contract.ts';
 import type { PopupChromeRegistrationOptions } from './popup-sessions.ts';
 import { createSessionChrome } from './text-form-field-chrome.ts';
-import {
-  PREVIEW_WRITE_REFUSAL,
-  REFRESH_WRITE_REFUSAL,
-  refreshWriteBlocked,
-  writeBlockReason,
-} from './refresh-write-guard.ts';
+import { REFRESH_WRITE_REFUSAL, refreshWriteBlocked } from './refresh-write-guard.ts';
 
 /**
  * Stable refusal while a collaboration session is attached. `DISABLED_REASON_KEYS` in
- * `@docx-editor.dev/i18n` translates it; the two must stay the same sentence.
+ * `@docx-editor.dev/core/i18n` translates it; the two must stay the same sentence.
  */
 export const COMPARE_COLLABORATION_REASON =
   'documents cannot be compared while a collaboration session is attached';
@@ -87,12 +82,7 @@ function refusalOf(
   if (result.reason === VIEWING_REASON) return 'viewing';
   if (result.reason === EMPTY_REASON) return 'empty';
   if (result.reason === CLOSED_REASON) return 'closed';
-  if (
-    result.reason === BUSY_REASON ||
-    result.reason === REFRESH_WRITE_REFUSAL ||
-    result.reason === PREVIEW_WRITE_REFUSAL
-  )
-    return 'busy';
+  if (result.reason === BUSY_REASON || result.reason === REFRESH_WRITE_REFUSAL) return 'busy';
   if (result.reason === CHANGED_REASON) return 'documentChanged';
   if (result.reason === PRO_REVIEW_REASON || result.code === 'notFound') return 'unavailable';
   if (result.code === 'locked' || result.code === 'protected') return 'protected';
@@ -186,10 +176,10 @@ export function createCompareDocumentsState(host: CompareDocumentsStateHost) {
     if (surface.collaborationSession())
       return { ok: false, code: 'unsupported', reason: COMPARE_COLLABORATION_REASON };
     if (host.viewing()) return { ok: false, code: 'locked', reason: VIEWING_REASON };
-    // A preview or an external refresh blocks writes; the compare waits for it to end.
+    // An external refresh blocks writes; the compare waits for it to end.
     const container = host.container();
     if (container && refreshWriteBlocked(container))
-      return { ok: false, code: 'unsupported', reason: writeBlockReason(container) };
+      return { ok: false, code: 'unsupported', reason: REFRESH_WRITE_REFUSAL };
     const protectedWrite = commandProtectionRefusal(
       { type: 'compareDocuments', revised: new Uint8Array() },
       surface

@@ -46,7 +46,7 @@ type StringValueWrite = (
 
 /**
  * Apply a `setContentControlValue`: written directly, or proposed when it carries a revision.
- * `writeString` is the editor-facing string path; structured values take the automation path.
+ * `writeString` is the editor-facing string path; structured values take the typed path.
  */
 export function applyContentControlValueOp(
   part: OoxmlPart,

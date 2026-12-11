@@ -14,6 +14,16 @@ import { coveredTextFormDefinitionRefusal } from './text-form-field-deletion.ts'
 import { validateTextFormFieldDefault } from './tree-op-field-results.ts';
 import { validateSetLegacyCheckbox } from './legacy-checkbox-fields.ts';
 import { validateInsertBuildingBlock } from './building-block-insert.ts';
+import {
+  validateAddRepeatingSectionItem,
+  validateExpandRepeatingSection,
+  validateRemoveRepeatingSectionItem,
+} from './repeating-section-ops.ts';
+import { validateFillContentControlText } from './fill-control-text-op.ts';
+import {
+  validateWrapBlocksInContentControl,
+  validateWrapRowsInContentControl,
+} from './tree-op-content-control-wrap.ts';
 // Pre-application validation for tree ops (tree-ops seam).
 //
 // `validateTreeOp` runs BEFORE any tree work so a rejected op leaves the tree, revision
@@ -49,6 +59,7 @@ import {
   contentControlBindingRefusal,
   contentControlLockRefusal,
   isWritableContentControlMetadata,
+  isWritableContentControlPrompt,
 } from './tree-op-content-controls.ts';
 import {
   contentControlContentOf,
@@ -339,8 +350,16 @@ export function validateTreeOp(
       if (!writable) return 'unsupported';
     }
     if (op.op === 'setContentControlProperties') {
-      if (op.tag === undefined && op.alias === undefined && op.lock === undefined) {
+      if (
+        op.tag === undefined &&
+        op.alias === undefined &&
+        op.lock === undefined &&
+        op.placeholder === undefined
+      ) {
         return 'invalidArgs';
+      }
+      if (op.placeholder !== undefined && !isWritableContentControlPrompt(op.placeholder)) {
+        return 'invalid-property-value';
       }
       for (const value of [op.tag, op.alias]) {
         if (!isWritableContentControlMetadata(value)) return 'invalid-property-value';
@@ -351,6 +370,8 @@ export function validateTreeOp(
     return null;
   }
   if (op.op === 'insertContentControl') return validateInsertContentControl(part, op);
+  if (op.op === 'wrapBlocksInContentControl') return validateWrapBlocksInContentControl(part, op);
+  if (op.op === 'wrapRowsInContentControl') return validateWrapRowsInContentControl(part, op);
 
   // Package-level furniture ops cannot run against a single part. Shape-check here so
   // applyTreeOp refuses them; TreePackageStore.applyLifecycleOp is the commit path.
@@ -393,14 +414,14 @@ export function validateTreeOp(
     op.op === 'convertAllNotes' ||
     op.op === 'setNoteProperties' ||
     op.op === 'setDocumentProtection' ||
-    op.op === 'setWatermark'
+    op.op === 'setWatermark' ||
+    op.op === 'applyDocumentBrand'
   ) {
     return 'invalidArgs';
   }
 
-  if (op.op === 'addRepeatingSectionItem' || op.op === 'removeRepeatingSectionItem') {
-    return 'unsupported';
-  }
+  if (op.op === 'addRepeatingSectionItem') return validateAddRepeatingSectionItem(part, op);
+  if (op.op === 'removeRepeatingSectionItem') return validateRemoveRepeatingSectionItem(part, op);
 
   if (op.op === 'setContentControlValue') {
     if (typeof op.value !== 'string') return 'typeMismatch';
@@ -433,6 +454,8 @@ export function validateTreeOp(
   if (op.op === 'setLegacyDropdown') return validateSetLegacyDropdown(part, op);
   if (op.op === 'setLegacyCheckbox') return validateSetLegacyCheckbox(part, op);
   if (op.op === 'insertBuildingBlock') return validateInsertBuildingBlock(part, op);
+  if (op.op === 'expandRepeatingSection') return validateExpandRepeatingSection(part, op);
+  if (op.op === 'fillContentControlText') return validateFillContentControlText(part, op);
   if (op.op === 'insertBookmark' || op.op === 'deleteBookmark') return validateBookmarkOp(part, op);
   if (op.op === 'refreshFieldResults') {
     return validateRefreshFieldResults(part, op);
@@ -659,8 +682,8 @@ export function validateTreeOp(
       if (typeof op.text !== 'string' || !isInsertableText(op.text)) return 'invalid-text';
       if (splitsSurrogate(paragraph, op.offset)) return 'splits-surrogate-pair';
       if (op.bias !== undefined && op.bias !== 'left' && op.bias !== 'right') return 'invalidArgs';
-      // A named automation insertion was already resolved against that owner's exact landing
-      // site above. Re-resolving the raw caret with editor boundary bias can select a sibling.
+      // An insertion that names its owner (`inside`) was already resolved against that
+      // owner's exact landing site above. Re-resolving the raw caret with editor boundary bias can select a sibling.
       if (op.inside !== undefined) return null;
       return rejectContentEdit(part, paragraph, op.offset, op.offset, { bias: op.bias });
     }

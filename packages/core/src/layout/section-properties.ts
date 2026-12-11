@@ -47,6 +47,8 @@ export interface SectionMargins {
   readonly headerTwips: number;
   readonly footerTwips: number;
   readonly gutterTwips: number;
+  /** `w:rtlGutter`: the gutter sits on the right edge of the page instead of the left. */
+  readonly gutterOnRight?: true;
 }
 
 /** One explicit `w:col`: its width and the gap after it. */
@@ -403,6 +405,7 @@ function parseSectionPropertiesUncached(sectPr: OoxmlNode): SectionProperties {
       ? marginTwips(attribute(pgMar, 'footer'), 720)
       : defaults.margins.footerTwips,
     gutterTwips: pgMar ? marginTwips(attribute(pgMar, 'gutter'), 0) : defaults.margins.gutterTwips,
+    ...(readOnOffChild(sectPr, 'rtlGutter') ? { gutterOnRight: true as const } : {}),
   };
   const contentWidthTwips = width - margins.leftTwips - margins.rightTwips - margins.gutterTwips;
 
@@ -706,8 +709,10 @@ function enumerateSectionsUncached(
 /**
  * Section properties as the geometry layout paginates against.
  *
- * The gutter is added to the LEFT margin: it is binding allowance, extra space on the inner
- * edge, and folding it into the content width instead would silently narrow every line.
+ * The gutter is added to the LEFT margin, or to the right one when the section sets
+ * `w:rtlGutter` (ECMA-376 §17.6.16): it is binding allowance, extra space on the bound edge,
+ * and folding it into the content width instead would silently narrow every line.
+ * `w:mirrorMargins` and `w:gutterAtTop` in settings.xml also move it; neither is modelled.
  *
  * Top and bottom keep the authored sign of `w:pgMar`: a negative value is an exact inset that
  * header and footer height never moves. Read them through `page-body-margins.ts`.
@@ -715,8 +720,13 @@ function enumerateSectionsUncached(
 export function geometryOfSection(section: SectionProperties): PageGeometry {
   const width = twipsToPoints(asTwips(section.pageSize.widthTwips));
   const height = twipsToPoints(asTwips(section.pageSize.heightTwips));
-  const left = twipsToPoints(asTwips(section.margins.leftTwips + section.margins.gutterTwips));
-  const right = twipsToPoints(asTwips(section.margins.rightTwips));
+  const { gutterTwips, gutterOnRight } = section.margins;
+  const left = twipsToPoints(
+    asTwips(section.margins.leftTwips + (gutterOnRight ? 0 : gutterTwips))
+  );
+  const right = twipsToPoints(
+    asTwips(section.margins.rightTwips + (gutterOnRight ? gutterTwips : 0))
+  );
   const top = twipsToPoints(asTwips(section.margins.topTwips));
   const bottom = twipsToPoints(asTwips(section.margins.bottomTwips));
 

@@ -77,7 +77,7 @@ examples/*/package-lock.json
 examples/plugins/*/bun.lockb
 examples/plugins/*/package-lock.json
 
-# ECMA-376 PDFs and supplementary ZIPs; run `bun run reference:fetch` to populate.
+# ECMA-376 PDFs and supplementary ZIPs;
 reference/ecma-376/**/*.pdf
 reference/ecma-376/**/*.zip
 
@@ -95,24 +95,11 @@ packages/*/THIRD_PARTY_NOTICES.md
 # runs the script itself. See CONTRIBUTING.md → Generate JSON documentation.
 docs/json/
 examples/vite/public/DC_Template_Descricao_Cargo_Controlado_Enterprise.docx
-examples/vue/public/DC_Template_Descricao_Cargo_Controlado_Enterprise.docx
 .gstack/
 .pr-checklist.json
 tmp-preview/
 openspec/changes/*/notes/feature-parity-report.json
 dist-types/
-
-# Generated profiling fixtures (scripts/create-sample-20x-fixture.mjs,
-# scripts/create-review-20x-fixture.mjs)
-examples/vite/public/paragraph-acceptance.docx
-examples/vite/public/sample-20x.docx
-examples/vite/public/sample-review.docx
-examples/vite/public/sample-review-20x.docx
-e2e/fixtures/synthetic-huge-tracked.docx
-# Generated on demand by scripts/create-synthetic-massive-edit-fixture.mjs
-e2e/fixtures/generated/
-e2e/fixtures/synthetic-massive-multisection.docx
-e2e/fixtures/synthetic-massive-singlesection.docx
 
 
 # `api:check` writes this beside the repo root while diffing snapshots.
@@ -121,7 +108,6 @@ e2e/fixtures/synthetic-massive-singlesection.docx
 # Rooms the collaboration example's Hocuspocus server persists.
 examples/collaboration-hocuspocus/server/.data/
 # Generated informational Office.js reports (the reference inventory is committed).
-packages/editor-api/compat/reports/
 
 # Isolated collaboration candidates and diagnostic traces.
 .cache/collaboration/

@@ -61,6 +61,7 @@ import {
   fromEdit,
   parentOf,
   parseCheckboxValue,
+  refusesTypedContent,
 } from './tree-op-nodes.ts';
 import {
   insertionLandingNodeId,
@@ -69,7 +70,9 @@ import {
   type ParagraphOffsetIndex,
 } from './tree-op-segments.ts';
 import { scopedRevisionRoot } from './tree-op-revision-scope.ts';
+import { promptTextContent } from './content-control-prompt-text.ts';
 import { strikesWholeControl } from './tree-op-control-strike.ts';
+import { cellContentControlIds } from './table-cell-controls.ts';
 import { holdsRevisionContainer } from './revision-container-presence.ts';
 import {
   changesOnlyLockFreeParagraphProperties,
@@ -103,13 +106,17 @@ export type ContentControlValueInput =
   /** A calendar date, `YYYY-MM-DD` or a full ISO-8601 instant. */
   | { readonly kind: 'date'; readonly iso: string };
 
-/** The control types an insertion may author. Picture and repeating section are deferred. */
+/**
+ * The control types an insertion may author. `picture` only wraps a range that is exactly one
+ * inline picture (`tree-op-content-control-picture.ts`). Repeating section is deferred.
+ */
 export const INSERTABLE_CONTENT_CONTROL_TYPES = [
   'richText',
   'plainText',
   'dropDownList',
   'comboBox',
   'date',
+  'picture',
 ] as const satisfies readonly ContentControlKind[];
 
 /**
@@ -302,6 +309,17 @@ const TREE_OP_REACH: {
   // exactly where the applier puts it.
   insertContentControl: (op) => over(op.paragraphId, op.start, op.end),
   insertInlineContentControl: (op) => splittingControlAt(op.paragraphId, op.offset),
+  // A wrap moves the blocks whole into a new control and changes nothing they hold, so only the
+  // controls ENCLOSING the range are asked, as for a join. Both ends share one parent.
+  wrapBlocksInContentControl: (op) => ({
+    kind: 'nodes',
+    targets: [{ nodeId: op.firstBlockId }, { nodeId: op.lastBlockId }],
+  }),
+  // The same for rows: the controls around the two end rows are the ones that enclose the range.
+  wrapRowsInContentControl: (op) => ({
+    kind: 'nodes',
+    targets: [{ nodeId: op.firstRowId }, { nodeId: op.lastRowId }],
+  }),
   insertFragment: (op) => siblingAt(op.paragraphId, op.offset),
   // A split at a control's edge moves the whole control to one side of the break and changes
   // nothing it holds, so neither edge is inside. A split WITHIN it is, and the range says so.
@@ -396,6 +414,19 @@ const TREE_OP_REACH: {
     intent: 'value',
   }),
   removeRepeatingSectionItem: (op) => ({
+    kind: 'control',
+    controlId: op.controlId,
+    intent: 'value',
+    replacesContent: true,
+  }),
+  // Expansion drops every item after the first, so it asks every control those items hold.
+  expandRepeatingSection: (op) => ({
+    kind: 'control',
+    controlId: op.controlId,
+    intent: 'value',
+    replacesContent: true,
+  }),
+  fillContentControlText: (op) => ({
     kind: 'control',
     controlId: op.controlId,
     intent: 'value',
@@ -524,6 +555,7 @@ const TREE_OP_REACH: {
   setSectionFurnitureOptions: () => ({ kind: 'documentProperties' }),
   setDocumentProtection: () => ({ kind: 'documentProperties' }),
   setWatermark: () => ({ kind: 'documentProperties' }),
+  applyDocumentBrand: () => ({ kind: 'documentProperties' }),
   setNoteProperties: () => ({ kind: 'documentProperties' }),
   // A note's own id is not a body address, and removing or converting one rewrites the run that
   // referenced it — wherever that run happens to be.
@@ -752,7 +784,11 @@ export function resolveReach(part: OoxmlPart, reach: TreeOpReach): ResolvedReach
       return offsets.spanOf(control);
     };
     let filling = false;
+    // A table restructure edits the controls that wrap its rows or cells, not those in a cell.
+    const inCells =
+      target.structural === true && node.kind === 'table' ? cellContentControlIds(node) : null;
     for (const entry of inside) {
+      if (inCells?.has(entry.node.id) && target.removes !== true) continue;
       const span = spanOf(entry.node);
       const locks = [...inherited, ...locksOf([...entry.ancestors, entry.node])];
       // A tracked deletion that strikes the control WHOLE proposes removing the field, which is
@@ -1287,7 +1323,10 @@ export function planValue(
         properties.type !== 'richText' &&
         properties.type !== 'plainText' &&
         properties.type !== 'comboBox' &&
-        properties.type !== 'untyped'
+        properties.type !== 'untyped' &&
+        // Read as untyped before these kinds existed. An item is a rich text container.
+        properties.type !== 'repeatingSection' &&
+        properties.type !== 'repeatingSectionItem'
       ) {
         return 'typeMismatch';
       }
@@ -1615,7 +1654,11 @@ export function applySetContentControlProperties(
   const { control, lock } = resolved;
   // A control's own lock protects its content/existence, not the ability to change
   // that lock. Retain every ancestor's protection when toggling the named control.
-  const lockOnly = op.lock !== undefined && op.tag === undefined && op.alias === undefined;
+  const lockOnly =
+    op.lock !== undefined &&
+    op.tag === undefined &&
+    op.alias === undefined &&
+    op.placeholder === undefined;
   const effective = lockOnly
     ? resolveContentControlLock(
         enclosingContentControls(part, control.id)
@@ -1637,9 +1680,12 @@ export function applySetContentControlProperties(
     },
     nextId
   );
+  const prompt = promptTextContent(part, control, op.placeholder, nextId);
   const children = [
     nextProperties,
-    ...control.children.filter((child) => child.id !== properties?.id),
+    ...control.children
+      .filter((child) => child.id !== properties?.id)
+      .map((child) => (prompt && child.id === prompt.id ? prompt : child)),
   ];
   return fromEdit(
     replaceNode(part, control.id, { ...control, children } as OoxmlNode, options),
@@ -1706,6 +1752,9 @@ export function applyRemoveContentControl(
  * A prompt is state rather than text, so the first character typed replaces the whole of it —
  * appending to it is the defect this change exists to fix, and it is the store's job because
  * the caret is not the only thing that can insert.
+ *
+ * A control that typing cannot enter ({@link refusesTypedContent}), such as a content-locked
+ * field, keeps its prompt: text at its edge lands beside it.
  */
 export function placeholderControlForInsertion(
   part: OoxmlPart,
@@ -1715,13 +1764,16 @@ export function placeholderControlForInsertion(
   const chain = enclosingContentControls(part, paragraphId);
   for (let index = chain.length - 1; index >= 0; index -= 1) {
     const control = chain[index]!;
-    if (contentControlPropertiesOf(control).showingPlaceholder) return { control, offset: 0 };
+    if (contentControlPropertiesOf(control).showingPlaceholder && !refusesTypedContent(control)) {
+      return { control, offset: 0 };
+    }
   }
   const paragraph = findNode(part, paragraphId);
   if (!paragraph || paragraph.kind !== 'paragraph') return null;
   const index = paragraphOffsetIndex(paragraph);
   for (const entry of contentControlsIn(paragraph)) {
     if (!contentControlPropertiesOf(entry.node).showingPlaceholder) continue;
+    if (refusesTypedContent(entry.node)) continue;
     const span = index.spanOf(entry.node);
     if (!span) continue;
     if (offset >= span.start && offset <= span.end)
@@ -1769,6 +1821,13 @@ export function isWritableContentControlMetadata(value: string | null | undefine
   if (value === null || value === undefined) return true;
   if (typeof value !== 'string' || value.length > MAX_METADATA_LENGTH) return false;
   return isValidXmlText(value);
+}
+
+/** Whether a caller's prompt text is one non-empty line that a control may show. */
+export function isWritableContentControlPrompt(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0) return false;
+  if ([...value].some((char) => char < ' ')) return false;
+  return isWritableContentControlMetadata(value);
 }
 
 export {

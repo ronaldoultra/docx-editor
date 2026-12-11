@@ -46,6 +46,8 @@ const GROUPABLE = new Set<EditorCommand['type']>([
   'setParagraphSpacing',
   'setParagraphStyle',
   'setParagraphFormat',
+  'insertTextBox',
+  'insertContentControl',
 ]);
 const CLOSED_GROUP_REFUSAL = Object.freeze({
   ok: false as const,
@@ -67,15 +69,6 @@ interface GroupRecord {
 interface FrameCapture {
   readonly kind: HistoryCaptureKind;
   readonly reason: HistoryGroupOutcome['reason'];
-}
-
-/**
- * The frames of one browser automation batch: `bind` runs each surface commit as a frame,
- * and `finish` settles the batch into one outcome.
- */
-export interface AutomationHistoryFrames {
-  bind<T>(owner: object, commit: () => T): T;
-  finish(): HistoryGroupOutcome | null;
 }
 
 /** Owns handles, admission and reporting, but never a second history stack. */
@@ -180,42 +173,6 @@ export class EditorHistoryGroups {
     if (history.kind === 'started' && command) this.diagnoseWrites(command, result, true);
     else this.burst = undefined;
     return { ...result, history };
-  }
-
-  /**
-   * The frames of one automation run, or `null` for a handle that is not open here.
-   *
-   * One object spans every batch of the run, so the run settles ONCE into one outcome.
-   * Each commit is observed on its own, because one commit can report twice (a story entry,
-   * then the coordinator's merge) and the last report is its answer. The run's outcome is
-   * its first commit's, unless any commit split it.
-   */
-  automationFrames(group: HistoryGroup): AutomationHistoryFrames | null {
-    const record = this.token(group) === undefined ? undefined : this.records.get(group);
-    if (!record) return null;
-    const frames: FrameCapture[] = [];
-    return {
-      bind: (owner, commit) => {
-        let capture: FrameCapture | undefined;
-        const result = observeHistoryGroup(
-          record.token,
-          (kind, reason) => (capture = { kind, reason }),
-          () => runWithHistoryGroup(owner, record.token, commit)
-        );
-        if (capture) frames.push(capture);
-        return result;
-      },
-      finish: () => {
-        if (frames.length === 0) return null;
-        this.burst = undefined;
-        // Split wins. A later commit that STARTED an entry means something closed the group
-        // between two commits of this run, so the run is more than one undo step too.
-        const broken = frames.find(
-          (frame, index) => frame.kind === 'split' || (index > 0 && frame.kind === 'started')
-        );
-        return this.settle(record, broken ? { kind: 'split', reason: broken.reason } : frames[0]);
-      },
-    };
   }
 
   /** Turn the authority's report into the frame's outcome, and remember it on the record. */

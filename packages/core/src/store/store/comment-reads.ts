@@ -20,7 +20,7 @@
 // a comment whose text merely opens with "Reply:" is prose and is never treated as structure.
 //
 // IT LIVES IN THE STORE LANE, so every lane reads a reviewer's remarks through one derivation.
-// The paginated surface, the review rail and the automation host all ask "what comments does
+// The paginated surface and the review rail both ask "what comments does
 // this document hold", and the answer is a property of the canonical tree rather than of any one
 // of their views — layout re-exports what is here rather than owning it. The bounded whole-part
 // walk covers body, furniture, every normal note, separator and continuation-separator content,

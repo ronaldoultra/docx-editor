@@ -198,13 +198,13 @@ Toolbar commands (bold, italic, font, alignment, undo, redo, etc.) SHALL be disp
 
 ### Requirement: Removal of `.hf-editor-pm` CSS patches
 
-The CSS rules under selectors `.hf-editor-pm`, `.paged-editor--editing-header .layout-page-header > *`, and `.paged-editor--editing-footer .layout-page-footer > *` SHALL be removed from `packages/core/src/prosemirror/editor.css` and `packages/react/src/styles/editor.css`. UI-chrome rules (dotted border, separator bar styling, dim-body overlay) SHALL be preserved under different selectors that key on focused-PM state rather than on the overlay's class.
+The CSS rules under selectors `.hf-editor-pm`, `.paged-editor--editing-header .layout-page-header > *`, and `.paged-editor--editing-footer .layout-page-footer > *` SHALL be removed from `packages/core/src/prosemirror/editor.css` and from the adapter stylesheet. UI-chrome rules (dotted border, separator bar styling, dim-body overlay) SHALL be preserved under different selectors that key on focused-PM state rather than on the overlay's class.
 
 #### Scenario: No font-strut hacks in shipped CSS
 
 - **WHEN** the change is merged
-- **THEN** `grep -n "font-size: 0 !important" packages/core/src/prosemirror/editor.css packages/react/src/styles/editor.css` returns nothing
-- **AND** `grep -n "top: 0.4em" packages/core/src/prosemirror/editor.css packages/react/src/styles/editor.css` returns nothing
+- **THEN** `grep -n "font-size: 0 !important" packages/core/src/prosemirror/editor.css` returns nothing
+- **AND** `grep -n "top: 0.4em" packages/core/src/prosemirror/editor.css` returns nothing
 
 #### Scenario: No visibility:hidden on painted HF
 
@@ -218,20 +218,15 @@ The CSS rules under selectors `.hf-editor-pm`, `.paged-editor--editing-header .l
 - **AND** the "Header" / "Options" labels are visible at the bottom of the painted header area
 - **AND** the body content is dimmed (opacity reduced) to indicate focus is in HF
 
-### Requirement: React and Vue adapter parity
+### Requirement: Framework adapter uses the shared HF model
 
-The unified HF editing model SHALL be implemented in both the React adapter (`packages/react/`) and the Vue adapter (`packages/vue/`). Platform-agnostic logic (HF projection sync, slot-scoped DOM-to-PM-position helpers) SHALL live in `packages/core/`. The parity contract check (`bun run check:parity-contract`) SHALL pass on the merged change.
+The unified HF editing model SHALL be implemented in the framework adapter (`packages/angular/`). Platform-agnostic logic (HF projection sync, slot-scoped DOM-to-PM-position helpers) SHALL live in `packages/core/`.
 
-#### Scenario: Both adapters use the painter for HF display
-
-- **WHEN** the change is merged
-- **THEN** both the React `PagedEditor` and the Vue `useDocxEditor` composable render header/footer content through the painter pipeline
-- **AND** neither adapter mounts a visible PM EditorView for HF in edit mode
-
-#### Scenario: Parity contract passes
+#### Scenario: The adapter uses the painter for HF display
 
 - **WHEN** the change is merged
-- **THEN** `bun run check:parity-contract` exits 0
+- **THEN** the framework adapter renders header/footer content through the painter pipeline
+- **AND** the adapter mounts no visible PM EditorView for HF in edit mode
 
 ### Requirement: Behavioral parity with current HF capabilities
 

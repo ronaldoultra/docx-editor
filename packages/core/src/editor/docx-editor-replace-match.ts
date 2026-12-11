@@ -100,7 +100,7 @@ function replaceInClosedStory(
   const landing = surface.replacementLanding(paragraphId, start, end);
   const ops = replacementOps(paragraphId, start, end, text, landing);
   if (ops.length === 0) return null;
-  const outcome = surface.applyAutomationOps(() => ops, story);
+  const outcome = surface.applyCommandOps(() => ops, story);
   if (!outcome.rejected) return null;
   const raw = String(outcome.reason ?? 'replaceMatch was refused');
   return writeRefusalResult(raw, surface.state().lastRejection ?? raw);

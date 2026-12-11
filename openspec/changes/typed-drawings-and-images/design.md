@@ -109,5 +109,3 @@ The engine still refuses unknown signatures and mismatches between raster, vecto
 4. **Watermarks.** DrawingML image watermarks: this change. VML: `typed-vml-watermarks`. Header/footer scope: `scoped-header-footer-editing`.
 
 5. **Interaction with tracked changes.** Suggesting-mode drawing deletion returns `trackedDrawingDeletionUnsupported`; owned by `typed-revisions-and-comments`.
-
-6. **Vue parity.** Deferred to `vue-drawing-authoring-parity`; React ships authoring chrome; shared engine commands and `toolbarCommandState` are available in Vue but value/overlay UI is not. No paired-support claim until that follow-up lands.

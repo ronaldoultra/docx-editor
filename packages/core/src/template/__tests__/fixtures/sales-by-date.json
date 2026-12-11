@@ -1,0 +1,241 @@
+{
+  "company": "Comercial Exemplo Ltda.",
+  "title": "Vendas por data",
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+  },
+  "vendas": [
+    {
+      "VENDA_ID": 101,
+      "NUMERO": "000101",
+      "DTACOMP": "2026-11-06",
+      "CLIENTE": "Mercearia Boa Vista",
+      "VENDEDOR": "Carlos Lima",
+      "QTD": 2,
+      "TOTAL": 17.32,
+      "FORMA": "Dinheiro",
+      "PRAZO": "À vista"
+    },
+    {
+      "VENDA_ID": 102,
+      "NUMERO": "000102",
+      "DTACOMP": "2026-11-06",
+      "CLIENTE": "Ana Paula Ribeiro",
+      "VENDEDOR": "Beatriz Nunes",
+      "QTD": 3,
+      "TOTAL": 96.54,
+      "FORMA": "Cartão de crédito",
+      "PRAZO": "30 dias"
+    },
+    {
+      "VENDA_ID": 103,
+      "NUMERO": "000103",
+      "DTACOMP": "2026-11-06",
+      "CLIENTE": "Padaria Sol Nascente",
+      "VENDEDOR": "Carlos Lima",
+      "QTD": 3,
+      "TOTAL": 96.54,
+      "FORMA": "PIX",
+      "PRAZO": "À vista"
+    },
+    {
+      "VENDA_ID": 104,
+      "NUMERO": "000104",
+      "DTACOMP": "2026-11-06",
+      "CLIENTE": "João Pedro Martins",
+      "VENDEDOR": "Beatriz Nunes",
+      "QTD": 3,
+      "TOTAL": 96.54,
+      "FORMA": "PIX",
+      "PRAZO": "À vista"
+    },
+    {
+      "VENDA_ID": 105,
+      "NUMERO": "000105",
+      "DTACOMP": "2026-11-09",
+      "CLIENTE": "Oficina Roda Viva",
+      "VENDEDOR": "Carlos Lima",
+      "QTD": 1,
+      "TOTAL": 150,
+      "FORMA": "PIX",
+      "PRAZO": "À vista"
+    },
+    {
+      "VENDA_ID": 106,
+      "NUMERO": "000106",
+      "DTACOMP": "2026-11-09",
+      "CLIENTE": "Marina Costa Alves",
+      "VENDEDOR": "Beatriz Nunes",
+      "QTD": 1,
+      "TOTAL": 42.35,
+      "FORMA": "Dinheiro",
+      "PRAZO": "À vista"
+    },
+    {
+      "VENDA_ID": 107,
+      "NUMERO": "000107",
+      "DTACOMP": "2026-11-09",
+      "CLIENTE": "Escola Pequeno Saber",
+      "VENDEDOR": "Carlos Lima",
+      "QTD": 6,
+      "TOTAL": 213.8,
+      "FORMA": "Cartão de crédito",
+      "PRAZO": "30 dias"
+    },
+    {
+      "VENDA_ID": 108,
+      "NUMERO": "000108",
+      "DTACOMP": "2026-11-09",
+      "CLIENTE": "Rafael Souza Pinto",
+      "VENDEDOR": "Beatriz Nunes",
+      "QTD": 1,
+      "TOTAL": 9.9,
+      "FORMA": "Dinheiro",
+      "PRAZO": "À vista"
+    },
+    {
+      "VENDA_ID": 109,
+      "NUMERO": "000109",
+      "DTACOMP": "2026-11-09",
+      "CLIENTE": "Distribuidora de Materiais de Construção e Acabamentos Horizonte Azul Ltda. – Filial Centro",
+      "VENDEDOR": "Carlos Lima",
+      "QTD": 3,
+      "TOTAL": 388.47,
+      "FORMA": "Cartão de crédito",
+      "PRAZO": "30/60/90 dias"
+    }
+  ],
+  "produtos": [
+    {
+      "VENDA_ID": 101,
+      "CODIGO": "1001",
+      "DESCRICAO": "Café torrado 250 g",
+      "QTD": 2,
+      "UNITARIO": 8.66,
+      "TOTAL": 17.32
+    },
+    {
+      "VENDA_ID": 102,
+      "CODIGO": "2040",
+      "DESCRICAO": "Jogo de toalhas",
+      "QTD": 2,
+      "UNITARIO": 24.9,
+      "TOTAL": 49.8
+    },
+    {
+      "VENDA_ID": 102,
+      "CODIGO": "2051",
+      "DESCRICAO": "Lençol casal",
+      "QTD": 1,
+      "UNITARIO": 46.74,
+      "TOTAL": 46.74
+    },
+    {
+      "VENDA_ID": 103,
+      "CODIGO": "2040",
+      "DESCRICAO": "Jogo de toalhas",
+      "QTD": 2,
+      "UNITARIO": 24.9,
+      "TOTAL": 49.8
+    },
+    {
+      "VENDA_ID": 103,
+      "CODIGO": "2051",
+      "DESCRICAO": "Lençol casal",
+      "QTD": 1,
+      "UNITARIO": 46.74,
+      "TOTAL": 46.74
+    },
+    {
+      "VENDA_ID": 104,
+      "CODIGO": "2040",
+      "DESCRICAO": "Jogo de toalhas",
+      "QTD": 2,
+      "UNITARIO": 24.9,
+      "TOTAL": 49.8
+    },
+    {
+      "VENDA_ID": 104,
+      "CODIGO": "2051",
+      "DESCRICAO": "Lençol casal",
+      "QTD": 1,
+      "UNITARIO": 46.74,
+      "TOTAL": 46.74
+    },
+    {
+      "VENDA_ID": 105,
+      "CODIGO": "3100",
+      "DESCRICAO": "Revisão de bicicleta",
+      "QTD": 1,
+      "UNITARIO": 150,
+      "TOTAL": 150
+    },
+    {
+      "VENDA_ID": 107,
+      "CODIGO": "4012",
+      "DESCRICAO": "Caderno universitário",
+      "QTD": 4,
+      "UNITARIO": 18.95,
+      "TOTAL": 75.8
+    },
+    {
+      "VENDA_ID": 107,
+      "CODIGO": "4077",
+      "DESCRICAO": "Mochila escolar",
+      "QTD": 2,
+      "UNITARIO": 69,
+      "TOTAL": 138
+    },
+    {
+      "VENDA_ID": 108,
+      "CODIGO": "1009",
+      "DESCRICAO": "Água mineral 1,5 L",
+      "QTD": 1,
+      "UNITARIO": 9.9,
+      "TOTAL": 9.9
+    },
+    {
+      "VENDA_ID": 109,
+      "CODIGO": "5230",
+      "DESCRICAO": "Torneira de cozinha",
+      "QTD": 3,
+      "UNITARIO": 129.49,
+      "TOTAL": 388.47
+    }
+  ],
+  "formas": [
+    {
+      "FORMA": "Dinheiro",
+      "QTD": 3,
+      "TOTAL": 69.57
+    },
+    {
+      "FORMA": "Cartão de crédito",
+      "QTD": 3,
+      "TOTAL": 698.81
+    },
+    {
+      "FORMA": "PIX",
+      "QTD": 3,
+      "TOTAL": 343.08
+    }
+  ],
+  "prazos": [
+    {
+      "PRAZO": "À vista",
+      "QTD": 6,
+      "TOTAL": 412.65
+    },
+    {
+      "PRAZO": "30 dias",
+      "QTD": 2,
+      "TOTAL": 310.34
+    },
+    {
+      "PRAZO": "30/60/90 dias",
+      "QTD": 1,
+      "TOTAL": 388.47
+    }
+  ]
+}

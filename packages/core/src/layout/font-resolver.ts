@@ -23,7 +23,7 @@ import { supportedFontFamilies } from './supported-font-families.ts';
 //   `FontResolverMark`, an interface with a namespaced string key — the TYPE-LEVEL mark,
 //   which is what makes handing an unmarked resolver to a `FontOrigin` list a compile
 //   error instead of a silent total loss of fonts. It has to be a string key, because
-//   `@docx-editor.dev/fonts` mirrors this contract STRUCTURALLY and cannot import from the
+//   `@docx-editor.dev/core/fonts` mirrors this contract STRUCTURALLY and cannot import from the
 //   engine: two `unique symbol` declarations in two packages are two different types,
 //   while two identical string keys are one.
 //
@@ -70,7 +70,7 @@ import {
  * The namespaced key carrying the type-level half of the mark, and the runtime property
  * name that backs it.
  *
- * A plain string rather than a symbol on purpose: `@docx-editor.dev/fonts` has no runtime
+ * A plain string rather than a symbol on purpose: `@docx-editor.dev/core/fonts` has no runtime
  * or type dependency on the engine, so it declares the same mark itself, and two
  * `unique symbol`s in two packages would not unify. Two identical string keys do.
  *
@@ -96,7 +96,7 @@ export const FONT_RESOLVER_BRAND: unique symbol = Symbol.for(
  * The type-level half of the mark: what {@link defineFontResolver} adds to a function's
  * type so a `FontOrigin` list can REQUIRE it.
  *
- * Declared with a string key so `@docx-editor.dev/fonts` can declare an identical
+ * Declared with a string key so `@docx-editor.dev/core/fonts` can declare an identical
  * interface and have the two unify without importing anything from the engine. Set at
  * runtime as well as in the type — non-enumerable, so it stays out of `Object.keys` and
  * out of a host's own spread.
@@ -179,7 +179,7 @@ export function isFontResolver(value: unknown): value is MarkedFontResolver {
  * ONE font origin, in the one shape every origin takes: a finished configuration, a
  * fragment, a promise for either, or a marked resolver that answers per document.
  *
- * The point of the union is that `packagedFonts()`, `googleFonts()`, `await defaultFonts()`
+ * The point of the union is that `packagedFonts()`, `customFonts()`, `await defaultFonts()`
  * and a hand-built `{ sources }` are all the same kind of thing, so a list of them needs no
  * ordering rule beyond "first wins".
  *
@@ -277,7 +277,7 @@ const faceKey = (face: FontFaceRequest): string =>
  * - BYTES ONLY. A substitution counts only when the face it points AT has bytes. Both
  *   shipped resolvers emit their substitution map before fetching anything, so a
  *   `packagedFonts()` whose assets 503 still reports Calibri→Carlito for four faces it did
- *   not load; trusting that suppressed the `googleFonts()` failover the host put in the
+ *   not load; trusting that suppressed the failover origin the host put in the
  *   list for exactly this case.
  *
  * With both rules, skipping a reported face genuinely cannot lose one, which is what lets
@@ -515,7 +515,7 @@ async function composeFontOriginsInternal(
       const answerSubstitutions = [...(sampled.substitutions ?? [])];
       // The first origin is the composition base, so its configured default face is also the
       // default later on-demand origins must try to cover. Without this, a caller choosing Aptos
-      // as the default still made a Google fallback fetch Calibri while leaving Aptos unresolved.
+      // as the default still made a fallback origin fetch Calibri while leaving Aptos unresolved.
       // An origin that holds everything back (`deferFonts`, a background CJK resolver) is a
       // placeholder, not the base: the next origin's default face and byte ceiling still apply.
       // Faces from the VALIDATED answer: an origin whose faces all failed holds everything back.

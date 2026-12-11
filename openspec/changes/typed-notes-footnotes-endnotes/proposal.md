@@ -42,9 +42,9 @@ D8 fixes the accepted paragraph-property boundary and states that expanding it "
 - `TreeDocOp` gains note operations: insert a reference plus its body, delete the pair, set note properties, convert footnote ↔ endnote. All commit through `TreeDocumentStore.transact`; nothing else writes.
 - Note bodies become an editable scope on the painted surface, alongside the body. Page furniture stays `contenteditable=false`; a note body is not furniture.
 
-**React adapter**
+**Framework adapter**
 
-- Two new chrome slots, `insert.footnote` and `insert.endnote`, wired in `SLOT_COMMANDS` so both adapters light up together. `ChromeSlotId` is public API forever, so the ids are chosen once.
+- Two new chrome slots, `insert.footnote` and `insert.endnote`, wired in `SLOT_COMMANDS` so the adapter lights up from the registry. `ChromeSlotId` is public API forever, so the ids are chosen once.
 - Note properties dialog, reference↔note navigation, hover preview, and a note context menu, all as hook consumers of the provider, per the adapter's provider-first rule.
 
 ## Capabilities
@@ -94,6 +94,6 @@ Fixture defect to tolerate, not to imitate: both `w:separator` and `w:continuati
 - `packages/core/src/output/semantic-paint.ts` — the note area and its separator.
 - `packages/core/src/layout/semantic-interaction.ts` — hit-testing and caret stops inside a note.
 - `packages/core/src/editor/chrome-controls.ts`, `toolbar-commands.ts` — two new slots and their rows.
-- `packages/react/src` — dialog, navigation, preview, context menu, i18n keys.
-- **Vue**: out of scope by request. The repository rule requires layout and measurement changes in both adapters, and `paragraph-adapter-acceptance` gates production support on paired adapters. This change therefore cannot claim production support on its own; that is stated in `tasks.md` §7 rather than left implicit.
+- Framework adapter — dialog, navigation, preview, context menu, i18n keys.
+- `paragraph-adapter-acceptance` gates production support on adapter acceptance. This change therefore cannot claim production support on its own; that is stated in `tasks.md` §7 rather than left implicit.
 - **Not included**: `w:continuationNotice` authoring, notes inside headers/footers/notes (round-tripped, not laid out), tracked note insertions (owned by `typed-revisions-and-comments`).

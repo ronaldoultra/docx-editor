@@ -45,6 +45,8 @@ import type { OpeningIndicatorHost } from './surface-opening-indicator.ts';
 import type { HyperlinkActivation } from './surface-navigation.ts';
 import type { EquationActivation } from './surface-equations.ts';
 import type { BookmarkStory } from '../contracts/editor-bookmarks.ts';
+import type { BrandChromeOptions } from './brand-chrome.ts';
+import type { ReportChromeHandlers } from './report-chrome.ts';
 
 /**
  * Everything {@link createDocxEditor} accepts. Every field is optional.
@@ -76,7 +78,7 @@ export interface DocxEditorConfig {
    * Font bytes for Word-accurate (HarfBuzz-shaped) line wrap and pagination. Omitted,
    * layout falls back to a fixed-width estimate; fonts embedded in the document are
    * wired in automatically either way. For Word's default faces (Calibri, Times New
-   * Roman, …) pass `await loadDefaultFonts()` from `@docx-editor.dev/fonts` — a bare
+   * Roman, …) pass `await loadDefaultFonts()` from `@docx-editor.dev/core/fonts` — a bare
    * fragment (`{ sources, substitutions }`) is accepted and composed with defaults, or
    * merge several origins yourself with `composeFontConfiguration`. Sampled per load;
    * failures degrade to the fixed measurer and report through `onFontError`.
@@ -96,8 +98,8 @@ export interface DocxEditorConfig {
   /** Drawing and form-control UI labels; defaults to English when omitted. */
   translate?: (key: string, params?: Record<string, string | number>) => string;
   /**
-   * Capability modules to register — the seam `@docx-editor.dev/pro` plugs in
-   * through. Omitted, the editor runs the free tier: lossless round-trip,
+   * Capability modules to register — the seam a capability module plugs in
+   * through. Omitted, the editor runs without them: lossless round-trip,
    * final-state revision rendering, review chrome disabled with the engine's
    * reason. See {@link EditorModule}.
    */
@@ -105,7 +107,7 @@ export interface DocxEditorConfig {
   /**
    * Opt-in relaxation of content-control `w:lock`: with `allowFormattingInLockedContent`,
    * `contentLocked` / `sdtContentLocked` controls refuse typing, pasting and deleting their
-   * text as always, but accept run formatting (toolbar, shortcuts, automation `setFont`) —
+   * text as always, but accept run formatting (toolbar and shortcuts) —
    * for hosts that protect WHAT a control says and let authors style it. Default: Word's
    * behaviour, where a content lock refuses every edit including formatting.
    */
@@ -137,9 +139,10 @@ export interface DocxEditorConfig {
    * - {@link RevisionAuthorAssignments} — style the named authors; `others` decides
    *   whether the rest take the ramp (the default) or the kind colours.
    *
-   * The opening value. In React this is authored declaratively — `DocxEditor.ColorByChangeType`
-   * and `DocxEditor.AuthorStyle` compose and apply it, seeding this config for the first
-   * paint — so React hosts never pass it by hand; it is the entry for headless hosts. Read
+   * The opening value. In Angular this is authored declaratively —
+   * `<docx-editor-color-by-change-type>` and `<docx-editor-author-style>` compose and apply
+   * it, seeding this config for the first paint — so Angular hosts never pass it by hand; it
+   * is the entry for headless hosts. Read
    * the document's resolved roster with `getReviewAuthors`. Applies wherever revision
    * markup paints: the full all-markup view needs a review module registered; without one
    * the proposed view still marks surviving insertions.
@@ -391,6 +394,25 @@ export interface DocxEditorInstance extends Editor {
    */
   setCommentDraftChrome(handlers: CommentDraftChromeHandlers): Unsubscribe;
   /**
+   * Register the host's keywords pane, which the adapter paints. While no pane is registered,
+   * `toggleKeywordsPane` refuses with a translated reason, so the `insert.keywords` control is
+   * disabled. Returns an unsubscribe; when the last registration disposes, the pane closes.
+   */
+  setKeywordsPaneChrome(): Unsubscribe;
+  /**
+   * Register the brand list of the `design.brand` control. While no list is registered, or the
+   * list is empty, the control is disabled with a translated reason. Returns an unsubscribe that
+   * restores the list registered before.
+   */
+  setBrandChrome(options: BrandChromeOptions): Unsubscribe;
+  /**
+   * Register the report template designer UI behind the `report.*` controls. A press of an
+   * enabled control calls `onRequest` with its slot. While no designer is registered, every
+   * `report.*` control is disabled. Returns an unsubscribe that restores the designer
+   * registered before.
+   */
+  setReportChrome(handlers: ReportChromeHandlers): Unsubscribe;
+  /**
    * Choose which bookmarks Show bookmarks marks and customize each mark. Returns an
    * unsubscribe that restores the previous options.
    */
@@ -462,8 +484,7 @@ export interface DocxEditorInstance extends Editor {
   /**
    * Monotonic version of the observable editor state. Bumps whenever anything
    * `snapshot()` reports could have moved — a committed change, a selection move, zoom,
-   * load success or failure, attach/detach, destroy. An external store (React's
-   * `useSyncExternalStore`) uses it as a cheap "did anything change" signal; `snapshot()`
+   * load success or failure, attach/detach, destroy. An external store uses it as a cheap "did anything change" signal; `snapshot()`
    * itself is cached per version and returns a stable reference between bumps.
    */
   stateVersion(): number;
@@ -585,9 +606,9 @@ export interface DocxEditorInstance extends Editor {
    * change or a comment, so this is a narrow fallback rather than the way to reach a
    * commenter.
    *
-   * @internal The seam `@docx-editor.dev/pro`'s review rail resolves those authors
-   * through. A consumer reads `useReviewAuthor` (pro) or `useReviewAuthors` (react)
-   * instead; nothing here answers a question those two do not.
+   * @internal The seam a review module's rail resolves those authors
+   * through. A consumer reads the review module's author roster instead; nothing here
+   * answers a question that roster does not.
    */
   getReviewAuthorStyle(author: string): RevisionAuthorStyle | undefined;
   /**
@@ -596,9 +617,9 @@ export interface DocxEditorInstance extends Editor {
    * `'author'` to restore the default, or `'kind'` to opt out to the green/red
    * rendering. Survives a document reload.
    *
-   * The imperative PRIMITIVE beneath React's declarative lane: `DocxEditor.ColorByChangeType`
-   * and `DocxEditor.AuthorStyle` drive this seam, and React hosts declare those instead
-   * of calling it. Call it directly from headless and non-React hosts.
+   * The imperative PRIMITIVE beneath the Angular declarative lane:
+   * `<docx-editor-color-by-change-type>` and `<docx-editor-author-style>` drive this seam, and
+   * Angular hosts declare those instead of calling it. Call it directly from headless hosts.
    */
   setRevisionStyles(styles: RevisionStyles): void;
   /** Replace registrations while preserving document edits and undo history. */

@@ -1,6 +1,6 @@
 import { GENERATED_ICON_PATHS } from './generated-icon-paths.ts';
 
-/** Shared review controls for the React and Vue formatting bars. */
+/** Shared review controls for the formatting bar. */
 export const REVIEW_CHROME_GROUP = {
   id: 'review',
   labelKey: 'formattingBar.commentsAndChanges',
@@ -93,6 +93,15 @@ export const REVIEW_CHROME_GROUP = {
       labelKey: 'formattingBar.showBookmarks',
       defaultToolbar: false,
       paths: GENERATED_ICON_PATHS['bookmarks'],
+      state: { kind: 'command' },
+    },
+    {
+      // Shows or hides the rulers that the adapter paints; presentation only.
+      id: 'rulers',
+      shape: 'icon',
+      labelKey: 'formattingBar.showRulers',
+      defaultToolbar: false,
+      paths: GENERATED_ICON_PATHS['straighten'],
       state: { kind: 'command' },
     },
     {

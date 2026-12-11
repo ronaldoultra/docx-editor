@@ -1,3 +1,7 @@
+<!--
+Withdrawn by `remove-automation-lane`: This project supports interactive editing only. Each requirement, scenario, and clause in this file that names an agent, an agent command, an automation host, or automation reads or transactions is withdrawn. Edits enter the engine only through the interactive editor, its commands, undo and redo, and collaboration replicas. The owner of this change removes the withdrawn text when it next changes this file.
+-->
+
 ## ADDED Requirements
 
 ### Requirement: Representation selection is evidence-gated

@@ -17,6 +17,7 @@ import type {
 import type { EquationActivation } from './surface-equations.ts';
 import type { HyperlinkActivation } from './surface-navigation.ts';
 import type { BookmarkMarkOptionsSource } from './bookmark-chrome.ts';
+import type { TemplateDesignView } from './surface-template-design.ts';
 import type { TextMeasurer } from '@docx-editor.dev/core/layout';
 import type { ContentLockPolicy } from '../store/package/ooxml-edit.ts';
 import type { PaginatedSurfaceState, SurfaceEditingMode } from './paginated-surface-contract.ts';
@@ -127,6 +128,12 @@ export interface PaginatedSurfaceOptions {
   /** Show bracket marks at bookmarks. Paint-level; the document does not change. */
   readonly showBookmarks?: boolean;
   /**
+   * Report template design view: a kind and path label on each `dx:` content control and a
+   * bracket beside each row-level band. The template designer supplies it. Paint-level
+   * furniture; the document does not change. Omitted means no marker chrome.
+   */
+  readonly templateDesign?: TemplateDesignView;
+  /**
    * How tracked changes are coloured: by AUTHOR (the default), by kind, or by author with
    * host-pinned colours. A paint-level option like {@link fieldShading}: it changes no
    * geometry, so switching it repaints without remeasuring a line. Applies wherever
@@ -143,7 +150,7 @@ export interface PaginatedSurfaceOptions {
   readonly reviewModel?: ReviewModuleContribution;
   /**
    * Opt-in relaxation of `w:lock` for run-property writes: `contentLocked` / `sdtContentLocked`
-   * controls can be restyled (toolbar, shortcuts, automation `setFont`) but not retyped.
+   * controls can be restyled (toolbar and shortcuts) but not retyped.
    * Absent, they refuse both, as ECMA-376 / Word do.
    */
   readonly contentLockPolicy?: ContentLockPolicy;
@@ -173,7 +180,7 @@ export interface PaginatedSurfaceOptions {
   readonly onRejection?: (reason: string) => void;
   /**
    * The pages turned up in another document without a `moveTo`: a host moved the mount
-   * element itself (a Vue `Teleport` retargeted, or a plain `appendChild`). The surface has
+   * element itself (a plain `appendChild`, or a portal retargeted). The surface has
    * already re-bound its own listeners; the owner re-registers what is per document.
    */
   readonly onHostMoved?: (document: Document) => void;
@@ -227,7 +234,7 @@ export interface PaginatedSurfaceOptions {
   ) => boolean;
   /**
    * Localized accessible names for core-owned table insertion furniture.
-   * Defaults to English from `@docx-editor.dev/i18n` when omitted.
+   * Defaults to English from `@docx-editor.dev/core/i18n` when omitted.
    */
   readonly tableInteractionLabel?: (key: TableInteractionLabelKey) => string;
   /** Localized drawing refusal labels; defaults to English when omitted. */

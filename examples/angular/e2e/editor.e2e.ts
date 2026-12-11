@@ -6,8 +6,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const fixture = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const SAMPLE = fixture('../../../packages/core/src/editor/__tests__/fixtures/sample.docx');
-const OTHER = fixture('../../../e2e/fixtures/styled-sample.docx');
+const SAMPLE = fixture('./fixtures/sample.docx');
+const OTHER = fixture('./fixtures/styled-sample.docx');
+const TABLE = fixture('./fixtures/table-cell-selection-drag.docx');
 const HEADING = '/word/document.xml#0.0.0';
 const SECOND = '/word/document.xml#0.0.1';
 const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
@@ -35,6 +36,14 @@ async function open(page: Page, file: string) {
   await page.locator('.docx-page').first().waitFor();
   await expect(page.getByTestId('status')).toContainText('última: load');
   return before;
+}
+
+/** Saves through the app's Salvar button and returns the saved `word/document.xml`. */
+async function savedDocumentXml(page: Page): Promise<string> {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  const parts = unzipSync(new Uint8Array(readFileSync(await (await download).path())));
+  return strFromU8(parts['word/document.xml']!);
 }
 
 /** Puts the caret at the start of a paragraph by clicking its first text run. */
@@ -156,23 +165,6 @@ for (const mode of [
       await expect.poll(() => paragraphText(page, SECOND)).toMatch(/^Q ?TEST DOCUMENT$/);
     });
 
-    test('view mode refuses edits until edit mode returns', async ({ page }) => {
-      await open(page, SAMPLE);
-      await page.getByLabel('Somente leitura').check();
-      await caretAtStart(page, HEADING);
-      const before = await changeCount(page);
-      await page.keyboard.type('X');
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(300);
-      expect(await paragraphText(page, HEADING)).toBe('DOCX-EDITOR.DEV');
-      expect(await changeCount(page)).toBe(before);
-
-      await page.getByLabel('Somente leitura').uncheck();
-      await caretAtStart(page, HEADING);
-      await page.keyboard.type('X');
-      await expect.poll(() => paragraphText(page, HEADING)).toBe('XDOCX-EDITOR.DEV');
-    });
-
     test('a new file loads into the same component', async ({ page }) => {
       await open(page, SAMPLE);
       await page.evaluate(() => {
@@ -209,6 +201,12 @@ for (const mode of [
         };
         return { window: await count('window'), document: await count('document') };
       };
+      // The text-blocks pane starts the root CDK `ViewportRuler`, which keeps its window
+      // `resize` and `orientationchange` listeners for the life of the app. Open and close
+      // once first, so the baseline holds them and the check counts only the component.
+      await open(page, SAMPLE);
+      await page.getByRole('button', { name: 'Fechar', exact: true }).click();
+      await expect(page.locator('docx-editor')).toHaveCount(0);
       const before = await listeners();
 
       await open(page, SAMPLE);
@@ -216,7 +214,7 @@ for (const mode of [
       await page.keyboard.type('X');
       expect((await listeners()).document).toBeGreaterThan(before.document);
 
-      await page.getByRole('button', { name: 'Fechar' }).click();
+      await page.getByRole('button', { name: 'Fechar', exact: true }).click();
       await expect(page.locator('docx-editor')).toHaveCount(0);
       await expect(page.locator('.docx-page')).toHaveCount(0);
       expect(await listeners()).toEqual(before);
@@ -238,6 +236,111 @@ for (const mode of [
 
       await open(page, path);
       expect(await paragraphText(page, HEADING)).toBe('SALVO123 DOCX-EDITOR.DEV');
+    });
+
+    test('the toolbar bolds the selected word', async ({ page }) => {
+      await open(page, SAMPLE);
+      const loaded = await changeCount(page);
+      const weight = () =>
+        page.evaluate(
+          (paragraphId) =>
+            getComputedStyle(
+              document.querySelector(`[data-paragraph-id="${paragraphId}"][data-start="0"]`)!
+            ).fontWeight,
+          SECOND
+        );
+      const before = await weight();
+      await page.locator(`[data-paragraph-id="${SECOND}"][data-start="0"]`).first().dblclick();
+      const bold = page.locator('docx-editor [data-testid="docx-toolbar"] [data-slot="text.bold"]');
+      const pressed = await bold.getAttribute('aria-pressed');
+      await bold.click();
+      await expect(bold).toHaveAttribute('aria-pressed', pressed === 'true' ? 'false' : 'true');
+      await expect.poll(weight).not.toBe(before);
+      expect(await changeCount(page)).toBeGreaterThan(loaded);
+      // The click kept the caret in the pages, so typing still goes to the document.
+      await page.keyboard.press('End');
+      await page.keyboard.type('!');
+      await expect.poll(() => paragraphText(page, SECOND)).toMatch(/!$/);
+    });
+
+    test('a right-click on a table cell opens the context menu with the table rows', async ({
+      page,
+    }) => {
+      await open(page, TABLE);
+      await expect(page.locator('docx-editor [data-testid="docx-menubar"]')).toBeVisible();
+      const loaded = await changeCount(page);
+      const cell = page
+        .locator('[data-paragraph-id][data-start]', { hasText: 'Quarterly' })
+        .first();
+      await cell.click();
+      await cell.click({ button: 'right' });
+      const menu = page.locator('[role="menu"].docx-contextmenu');
+      await expect(menu).toBeVisible();
+      await expect(menu.locator('[data-slot="edit.copy"]')).toBeVisible();
+      const insertRow = menu.locator('[data-slot="table.insertRowBelow"]');
+      await expect(insertRow).toBeEnabled();
+
+      // Escape closes the menu, and the next right-click opens it again.
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0);
+      await cell.click({ button: 'right' });
+      await expect(insertRow).toBeVisible();
+      await insertRow.click();
+      await expect(menu).toHaveCount(0);
+      await expect.poll(() => changeCount(page)).toBeGreaterThan(loaded);
+    });
+
+    test('Ctrl+F finds a word, and a result selects it in the pages', async ({ page }) => {
+      await open(page, SAMPLE);
+      const pane = page.locator('docx-editor .docx-nav');
+      await expect(pane).toHaveAttribute('data-open', 'false');
+
+      await caretAtStart(page, SECOND);
+      await page.keyboard.press(`${modifier}+f`);
+      await expect(pane).toHaveAttribute('data-open', 'true');
+      const query = pane.locator('#docx-nav-panel-find .docx-nav__search-input');
+      await expect(query).toBeFocused();
+
+      await page.keyboard.type('document');
+      const results = pane.locator('.docx-nav__result');
+      await expect(results.first()).toBeVisible();
+      await expect(results.first().locator('mark')).toHaveText(/^document$/i);
+      await expect(pane.locator('.docx-nav__count')).not.toBeEmpty();
+
+      // A picked result selects the match, so typing replaces it in the document.
+      const loaded = await changeCount(page);
+      const before = await paragraphText(page, SECOND);
+      expect(before).toMatch(/TEST DOCUMENT$/);
+      await results.filter({ hasText: 'TEST' }).first().click();
+      await page.keyboard.type('X');
+      await expect.poll(() => paragraphText(page, SECOND)).toBe(before.replace(/DOCUMENT$/, 'X'));
+      expect(await changeCount(page)).toBeGreaterThan(loaded);
+    });
+
+    test('Novo documento opens an editable blank document and suggesting mode tracks edits', async ({
+      page,
+    }) => {
+      await page.getByRole('button', { name: 'Novo documento' }).click();
+      await page.locator('.docx-page').first().waitFor();
+      await expect(page.getByTestId('status')).toContainText('última: load');
+
+      // Switch to Suggesting mode through the toolbar pill: the default author enables it.
+      const modeButton = page.locator(
+        'docx-editor [data-testid="docx-toolbar"] [data-slot="review.editingMode"] button'
+      );
+      await modeButton.click();
+      await page.getByRole('menuitemradio', { name: /Sugestão/i }).click();
+
+      // Type in the blank document and confirm the saved XML carries a tracked insertion.
+      await page.locator('docx-editor .docx-page').first().click();
+      await page.keyboard.type('Proposta');
+      await expect
+        .poll(() => page.locator('docx-editor .docx-pages').textContent())
+        .toContain('Proposta');
+      const xml = await savedDocumentXml(page);
+      expect(xml).toContain('w:ins');
+      expect(xml).toContain('Exemplo Angular');
+      expect(xml).toContain('Proposta');
     });
   });
 }

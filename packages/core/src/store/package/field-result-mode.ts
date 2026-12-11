@@ -1,7 +1,7 @@
 // How saved field results are addressed in paragraph offsets.
 //
 // `atomic` (the default): every closed field is one offset unit, whatever its result. This is
-// the raw paragraph text that `paragraphTextOf`, collaboration, and the automation lane read.
+// the raw paragraph text that `paragraphTextOf` and collaboration read.
 //
 // `editable`: a field that shows its SAVED result (DATE, MERGEFIELD, HYPERLINK display text,
 // see `fieldResultAddressing`) addresses its result runs as ordinary text, and its markers and

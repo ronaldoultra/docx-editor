@@ -1,57 +1,74 @@
-# docx-editor (fork)
+# docx-editor
 
-This repository is a fork of [eigenpal/docx-editor](https://github.com/eigenpal/docx-editor), a WYSIWYG editor and rendering engine for DOCX files in the browser. The fork keeps only the Apache-2.0 engine and the packages that an Angular interface needs.
+A WYSIWYG DOCX editor for Angular.
 
-## Packages
+## Setup
 
-| Package | Description |
-| --- | --- |
-| [`packages/angular`](packages/angular) | The Angular component `<docx-editor>`: load, show pages, edit text, and save. It has no toolbar, menus, or dialogs. |
-| [`packages/core`](packages/core) | The engine: OOXML read and write, the document tree, layout, paint, and editing. It has no framework dependency. |
-| [`packages/i18n`](packages/i18n) | Interface strings and locale types. |
-| [`packages/fonts`](packages/fonts) | Open-licensed substitutes for common DOCX default fonts. |
-| [`packages/vue`](packages/vue) | The upstream Vue 3 adapter. It stays only as a reference for the Angular port. |
-
-The fork removed the upstream packages under the EigenPal Pro License (`pro`, `editor-api`, `docx-to-pdf`, and `telemetry`). It also removed `react`, `nuxt`, `docx-to-markdown`, `fonts-cjk`, the examples, and the release tooling.
-
-## Development
-
-The repository uses [Bun](https://bun.sh/) workspaces. Use the Bun version in `.bun-version` and Node.js `^20.16.0 || >=22.3.0`. Run these commands from the repository root:
+Use the Bun version in `.bun-version` and Node.js `^20.16.0 || >=22.3.0`. Run these commands from the repository root:
 
 ```bash
 bun install
 bun run build:packages
-bun run typecheck
-bun run lint
-bun run test
 ```
 
-To run only the engine tests, pass the `core` test files to the test runner, or run `bun test packages/core`.
+## Commands
 
-## Angular example
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | Starts the Angular example at `http://localhost:4201/`. |
+| `bun run build` | Builds the packages and the Angular example. |
+| `bun run build:packages` | Builds `core` and `angular`. |
+| `bun run typecheck` | Type-checks every workspace. |
+| `bun run lint` | Runs oxlint and the line-cap checks. |
+| `bun run format` | Formats the source files with Prettier. |
+| `bun run test` | Runs the Bun test suite in parallel. |
+| `bun run test:changed` | Runs only the tests that a change affects. |
+| `bun run test:angular` | Runs the Angular specs. Run `build:packages` first. |
+| `bun run test:e2e:angular` | Runs the Playwright tests. Build the example first. |
 
-The example in [`examples/angular`](examples/angular) opens a `.docx` file, edits it, and downloads the result. Build the packages, then start it:
+Add `?zone` to the example URL to start it with zone.js.
 
-```bash
-bun run build:packages
-bun run dev:angular
+## Use the component
+
+Add the stylesheet to `angular.json`, or import it from your global stylesheet:
+
+```css
+@import '@docx-editor.dev/angular/styles.css';
 ```
 
-Open `http://localhost:4200/`. Add `?zone` to the URL to start the app with zone.js. Without it, the app uses zoneless change detection.
+Then add `<docx-editor>` to a component:
 
-The browser tests for the example use Playwright:
+```ts
+import { Component, signal, viewChild } from '@angular/core';
+import { DocxEditorComponent } from '@docx-editor.dev/angular';
 
-```bash
-bun run --filter './examples/angular' build
-bun run test:e2e:angular
+@Component({
+  selector: 'app-root',
+  imports: [DocxEditorComponent],
+  template: `
+    <input type="file" accept=".docx" (change)="open($event)" />
+    <button type="button" (click)="save()">Save</button>
+    <docx-editor [document]="bytes()" mode="edit" style="height: 80vh" />
+  `,
+})
+export class AppComponent {
+  protected readonly bytes = signal<ArrayBuffer | null>(null);
+  private readonly editor = viewChild.required(DocxEditorComponent);
+
+  protected async open(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) this.bytes.set(await file.arrayBuffer());
+  }
+
+  protected async save() {
+    const buffer = await this.editor().save();
+    // Write `buffer` to a Blob and download it.
+  }
+}
 ```
 
-To use an installed Google Chrome instead of the Playwright Chromium download, set `PLAYWRIGHT_CHANNEL=chrome`.
-
-## Translations
-
-The `i18n` package has catalogs for 15 locales. To add a locale, see the [i18n contribution guide](docs/i18n.md).
+The engine also needs `harfbuzz.wasm` served as an asset. For this step and the full API, see [`packages/angular/README.md`](packages/angular/README.md).
 
 ## License
 
-The code in this repository uses the [Apache License 2.0](LICENSE). Bundled fonts in `packages/fonts` keep their own licenses.
+See [`LICENSE`](LICENSE) and [`packages/core/licenses`](packages/core/licenses).

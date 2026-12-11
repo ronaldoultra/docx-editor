@@ -72,6 +72,8 @@ import {
   type PlannedDeletion,
   type Prompt,
 } from './surface-prompt-deletion.ts';
+import { isAfterControl } from './surface-control-exit.ts';
+import { typingAfterPrompt, type TypingOutsidePrompt } from './surface-typing-prompt.ts';
 
 /** What this lane borrows from the mount closure. Mutable state arrives as a getter. */
 export interface SurfaceRangeEditDeps {
@@ -133,8 +135,13 @@ export interface SurfaceRangeEditOps {
   splitEndsTheParagraph(position: SemanticPosition): boolean;
   deleteSelectionPlan(trackedAuthor?: string): RangeDeletionPlan;
   /** Typing keeps an ending prompt when the range starts outside that prompt. */
-  typingSelectionPlan(): RangeDeletionPlan & { readonly outsidePromptId?: string };
+  typingSelectionPlan(): RangeDeletionPlan & TypingOutsidePrompt;
   retainPromptBoundary(controlId?: string): void;
+  /** Put the caret after the control it ends (undefined: inside); see `surface-control-exit.ts`. */
+  leaveControl(controlId: string | undefined): void;
+  /** The control the caret was put after, until the caret moves. */
+  controlLeft(): string | undefined;
+  /** Clears both sides: the prompt boundary and the control the caret left. */
   clearPromptBoundary(): void;
   promptBoundary(): string | undefined;
   deleteSelectionOps(): readonly TreeDocOp[];
@@ -402,8 +409,8 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     // Every replacing lane reads `replaceAt` from the plan it already holds, so the landing
     // rule cannot be skipped by a lane that never heard of it — that is how tabs, breaks and
     // the PAGE field each kept landing in FRONT of the words a suggestion strikes.
-    // `trackedAuthor` is the automation lane's: its deletion is tracked whatever the editing
-    // mode is, and under an author who may not be the configured one. Normalized here so
+    // `trackedAuthor` tracks the deletion whatever the editing mode is, under an author who
+    // may not be the configured one. Normalized here so
     // every reader below sees either a non-empty author or undefined, never a blank.
     const author = trackedAuthor?.trim() || undefined;
     const plan = withEnclosedBookmarks(
@@ -427,6 +434,7 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
   }
 
   let outsidePromptId: string | undefined;
+  let afterControlId: string | undefined;
   function typingOutsidePrompt(): boolean {
     const selection = deps.selection();
     if (
@@ -444,11 +452,20 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     );
   }
 
-  function typingSelectionPlan(): RangeDeletionPlan & { readonly outsidePromptId?: string } {
+  function typingSelectionPlan(): RangeDeletionPlan & TypingOutsidePrompt {
     const { from, to } = orderedRange();
     if (planCells()) return deleteSelectionPlan();
     if (typingOutsidePrompt()) return { ...deleteSelectionPlan(), outsidePromptId };
     const part = partOfNodeId(session, to.paragraphId) ?? session.part();
+    const caret = deps.selection();
+    const collapsed =
+      caret.anchor.paragraphId === caret.head.paragraphId &&
+      caret.anchor.offset === caret.head.offset;
+    const after = collapsed ? typingAfterPrompt(part, to.paragraphId, to.offset) : null;
+    if (after) return { ...deleteSelectionPlan(), ...after };
+    if (afterControlId && isAfterControl(deps.layout(), caret, afterControlId)) {
+      return { ...deleteSelectionPlan(), outsidePromptId: afterControlId, outsideBias: 'right' };
+    }
     const prompt = promptsIn(part, to.paragraphId).find(
       (item) => to.offset > item.start && to.offset < item.end
     );
@@ -570,8 +587,8 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     to: SemanticPosition,
     trackedAuthor?: string
   ): number {
-    // `trackedAuthor` marks a deletion that is tracked regardless of the editing mode — the
-    // automation lane's — so the after-the-strike rule applies under that author instead.
+    // `trackedAuthor` marks a deletion that is tracked regardless of the editing mode, so
+    // the after-the-strike rule applies under that author instead.
     const tracked = trackedAuthor !== undefined || deps.editingMode() === 'suggest';
     if (!tracked || from.paragraphId !== to.paragraphId) return from.offset;
     // NOTHING TO REPLACE, nothing to land after. A zero-width range strikes no words, and
@@ -820,7 +837,12 @@ export function createSurfaceRangeEditOps(deps: SurfaceRangeEditDeps): SurfaceRa
     retainPromptBoundary: (controlId) => {
       outsidePromptId = controlId;
     },
+    leaveControl: (controlId) => {
+      afterControlId = controlId;
+    },
+    controlLeft: () => afterControlId,
     clearPromptBoundary: () => {
+      afterControlId = undefined;
       outsidePromptId = undefined;
     },
     promptBoundary: () => (typingOutsidePrompt() ? outsidePromptId : undefined),

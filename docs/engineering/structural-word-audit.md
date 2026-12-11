@@ -26,6 +26,6 @@ When a rich content control becomes empty, Word writes a placeholder containing 
 
 ## Review UI
 
-React and Vue show structural cards by default, with labels for row/cell insertion and deletion, merge changes, and numbering history. `structural={false}` remains an explicit opt-out. Run and paragraph formatting retains balloons by default; formatting without that painted anchor remains available in the sidebar.
+The review UI shows structural cards by default, with labels for row/cell insertion and deletion, merge changes, and numbering history. Run and paragraph formatting retains balloons by default; formatting without that painted anchor remains available in the sidebar.
 
 Table, row, and cell decisions anchor in their own container, including cell merges and property history. UI tests exercise default visibility, explicit opt-out, individual accept/reject, undo, and the formatting fallback. Browser verification checks row markup, sidebar positioning, row removal, and restoration by undo. This audit does not assert complete Word rendering parity for every markup projection.

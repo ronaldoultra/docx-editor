@@ -1,9 +1,14 @@
-import type { EditorPointPosition } from './editor-drop.ts';
-export type { EditorPointPosition, EditorDropEvent, EditorHostDragEvent } from './editor-drop.ts';
-import type { ResolvedRevisionMarkup } from './revision-markup.ts';
 import type { CompareDocumentsRequest } from './compare-documents.ts';
+import type { EditorPointerDrag, EditorPointPosition } from './editor-drop.ts';
 import type { ReplaceDocumentRequest } from './replace-document.ts';
 import type { ResolvedReviewPane } from './review-pane.ts';
+import type { ResolvedRevisionMarkup } from './revision-markup.ts';
+export type {
+  EditorDropEvent,
+  EditorHostDragEvent,
+  EditorPointerDrag,
+  EditorPointPosition,
+} from './editor-drop.ts';
 /**
  * `@docx-editor.dev/core/contracts/editor` — the `Editor` contract adapters are written against.
  *
@@ -14,48 +19,54 @@ import type { ResolvedReviewPane } from './review-pane.ts';
  * @public
  */
 
-import type { ZoomMode } from './editor-zoom.ts';
-
-/** Keys for the table furniture's accessible names, resolved by `tableInteractionLabel`. */
-export type TableInteractionLabelKey =
-  'table.insertRowBelow' | 'table.insertColumnRight' | 'table.selectTable';
-
-export type { ZoomFitTarget, ZoomMode } from './editor-zoom.ts';
-import type { TextMatch } from './editor-text-match.ts';
-export type { ReplaceAllMatchesOutcome, TextMatch } from './editor-text-match.ts';
-import type { EditorFontErrorCode, FontFaceRequest } from './editor-fonts.ts';
-export type * from './editor-fonts.ts';
-import type { EditorEvents } from './editor-events.ts';
+import type { ReviewDisplayMode } from '../layout/revision-projection.ts';
+import type { ContentControlSummary, DocEdits, DocQueries, DocQueryResults } from './document.ts';
 import type { EditorAnchorNavigation, ScrollToAnchorOptions } from './editor-anchor.ts';
-export type * from './editor-anchor.ts';
+import type { DocxBrand } from './editor-brand.ts';
+import type { EditorEvents } from './editor-events.ts';
+import type { EditorFontErrorCode, FontFaceRequest } from './editor-fonts.ts';
 import type {
   EditorHighlights,
   HighlightRange,
   NavigateHighlightCommand,
 } from './editor-highlights.ts';
-import type { EditorSelectionRange, EditorSelectionReads } from './editor-selection-range.ts';
-export type * from './editor-selection-range.ts';
-export type * from './editor-highlights.ts';
-import type { EditorParagraphText, ReplaceAcceptedTextCommand } from './editor-paragraph-text.ts';
-export type * from './editor-paragraph-text.ts';
-import type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
-export type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
-import type { EditorReviewHits } from './editor-review-hits.ts';
-import type { ReviewItemQuery } from './editor-review-query.ts';
-export type { ReviewItemQuery } from './editor-review-query.ts';
-export type { DocumentOpenFailure, DocumentOpenFailureReason } from './editor-open-failure.ts';
 import type { DocumentOpenFailure } from './editor-open-failure.ts';
-import type { ReviewActivationOptions } from './review-activation.ts';
-export type { ReviewActivationOptions } from './review-activation.ts';
+import type { EditorParagraphText, ReplaceAcceptedTextCommand } from './editor-paragraph-text.ts';
+import type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
+import type { EditorReviewHits } from './editor-review-hits.ts';
 import type { ReviewItemPlacement } from './editor-review-placement.ts';
-export type {
-  ReviewCommentPlacement,
-  ReviewCustomPlacement,
-  ReviewItemPlacement,
-  ReviewItemPlacementBase,
-  ReviewRevisionPlacement,
-} from './editor-review-placement.ts';
-export type { EditorReviewHits, ReviewItemHit } from './editor-review-hits.ts';
+import type { ReviewItemQuery } from './editor-review-query.ts';
+import type {
+  DocumentEditingMode,
+  ResolveReviewChangesOptions,
+  SetReviewChangesAuthorOptions,
+} from './editor-review.ts';
+import type {
+  CommentTextOptions,
+  EditorExecOptions,
+  EditorScope,
+  HistoryGroup,
+  HistoryGroupOptions,
+  ViewScope,
+} from './editor-scope.ts';
+import type { EditorSelectionRange, EditorSelectionReads } from './editor-selection-range.ts';
+import type { TextMatch } from './editor-text-match.ts';
+import type { ZoomMode } from './editor-zoom.ts';
+import type { ReviewActivationOptions } from './review-activation.ts';
+
+/** Keys for the table furniture's accessible names, resolved by `tableInteractionLabel`. */
+export type TableInteractionLabelKey =
+  'table.insertRowBelow' | 'table.insertColumnRight' | 'table.selectTable';
+
+export type { ImageCropPercent } from '../store/package/image-crop-units.ts';
+export type { RevisionAuthorResult } from '../store/store/revision-author-change.ts';
+export type { RevisionBatchResult } from '../store/store/revision-batch.ts';
+export type * from './chart.ts';
+export type * from './diagnostics.ts';
+export type * from './drawing-snap.ts';
+export type * from './editor-anchor.ts';
+export type * from './editor-bookmarks.ts';
+export type * from './editor-brand.ts';
 export type {
   DocumentChange,
   EditorEvents,
@@ -66,34 +77,42 @@ export type {
   ReviewItemRevealEvent,
   ReviewItemRevealSource,
 } from './editor-events.ts';
-import type {
-  DocumentEditingMode,
-  ResolveReviewChangesOptions,
-  SetReviewChangesAuthorOptions,
-} from './editor-review.ts';
-import type { ReviewDisplayMode } from '../layout/revision-projection.ts';
+export type * from './editor-fonts.ts';
+export type * from './editor-format-painter.ts';
+export type * from './editor-hf-notes.ts';
+export type * from './editor-highlights.ts';
+export type * from './editor-image-state.ts';
+export type { DocumentOpenFailure, DocumentOpenFailureReason } from './editor-open-failure.ts';
+export type * from './editor-paragraph-text.ts';
+export type { EditorPosition, EditorSelection } from './editor-position.ts';
+export type { HyperlinkInfo, PageSetup } from './editor-read-models.ts';
+export type { EditorReviewHits, ReviewItemHit } from './editor-review-hits.ts';
+export type {
+  ReviewCommentPlacement,
+  ReviewCustomPlacement,
+  ReviewItemPlacement,
+  ReviewItemPlacementBase,
+  ReviewRevisionPlacement,
+} from './editor-review-placement.ts';
+export type { ReviewItemQuery } from './editor-review-query.ts';
 export type * from './editor-review.ts';
-export type { RevisionBatchResult } from '../store/store/revision-batch.ts';
-export type { RevisionAuthorResult } from '../store/store/revision-author-change.ts';
-import type { ContentControlSummary, DocEdits, DocQueries, DocQueryResults } from './document.ts';
-import type {
-  CommentTextOptions,
-  EditorExecOptions,
-  EditorScope,
-  HistoryGroup,
-  HistoryGroupOptions,
-  ViewScope,
-} from './editor-scope.ts';
 export type {
   CommentTextOptions,
   EditorExecOptions,
   EditorScope,
+  HistoryDiagnostic,
   HistoryGroup,
   HistoryGroupOptions,
-  HistoryDiagnostic,
   HistoryGroupOutcome,
   ViewScope,
 } from './editor-scope.ts';
+export type * from './editor-selection-range.ts';
+export type * from './editor-shape-format.ts';
+export type { ReplaceAllMatchesOutcome, TextMatch } from './editor-text-match.ts';
+export type { ZoomFitTarget, ZoomMode } from './editor-zoom.ts';
+export type * from './interaction';
+export type { ReviewActivationOptions } from './review-activation.ts';
+export type * from './types';
 // Type-only, so the adapters reach the review vocabulary through THIS contract rather than
 // naming the store lane, which they are not allowed to import.
 import type {
@@ -105,42 +124,11 @@ import type { InteractionOutcome } from './interaction';
 // The selection vocabulary the painted surface actually speaks. Type-only, and re-exported
 // below for the same reason the review types are: an adapter is not allowed to import the
 // layout lane, so a form it must construct has to be nameable from this contract.
-import type { EditorSelection } from './editor-position.ts';
-export type { EditorPosition, EditorSelection } from './editor-position.ts';
 import type { CollaborationStatus } from '../collaboration/index.ts';
-import type {
-  ColorValue,
-  ContentControlFilter,
-  DocAnchor,
-  DocRange,
-  ParagraphFormatCommand,
-  Rect,
-  Revision,
-  RunFormatting,
-  SelectionPin,
-  ExecErrorCode,
-  ExecResult,
-  Unsubscribe,
-  Watermark,
-  WatermarkState,
-} from './types';
-import type {
-  EditorHeaderFooterCommands,
-  EditorNoteCommands,
-  HeaderFooterState,
-  NotePropertiesState,
-} from './editor-hf-notes.ts';
-import type {
-  EditorFormatPainterCommands,
-  FormatPainterSurfaceState,
-} from './editor-format-painter.ts';
-import type { ImageWrapTarget } from '../store/package/drawing-projection.ts';
 import type { DocumentProtectionState } from '../store/package/document-protection.ts';
-import type { SupportedImageMime } from '../store/package/image-resources.ts';
+import type { ImageWrapTarget } from '../store/package/drawing-projection.ts';
 import type { ImageCropPercent } from '../store/package/image-crop-units.ts';
-import type { ImageContext, SelectedImageState } from './editor-image-state.ts';
-import type { SetShapeFillCommand, SetShapeOutlineCommand } from './editor-shape-format.ts';
-export type * from './editor-shape-format.ts';
+import type { SupportedImageMime } from '../store/package/image-resources.ts';
 import type {
   EditorChartCommands,
   EditorChartQueries,
@@ -148,29 +136,46 @@ import type {
   SelectedChartState,
 } from './chart.ts';
 import type { BookmarkSummary, EditorBookmarkCommands } from './editor-bookmarks.ts';
-export type * from './types';
-export type * from './interaction';
-export type * from './editor-hf-notes.ts';
-export type * from './editor-format-painter.ts';
-export type * from './editor-bookmarks.ts';
-export type * from './editor-image-state.ts';
-export type * from './diagnostics.ts';
-export type * from './chart.ts';
-export type { ImageCropPercent } from '../store/package/image-crop-units.ts';
+import type {
+  EditorDrawingSnapQueries,
+  EditorDrawingSnapQueryResults,
+  InsertTextBoxArgs,
+} from './drawing-snap.ts';
+import type {
+  EditorFormatPainterCommands,
+  FormatPainterSurfaceState,
+} from './editor-format-painter.ts';
+import type {
+  EditorHeaderFooterCommands,
+  EditorNoteCommands,
+  HeaderFooterState,
+  NotePropertiesState,
+} from './editor-hf-notes.ts';
+import type { ImageContext, SelectedImageState } from './editor-image-state.ts';
+import type { EditorSelection } from './editor-position.ts';
+import type { SetShapeFillCommand, SetShapeOutlineCommand } from './editor-shape-format.ts';
+import type {
+  ColorValue,
+  ContentControlFilter,
+  DocAnchor,
+  DocRange,
+  ExecErrorCode,
+  ExecResult,
+  ParagraphFormatCommand,
+  Rect,
+  Revision,
+  RunFormatting,
+  SelectionPin,
+  Unsubscribe,
+  Watermark,
+  WatermarkState,
+} from './types';
 
 // Everything below is named by a signature IN this file, so it has to be nameable FROM this
 // file. An adapter is not allowed to import the layout or store lanes — that is the whole
 // reason the review and drawing vocabulary is re-exported here rather than left where it is
 // declared — so a type that leaks out through a return value but not through the export list
 // is a member the adapter can call and cannot write down.
-export type { CommentRecord } from '../store/store/comment-reads.ts';
-export type {
-  ReviewCommentItem,
-  ReviewCustomItem,
-  ReviewPosition,
-  ReviewRange,
-  ReviewRevisionItem,
-} from '../store/store/review-items.ts';
 export type { RevisionAddress } from '@docx-editor.dev/core/store';
 export type { SemanticPosition, SemanticSelection } from '../layout/semantic-interaction.ts';
 export type {
@@ -189,6 +194,14 @@ export type {
   ValidatedImageBytesHandle,
   VectorImageMime,
 } from '../store/package/image-resources.ts';
+export type { CommentRecord } from '../store/store/comment-reads.ts';
+export type {
+  ReviewCommentItem,
+  ReviewCustomItem,
+  ReviewPosition,
+  ReviewRange,
+  ReviewRevisionItem,
+} from '../store/store/review-items.ts';
 export type {
   ContentControlSummary,
   DocEdits,
@@ -200,8 +213,8 @@ export type {
 /**
  * An opaque handle to a loaded document — its stable identity and current
  * revision. The canonical authored state is the engine's `PackageModel`, NOT a
- * simplified tree; advanced automation (`DocxEditor.run(handle, …)`) addresses a
- * document through this handle rather than a serialized structure. Kept
+ * simplified tree, so a caller addresses a document through this handle rather
+ * than a serialized structure. Kept
  * deliberately minimal and open so it can carry more identity later without a
  * breaking change.
  */
@@ -226,7 +239,7 @@ export interface DocumentHandle {
  * The two spellings serve different gestures. `'blank'` is a CONSTANT, so an adapter that
  * remounts on document identity holds one document — right for MOUNTING.
  * `blankDocumentBytes()` allocates, so it starts a fresh document every call — right for
- * File › New. Call the function into `load()` or host state, never inline in a prop,
+ * File > New. Call the function into `load()` or host state, never inline in a prop,
  * where a new array per render rebuilds the editor per render.
  */
 export type DocumentSource = ArrayBuffer | Uint8Array | DocumentHandle | 'blank';
@@ -284,6 +297,7 @@ export interface Editor
     EditorAnchorNavigation,
     EditorHighlights,
     EditorParagraphText,
+    EditorPointerDrag,
     EditorReviewHits,
     EditorSelectionReads {
   /**
@@ -346,7 +360,7 @@ export interface Editor
 
   // ── Capabilities the ported legacy UI asks for ──────────────────────────────────────
   //
-  // The legacy React components read these from a ProseMirror `EditorState` or the old
+  // The legacy UI components read these from a ProseMirror `EditorState` or the old
   // document model. Adapters may do neither here, so each is a method on this contract,
   // implemented in the engine as a STUB returning the honest empty answer. The UI wires
   // to them today and lights up when the derivation lands, with no adapter change.
@@ -427,10 +441,7 @@ export interface Editor
    *
    * Pass a match to `exec({ type: 'replaceMatch', match, text })` to replace it, which records a
    * tracked replacement in suggesting mode, or to {@link selectMatch} and then
-   * {@link addComment} to comment on it. For headless or server use, see `body.search` in
-   * `@docx-editor.dev/editor-api`.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/tracked-replacement | Replace as a tracked change}
+   * {@link addComment} to comment on it.
    */
   findMatches(
     query: string,
@@ -604,11 +615,7 @@ export interface Editor
    * ```
    *
    * To comment on found text, select it first with {@link findMatches} and
-   * {@link selectMatch}. In a React or Vue host with the review module, `useReview().comment`
-   * calls this. For headless or server use, see `Range.insertComment` in
-   * `@docx-editor.dev/editor-api`.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/comment-on-found-text | Comment on found text}
+   * {@link selectMatch}.
    */
   addComment(text: string, options?: HistoryGroupOptions): ExecResult;
   /** {@link addComment} with an author for this call, overriding the configured author. */
@@ -629,8 +636,6 @@ export interface Editor
    *
    * Pass `{ reveal: false }` to open the item without scrolling, for a host whose own list
    * drives the scroll. `useReview().setActive` calls this.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/accept-reject-without-scrolling | Accept or reject without scrolling}
    */
   setActiveReviewItem(key: string | null, options?: ReviewActivationOptions): ExecResult;
 
@@ -687,14 +692,9 @@ export interface Editor
    * row that stays to keep a nested table with one led by `retained-structure:`. A change a
    * content control lock keeps refuses with `code: 'locked'` and a reason led by
    * `locked-content:`; one in a data-bound control with `code: 'bound'` and `bound-content:`.
-   * `reviewCodeOfRefusal(result.reason)` names the review code of each. In a React or
-   * Vue host, `useReviewRefusalMessage()` turns `useReview().lastRefusal` into a sentence.
+   * `reviewCodeOfRefusal(result.reason)` names the review code of each.
    *
-   * Neither call scrolls. In a React or Vue host with the review module, `useReview().accept`
-   * and `useReview().reject` call these. For headless or server use, see `Revision.accept()`
-   * and `Revision.reject()` in `@docx-editor.dev/editor-api`.
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/accept-reject-without-scrolling | Accept or reject without scrolling}
+   * Neither call scrolls.
    */
   acceptReviewItem(key: string, options?: HistoryGroupOptions): ExecResult;
   /** The rejecting half of {@link acceptReviewItem}, with the same rules and options. */
@@ -755,9 +755,6 @@ export interface Editor
    * source it — and the argument overrides it for one call. `CT_Comment` makes `@w:author`
    * required, so a reply with neither is refused rather than written as an empty attribute.
    * Other refusals name their cause, as {@link addComment} describes.
-   *
-   * In a React or Vue host with the review module, `useReview().reply` calls this. For
-   * headless or server use, see `Comment.reply` in `@docx-editor.dev/editor-api`.
    */
   replyToReviewItem(key: string, text: string, options?: HistoryGroupOptions): ExecResult;
   /** {@link replyToReviewItem} with an author for this call, overriding the configured author. */
@@ -851,7 +848,7 @@ export interface Editor
   //
   // A stub is not a free placeholder here. `hitTest` returning `null` is indistinguishable
   // from the legitimate answer "you clicked the page margin", so a caller could not tell
-  // unimplemented from no-target; `getPageGeometry` returning `[]` silently made Vue's
+  // unimplemented from no-target; `getPageGeometry` returning `[]` silently made the
   // rulers render nothing at all, and nobody noticed for as long as it shipped. An API that
   // answers wrongly is worse than one that is absent, because absence is a compile error.
   //
@@ -859,12 +856,6 @@ export interface Editor
   // layout lane (`layout/semantic-hit-test.ts`) and the paginated surface calls it directly.
   // Re-exposing any of it here is a small wiring job on the day a host actually needs it.
 
-  /**
-   * Resolve client pixels in the active story without moving the selection.
-   * Returns null outside that story, while detached, and for unsupported text boxes.
-   * Pass the exact result to `insertImage.at` before the document or scope changes.
-   */
-  positionAtPoint(clientX: number, clientY: number): EditorPointPosition | null;
   /** Page boxes in stack coordinates, each with the text area the engine laid out.
    * `contentBox` is the page inset by the section margin. Rulers use it for margin zones.
    * The engine's margin is uniform, so do not present this as per-side fidelity.
@@ -993,6 +984,10 @@ export interface EditorCommands
   replaceDocument: ReplaceDocumentRequest;
   /** Word's Show/Hide paragraph marks; presentation only. */
   toggleParagraphMarks: Record<never, never>;
+  /** Show or hide the rulers beside the pages; presentation only. The rulers start hidden. */
+  toggleRulers: Record<never, never>;
+  /** Open or close the keywords pane that the adapter paints; presentation only. It starts closed. */
+  toggleKeywordsPane: Record<never, never>;
   /** Word's Protect Document: enforce filling-in-forms protection, or lift the enforced one. */
   toggleDocumentProtection: Record<never, never>;
   /**
@@ -1205,8 +1200,6 @@ export interface EditorCommands
    * text (`expectedText`, else `text`) that the offsets no longer hold, or an unknown `blockId`,
    * returns `notFound` and changes nothing; find it again.
    *
-   * On a server, use `range.insertText(text, 'Replace')` from `@docx-editor.dev/editor-api`.
-   *
    * @example
    * ```ts
    * const [match] = editor.findMatches('30 days', { matchCase: true });
@@ -1215,8 +1208,6 @@ export interface EditorCommands
    * const result = editor.exec({ type: 'replaceMatch', match: range, text: 'goes to' });
    * if (!result.ok && result.code === 'notFound') refreshSuggestions();
    * ```
-   *
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/tracked-replacement | Replace as a tracked change}
    */
   replaceMatch: { match: TextMatch | HighlightRange; text: string };
 
@@ -1227,7 +1218,6 @@ export interface EditorCommands
    * Replace every match of `query` with `text` (empty deletes) in one undo step, across the
    * stories {@link Editor.findMatches} searches; tracked in suggesting mode. Skips and refusals:
    * {@link ReplaceAllMatchesOutcome}. Refused past the search limit (`unsupported`).
-   * @see {@link https://www.docx-editor.dev/docs/2.x/recipes/tracked-replacement | Replace as a tracked change}
    */
   replaceAllMatches: {
     query: string;
@@ -1316,8 +1306,25 @@ export interface EditorCommands
    * `snapshot().image` or `getSelectedImage()`; use `setImageProperties` to enlarge past
    * the fit afterwards.
    */
-  /** Insert a rectangular body textbox and enter its text. */
-  insertTextBox: Record<never, never>;
+  /** Insert a rectangular body textbox and enter its text. See {@link InsertTextBoxArgs}. */
+  insertTextBox: InsertTextBoxArgs;
+
+  /**
+   * Size a floating text box to its text, as Word's "Resize shape to fit text".
+   *
+   * The width is the widest line of the text without wrapping, plus the insets, at most half the
+   * width of the page under the box. The height is the height of the text at that width. The
+   * box keeps its autofit setting, so a box with `a:spAutoFit` grows down as you type, and its
+   * width stays fixed. A box whose new height passes the page bottom moves up onto the page.
+   *
+   * Without `drawingNodeId`, the command acts on the text box that holds the caret (the active
+   * `frame` scope). It is one undo step and keeps the caret in the box. A text box with no text
+   * keeps its size and returns `{ ok: true, changed: false }`. The command is refused outside a
+   * text box, in a viewing editor, and in suggesting mode.
+   */
+  fitTextBoxToText: {
+    drawingNodeId?: string;
+  };
 
   insertImage: {
     /** Exact result from `positionAtPoint` or a drop event; stale targets refuse the insert. */
@@ -1352,6 +1359,11 @@ export interface EditorCommands
    * document; a refusal writes nothing. See {@link Watermark} for the options and defaults.
    */
   setWatermark: { watermark: Watermark | null };
+  /**
+   * Apply a client brand (theme, styles, header and footer) as one undo step; null removes the
+   * brand content controls and keeps the theme and styles. See {@link DocxBrand}.
+   */
+  applyBrand: { brand: DocxBrand | null };
   /** Insert a generated, hyperlink-enabled TOC for heading levels 1–3 at the selection. */
   insertToc: Record<never, never>;
   /** Open options for the selected or context-clicked legacy text form. */
@@ -1453,7 +1465,7 @@ export type EditorCommand = {
  * Extends {@link DocQueries} with the reads that only mean something against a live, laid-out
  * document: the selection, its formatting, the table or hyperlink under the caret.
  */
-export interface EditorQueries extends DocQueries, EditorChartQueries {
+export interface EditorQueries extends DocQueries, EditorChartQueries, EditorDrawingSnapQueries {
   selection: Record<never, never>;
   selectionFormatting: Record<never, never>;
   tableContext: Record<never, never>;
@@ -1478,7 +1490,8 @@ export type EditorQuery = {
 }[keyof EditorQueries];
 
 /** What each editor query returns. Keyed identically to `EditorQueries`. */
-export interface EditorQueryResults extends DocQueryResults, EditorChartQueryResults {
+export interface EditorQueryResults
+  extends DocQueryResults, EditorChartQueryResults, EditorDrawingSnapQueryResults {
   selection: DocRange | null;
   selectionFormatting: RunFormatting | null;
   tableContext: TableContext | null;
@@ -1601,6 +1614,10 @@ export interface EditorSnapshot {
   readonly showParagraphMarks?: boolean;
   /** Whether bracket marks are shown at bookmarks. */
   readonly showBookmarks?: boolean;
+  /** Whether the chrome shows its rulers. `toggleRulers` changes it. */
+  readonly showRulers?: boolean;
+  /** Whether the chrome shows its keywords pane. `toggleKeywordsPane` changes it. */
+  readonly showKeywordsPane?: boolean;
   /** The document's `w:documentProtection`, as the file states it; null with no document. */
   readonly documentProtection?: DocumentProtectionState | null;
   /** The displayed revision projection. The document and its revision history stay unchanged. */
@@ -1624,8 +1641,7 @@ export interface EditorSnapshot {
    * Lifecycle of the attached collaboration replica, or `'inactive'` when no
    * collaboration module is registered.
    *
-   * The free tier's honest upsell signal: a host can render from this value
-   * without importing `@docx-editor.dev/pro`. When a module is registered the
+   * A host can render from this value without a collaboration module. When a module is registered the
    * field follows the session's `status()`.
    */
   readonly collaborationStatus: CollaborationStatus | 'inactive';

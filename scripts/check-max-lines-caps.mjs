@@ -42,7 +42,7 @@ const SLACK_EXEMPT = new Map([
  * diff where a reviewer sees it, instead of the file quietly gaining a thousand lines.
  */
 const BLANKET_DISABLES = new Map([
-  ['packages/core/src/editor/paginated-surface.ts', 6358],
+  ['packages/core/src/editor/paginated-surface.ts', 6374],
   ['packages/core/src/store/store/tree-op-apply.ts', 3495],
   ['packages/core/src/output/semantic-paint.ts', 2490],
   ['packages/core/src/layout/note-pagination.ts', 2700],
@@ -50,7 +50,6 @@ const BLANKET_DISABLES = new Map([
 ]);
 
 const SOURCE_FILE = /\.tsx?$/;
-const VUE_FILE = /\.vue$/;
 // Build output and vendored code, which oxlint does not lint (see `ignorePatterns`).
 const SKIP_DIRECTORIES = new Set([
   'node_modules',
@@ -60,7 +59,6 @@ const SKIP_DIRECTORIES = new Set([
   '.turbo',
   'vendor',
   '.next',
-  '.nuxt',
   '.output',
   '.astro',
   'build',
@@ -98,8 +96,7 @@ function capOf(block) {
   return key === undefined ? undefined : block.rules[key]?.[1]?.max;
 }
 
-/** Per-file caps by path. A later block wins, as it does in oxlint. */
-const fileCaps = new Map();
+/** Per-file caps by path. */
 for (const block of configs) {
   const cap = capOf(block);
   if (cap === undefined || !Array.isArray(block.files)) continue;
@@ -111,7 +108,6 @@ for (const block of configs) {
       continue;
     }
     checked += 1;
-    fileCaps.set(path, cap);
     const lines = readFileSync(absolute, 'utf8').split('\n').length - 1;
     if (lines > cap) {
       // oxlint reports this too; repeating it keeps this script self-contained.
@@ -161,35 +157,6 @@ for (const path of BLANKET_DISABLES.keys()) {
   }
 }
 
-// oxlint counts only the <script> block of a single-file component, so a template-heavy
-// `.vue` file can pass max-lines at any length. Hold the whole file to the cap here.
-const globalCap = capOf(configs.find((block) => block.files?.includes('**/*.{ts,tsx,vue}')) ?? {});
-if (globalCap === undefined) failures.push('no global max-lines cap for **/*.{ts,tsx,vue}');
-/** The directories `bun run lint` passes to oxlint that can hold `.vue` files. */
-function lintedDirectories() {
-  const children = (parent, child) =>
-    (existsSync(join(root, parent)) ? readdirSync(join(root, parent), { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => join(root, parent, entry.name, child))
-      .filter((directory) => existsSync(directory));
-  return [...children('packages', 'src'), ...children('examples', 'src')];
-}
-
-let vueChecked = 0;
-for (const directory of lintedDirectories()) {
-  for (const absolute of sourceFilesUnder(directory, VUE_FILE)) {
-    const path = relative(root, absolute).split(sep).join('/');
-    const cap = fileCaps.get(path) ?? globalCap;
-    const lines = readFileSync(absolute, 'utf8').split('\n').length - 1;
-    vueChecked += 1;
-    if (lines > cap) {
-      failures.push(
-        `over cap: ${path} is ${lines} lines, cap ${cap} (whole single-file component)`
-      );
-    }
-  }
-}
-
 if (failures.length > 0) {
   console.error('.oxlintrc.json max-lines caps are stale or broken:');
   for (const failure of failures) console.error(`  - ${failure}`);
@@ -198,6 +165,5 @@ if (failures.length > 0) {
 
 console.log(
   `max-lines caps: ${checked} file-specific paths present and within ${SLACK} lines of their cap; ` +
-    `${blanketChecked} blanket disables at their declared length; ` +
-    `${vueChecked} single-file components within the cap`
+    `${blanketChecked} blanket disables at their declared length`
 );

@@ -12,8 +12,8 @@ import { isParagraph, segmentsOf } from './tree-op-segments.ts';
  * Paragraph text as the ops address it, for tests and callers computing offsets.
  *
  * `fieldResults` defaults to the mode of the store call in progress, which is `atomic` outside
- * any editable transaction: every field is one unit, the raw text collaboration and
- * automation read. `editable` reads saved field results as text, as an editor in that mode
+ * any editable transaction: every field is one unit, the raw text collaboration
+ * reads. `editable` reads saved field results as text, as an editor in that mode
  * addresses them.
  */
 export function paragraphTextOf(

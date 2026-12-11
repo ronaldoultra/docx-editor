@@ -58,7 +58,7 @@ const DOCUMENT_RELS =
 // Word's own headings name the theme's MAJOR typeface, which the Office theme sets to
 // Calibri Light, and a faithful template would say so. It does not, for a reason that is
 // about this engine rather than about Word: no metric-compatible substitute for Calibri
-// Light exists in `packages/fonts`, so a heading measures and paints in Calibri anyway,
+// Light exists in `packages/core/src/fonts`, so a heading measures and paints in Calibri anyway,
 // while the declared name lights the font-compatibility notice on a brand-new document —
 // a fidelity warning about a face nothing on the page uses. A template that says Calibri
 // says what it renders. Name Calibri Light here once the notice reports the families a
@@ -197,14 +197,14 @@ const STYLES =
   `</w:style>` +
   `</w:styles>`;
 
-// US Letter with one-inch margins — the geometry Word's own blank template carries.
+// A4 with one-inch margins.
 const DOCUMENT =
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
   `<w:document xmlns:w="${W}">` +
   `<w:body>` +
   `<w:p/>` +
   `<w:sectPr>` +
-  `<w:pgSz w:w="12240" w:h="15840"/>` +
+  `<w:pgSz w:w="11906" w:h="16838"/>` +
   `<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>` +
   `</w:sectPr>` +
   `</w:body>` +

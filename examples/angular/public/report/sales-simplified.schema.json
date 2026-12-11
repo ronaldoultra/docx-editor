@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "locale": "pt-BR",
+  "fields": {
+    "empresa": {
+      "type": "text"
+    },
+    "titulo": {
+      "type": "text"
+    },
+    "emissao": {
+      "type": "date",
+      "pattern": "dd/MM/yy - HH:mm:ss"
+    },
+    "periodo.inicio": {
+      "type": "date",
+      "pattern": "dd/MM/yy"
+    },
+    "periodo.fim": {
+      "type": "date",
+      "pattern": "dd/MM/yy"
+    },
+    "dias[].DTACOMP": {
+      "type": "date",
+      "pattern": "dd/MM/yy"
+    },
+    "dias[].vendas[].NOTA": {
+      "type": "text"
+    },
+    "dias[].vendas[].VENDA": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].vendas[].COD_OPERACAO": {
+      "type": "text"
+    },
+    "dias[].vendas[].OPERACAO": {
+      "type": "text"
+    },
+    "dias[].vendas[].COD_PARCEIRO": {
+      "type": "text"
+    },
+    "dias[].vendas[].PARCEIRO": {
+      "type": "text"
+    },
+    "dias[].vendas[].TIPO": {
+      "type": "text"
+    },
+    "dias[].vendas[].QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].vendas[].BRUTO": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].vendas[].FRETE": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].vendas[].FRETEIRO": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].vendas[].DESPESAS": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].vendas[].TOTAL": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].totals.count": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].totals.QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "dias[].totals.BRUTO": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].totals.FRETE": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].totals.FRETEIRO": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].totals.DESPESAS": {
+      "type": "number",
+      "decimals": 2
+    },
+    "dias[].totals.TOTAL": {
+      "type": "number",
+      "decimals": 2
+    },
+    "totals.count": {
+      "type": "number",
+      "decimals": 0
+    },
+    "totals.QTD": {
+      "type": "number",
+      "decimals": 0
+    },
+    "totals.BRUTO": {
+      "type": "number",
+      "decimals": 2
+    },
+    "totals.FRETE": {
+      "type": "number",
+      "decimals": 2
+    },
+    "totals.FRETEIRO": {
+      "type": "number",
+      "decimals": 2
+    },
+    "totals.DESPESAS": {
+      "type": "number",
+      "decimals": 2
+    },
+    "totals.TOTAL": {
+      "type": "number",
+      "decimals": 2
+    },
+    "filtros.parceiro": {
+      "type": "text"
+    },
+    "filtros.categoria": {
+      "type": "text"
+    },
+    "filtros.produto": {
+      "type": "text"
+    },
+    "filtros.operacao": {
+      "type": "text"
+    },
+    "filtros.vendedor": {
+      "type": "text"
+    },
+    "filtros.marca": {
+      "type": "text"
+    },
+    "filtros.agrupamento": {
+      "type": "text"
+    },
+    "filtros.tipoParceiro": {
+      "type": "text"
+    },
+    "filtros.obra": {
+      "type": "text"
+    },
+    "filtros.indPresenca": {
+      "type": "text"
+    },
+    "filtros.transportadora": {
+      "type": "text"
+    },
+    "filtros.motorista": {
+      "type": "text"
+    },
+    "filtros.filial": {
+      "type": "text"
+    },
+    "filtros.cidade": {
+      "type": "text"
+    },
+    "filtros.regiao": {
+      "type": "text"
+    },
+    "filtros.afinidade": {
+      "type": "text"
+    },
+    "filtros.contrato": {
+      "type": "text"
+    },
+    "filtros.vendedorParceiro": {
+      "type": "text"
+    },
+    "filtros.pisCofins": {
+      "type": "text"
+    },
+    "opcoes.listarProdutos": {
+      "type": "boolean",
+      "trueLabel": "X",
+      "falseLabel": ""
+    },
+    "opcoes.incluirNotasFiscais": {
+      "type": "boolean",
+      "trueLabel": "X",
+      "falseLabel": ""
+    },
+    "opcoes.mostrarValor": {
+      "type": "boolean",
+      "trueLabel": "X",
+      "falseLabel": ""
+    },
+    "opcoes.totalizarFormaPagamento": {
+      "type": "boolean",
+      "trueLabel": "X",
+      "falseLabel": ""
+    }
+  }
+}

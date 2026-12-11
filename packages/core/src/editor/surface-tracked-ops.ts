@@ -1,4 +1,4 @@
-// Shared classification for tracked editing and explicit automation proposals.
+// Shared classification for tracked editing and explicit tracked-change proposals.
 import type { TreeDocOp } from '../store/store/tree-ops.ts';
 import type { RevisionAttributionInput } from '../store/store/tree-op-types.ts';
 import { PROPERTY_CHANGE_WRAPPER_OF_OP } from '../store/store/tree-op-tracked-properties.ts';

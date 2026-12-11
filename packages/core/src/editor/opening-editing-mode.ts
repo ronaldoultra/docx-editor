@@ -45,15 +45,13 @@ export type CommandRefusal = Extract<ExecResult, { ok: false }>;
  * One string, quoted verbatim by `toolbarCommandState` as the disabled tooltip — the
  * same "the engine's own reason" channel every other unavailable control uses.
  */
-export const PRO_REVIEW_REASON =
-  'comments and tracked changes require the pro review module (@docx-editor.dev/pro)';
+export const PRO_REVIEW_REASON = 'comments and tracked changes require a review module';
 
 /**
  * The refusal any attach or undo-takeover path gets when no collaboration
  * module is registered.
  */
-export const PRO_COLLABORATION_REASON =
-  'realtime collaboration requires the pro collaboration module (@docx-editor.dev/pro)';
+export const PRO_COLLABORATION_REASON = 'realtime collaboration requires a collaboration module';
 
 /**
  * The refusal a HOST request for suggesting gets when no author is configured.
@@ -168,7 +166,7 @@ export interface SuggestingConfigurationReporter {
  * `error` event, the channel every other engine-raised error uses, AND once on the console.
  * Not gated on a listener the way `reportFontError` is: the adapters subscribe to `error`
  * themselves, only to re-render, so a listener count cannot tell a host from an adapter
- * and the gate would silence exactly the React and Vue hosts #692 came from. One line per
+ * and the gate would silence exactly the adapter hosts #692 came from. One line per
  * editor for a developer's configuration mistake is the level of noise a prop warning has.
  *
  * DEFERRED by a task, not raised inline. The adapters build the instance from first-render

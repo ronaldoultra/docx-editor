@@ -1,4 +1,4 @@
-// The Bookmark dialog's logic, shared by the React and Vue dialogs so the two cannot drift:
+// The Bookmark dialog's logic, shared by every Bookmark dialog so they cannot drift:
 // which bookmarks the list shows and in which order, and what the typed name allows.
 
 import {

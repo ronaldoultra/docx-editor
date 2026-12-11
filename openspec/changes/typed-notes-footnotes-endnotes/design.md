@@ -83,8 +83,6 @@ Both separator notes in the comprehensive fixture contain a `w:footnoteRef` run 
    `CT_EdnProps`). Numbering reuses shared `formatNumFmt` — no forked
    `ST_NumberFormat`.
 
-5. **Vue parity.** Out of scope by request. `paragraph-adapter-acceptance` gates production support on paired adapters, so this change alone cannot produce a support claim. Task 7.1 records that rather than letting the omission read as completion.
-
 ### Settled ownership (layout follow-up)
 
 - Footnote positions include all four `ST_FtnPos` values (`pageBottom`,

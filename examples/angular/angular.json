@@ -18,11 +18,21 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
+            "webWorkerTsConfig": "tsconfig.worker.json",
             "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
               {
                 "glob": "harfbuzz.wasm",
                 "input": "node_modules/@docx-editor.dev/core/dist",
                 "output": "/"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@docx-editor.dev/core/dist/assets",
+                "output": "/assets"
               }
             ],
             "styles": ["src/styles.css"],
@@ -50,6 +60,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "allowedHosts": [".ngrok-free.dev"]
+          },
           "configurations": {
             "production": {
               "buildTarget": "example:build:production"

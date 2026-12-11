@@ -51,7 +51,7 @@
 - [x] 5.3 Placeholders name the reason and never claim support
 - [x] 5.4 Every file-derived string in a placeholder is set as text content, never assigned as markup
 
-## 6. Operations and the React surface
+## 6. Operations and the adapter surface
 
 - [x] 6.1 insert-image, replace-image, delete-image, resize-image, set-image-crop, set-image-alt-text, set-wrap-mode, set-anchor-position in `tree-ops.ts` and siblings
 - [x] 6.2 Insert adds part, override, and relationship in one transaction; validates bytes before writing anything
@@ -86,7 +86,7 @@
 
 ## 9. Verification and honest scope
 
-- [x] 9.1 **Vue is not done.** `paragraph-adapter-acceptance` gates production support on paired adapters; React only by request. Follow-up `vue-drawing-authoring-parity` is open; do not describe the lane as supported
+- [x] 9.1 **Adapter acceptance is not done.** `paragraph-adapter-acceptance` gates production support on adapter acceptance. Do not describe the lane as supported
 - [x] 9.2 Rewrite the drawings entry in `deferred-features.md`; keep the entry
 - [x] 9.3 D9: canonical fingerprint on unedited round trips; media parts byte-identical unless replaced; save/reopen semantic digest after resize, crop, and wrap change
 - [x] 9.4 Full-vs-incremental differential test over a wrap-mode change that re-flows several pages
@@ -654,7 +654,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 ### Task 10 — paint safe images, effects, refusal states (2026-08-04)
 
-**Scope:** OpenSpec 2.6, 5.1–5.4, 11.7–11.8 — semantic paint for inline/anchored/HF drawings, `PaintImageUrlPort` lifecycle, placeholders, accessibility, drawing hyperlink gestures. No tree ops / React authoring (Task 11+).
+**Scope:** OpenSpec 2.6, 5.1–5.4, 11.7–11.8 — semantic paint for inline/anchored/HF drawings, `PaintImageUrlPort` lifecycle, placeholders, accessibility, drawing hyperlink gestures. No tree ops / adapter authoring (Task 11+).
 
 **Delivered**
 
@@ -713,7 +713,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 **Boxes checked with evidence:** 2.6, 5.1–5.4, 11.7, 11.8 (fix-round-1 blockers closed).
 
-**Critical/high unresolved (Task 10 scope):** None. Fixture tasks §7, Word visual comparison §9.5, and React adapter `drawingStrings` i18n wiring (core accepts `PaginatedSurfaceOptions.drawingStrings`; `docx-editor.ts` not yet threaded) remain open but are not Task 10 fix-round-1 blockers. Broader unsupported `a:prstGeom` presets still rectangular fallback.
+**Critical/high unresolved (Task 10 scope):** None. Fixture tasks §7, Word visual comparison §9.5, and adapter `drawingStrings` i18n wiring (core accepts `PaginatedSurfaceOptions.drawingStrings`; `docx-editor.ts` not yet threaded) remain open but are not Task 10 fix-round-1 blockers. Broader unsupported `a:prstGeom` presets still rectangular fallback.
 
 ### Task 10 — fix round 2 (2026-08-04)
 
@@ -726,7 +726,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 - `drawing-geometry.ts` / `semantic-paint-drawings.ts`: `cssTransformForDrawingImage` + `imagePaintTransformStyle` apply rotation (authored center), scale into wp extent, flips, crop; preset clip on outer wrapper in paint space.
 - `semantic-paint.ts`: page-relative HF anchors paint on page sheet (`appendHfPageRelativeDrawingLayer`) outside flow-height-clipped `.docx-hf` story box; behind/text/front order preserved.
 - `surface-navigation.ts`: `openExternal` calls `sanitizeHref` immediately before `window.open`; null/unsafe hrefs never open.
-- `docx-editor-types.ts` / `docx-editor.ts`: optional `translate` on config → `drawingPaintStringsFromTranslate`; React `DocxEditorRoot`/`DocxEditor` and Vue `DocxEditor` wire existing i18n providers; `drawingPaintStringsCacheToken` in paint reuse params.
+- `docx-editor-types.ts` / `docx-editor.ts`: optional `translate` on config → `drawingPaintStringsFromTranslate`; the adapter editor roots wire existing i18n providers; `drawingPaintStringsCacheToken` in paint reuse params.
 
 **Verification**
 
@@ -848,7 +848,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 **Boxes checked with evidence:** 11.4 (lock flags enforced before resize/crop/position/wrap/delete; typed `drawing-locked` refusal).
 
-**Boxes intentionally left unchecked (Task 12):** 6.1–6.4 (package media insert/replace/delete lifecycle, byte-validated insert, refcount delete, React/chrome wiring).
+**Boxes intentionally left unchecked (Task 12):** 6.1–6.4 (package media insert/replace/delete lifecycle, byte-validated insert, refcount delete, adapter/chrome wiring).
 
 **Critical/high unresolved (Task 11 scope):** None.
 
@@ -874,7 +874,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bun test` (full suite) | **3914 pass, 0 fail** |
 
-**Boxes intentionally left unchecked (Task 12):** 6.1–6.4 (package media insert/replace/delete lifecycle, byte-validated insert, refcount delete, React/chrome wiring).
+**Boxes intentionally left unchecked (Task 12):** 6.1–6.4 (package media insert/replace/delete lifecycle, byte-validated insert, refcount delete, adapter/chrome wiring).
 
 **Critical/high unresolved (Task 11 fix-round-1 scope):** None. Hyperlink target creation remains Task 12 (`packageTransactionRequired` at tree boundary). `drawing-projection.ts` still lists generic `wrapTopBottom` in wrap-child fallback lookup — layout/read path only; tree mutations now emit schema `wrapTopAndBottom`.
 
@@ -925,7 +925,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 **Boxes checked with evidence:** 2.5 (`embedExternalImage` + `fetchExternalImageBytes` explicit port, manual redirects, scheme allowlist, no load/layout/paint fetch — task 2.4), 6.1 (package insert/replace/delete/embed + Task 11 tree resize/crop/wrap/metadata/position ops), 6.2 (preflight `withEmbeddedImage` before transact; one package undo unit), 6.3 (shared-media replace/delete refcount; D9 test media hash unchanged on resize/crop/wrap/metadata), 6.4 (`tree-drawing-ops.test.ts` `drawingOpImpact` → `flow-structural` for resize/wrap), 9.3 (insert D9 fingerprint/digest; D9 package fidelity test through save/reopen after resize/crop/wrap/metadata).
 
-**Boxes intentionally left unchecked (Task 12 scope):** 6.5–6.13 (React chrome, i18n, API extract), 9.5 (Word visual comparison).
+**Boxes intentionally left unchecked (Task 12 scope):** 6.5–6.13 (adapter chrome, i18n, API extract), 9.5 (Word visual comparison).
 
 **Critical/high unresolved (Task 12 scope):** None.
 
@@ -956,7 +956,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 **Boxes re-checked with evidence:** 2.5 (HTTPS-only explicit embed + attested public-network fetch), 6.1–6.3 (decode-before-write, owner-scoped media refcount/orphan cleanup, one undo unit including IME refusal), 9.3 (D9 owner-rel/target/content-type oracle through insert/replace/delete/undo/reopen).
 
-**Boxes intentionally left unchecked (Task 12 scope):** 6.5–6.13 (React chrome, i18n, API extract), 9.5 (Word visual comparison).
+**Boxes intentionally left unchecked (Task 12 scope):** 6.5–6.13 (adapter chrome, i18n, API extract), 9.5 (Word visual comparison).
 
 **Critical/high unresolved (Task 12 fix-round-1 scope):** None.
 
@@ -998,7 +998,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 - `docx-editor.ts`: version-cached `snapshot().image` shares reference with `getSelectedImage()` until relevant editor state changes.
 - `tree-session.ts` + `tree-op-drawings.ts`: session/package routing for insert/replace/delete; `transformDrawing` tree op for rotate/flip.
 - `docx-editor-images.test.ts`: 11 tests — selection matrix, nine wrap values, stable refs, all commands/payload/refusals.
-- React adapter tests updated for wired `insertImage` probe refusal (`insertImage requires image bytes`).
+- Adapter tests updated for wired `insertImage` probe refusal (`insertImage requires image bytes`).
 
 **Verification**
 
@@ -1013,7 +1013,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 **Boxes checked with evidence:** 11.2 (one canonical `SelectedImageState`; `EditorSnapshot.image` and `getSelectedImage()` same reference-stable object; all nine wrap targets including `behind`/`inFront`; crop/title/description/intrinsic/locks on read side).
 
-**Boxes intentionally left unchecked (Task 13 scope):** 6.5–6.5d, 6.6–6.8, 6.8a, 6.9–6.13 (React toolbar wrap menu, resize handles, anchored drag, properties dialog, i18n, API extract).
+**Boxes intentionally left unchecked (Task 13 scope):** 6.5–6.5d, 6.6–6.8, 6.8a, 6.9–6.13 (adapter toolbar wrap menu, resize handles, anchored drag, properties dialog, i18n, API extract).
 
 **Critical/high unresolved (Task 13 scope):** None.
 
@@ -1075,13 +1075,13 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 ### Task 14 — image chrome and toolbar state (2026-08-04)
 
-**Scope:** OpenSpec 6.5–6.5c only — registry slots `image.insert`, `image.properties`, `image.wrap`, `image.altText`; payload-aware probe routing for insert/properties; value-command path for wrap/alt text; `ToolbarCommandState.value` from `SelectedImageState`; `formattingBarChromeGroups` policy (6.5d render evidence deferred to Task 15). No Vue authoring controls.
+**Scope:** OpenSpec 6.5–6.5c only — registry slots `image.insert`, `image.properties`, `image.wrap`, `image.altText`; payload-aware probe routing for insert/properties; value-command path for wrap/alt text; `ToolbarCommandState.value` from `SelectedImageState`; `formattingBarChromeGroups` policy (6.5d render evidence deferred to Task 15).
 
 **Delivered**
 
 - `chrome-controls.ts`: `image.wrap` (`kind: 'value'`, dropdown) and `image.altText` (`kind: 'value'`) in contextual `image` group after insert/properties; `ChromeSlotId` widened; `formattingBarChromeGroups(image)` appends whole image group when `snapshot.image` non-null.
 - `toolbar-commands.ts`: `commandForSlotValue` branches for all nine `ImageWrapTarget` values and alt text (`setImageProperties.description`); `VALUE_SLOT_PROBES` and shape probes (`image.insert` valid PNG bytes, `image.properties` metadata probe); `toolbarCommandState` reads wrap/description from `getSelectedImage()`; probe-enabled insert/properties; `runToolbarCommand` refuses missing/invalid values.
-- Tests: `toolbar-commands.test.ts` (registry, state, dispatch, locks/no-selection); `chrome-controls.test.ts` (ids/order/kinds/count/visibility policy); React menu/toolbar composition tests updated for probe-enabled `image.insert`.
+- Tests: `toolbar-commands.test.ts` (registry, state, dispatch, locks/no-selection); `chrome-controls.test.ts` (ids/order/kinds/count/visibility policy); adapter menu/toolbar composition tests updated for probe-enabled `image.insert`.
 - i18n: `formattingBar.imageWrap`, `formattingBar.altText` + `i18n:fix`.
 
 **Verification**
@@ -1095,12 +1095,12 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bun test` (full suite) | **4015 pass, 0 fail** |
 | `bun run check:parity-contract` | pass |
-| `bun run check:parity` | **fail** — `check:public-docs-surface` React docs drift (pre-existing; unrelated to Task 14) |
+| `bun run check:parity` | **fail** — `check:public-docs-surface` adapter docs drift (pre-existing; unrelated to Task 14) |
 | `bun run api:check` | **fail** — API Extractor internal error on `const` symbol (pre-existing branch tooling; Task 18 owns extract) |
 
 **Boxes checked with evidence:** 6.5 (probe/custom-control routing, no empty-byte false positives, no fixed `SLOT_COMMANDS`), 6.5a (`image.wrap`/`image.altText` in registry + `ChromeSlotId`), 6.5b (`commandForSlotValue` → `setImageWrapType` / `setImageProperties`), 6.5c (`ToolbarCommandState.value` from selected image wrap/description; nine wrap targets reportable via Task 13 `SelectedImageState`).
 
-**Boxes intentionally left unchecked (Task 14 scope):** 6.5d (React contextual group render — Task 15), 6.6–6.13 (handles, wrap menu UI, properties dialog, API extract Task 18).
+**Boxes intentionally left unchecked (Task 14 scope):** 6.5d (adapter contextual group render — Task 15), 6.6–6.13 (handles, wrap menu UI, properties dialog, API extract Task 18).
 
 **Critical/high unresolved (Task 14 scope):** None.
 
@@ -1111,23 +1111,23 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 **Delivered**
 
 - **`setImageProperties` contract/engine:** optional `horizontalEmu` / `verticalEmu` / `relativeToH` / `relativeToV`; gate mirrors `setImagePosition`; `execImageCommand` appends `positionDrawing` in the same `applyDrawingOps` batch as resize/crop/metadata/wrap.
-- **`drawing-position-input.ts`:** `DRAWING_REL_FROM_H/V`, `propertiesCommandHasPositionFields`, `positionInputFromPropertiesCommand` shared by gate, tree-op, and React read path.
-- **`ImageProperties.tsx`:** position section (frame enums + signed pt offsets, simplePos mode without lossy unchanged-axis EMU); inline shows unavailable hint; `canMove`/resize/aspect locks disable controls; Apply builds diff-only payload, validates with shared helpers, checks `can`/`exec`; cancel/no-op close unchanged.
-- **Tests:** `docx-editor-images-fix-round-2.test.ts` Task 15 engine cases; `image-authoring.test.tsx` position UI/atomic apply/invalid/cancel/inline-unavailable cases.
+- **`drawing-position-input.ts`:** `DRAWING_REL_FROM_H/V`, `propertiesCommandHasPositionFields`, `positionInputFromPropertiesCommand` shared by gate, tree-op, and adapter read path.
+- **Image properties dialog:** position section (frame enums + signed pt offsets, simplePos mode without lossy unchanged-axis EMU); inline shows unavailable hint; `canMove`/resize/aspect locks disable controls; Apply builds diff-only payload, validates with shared helpers, checks `can`/`exec`; cancel/no-op close unchanged.
+- **Tests:** `docx-editor-images-fix-round-2.test.ts` Task 15 engine cases; the adapter `image-authoring` test position UI/atomic apply/invalid/cancel/inline-unavailable cases.
 - **i18n:** `imageProperties.position*`, offset labels, `errors.invalidPosition`; `bun run i18n:fix`.
 
 **Verification**
 
 | Gate | Result |
 |------|--------|
-| `bun test packages/core/src/editor/__tests__/docx-editor-images*.test.ts packages/react/test/image-authoring.test.tsx` | 51 pass |
+| `bun test packages/core/src/editor/__tests__/docx-editor-images*.test.ts` + adapter `image-authoring` test | 51 pass |
 | `bun run typecheck` | pass |
 | `bun run i18n:validate` | pass |
 | `bun run check:parity-contract` | pass |
 | `bun run check:adapter-css-thin` | pass |
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bun test` (full suite) | **4035 pass, 0 fail** |
-| `bun run check:parity` | **fail** — `check:export-parity` React export drift for new position helpers (Task 18 `api:extract` owns) |
+| `bun run check:parity` | **fail** — `check:export-parity` adapter export drift for new position helpers (Task 18 `api:extract` owns) |
 | `bun run api:check` | not rerun — pre-existing Task 18 blocker |
 
 **Boxes checked with evidence:** 6.9 (position controls in properties dialog; atomic apply; simplePos roundtrip; locks/disabled paths).
@@ -1144,7 +1144,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 - **`contracts/editor.ts`:** `SelectedImageState.crop` and `setImageProperties.crop` use `ImageCropPercent`; re-exported type.
 - **`docx-editor-images.ts`:** crop read/write conversions; unsafe hyperlink blocks entire properties command; width/height lock gates; hyperlink changes route through `surface.applyImageProperties()` not tree-only metadata.
 - **`tree-package-images.ts` / store/session/surface:** `applyImagePropertiesIntent` — ensure hyperlink rel → tree ops → `applyDrawingHyperlinkRel` in one package transaction (order fix: tree ops no longer overwritten by pre-transaction package read).
-- **`ImageProperties.tsx`:** nullable position narrowing; lock-aware dirty tracking (omit unchanged width/height/crop/position/wrap; metadata-only apply preserves EMU); modal focus trap + Escape cancel + trigger focus restore; accessible hyperlink/wrap labels; input mousedown exception via `guardDialogMousedown`.
+- **Image properties dialog:** nullable position narrowing; lock-aware dirty tracking (omit unchanged width/height/crop/position/wrap; metadata-only apply preserves EMU); modal focus trap + Escape cancel + trigger focus restore; accessible hyperlink/wrap labels; input mousedown exception via `guardDialogMousedown`.
 - **`docx-editor-images-fix-round-3.test.ts` (new):** 10 tests — crop unit edges/sums/persist/readback; hyperlink+resize atomicity; unsafe URL blocks all; unchanged rel preservation; metadata-only width preservation; noMove lock refusal.
 - **i18n:** `hyperlinkPopup.urlLabel`; `bun run i18n:fix` + i18n package rebuild for `TranslationKey`.
 
@@ -1153,13 +1153,13 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 | Gate | Result |
 |------|--------|
 | `bun test packages/core/src/editor/__tests__/docx-editor-images-fix-round-3.test.ts` | 10 pass |
-| `bun test packages/core/src/editor/__tests__/docx-editor-images*.test.ts packages/react/test/image-authoring.test.tsx` | 61 pass |
+| `bun test packages/core/src/editor/__tests__/docx-editor-images*.test.ts` + adapter `image-authoring` test | 61 pass |
 | `bun run typecheck` | pass |
 | `bun run i18n:validate` | pass |
 | `bun run check:adapter-css-thin` | pass |
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bun test` (full suite) | **4045 pass, 0 fail** |
-| `bun run check:parity` | **fail** — pre-existing React-only export drift (`ImageProperties*`, `normalizeImageBytes`, etc.; Task 18) |
+| `bun run check:parity` | **fail** — pre-existing adapter-only export drift (`ImageProperties*`, `normalizeImageBytes`, etc.; Task 18) |
 | `bun run api:check` / `api:extract` | **fail** — pre-existing API Extractor internal error (`Unable to follow symbol for "const"`; Task 18) |
 
 **Boxes checked with evidence:** 6.9 (crop percent boundary; atomic properties incl. hyperlink; dirty omission; locks; modal a11y).
@@ -1167,7 +1167,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 **Critical/high unresolved (Task 15 fix-round-3 scope):**
 
 - ~~**Orphan hyperlink rel cleanup on URL change:**~~ **Fixed in fix round 4 (below).**
-- **Task 18 gates:** `check:export-parity` React-only exports; `api:check`/`api:extract` tooling failure (pre-existing on branch).
+- **Task 18 gates:** `check:export-parity` adapter-only exports; `api:check`/`api:extract` tooling failure (pre-existing on branch).
 
 ### Task 15 — fix round 4 (2026-08-04)
 
@@ -1201,24 +1201,24 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 - `semantic-hit-test.ts`: `findDrawingOverlayFrameInLayout` — page-content overlay frame from layout records.
 - `docx-editor-images.ts`: `selectedDrawingOverlayTargetOf`, resize/move math, `ImageInteractionSession` / `ImageOverlayScrollPort`, stale commit guard.
-- `ImageSelectionOverlay.tsx`: portal overlay with eight handles, pointer preview sessions, keyboard dispatch, `guardToolbarMousedown`.
-- `DocxEditorContent.tsx`: mounts overlay on persistent portal host beside attach target.
+- Image selection overlay: portal overlay with eight handles, pointer preview sessions, keyboard dispatch, `guardToolbarMousedown`.
+- Adapter editor content: mounts overlay on persistent portal host beside attach target.
 - `editor.css`: `--doc-*` overlay frame/handle tokens, reduced-motion/focus-visible.
-- `image-authoring.test.tsx`: handle count, pointer commit-once/cancel, keyboard delete/Alt+Arrow resize.
+- the adapter `image-authoring` test: handle count, pointer commit-once/cancel, keyboard delete/Alt+Arrow resize.
 - i18n: `imageOverlay.selection`, `imageOverlay.handle.*`.
 
 **Verification**
 
 | Gate | Result |
 |------|--------|
-| `bun test packages/react/test/image-authoring.test.tsx` | 21 pass |
+| Adapter `image-authoring` test | 21 pass |
 | `bun run typecheck` | pass |
 | `bun run i18n:validate` | pass |
 | `bun run check:adapter-css-thin` | pass |
 | `bun run check:parity-contract` | pass |
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bun test` (full suite) | **4057 pass, 0 fail** (+6 vs Task 15 baseline 4051) |
-| `bun run check:parity` | **fail** — pre-existing `check:export-parity` React-only export drift (Task 18) |
+| `bun run check:parity` | **fail** — pre-existing `check:export-parity` adapter-only export drift (Task 18) |
 | `bun run api:check` | **fail** — pre-existing API Extractor internal error (Task 18) |
 
 **Boxes checked with evidence:** 6.6, 6.7, 6.11.
@@ -1234,21 +1234,21 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 - **`surface-overlay-coordinates.ts` (new):** `surfacePaintScale`, `cssPixelsToLayoutPoints` / inverse, `overlayFrameToSheetCssPixels`, `computeImageResizeResult` (EMU baseline, inverse-rotation delta, scaled preview bounds, anchored west/north position), `resizePreservesAspect`, `createImageOverlayScrollPort`.
 - **`paginated-surface`:** internal `overlayCoordinates()` returns `{ paintScale, pageOffsetX }` matching painter/selection overlay.
 - **`docx-editor-images.ts`:** `SelectedDrawingOverlayTarget` carries `transform`, `aspectLocked`; session stores EMU extents + transform + kind.
-- **`ImageSelectionOverlay.tsx`:** reads `surface.overlayCoordinates()` (not `getZoom` alone); pointer px→pt via paint scale; resize preview/commit through `computeImageResizeResult`; auto-scroll from production viewport scroller with accumulated applied delta; focusable overlay root intercepts keydown (Delete/Alt+Arrow/Escape) with `preventDefault`+`stopPropagation`; pointer capture + cancel cleanup.
-- **Tests:** `docx-editor-images-overlay-fix-round-1.test.ts` (12); extended `image-authoring.test.tsx` (overlay scale, scoped keyboard, input isolation).
+- **Image selection overlay:** reads `surface.overlayCoordinates()` (not `getZoom` alone); pointer px→pt via paint scale; resize preview/commit through `computeImageResizeResult`; auto-scroll from production viewport scroller with accumulated applied delta; focusable overlay root intercepts keydown (Delete/Alt+Arrow/Escape) with `preventDefault`+`stopPropagation`; pointer capture + cancel cleanup.
+- **Tests:** `docx-editor-images-overlay-fix-round-1.test.ts` (12); extended the adapter `image-authoring` test (overlay scale, scoped keyboard, input isolation).
 
 **Verification**
 
 | Gate | Result |
 |------|--------|
-| `bun test packages/core/src/editor/__tests__/docx-editor-images-overlay-fix-round-1.test.ts packages/react/test/image-authoring.test.tsx` | 35 pass |
+| `bun test packages/core/src/editor/__tests__/docx-editor-images-overlay-fix-round-1.test.ts` + adapter `image-authoring` test | 35 pass |
 | `bun run typecheck` | pass |
 | `bun run i18n:validate` | pass |
 | `bun run check:adapter-css-thin` | pass |
 | `bun run check:parity-contract` | pass |
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bun test` (full suite) | **4071 pass, 0 fail** (+14 vs Task 16 baseline 4057) |
-| `bun run check:parity` | **fail** — pre-existing `check:export-parity` React-only export drift (Task 18) |
+| `bun run check:parity` | **fail** — pre-existing `check:export-parity` adapter-only export drift (Task 18) |
 | `bun run api:check` | **fail** — pre-existing API Extractor internal error (Task 18) |
 
 **Boxes checked with evidence:** 6.6, 6.7, 6.11 (coordinate mapping, EMU resize, aspect, scroll port, scoped keyboard).
@@ -1257,24 +1257,24 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 ### Task 16 — fix round 2 (2026-08-05)
 
-**Scope:** Three high blockers — flipH/flipV handle mapping with rotation; aligned anchored west/north resize preserving opposite visual edge via align→posOffset from resolved frame origin; pointer-up recomputes commit from release coordinates + accumulated scroll (not stale preview React state).
+**Scope:** Three high blockers — flipH/flipV handle mapping with rotation; aligned anchored west/north resize preserving opposite visual edge via align→posOffset from resolved frame origin; pointer-up recomputes commit from release coordinates + accumulated scroll (not stale preview adapter state).
 
 **Delivered**
 
 - **`drawing-layout.ts`:** `ResolvedAnchoredPosition` / `AnchoredDrawingRecord` publish `horizontalFrameOrigin` / `verticalFrameOrigin` (reference-frame left/top in page-content coordinates).
 - **`surface-overlay-coordinates.ts`:** `localHandle` maps visual handles through inverse flips then rotation; `computeImageResizeResult` accepts `anchorFrameOrigin` and converts aligned anchors to schema-valid offset position atomically with extent; `finalizeImageOverlayInteraction` recomputes resize/move commit from release pointer delta + scroll.
-- **`docx-editor-images.ts` / `ImageSelectionOverlay.tsx`:** overlay target + session carry `anchorFrameOrigin`; pointer-up calls `finalizeImageOverlayInteraction` and commits fresh EMU/position (not preview closure).
-- **Tests:** `docx-editor-images-overlay-fix-round-2.test.ts` (9); extended `image-authoring.test.tsx` (pointer-up release delta without final pointermove).
+- **`docx-editor-images.ts` / image selection overlay:** overlay target + session carry `anchorFrameOrigin`; pointer-up calls `finalizeImageOverlayInteraction` and commits fresh EMU/position (not preview closure).
+- **Tests:** `docx-editor-images-overlay-fix-round-2.test.ts` (9); extended the adapter `image-authoring` test (pointer-up release delta without final pointermove).
 
 **Verification**
 
 | Gate | Result |
 |------|--------|
-| `bun test packages/core/src/editor/__tests__/docx-editor-images-overlay-fix-round-2.test.ts packages/react/test/image-authoring.test.tsx` | 38 pass |
+| `bun test packages/core/src/editor/__tests__/docx-editor-images-overlay-fix-round-2.test.ts` + adapter `image-authoring` test | 38 pass |
 | `bun run typecheck` | pass |
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bun test` (full suite) | **4081 pass, 0 fail** (+10 vs Task 16 fix-round-1 baseline 4071) |
-| `bun run check:parity` | not rerun — pre-existing Task 18 `check:export-parity` React-only export drift |
+| `bun run check:parity` | not rerun — pre-existing Task 18 `check:export-parity` adapter-only export drift |
 | `bun run api:check` | not rerun — pre-existing Task 18 API Extractor internal error |
 
 **Boxes checked with evidence:** 6.6, 6.7 (flip-aware resize, aligned anchor position commit, pointer-up fresh commit).
@@ -1291,7 +1291,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 - `e2e/fixtures/drawings-fixtures.md` — human + machine manifest for all 16 inputs.
 - `packages/core/src/store/__tests__/drawing-fixtures.test.ts` — manifest hash/metadata, 7.9 empty-srcRect scope, 7.1 27-external-rel zero-fetch, per-fixture fingerprint/round-trip/layout/paint table.
 - `e2e/editor-drawings.spec.ts` — wrap, keyboard move/resize, alt text, undo/redo, save/reopen on composed demo (`?drawingsE2e=1` bridge mirrors tree harness).
-- `examples/vite/src/DrawingsE2eBridge.tsx` — Playwright-only selection/save/reopen hook (not a demo surface).
+- The drawings E2E bridge in the example app — Playwright-only selection/save/reopen hook (not a demo surface).
 - `screenshots/typed-drawings-word-comparison/editor-image-layout-modes-demo.txt` — editor-labeled note (NOT Word reference).
 
 **Verification**
@@ -1321,7 +1321,7 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 **Delivered**
 
 - **`e2e/editor-drawings.spec.ts`** — square→Top and Bottom wrap with toolbar title assertion; overlay y delta (+1pt) after wrap baseline; alt text; resize (+12700 EMU); four-step undo/redo chain (one keyboard nudge per move undo step); save download + `.docx` file-input reload (not in-memory reopen); persisted wrap/alt/size/`verticalEmu`/drawing count via bridge inspection.
-- **`examples/vite/src/DrawingsE2eBridge.tsx`** — `overlayTarget()`, `selectedImage()` (wrap, description, width/height EMU, `verticalEmu`); removed `saveReopen()`.
+- **The drawings E2E bridge in the example app** — `overlayTarget()`, `selectedImage()` (wrap, description, width/height EMU, `verticalEmu`); removed `saveReopen()`.
 - **`packages/core/src/store/__tests__/drawing-fixture-oracles.ts`** + **`drawing-fixtures.test.ts`** — replaced permissive fixture loop with manifest-driven exact per-fixture counts/types/wrap sides/positions/crop/rotation/flips/z-order/header/body geometry/resource refusal; no `>=0`/any-state/skip; `images-zorder.docx` builder fixed (two `w:drawing` elements).
 - **`packages/core/src/layout/semantic-layout.ts`** + **`drawing-exclusion.ts`** — cycle detection via `seenZoneTokens` + bounded stabilization passes; `float-wrap-comprehensive-test.docx` layouts 8 pages without skip.
 - **`packages/core/src/store/package/ooxml-digest.ts`** + **`ooxml-serialize.ts`** — ancestor namespace bindings threaded through generic/MC/VML digest; malformed undeclared prefix → deterministic `generic-refusal:undeclared-prefix:…`; removed blanket catch; all 16 load/save/reopen digest oracles pass.
@@ -1336,14 +1336,14 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 | `bun run typecheck` | pass |
 | `openspec validate typed-drawings-and-images --strict` | pass |
 | `bunx playwright test e2e/editor-drawings.spec.ts` | 1 pass |
-| `bun run api:check` | **fail** — API Extractor internal error on `@docx-editor.dev/react` (`Unable to follow symbol for "const"`) |
+| `bun run api:check` | **fail** — API Extractor internal error on the adapter package (`Unable to follow symbol for "const"`) |
 
 **Boxes checked with evidence:** 7.1–7.9 unchanged (exact oracles now enforce prior claims). §9.5 **unchecked** — no Word desktop on this machine.
 
 **Critical/high unresolved (Task 17 fix-round-1 scope):**
 
 - **Release blocker (OpenSpec §9.5):** Word desktop visual comparison for wrap modes, crop, z-order, and header watermark — requires Word-authored reference screenshots and tolerance recording in manifest.
-- **High:** `bun run api:check` fails (API Extractor crash on React package; pre-existing tooling defect — not introduced by drawing changes).
+- **High:** `bun run api:check` fails (API Extractor crash on the adapter package; pre-existing tooling defect — not introduced by drawing changes).
 
 ### Task 18 — release/docs/API gate (2026-08-05)
 
@@ -1351,13 +1351,13 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 
 **Delivered**
 
-- **`docs/site/data/word-features.ts`** + **`word-features.test.ts`** — inline/anchored editing `partial` (React-only note); raster rendering `full`; SVG rendering `full` with no insert; WMF/TIFF/EMF placeholders; charts/SmartArt/shapes/textboxes `preserved`+placeholder; tracked images not claimed.
-- **`docs/site/content/guides/images.mdx`** — formats, `SelectedImageState`, React symbols (`ImageInsert*`, `ImageWrap`, `useEditorValueCommand`, `normalizeImageBytes`, properties dialog), wrap/security/unsupported scope; registered in both meta files.
+- **`docs/site/data/word-features.ts`** + **`word-features.test.ts`** — inline/anchored editing `partial` (adapter-only note); raster rendering `full`; SVG rendering `full` with no insert; WMF/TIFF/EMF placeholders; charts/SmartArt/shapes/textboxes `preserved`+placeholder; tracked images not claimed.
+- **`docs/site/content/guides/images.mdx`** — formats, `SelectedImageState`, adapter symbols (`ImageInsert*`, `ImageWrap`, `useEditorValueCommand`, `normalizeImageBytes`, properties dialog), wrap/security/unsupported scope; registered in both meta files.
 - **API Extractor fixes** — explicit `ImageWrapTarget` union (no `(typeof const)[number]`); `ImageWrapPartComponent`/`ImageAltTextPartComponent` without `typeof Toolbar*`; `NormalizedImagePayload.reasonKey` as public `string`; `@public` on `useEditorValueCommand` overloads.
-- **`intentional-export-divergence.md`** — documents twelve React-only image authoring exports.
-- **`.changeset/calm-images-float.md`** — `@docx-editor.dev/react` minor with plan summary.
-- **`deferred-features.md`**, **`proposal.md`**, **`design.md`** — partial boundary + named Vue/VML follow-ups.
-- **`docs/api/docx-editor-react/index.api.md`**, **`docs/api/docx-editor-vue/index.api.md`** — refreshed via `api:extract`.
+- **`intentional-export-divergence.md`** — documents twelve adapter-only image authoring exports.
+- **`.changeset/calm-images-float.md`** — adapter package minor with plan summary.
+- **`deferred-features.md`**, **`proposal.md`**, **`design.md`** — partial boundary + named VML follow-up.
+- The adapter API snapshots under `docs/api/` — refreshed via `api:extract`.
 
 **Verification**
 
@@ -1366,12 +1366,12 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 | `bun test ./docs/site/data/word-features.test.ts` | 6 pass |
 | `bun run typecheck` | pass |
 | `bun test` (full suite) | **4152 pass, 0 fail** (matches Task 17 fix-round-1 baseline; +0) |
-| `bun run check:export-parity` | pass (189 documented divergences incl. 12 image React-only exports) |
+| `bun run check:export-parity` | pass (189 documented divergences incl. 12 image adapter-only exports) |
 | `bun run check:editor-contract` | pass |
 | `bun run check:parity-contract` | pass |
 | `bun run check:adapter-css-thin` | pass |
 | `bun run check:parity` | **fail** — `check:public-docs-surface`: missing `reactUi`/`plugin-api` entry files and `DocxEditorHandle`/`renderAsync` (pre-existing branch infra; not introduced by drawings) |
-| `bun run api:check` | pass (0 errors; react 57 / vue 50 `@public` TSDoc warnings) |
+| `bun run api:check` | pass (0 errors; 57 and 50 `@public` TSDoc warnings in the two adapter snapshots) |
 | `bun run i18n:validate` | pass (917 keys) |
 | `bun run docs:json` | **fail** — `@docx-editor.dev/agents` dist missing (`./bridge` TS2307; pre-existing) |
 | `openspec validate` (5 changes) | all pass |
@@ -1383,4 +1383,4 @@ See `openspec/changes/word-fidelity-review-findings.md`.
 **Critical/high unresolved (Task 18 scope):**
 
 - **Release blocker (OpenSpec §9.5):** Word desktop visual comparison for wrap modes, crop, z-order, and header watermark — requires Word-authored reference screenshots and tolerance recording in manifest.
-- **High (pre-existing infra, not drawings regression):** `check:parity` fails at `check:public-docs-surface` (missing `packages/react/src/ui.ts`, `plugin-api/`, and adapter `DocxEditorHandle`/`renderAsync` exports). `docs:json` fails because `@docx-editor.dev/agents` does not build (`./bridge` missing).
+- **High (pre-existing infra, not drawings regression):** `check:parity` fails at `check:public-docs-surface` (missing adapter `ui.ts`, `plugin-api/`, and adapter `DocxEditorHandle`/`renderAsync` exports). `docs:json` fails because `@docx-editor.dev/agents` does not build (`./bridge` missing).

@@ -54,8 +54,8 @@ const ROOT_ATTRIBUTES = ['class', 'style', 'data-theme', 'data-color-mode', 'dir
  * empty mount point that fills it.
  *
  * Resolves to `null` when the browser blocks the window, so call it from a user gesture such
- * as a button click. The React `DocxEditor.Window` and Vue `DocxEditorWindow` components use
- * it; call it directly when you mount the editor without an adapter.
+ * as a button click. The Angular `<docx-editor-window>` component uses it; call it directly
+ * when you mount the editor without an adapter.
  *
  * @example
  * ```ts

@@ -1,6 +1,6 @@
 // The Format shape pane, headless: the text of each field, the check of what the user types, and
 // the one command that each committed field or picked color sends (`setShapeFill` or
-// `setShapeOutline`). The React and Vue panes render from these, so both check the same input
+// `setShapeOutline`). The adapter panes render from these, so each checks the same input
 // with the same keys. The color grid is the shared picker's (`colorPickerGrid`). A theme pick sends
 // a theme colour, which writes a theme reference; a standard colour or typed text sends
 // `RRGGBB`. A colour is named as a theme colour only when its markup is a theme reference.

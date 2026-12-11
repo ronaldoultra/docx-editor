@@ -24,25 +24,9 @@ import type { OoxmlAttribute, OoxmlElement, OoxmlNode, OoxmlPart } from './ooxml
 import { validateOoxmlPart } from './ooxml-validate.ts';
 import { createSubtreeAggregateMemo, keepsSubtreeMemo } from './subtree-memo-policy.ts';
 import { createRecentRootCache } from '../store/recent-root-cache.ts';
+import { isValidParaId, paraIdOf } from './part-identities.ts';
 
-const PARA_ID_PATTERN = /^[0-9A-Fa-f]{8}$/;
-
-/** Valid per MS-DOCX: 8 hex digits, non-zero, below 0x80000000. */
-export function isValidParaId(value: string): boolean {
-  if (!PARA_ID_PATTERN.test(value)) return false;
-  const numeric = Number.parseInt(value, 16);
-  return numeric !== 0 && numeric < 0x80000000;
-}
-
-/** The authored `w14:paraId` value of an element, verbatim, or null. */
-export function paraIdOf(node: OoxmlNode): string | null {
-  if (node.kind === 'textValue') return null;
-  for (const attribute of node.attributes) {
-    if (attribute.namespaceUri === W14_NAMESPACE_URI && attribute.localName === 'paraId')
-      return attribute.value;
-  }
-  return null;
-}
+export { isValidParaId, paraIdOf };
 
 /** FNV-1a over UTF-16 code units — the deterministic mint every id derivation shares. */
 export function fnv1a32(value: string): number {

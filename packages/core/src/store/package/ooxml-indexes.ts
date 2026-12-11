@@ -177,7 +177,7 @@ export function indexStyles(part: OoxmlPart | undefined): Map<string, StyleIndex
             basedOn,
             // `ST_OnOff`, so all three on-spellings count — the layout lane's
             // `isDefaultFlag` reads the same attribute and must reach the same answer, or
-            // the page paints the default style while the automation lane reports none.
+            // the page paints the default style while the style index reports none.
             isDefault: ['1', 'true', 'on'].includes(attr(node, 'default') ?? ''),
           });
         }

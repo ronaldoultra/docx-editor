@@ -12,6 +12,7 @@ import {
   allocateContentControlId,
   lockForbidsEdit,
   orderedContentControlProperties,
+  type ContentControlLock,
 } from '../package/content-control-nodes.ts';
 import {
   createNodeIdAllocator,
@@ -26,6 +27,7 @@ import type {
   OoxmlPart,
 } from '../package/ooxml-tree.ts';
 import { splitRunsAt } from './tree-op-apply.ts';
+import { pictureRangeRefusal } from './tree-op-content-control-picture.ts';
 import {
   cloneWithFreshIds,
   contentControlEffect,
@@ -54,21 +56,28 @@ const TYPE_ELEMENT_FOR: Readonly<Record<InsertableContentControlKind, string>> =
   dropDownList: 'dropDownList',
   comboBox: 'comboBox',
   date: 'date',
+  picture: 'picture',
 };
 
 type InsertOp = Extract<TreeDocOp, { op: 'insertContentControl' }>;
 
+/** The metadata a new control is authored with. */
+export interface NewControlProperties {
+  readonly type: InsertableContentControlKind;
+  readonly tag?: string;
+  readonly alias?: string;
+  readonly lock?: ContentControlLock;
+  readonly showingPlaceholder?: boolean;
+}
+
 /** `w:sdtPr` + the type element, in schema order, with the op's metadata on it. */
 export function propertiesFor(part: OoxmlPart, op: InsertOp, nextId: () => string): OoxmlElement {
-  // Inside the store transaction, so the collaboration actor is already bound. A second
-  // local max+1 here would ignore that bind and collide the moment two peers insert.
-  const allocated = allocateContentControlId(part.root);
-  const properties = editedProperties(
-    undefined,
+  return newControlProperties(
+    part,
     {
+      type: op.type,
       ...(op.tag === undefined ? {} : { tag: op.tag }),
       ...(op.alias === undefined ? {} : { alias: op.alias }),
-      ...(allocated === null ? {} : { id: allocated }),
       ...(op.lock === undefined ? {} : { lock: op.lock }),
       // A wrapper holds content the caller chose, so it shows no prompt; an empty control
       // holds nothing but one, and the flag is what makes the first keystroke replace it
@@ -77,7 +86,29 @@ export function propertiesFor(part: OoxmlPart, op: InsertOp, nextId: () => strin
     },
     nextId
   );
-  const typed = wmlElement(nextId, TYPE_ELEMENT_FOR[op.type]);
+}
+
+/** `w:sdtPr` + the type element, in schema order, with a fresh `w:id`. */
+export function newControlProperties(
+  part: OoxmlPart,
+  fields: NewControlProperties,
+  nextId: () => string
+): OoxmlElement {
+  // Inside the store transaction, so the collaboration actor is already bound. A second
+  // local max+1 here would ignore that bind and collide the moment two peers insert.
+  const allocated = allocateContentControlId(part.root);
+  const properties = editedProperties(
+    undefined,
+    {
+      ...(fields.tag === undefined ? {} : { tag: fields.tag }),
+      ...(fields.alias === undefined ? {} : { alias: fields.alias }),
+      ...(allocated === null ? {} : { id: allocated }),
+      ...(fields.lock === undefined ? {} : { lock: fields.lock }),
+      ...(fields.showingPlaceholder ? { showingPlaceholder: true } : {}),
+    },
+    nextId
+  );
+  const typed = wmlElement(nextId, TYPE_ELEMENT_FOR[fields.type]);
   return {
     ...properties,
     children: orderedContentControlProperties([...properties.children, typed]),
@@ -127,6 +158,9 @@ export function applyInsertContentControl(
   if (indivisibleAt(paragraph, op.start) || indivisibleAt(paragraph, op.end)) {
     return { ok: false, reason: 'indivisible-content' };
   }
+  const pictureRefusal =
+    op.type === 'picture' ? pictureRangeRefusal(paragraph, op.start, op.end) : null;
+  if (pictureRefusal) return { ok: false, reason: pictureRefusal };
   return op.start === op.end
     ? insertEmptyContentControl(part, paragraph, op, options)
     : wrapRangeInContentControl(part, op, options);
@@ -267,7 +301,7 @@ function insertEmptyContentControl(
   const nextId = createNodeIdAllocator(current);
   const prompt = textRun(
     nextId,
-    promptFor(op.type),
+    op.placeholder ?? promptFor(op.type),
     inheritedRunProperties(current, index, offset, nextId)
   );
   const control = controlElement(propertiesFor(current, op, nextId), [prompt], nextId);

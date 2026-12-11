@@ -1488,7 +1488,6 @@
       "paragraph.dialog",
       "file.open",
       "file.save",
-      "file.exportMarkdown",
       "file.exportPdf",
       "file.print",
       "file.pageSetup",
@@ -1592,7 +1591,6 @@
       "review.authors",
       "file.open",
       "file.save",
-      "file.exportMarkdown",
       "file.exportPdf",
       "file.print"
     ]
@@ -1812,16 +1810,6 @@
       "name": "pro-collaboration-module",
       "role": "collaboration-packaging",
       "notes": "Moves this change behind a Pro module. Adds no TreeDocOp kind, so the freeze holds."
-    },
-    {
-      "name": "vue-composable-adapter-parity",
-      "role": "independent",
-      "notes": "Adapter chrome. No store mutation kinds."
-    },
-    {
-      "name": "vue-drawing-authoring-parity",
-      "role": "independent",
-      "notes": "Adapter drawing chrome. No new TreeDocOp."
     },
     {
       "name": "fit-to-viewport-zoom",

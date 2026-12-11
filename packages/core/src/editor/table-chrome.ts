@@ -1,5 +1,5 @@
 // Shared table chrome: draft border state, complete-spec command building, labels,
-// and preview vocabulary. React and Vue consume this module — no duplicated logic.
+// and preview vocabulary. Adapters consume this module — no duplicated logic.
 
 import type {
   ColorValue,
@@ -10,7 +10,7 @@ import type {
   TableContext,
   TableInteractionLabelKey,
 } from '@docx-editor.dev/core/contracts/editor';
-import { createT, en } from '@docx-editor.dev/i18n';
+import { createT, en } from '@docx-editor.dev/core/i18n';
 import type { ChromeSlotId } from './chrome-controls.ts';
 import { GENERATED_ICON_PATHS } from './generated-icon-paths.ts';
 

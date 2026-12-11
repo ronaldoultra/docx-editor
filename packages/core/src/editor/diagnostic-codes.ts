@@ -1,8 +1,7 @@
 /**
  * Internal refusal reasons → public {@link DiagnosticCode}s, the browser half.
  *
- * The store and host reasons map in `automation/diagnostics.ts`, which the headless runtime
- * shares. This file adds what only the browser editor raises: binding refusals, where the
+ * The store and host reasons map in `editor/diagnostics/diagnostics.ts`. This file adds what only the browser editor raises: binding refusals, where the
  * browser moved the DOM in a way no op explains, and the surface's own refusal sentences.
  * Only the RESULT of a lookup leaves the engine; the raw reason never does.
  */
@@ -14,8 +13,8 @@ import type {
 import type { EditorFontErrorCode } from '../contracts/editor.ts';
 import type { ExecErrorCode } from '../contracts/types.ts';
 import type { TreeBindingRejection } from '@docx-editor.dev/core/binding';
-import { reviewDiagnosticCode, storeEditDiagnosticCode } from '@docx-editor.dev/core/automation';
-import { BINDING_CAUSES } from '../automation/diagnostic-context.ts';
+import { reviewDiagnosticCode, storeEditDiagnosticCode } from './diagnostics/diagnostics.ts';
+import { BINDING_CAUSES } from './diagnostics/diagnostic-context.ts';
 import {
   FORMS_WRITE_REASON,
   TRACKED_CHANGES_AUTHOR_REASON,
@@ -35,7 +34,7 @@ import {
 import { COLLABORATION_FIELD_RESULTS_REFUSAL } from './field-results-scope.ts';
 import { FIELD_CODE_INPUT_REFUSAL } from './surface-field-code-input.ts';
 import { PICTURE_SELECTED_INSERT_REASON } from './docx-editor-images.ts';
-import { PREVIEW_WRITE_REFUSAL, REFRESH_WRITE_REFUSAL } from './refresh-write-guard.ts';
+import { REFRESH_WRITE_REFUSAL } from './refresh-write-guard.ts';
 import { BOUND_CHANGES_REFUSAL, LOCKED_CHANGES_REFUSAL } from './review-guard-refusals.ts';
 import { LOCKED_PARAGRAPH_FORMAT_REASON } from './paragraph-format-lock-refusal.ts';
 import {
@@ -54,7 +53,7 @@ export {
   openDiagnosticCode,
   reviewCodeOfSkip,
   reviewDiagnosticCode,
-} from '@docx-editor.dev/core/automation';
+} from './diagnostics/diagnostics.ts';
 
 /** The binding's reasons and the diagnostic causes list the same tokens, in both directions. */
 type BindingCause = (typeof BINDING_CAUSES)[number];
@@ -102,7 +101,6 @@ const EDIT_SENTENCES: ReadonlyMap<string, EditDiagnosticCode> = new Map([
   [LOCKED_SECTION_BREAK_REFUSAL, 'edit.protected-content'],
   [LOCKED_CONTENT_BREAK_REFUSAL, 'edit.protected-content'],
   [REFRESH_WRITE_REFUSAL, 'edit.refresh-in-progress'],
-  [PREVIEW_WRITE_REFUSAL, 'edit.preview-active'],
   ['invalid note scope id', 'edit.stale-target'],
   [TRACKED_ONLY_EDITING_REASON, 'edit.tracking-required'],
   [SUGGESTING_IMAGE_REPLACE_REASON, 'edit.tracked-image-replace-unsupported'],
@@ -110,15 +108,6 @@ const EDIT_SENTENCES: ReadonlyMap<string, EditDiagnosticCode> = new Map([
   [READ_ONLY_REVISION_REASON, 'edit.revision-unsupported'],
   ['note not found', 'edit.stale-target'],
 ]);
-
-/**
- * A surface refusal as the automation lane reads it: a sentence the tables know becomes its
- * public code, which `storeEditDiagnosticCode` accepts, and a store token passes unchanged.
- */
-export function publicRefusal(reason: unknown): string {
-  const text = String(reason ?? 'refused');
-  return EDIT_SENTENCES.get(text) ?? text;
-}
 
 /**
  * The public code for a refused edit. A raw reason the tables do not know, such as a sentence

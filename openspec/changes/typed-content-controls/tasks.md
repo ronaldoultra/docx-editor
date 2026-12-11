@@ -7,7 +7,7 @@
 
 ## Implementation evidence
 
-Focused store tests cover inline offset accounting, value ops, literal placeholder first-input replacement, empty-does-not-restore, glossary preserve-only, temporary unwrap, bound refusal, lock union, and repeating-section `unsupported`. Additional branch coverage records canonical typing and round trips, layout boundaries and row/cell flattening, operation-reach lock and binding enforcement, forms protection, and automation writes. Paint placeholder styling, unit selection, and the remaining React/Vue authoring work stay open below.
+Focused store tests cover inline offset accounting, value ops, literal placeholder first-input replacement, empty-does-not-restore, glossary preserve-only, temporary unwrap, bound refusal, lock union, and repeating-section `unsupported`. Additional branch coverage records canonical typing and round trips, layout boundaries and row/cell flattening, operation-reach lock and binding enforcement, forms protection, and automation writes. Paint placeholder styling, unit selection, and the remaining adapter authoring work stay open below.
 
 ## 1. Typed nodes
 
@@ -58,7 +58,7 @@ Focused store tests cover inline offset accounting, value ops, literal placehold
 - [x] 4.5 Prove enforcement from a path that never touches the surface, so the claim is about the store and not the widget
 - [ ] 4.6 Surface the lock as a disabled control with the engine's own reason before the user types
 
-## 5. Value operations and the React surface
+## 5. Value operations and the adapter surface
 
 - [x] 5.1 Add set-content-control-value to `tree-ops.ts` with per-type validation; keep public `setContentControlValue: { value: string }` and map the string by control type. Dropdown refuses a non-item with `invalidArgs`, combo accepts free entry, and an internal value of the wrong shape refuses with `typeMismatch`
 - [x] 5.1a Refuse shipped `addRepeatingSectionItem` / `removeRepeatingSectionItem` with `unsupported`
@@ -86,7 +86,7 @@ Focused store tests cover inline offset accounting, value ops, literal placehold
 
 ## 7. Verification and honest scope
 
-- [ ] 7.1 **Vue is explicitly deferred.** `paragraph-adapter-acceptance` gates production support on paired adapters; React only in this change. Open the follow-up before claiming paired support; do not describe the lane as adapter-supported
+- [ ] 7.1 **Adapter acceptance is open.** `paragraph-adapter-acceptance` gates production support on adapter acceptance. Do not describe the lane as adapter-supported
 - [ ] 7.2 Rewrite the content-controls entry in `deferred-features.md`; keep the entry
 - [x] 7.3 D9: canonical fingerprint over all seventeen fixture controls unedited; save/reopen semantic digest after a value edit, with every other control unchanged
 - [x] 7.4 Security: assert no fetch is issued on account of `w:dataBinding` metadata at load, layout, paint, or save

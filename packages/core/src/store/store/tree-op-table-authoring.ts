@@ -19,6 +19,7 @@ import { readEditableTableTopology } from './tree-op-table-topology.ts';
 import { MIN_TABLE_COLUMN_WIDTH_TWIPS } from './table-constraints.ts';
 import { resizedGridCells, validateTableResizeGrid } from './table-resize-grid.ts';
 import type { TreeDocOp, TreeOpRejection, TreeOpResult } from './tree-op-types.ts';
+import { rebuildTableRows } from './tree-op-table-wrapped-rows.ts';
 
 type Op = Extract<TreeDocOp, { op: 'setTableProperties' }>;
 
@@ -225,10 +226,11 @@ export function applyTableProperties(part: OoxmlPart, op: Op, options?: EditOpti
       leaf(wmlChildNamed(updated, 'tblPr')!, 'tblLayout', { type: 'fixed' })
     );
   }
-  updated = {
-    ...updated,
-    children: updated.children.map((node) => replacements.get(node.id) ?? node),
-  } as OoxmlElement;
+  // The rows may sit inside row-level content controls, which stay as they are.
+  updated = rebuildTableRows(updated, (node) => {
+    const replacement = replacements.get(node.id);
+    return replacement ? [replacement] : undefined;
+  });
   return fromEdit(replaceNode(part, table.id, updated, options), {
     dirty: [table.id],
     created: [],

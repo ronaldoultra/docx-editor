@@ -1,6 +1,6 @@
 ## Why
 
-`deferred-features.md` now records the partial boundary: engine typed layout/paint/round-trip for DrawingML pictures, React authoring chrome, Vue authoring deferred to `vue-drawing-authoring-parity`, VML to `typed-vml-watermarks`.
+`deferred-features.md` now records the partial boundary: engine typed layout/paint/round-trip for DrawingML pictures, adapter authoring chrome, VML to `typed-vml-watermarks`.
 
 Layout being deferred means a `w:drawing` occupies no space and paints nothing. `comprehensive-word-element-test.docx` has eleven of them — ten inline, one floating — and the four PNGs behind them are in the package, related, and never seen. A user opening a document with a logo, a chart image, or a signature block sees the text reflowed around holes where the pictures were, with no indication that anything is missing.
 
@@ -39,7 +39,7 @@ This lane also carries the most security surface of the five. An image is a rela
 - `TreeDocOp` gains the operations behind the already-declared edits — `setImageWrapType`, `setImagePosition`, `setImageProperties`, `insertImage` — plus replace, delete, resize, crop, and alt text. Insert adds the media part, its content-type override, and its relationship in the same transaction.
 - Resize and crop write `wp:extent` and `a:srcRect`; they never re-encode the media.
 
-**React adapter**
+**Framework adapter**
 
 - Wire `image.wrap` (value-typed) and `image.altText` in `SLOT_COMMANDS`. `image.insert` and `image.properties` are payload-bearing controls: they retain probe/custom-control routing rather than fixed `SLOT_COMMANDS` rows that cannot carry bytes or dialog state. Wiring a value-typed wrap menu needs two engine extensions: a value command that is not a `setMarkAttr`, and a current value on `ToolbarCommandState` — shared with `review.displayMode`.
 - Selection handles for resize, a drag affordance for an anchored image, and a properties dialog with size, crop, alt text, and position.
@@ -99,7 +99,6 @@ The fixture proves inline layout and a single anchored square wrap. It proves no
 - `packages/core/src/output/semantic-paint.ts` — image painting, placeholders, and paint order.
 - `packages/core/src/store/store/tree-ops.ts` and siblings — image operations and media-part lifecycle.
 - `packages/core/src/editor/chrome-controls.ts`, `toolbar-commands.ts` — wire two declared slots.
-- `packages/react/src` — handles, wrap menu, properties dialog, i18n.
-- **Vue**: deferred to the named follow-up `vue-drawing-authoring-parity`; no production support claim follows from this change alone.
+- Framework adapter — handles, wrap menu, properties dialog, i18n.
 - **VML watermarks** (`w:pict`): deferred to the named follow-up `typed-vml-watermarks`; DrawingML image watermarks are in scope here.
 - **Not included**: a TIFF/EMF/WMF converter, charts and SmartArt, text boxes and groups, and `a:effectLst` rendering. Each reserves its extent and paints a placeholder, which is honest and is not support.

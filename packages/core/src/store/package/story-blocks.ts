@@ -2,8 +2,8 @@
 //
 // ONE WALK, because "which paragraphs are in this story, in reading order" is a question two
 // lanes ask and neither may answer differently. The paginated surface asks it to clamp a caret
-// and to select all; the automation lane asks it to enumerate a story for an object model, to
-// search it, and to place an insertion. Two walks would eventually disagree about a paragraph
+// and to select all; the binding asks it to list a part's paragraphs (`allParagraphs`). Two
+// walks would eventually disagree about a paragraph
 // inside a nested table or inside a content control, and the symptom would be an offset landing
 // in the wrong paragraph rather than anything that looks like a traversal bug.
 //

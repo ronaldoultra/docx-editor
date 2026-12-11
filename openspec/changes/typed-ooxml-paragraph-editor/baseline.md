@@ -1,5 +1,7 @@
 # Baseline evidence
 
+> **Note:** Each record below is evidence from its capture date. Some records name `packages/editor-api` and `@docx-editor.dev/agents`, which this project no longer has. The `remove-automation-lane` change also removed the `automation` lane, so AI editing, agent editing, the editor API, plugins, and MCP are out of scope. A run that lacks these packages does not regress against the records below.
+
 ## Re-recorded after the drift repair (106 failures → 0)
 
 The suite had drifted to **106 failures** against the 0 this file records. Nothing hid it:
@@ -16,7 +18,7 @@ is a separate change; until it lands, the suite has to be run locally before mer
 - `check:public-docs-surface`, recorded below as deliberately red under task 11.4, now
   passes — the surface it objected to has since been reconciled.
 - Note: `bun run build` must have run, or `packages/pro` cannot resolve
-  `@docx-editor.dev/react` and three tests fail at module load. `api:check` needs
+  the adapter package and three tests fail at module load. `api:check` needs
   `packages/editor-api` built for the same reason.
 
 The one skip is a smoke test over `e2e/fixtures/pr140-shapes-and-page-breaks.docx`, which was
@@ -50,7 +52,7 @@ silently began measuring everything at 10/11. They now author `w:sz="22"` (or th
   work. 2606 of those predate this section; it adds 76.
 - `bun run typecheck`: passed (all packages; `@docx-editor.dev/agents` skips for the reason
   recorded under 11.3).
-- `bun run api:check`: passed, 0 errors. Requires the React and Vue packages to be BUILT
+- `bun run api:check`: passed, 0 errors. Requires the adapter packages to be BUILT
   first; a clean checkout reports "No built .d.ts files" until then.
 - `bun run i18n:validate`, `bun run check:parity-contract`, `bun run check:adapter-css-thin`:
   passed.
@@ -80,7 +82,7 @@ which is retained because this change's tasks were written against it.
 
 - `bun run check:parity` fails inside `check:public-docs-surface`. The published docs still
   describe the retired adapter surface (`renderAsync`, `DocxEditorHandle`, the toolbar
-  exports, the whole React plugin API) that the greenfield migration removed. This is not
+  exports, the whole adapter plugin API) that the greenfield migration removed. This is not
   infrastructure drift; it is the public support claim section 11 exists to reconcile, and
   task 11.4 forbids updating those claims before paired acceptance. It must not be silenced
   before then.
@@ -147,7 +149,7 @@ The capture does not identify two additional distinct failure names. This record
 The two reported error sources were:
 
 1. `packages/core/spike/e2e/poc-finish-line.spec.ts`: duplicate `@playwright/test` loading.
-2. `packages/react/src/components/DocxEditor/hooks/useControllableBoolean.test.tsx`: duplicate Happy DOM global registration.
+2. An adapter hook test for `useControllableBoolean`: duplicate Happy DOM global registration.
 
 The parity, API, and i18n commands had been chained after `bun test` and therefore did not run when the test command failed. This is not a clean baseline. Independent results run while preparing this change must be recorded separately and must not rewrite the test result above.
 
@@ -172,13 +174,13 @@ one gate that still fails.
 - `bun run check:parity`: **fails, and NOT only for the reason recorded above.** It now stops
   at the FIRST step, `check:export-parity`, on named-export drift introduced by the paginated
   hosts (`PaginatedDocxEditorShell`, `PaginatedDocxEditorHandle`, `PaginatedDocxEditorProps`,
-  `PaginatedDocxEditorShellProps` React-only; `PaginatedDocxEditorExpose` Vue-only) — so it
+  `PaginatedDocxEditorShellProps` in one adapter only; `PaginatedDocxEditorExpose` in the other only) — so it
   never reaches `check:public-docs-surface` at all. Recording it as the accepted docs-surface
   failure laundered a fresh gate failure under an old one, which is the exact thing this
-  section exists to prevent. The Vue shell and the export-parity entries are task 11.3 work.
+  section exists to prevent. The second adapter shell and the export-parity entries are task 11.3 work.
   The docs-surface failure below is still real and still deferred.
 - `bun run check:export-parity`: **now passes.** The paginated hosts export the same names
-  from both adapters, and the one genuine gap — no Vue counterpart to the React shell — is
+  from both adapters, and the one genuine gap — no counterpart in the second adapter to the first adapter's shell — is
   recorded in `notes/intentional-export-divergence.md` with the reason rather than silenced.
 - `bun run check:parity-contract`: fails with 16 issues, all of them LEGACY `DocxEditorRef`
   members (`getZoom`, `print`, `proposeChange`, `replyToComment`, `scrollToPage`, …). None
